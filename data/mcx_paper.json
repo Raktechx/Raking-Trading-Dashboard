@@ -1,5 +1,7 @@
 {
- "sent": [],
+ "sent": [
+  "2026-11-30-US open-1:in"
+ ],
  "trades": [
   {
    "id": "2026-11-25-Morning-1",
@@ -140,29 +142,35 @@
    "now": 423.0,
    "now_t": "23:15",
    "exit": 423.0
+  },
+  "2026-11-30-US open-1": {
+   "sym": "CRUDEOILM 7750 PE 16 DEC 26",
+   "key": "MCX_FO|586376",
+   "lot": 10,
+   "ltp": 315.9,
+   "sl": 305.8,
+   "tp": 336.1,
+   "side": "PE",
+   "time": "22:05",
+   "window": "US open",
+   "now": 316.0,
+   "now_t": "22:05"
   }
  },
  "day": "2026-11-30",
  "live": {
-  "updated": "22:00",
+  "updated": "22:05",
   "symbol": "CRUDEOIL FUT 18 DEC 26",
-  "price": 7761.0,
+  "price": 7751.0,
   "prev_close": 7736.0,
-  "chg_pct": 0.32,
+  "chg_pct": 0.19,
   "day_high": 7855.0,
   "day_low": 7687.0,
-  "vwap": 7784.3,
-  "trend": "Up",
+  "vwap": 7783.9,
+  "trend": "Down",
   "above_vwap": false,
   "window": "Waiting (09:00-09:30, 19:30-20:00)",
   "candles": [
-   [
-    "09:30",
-    7823.0,
-    7826.0,
-    7818.0,
-    7823.0
-   ],
    [
     "09:35",
     7824.0,
@@ -1205,6 +1213,13 @@
     7775.0,
     7752.0,
     7761.0
+   ],
+   [
+    "22:00",
+    7755.0,
+    7760.0,
+    7739.0,
+    7751.0
    ]
   ],
   "ranges": {
@@ -1213,6 +1228,20 @@
     7791.0
    ]
   },
-  "events": []
+  "events": [
+   {
+    "id": "2026-11-30-US open-1",
+    "window": "US open",
+    "side": -1,
+    "t": "22:05",
+    "entry": 7751.0,
+    "sl": 7771.214285714285,
+    "tg": 7710.571428571428,
+    "exit": null,
+    "exit_t": null,
+    "why": null,
+    "R": null
+   }
+  ]
  }
 }
