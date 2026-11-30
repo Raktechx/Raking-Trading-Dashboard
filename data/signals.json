@@ -9153,5 +9153,81 @@
     "alt_r": null,
     "ltp": 98.0,
     "ltp_time": "10:05"
+  },
+  "2026-11-30|IOC|10:05": {
+    "id": "2026-11-30|IOC|10:05",
+    "index": "IOC",
+    "day": "2026-11-30",
+    "side": "PE",
+    "setup": "Breakout",
+    "signal_time": "10:05",
+    "future": "IOC FUT 29 DEC 26",
+    "entry": 143.7,
+    "sl": 144.3,
+    "tp": 142.5,
+    "risk_pts": 0.6,
+    "strike": 143.0,
+    "expiry": "2026-12-29",
+    "option": "IOC 143 PE",
+    "opt_entry": 3.55,
+    "opt_sl": 3.1,
+    "opt_tp": 4.4,
+    "orb_high": 144.99,
+    "orb_low": 144.0,
+    "vwap": 144.5,
+    "volume_x": 1.31,
+    "atm_oi_pct": 4.49,
+    "writing_oi_pct": 6.06,
+    "lot_size": 4875,
+    "reasons": [
+      "Trend: price below VWAP 144.5, EMA20 < EMA50",
+      "ATM 143 PE long build-up: premium +16.3%, OI +4.5%",
+      "Call writing (143, 144, 145): OI +6.1%",
+      "Opening range low 144.0 broken, volume 1.3x (vs 20-candle avg)",
+      "SL = previous candle high, target 1:2"
+    ],
+    "result": "OPEN",
+    "exit": null,
+    "exit_time": null,
+    "r": null,
+    "points": null,
+    "opt_exit": null,
+    "opt_points": null,
+    "group": "STOCK",
+    "delta": 0.46,
+    "opt_key": "NSE_FO|103412",
+    "score": 82,
+    "grade": "A",
+    "score_parts": {
+      "Trend strength": 15.0,
+      "Breakout candle": 15.0,
+      "Volume": 2.1,
+      "OI build-up": 14.2,
+      "PCR": 5.8,
+      "Room to OI wall": 15.0,
+      "Option IV": 10.0,
+      "India VIX": 5.0,
+      "Market alignment": 0.0
+    },
+    "score_notes": {
+      "plus": [
+        "strong trend (clear VWAP and EMA gap)",
+        "strong breakout candle closing near its low",
+        "heavy fresh OI build-up and writing"
+      ],
+      "minus": [
+        "volume only just above average",
+        "broader market against the trade"
+      ]
+    },
+    "created_at": "2026-11-30 10:06:24",
+    "range_pct": 0.69,
+    "day_move_pct": 0.62,
+    "late_move": false,
+    "nifty_trend": "against",
+    "blocked": true,
+    "block_reason": "against Nifty trend (Nifty mixed)",
+    "alt_result": "OPEN",
+    "alt_r": null
   }
 }
