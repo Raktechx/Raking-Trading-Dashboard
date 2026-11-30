@@ -10265,5 +10265,80 @@
     "alt_r": null,
     "ltp": 900.0,
     "ltp_time": "13:10"
+  },
+  "2026-11-30|MARUTI|13:15": {
+    "id": "2026-11-30|MARUTI|13:15",
+    "index": "MARUTI",
+    "day": "2026-11-30",
+    "side": "PE",
+    "setup": "Breakout",
+    "signal_time": "13:15",
+    "future": "MARUTI FUT 29 DEC 26",
+    "entry": 13779.0,
+    "sl": 13812.0,
+    "tp": 13713.0,
+    "risk_pts": 33.0,
+    "strike": 13700.0,
+    "expiry": "2026-12-29",
+    "option": "MARUTI 13700 PE",
+    "opt_entry": 361.1,
+    "opt_sl": 317.75,
+    "opt_tp": 447.75,
+    "orb_high": 13920.0,
+    "orb_low": 13828.0,
+    "vwap": 13843.67,
+    "volume_x": 2.68,
+    "atm_oi_pct": 3.14,
+    "writing_oi_pct": 2.82,
+    "lot_size": 50,
+    "reasons": [
+      "Trend: price below VWAP 13843.7, EMA20 < EMA50",
+      "ATM 13700 PE long build-up: premium +9.8%, OI +3.1%",
+      "Call writing (13700, 13800, 13900): OI +2.8%",
+      "Opening range low 13828.0 broken, volume 2.7x (vs 20-candle avg)",
+      "SL = previous candle high, target 1:2"
+    ],
+    "result": "OPEN",
+    "exit": null,
+    "exit_time": null,
+    "r": null,
+    "points": null,
+    "opt_exit": null,
+    "opt_points": null,
+    "group": "STOCK",
+    "delta": 0.45,
+    "opt_key": "NSE_FO|112725",
+    "score": 82,
+    "grade": "A",
+    "score_parts": {
+      "Trend strength": 10.5,
+      "Breakout candle": 13.2,
+      "Volume": 10.0,
+      "OI build-up": 8.9,
+      "PCR": 9.5,
+      "Room to OI wall": 15.0,
+      "Option IV": 10.0,
+      "India VIX": 5.0,
+      "Market alignment": 0.0
+    },
+    "score_notes": {
+      "plus": [
+        "strong trend (clear VWAP and EMA gap)",
+        "strong breakout candle closing near its low",
+        "volume 2.7x average"
+      ],
+      "minus": [
+        "broader market against the trade"
+      ]
+    },
+    "created_at": "2026-11-30 13:19:51",
+    "range_pct": 0.67,
+    "day_move_pct": 0.93,
+    "late_move": false,
+    "nifty_trend": "against",
+    "blocked": true,
+    "block_reason": "against Nifty trend (Nifty up)",
+    "alt_result": "OPEN",
+    "alt_r": null
   }
 }
