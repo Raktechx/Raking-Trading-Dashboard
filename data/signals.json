@@ -10186,8 +10186,8 @@
     "block_reason": "not top grade: 76/100 (stocks need 80)",
     "alt_result": "OPEN",
     "alt_r": null,
-    "ltp": 91.7,
-    "ltp_time": "14:07"
+    "ltp": 91.95,
+    "ltp_time": "14:08"
   },
   "2026-11-30|SOLARINDS|12:35": {
     "id": "2026-11-30|SOLARINDS|12:35",
@@ -10263,8 +10263,8 @@
     "block_reason": "not top grade: 74/100 (stocks need 80)",
     "alt_result": "OPEN",
     "alt_r": null,
-    "ltp": 876.9,
-    "ltp_time": "14:07"
+    "ltp": 866.8,
+    "ltp_time": "14:08"
   },
   "2026-11-30|MARUTI|13:15": {
     "id": "2026-11-30|MARUTI|13:15",
@@ -10420,7 +10420,7 @@
     "alt_result": "OPEN",
     "alt_r": null,
     "ltp": 50.85,
-    "ltp_time": "14:07"
+    "ltp_time": "14:08"
   },
   "2026-11-30|ADANIGREEN|14:00": {
     "id": "2026-11-30|ADANIGREEN|14:00",
@@ -10498,6 +10498,6 @@
     "alt_result": "OPEN",
     "alt_r": null,
     "ltp": 56.2,
-    "ltp_time": "14:07"
+    "ltp_time": "14:08"
   }
 }
