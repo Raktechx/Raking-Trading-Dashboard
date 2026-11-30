@@ -9078,8 +9078,8 @@
     "block_reason": "against Nifty trend (Nifty up)",
     "alt_result": "SL",
     "alt_r": -1.0,
-    "ltp": 29.2,
-    "ltp_time": "11:29"
+    "ltp": 29.7,
+    "ltp_time": "11:30"
   },
   "2026-11-30|MANKIND|10:00": {
     "id": "2026-11-30|MANKIND|10:00",
@@ -9396,8 +9396,8 @@
     "block_reason": "against Nifty trend (Nifty mixed)",
     "alt_result": "SL",
     "alt_r": -1.0,
-    "ltp": 174.8,
-    "ltp_time": "11:29"
+    "ltp": 170.7,
+    "ltp_time": "11:30"
   },
   "2026-11-30|MARUTI|10:25": {
     "id": "2026-11-30|MARUTI|10:25",
@@ -9474,8 +9474,8 @@
     "block_reason": "against Nifty trend (Nifty up)",
     "alt_result": "OPEN",
     "alt_r": null,
-    "ltp": 327.75,
-    "ltp_time": "11:29"
+    "ltp": 331.9,
+    "ltp_time": "11:30"
   },
   "2026-11-30|HAL|10:35": {
     "id": "2026-11-30|HAL|10:35",
@@ -9713,7 +9713,7 @@
     "alt_result": "OPEN",
     "alt_r": null,
     "ltp": 62.15,
-    "ltp_time": "11:29"
+    "ltp_time": "11:30"
   },
   "2026-11-30|BEL|10:50": {
     "id": "2026-11-30|BEL|10:50",
@@ -9867,7 +9867,7 @@
     "block_reason": "SL too tight: 0.25% away (min 0.35%)",
     "alt_result": "OPEN",
     "alt_r": null,
-    "ltp": 48.4,
-    "ltp_time": "11:29"
+    "ltp": 47.9,
+    "ltp_time": "11:30"
   }
 }
