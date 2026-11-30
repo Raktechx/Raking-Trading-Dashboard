@@ -10186,8 +10186,8 @@
     "block_reason": "not top grade: 76/100 (stocks need 80)",
     "alt_result": "OPEN",
     "alt_r": null,
-    "ltp": 96.5,
-    "ltp_time": "12:40"
+    "ltp": 97.4,
+    "ltp_time": "12:45"
   },
   "2026-11-30|SOLARINDS|12:35": {
     "id": "2026-11-30|SOLARINDS|12:35",
@@ -10263,7 +10263,7 @@
     "block_reason": "not top grade: 74/100 (stocks need 80)",
     "alt_result": "OPEN",
     "alt_r": null,
-    "ltp": 873.3,
-    "ltp_time": "12:40"
+    "ltp": 873.4,
+    "ltp_time": "12:45"
   }
 }
