@@ -1,15 +1,10 @@
 # 📈 Raking the Trader — Live
 
-**Last update:** 27 Nov 2026, 15:45:20 IST · ⚪ Market closed
+**Last update:** 30 Nov 2026, 09:15:39 IST · 🟢 Market open
 
 ## Today's signals
 
-| Time | Signal | Premium entry | Premium SL | Premium target | Result |
-|---|---|---|---|---|---|
-| 11:00 | **BUY BANKNIFTY 63400 PE** | 1243.75 | 1094.5 | 1542.25 | TP |
-| 09:50 | **BUY KOTAKBANK 505 PE** | 12.55 | 11.05 | 15.55 | SL |
-| 10:55 | **BUY SBIN 1130 PE** | 28.05 | 24.7 | 34.8 | TIME |
-| 11:20 | **BUY ADANIGREEN 1340 PE** | 53.15 | 46.75 | 65.9 | TP |
+No signal yet today.
 
 ## Paper trading record
 
