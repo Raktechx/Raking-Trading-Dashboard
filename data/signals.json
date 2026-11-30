@@ -8526,8 +8526,8 @@
     "block_reason": "against Nifty trend (Nifty mixed)",
     "alt_result": "OPEN",
     "alt_r": null,
-    "ltp": 41.2,
-    "ltp_time": "09:42"
+    "ltp": 41.5,
+    "ltp_time": "09:43"
   },
   "2026-11-30|UNIONBANK|09:40": {
     "id": "2026-11-30|UNIONBANK|09:40",
@@ -8599,8 +8599,8 @@
     "nifty_trend": "with",
     "alt_result": "OPEN",
     "alt_r": null,
-    "ltp": 8.91,
-    "ltp_time": "09:42"
+    "ltp": 9.09,
+    "ltp_time": "09:43"
   },
   "2026-11-30|ADANIGREEN|09:40": {
     "id": "2026-11-30|ADANIGREEN|09:40",
@@ -8676,7 +8676,7 @@
     "block_reason": "against Nifty trend (Nifty up)",
     "alt_result": "OPEN",
     "alt_r": null,
-    "ltp": 56.0,
-    "ltp_time": "09:42"
+    "ltp": 55.05,
+    "ltp_time": "09:43"
   }
 }
