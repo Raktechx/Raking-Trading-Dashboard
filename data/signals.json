@@ -8864,13 +8864,13 @@
       "Opening range high 97.7 broken, volume 1.3x (vs 20-candle avg)",
       "SL = previous candle low, target 1:2"
     ],
-    "result": "OPEN",
-    "exit": null,
-    "exit_time": null,
-    "r": null,
-    "points": null,
-    "opt_exit": null,
-    "opt_points": null,
+    "result": "SL",
+    "exit": 98.15,
+    "exit_time": "09:55",
+    "r": 0.0,
+    "points": -0.2,
+    "opt_exit": 3.9,
+    "opt_points": -0.02,
     "group": "STOCK",
     "delta": 0.53,
     "opt_key": "NSE_FO|150121",
@@ -8907,7 +8907,9 @@
     "alt_result": null,
     "alt_r": null,
     "ltp": 3.88,
-    "ltp_time": "09:55"
+    "ltp_time": "09:55",
+    "breakeven": false,
+    "exit_by": "5-min candle"
   },
   "2026-11-30|BHARATFORG|09:50": {
     "id": "2026-11-30|BHARATFORG|09:50",
@@ -8941,13 +8943,13 @@
       "Opening range high 1799.9 broken, volume 1.4x (vs 20-candle avg)",
       "SL = previous candle low, target 1:2"
     ],
-    "result": "OPEN",
-    "exit": null,
-    "exit_time": null,
-    "r": null,
-    "points": null,
-    "opt_exit": null,
-    "opt_points": null,
+    "result": "TP",
+    "exit": 1812.9,
+    "exit_time": "09:55",
+    "r": 0.69,
+    "points": 7.1,
+    "opt_exit": 69.5,
+    "opt_points": 5.35,
     "group": "STOCK",
     "delta": 0.53,
     "opt_key": "NSE_FO|89111",
@@ -8986,6 +8988,8 @@
     "alt_result": null,
     "alt_r": null,
     "ltp": 69.9,
-    "ltp_time": "09:55"
+    "ltp_time": "09:55",
+    "breakeven": false,
+    "exit_by": "5-min candle"
   }
 }
