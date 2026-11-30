@@ -8526,8 +8526,8 @@
     "block_reason": "against Nifty trend (Nifty mixed)",
     "alt_result": "OPEN",
     "alt_r": null,
-    "ltp": 41.6,
-    "ltp_time": "09:47"
+    "ltp": 41.05,
+    "ltp_time": "09:48"
   },
   "2026-11-30|UNIONBANK|09:40": {
     "id": "2026-11-30|UNIONBANK|09:40",
@@ -8599,8 +8599,8 @@
     "nifty_trend": "with",
     "alt_result": "OPEN",
     "alt_r": null,
-    "ltp": 9.19,
-    "ltp_time": "09:47"
+    "ltp": 9.48,
+    "ltp_time": "09:48"
   },
   "2026-11-30|ADANIGREEN|09:40": {
     "id": "2026-11-30|ADANIGREEN|09:40",
@@ -8676,8 +8676,8 @@
     "block_reason": "against Nifty trend (Nifty up)",
     "alt_result": "OPEN",
     "alt_r": null,
-    "ltp": 54.9,
-    "ltp_time": "09:47"
+    "ltp": 56.1,
+    "ltp_time": "09:48"
   },
   "2026-11-30|IDFCFIRSTB|09:45": {
     "id": "2026-11-30|IDFCFIRSTB|09:45",
@@ -8752,7 +8752,7 @@
     "alt_result": "OPEN",
     "alt_r": null,
     "ltp": 3.35,
-    "ltp_time": "09:47"
+    "ltp_time": "09:48"
   },
   "2026-11-30|DIVISLAB|09:45": {
     "id": "2026-11-30|DIVISLAB|09:45",
@@ -8829,7 +8829,7 @@
     "block_reason": "against Nifty trend (Nifty up)",
     "alt_result": "OPEN",
     "alt_r": null,
-    "ltp": 331.0,
-    "ltp_time": "09:47"
+    "ltp": 323.0,
+    "ltp_time": "09:48"
   }
 }
