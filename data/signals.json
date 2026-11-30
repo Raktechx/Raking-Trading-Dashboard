@@ -9034,13 +9034,13 @@
       "Opening range low 1088.8 broken, volume 1.2x (vs 20-candle avg)",
       "SL = previous candle high, target 1:2"
     ],
-    "result": "OPEN",
+    "result": "SL",
     "exit": null,
-    "exit_time": null,
-    "r": null,
-    "points": null,
-    "opt_exit": null,
-    "opt_points": null,
+    "exit_time": "12:35",
+    "r": -1.0,
+    "points": -3.85,
+    "opt_exit": 26.25,
+    "opt_points": -3.95,
     "group": "STOCK",
     "delta": 0.44,
     "opt_key": "NSE_FO|85891",
@@ -9078,8 +9078,9 @@
     "block_reason": "against Nifty trend (Nifty up)",
     "alt_result": "SL",
     "alt_r": -1.0,
-    "ltp": 26.8,
-    "ltp_time": "12:30"
+    "ltp": 26.25,
+    "ltp_time": "12:35",
+    "exit_by": "live premium"
   },
   "2026-11-30|MANKIND|10:00": {
     "id": "2026-11-30|MANKIND|10:00",
@@ -9952,8 +9953,8 @@
     "block_reason": "against Nifty trend (Nifty up)",
     "alt_result": "OPEN",
     "alt_r": null,
-    "ltp": 221.3,
-    "ltp_time": "12:30"
+    "ltp": 225.0,
+    "ltp_time": "12:35"
   },
   "2026-11-30|ABB|11:50": {
     "id": "2026-11-30|ABB|11:50",
@@ -10025,8 +10026,8 @@
     "nifty_trend": "with",
     "alt_result": "TP",
     "alt_r": 2.0,
-    "ltp": 273.4,
-    "ltp_time": "12:30"
+    "ltp": 293.85,
+    "ltp_time": "12:35"
   },
   "2026-11-30|SBILIFE|12:15": {
     "id": "2026-11-30|SBILIFE|12:15",
@@ -10180,6 +10181,8 @@
     "blocked": true,
     "block_reason": "not top grade: 76/100 (stocks need 80)",
     "alt_result": "OPEN",
-    "alt_r": null
+    "alt_r": null,
+    "ltp": 98.65,
+    "ltp_time": "12:35"
   }
 }
