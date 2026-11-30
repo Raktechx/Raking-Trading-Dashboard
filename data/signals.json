@@ -9714,8 +9714,8 @@
     "nifty_trend": "with",
     "blocked": true,
     "block_reason": "not top grade: 64/100 (stocks need 80)",
-    "alt_result": "OPEN",
-    "alt_r": null,
+    "alt_result": "SL",
+    "alt_r": -1.0,
     "ltp": 61.0,
     "ltp_time": "11:34",
     "exit_by": "live premium"
