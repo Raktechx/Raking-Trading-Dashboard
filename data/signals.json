@@ -10421,5 +10421,81 @@
     "alt_r": null,
     "ltp": 51.85,
     "ltp_time": "14:00"
+  },
+  "2026-11-30|ADANIGREEN|14:00": {
+    "id": "2026-11-30|ADANIGREEN|14:00",
+    "index": "ADANIGREEN",
+    "day": "2026-11-30",
+    "side": "PE",
+    "setup": "Breakout",
+    "signal_time": "14:00",
+    "future": "ADANIGREEN FUT 29 DEC 26",
+    "entry": 1314.1,
+    "sl": 1320.8,
+    "tp": 1300.7,
+    "risk_pts": 6.7,
+    "strike": 1320.0,
+    "expiry": "2026-12-29",
+    "option": "ADANIGREEN 1320 PE",
+    "opt_entry": 59.15,
+    "opt_sl": 52.05,
+    "opt_tp": 73.35,
+    "orb_high": 1343.1,
+    "orb_low": 1321.0,
+    "vwap": 1321.99,
+    "volume_x": 1.8,
+    "atm_oi_pct": 4.74,
+    "writing_oi_pct": 18.73,
+    "lot_size": 600,
+    "reasons": [
+      "Trend: price below VWAP 1322.0, EMA20 < EMA50",
+      "ATM 1320 PE long build-up: premium +8.5%, OI +4.7%",
+      "Call writing (1320, 1340, 1360): OI +18.7%",
+      "Opening range low 1321.0 broken, volume 1.8x (vs 20-candle avg)",
+      "SL = previous candle high, target 1:2"
+    ],
+    "result": "OPEN",
+    "exit": null,
+    "exit_time": null,
+    "r": null,
+    "points": null,
+    "opt_exit": null,
+    "opt_points": null,
+    "group": "STOCK",
+    "delta": 0.48,
+    "opt_key": "NSE_FO|71923",
+    "score": 68,
+    "grade": "B",
+    "score_parts": {
+      "Trend strength": 8.8,
+      "Breakout candle": 0.9,
+      "Volume": 5.3,
+      "OI build-up": 14.6,
+      "PCR": 9.2,
+      "Room to OI wall": 15.0,
+      "Option IV": 9.2,
+      "India VIX": 5.0,
+      "Market alignment": 0.0
+    },
+    "score_notes": {
+      "plus": [
+        "heavy fresh OI build-up and writing",
+        "PCR 0.79 falling in your favour",
+        "no big OI wall before target (next at 1300)"
+      ],
+      "minus": [
+        "weak breakout candle (small body / long wick)",
+        "broader market against the trade"
+      ]
+    },
+    "created_at": "2026-11-30 14:05:23",
+    "range_pct": 1.67,
+    "day_move_pct": 1.57,
+    "late_move": false,
+    "nifty_trend": "against",
+    "blocked": true,
+    "block_reason": "against Nifty trend (Nifty up)",
+    "alt_result": "OPEN",
+    "alt_r": null
   }
 }
