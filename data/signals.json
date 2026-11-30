@@ -8680,8 +8680,8 @@
     "block_reason": "against Nifty trend (Nifty up)",
     "alt_result": "OPEN",
     "alt_r": null,
-    "ltp": 56.15,
-    "ltp_time": "10:38"
+    "ltp": 56.1,
+    "ltp_time": "10:39"
   },
   "2026-11-30|IDFCFIRSTB|09:45": {
     "id": "2026-11-30|IDFCFIRSTB|09:45",
@@ -9076,8 +9076,8 @@
     "block_reason": "against Nifty trend (Nifty up)",
     "alt_result": "OPEN",
     "alt_r": null,
-    "ltp": 29.5,
-    "ltp_time": "10:38"
+    "ltp": 29.3,
+    "ltp_time": "10:39"
   },
   "2026-11-30|MANKIND|10:00": {
     "id": "2026-11-30|MANKIND|10:00",
@@ -9236,7 +9236,7 @@
     "alt_result": "OPEN",
     "alt_r": null,
     "ltp": 3.18,
-    "ltp_time": "10:38"
+    "ltp_time": "10:39"
   },
   "2026-11-30|DIVISLAB|10:10": {
     "id": "2026-11-30|DIVISLAB|10:10",
@@ -9313,7 +9313,7 @@
     "alt_result": "OPEN",
     "alt_r": null,
     "ltp": 302.5,
-    "ltp_time": "10:38"
+    "ltp_time": "10:39"
   },
   "2026-11-30|MCX|10:15": {
     "id": "2026-11-30|MCX|10:15",
@@ -9391,8 +9391,8 @@
     "block_reason": "against Nifty trend (Nifty mixed)",
     "alt_result": "OPEN",
     "alt_r": null,
-    "ltp": 183.55,
-    "ltp_time": "10:38"
+    "ltp": 187.0,
+    "ltp_time": "10:39"
   },
   "2026-11-30|MARUTI|10:25": {
     "id": "2026-11-30|MARUTI|10:25",
@@ -9469,8 +9469,8 @@
     "block_reason": "against Nifty trend (Nifty up)",
     "alt_result": "OPEN",
     "alt_r": null,
-    "ltp": 354.75,
-    "ltp_time": "10:38"
+    "ltp": 354.0,
+    "ltp_time": "10:39"
   },
   "2026-11-30|HAL|10:35": {
     "id": "2026-11-30|HAL|10:35",
@@ -9546,8 +9546,8 @@
     "block_reason": "SL too tight: 0.23% away (min 0.35%)",
     "alt_result": "OPEN",
     "alt_r": null,
-    "ltp": 176.8,
-    "ltp_time": "10:38"
+    "ltp": 175.5,
+    "ltp_time": "10:39"
   },
   "2026-11-30|MAZDOCK|10:35": {
     "id": "2026-11-30|MAZDOCK|10:35",
@@ -9625,7 +9625,7 @@
     "block_reason": "SL too tight: 0.23% away (min 0.35%)",
     "alt_result": "OPEN",
     "alt_r": null,
-    "ltp": 77.2,
-    "ltp_time": "10:38"
+    "ltp": 77.55,
+    "ltp_time": "10:39"
   }
 }
