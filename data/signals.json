@@ -8525,6 +8525,8 @@
     "blocked": true,
     "block_reason": "against Nifty trend (Nifty mixed)",
     "alt_result": "OPEN",
-    "alt_r": null
+    "alt_r": null,
+    "ltp": 43.7,
+    "ltp_time": "09:37"
   }
 }
