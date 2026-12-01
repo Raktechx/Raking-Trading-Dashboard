@@ -178,18 +178,26 @@
  },
  "day": "2026-12-01",
  "live": {
-  "updated": "09:00",
+  "updated": "09:05",
   "symbol": "CRUDEOIL FUT 18 DEC 26",
-  "price": 7707.0,
+  "price": 7711.0,
   "prev_close": 7707.0,
-  "chg_pct": 0.0,
-  "day_high": null,
-  "day_low": null,
-  "vwap": 7776.1,
+  "chg_pct": 0.05,
+  "day_high": 7744.0,
+  "day_low": 7700.0,
+  "vwap": 7718.3,
   "trend": "Down",
   "above_vwap": false,
   "window": "Waiting (09:00-09:30, 19:30-20:00)",
-  "candles": [],
+  "candles": [
+   [
+    "09:00",
+    7704.0,
+    7744.0,
+    7700.0,
+    7711.0
+   ]
+  ],
   "ranges": {},
   "events": []
  }
