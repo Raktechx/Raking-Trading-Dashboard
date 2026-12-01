@@ -11845,5 +11845,74 @@
     "alt_r": null,
     "ltp": 37.35,
     "ltp_time": "12:30"
+  },
+  "2026-12-01|BANKNIFTY|12:30": {
+    "id": "2026-12-01|BANKNIFTY|12:30",
+    "index": "BANKNIFTY",
+    "day": "2026-12-01",
+    "side": "CE",
+    "setup": "Breakout",
+    "signal_time": "12:30",
+    "future": "BANKNIFTY FUT 29 DEC 26",
+    "entry": 64770.0,
+    "sl": 64672.85,
+    "tp": 64964.3,
+    "risk_pts": 97.15,
+    "strike": 64600.0,
+    "expiry": "2026-12-29",
+    "option": "BANKNIFTY 64600 CE",
+    "opt_entry": 1266.45,
+    "opt_sl": 1114.5,
+    "opt_tp": 1570.4,
+    "orb_high": 64699.0,
+    "orb_low": 64223.8,
+    "vwap": 64541.67,
+    "volume_x": 2.41,
+    "atm_oi_pct": 22.68,
+    "writing_oi_pct": 6.74,
+    "lot_size": 30,
+    "reasons": [
+      "Trend: price above VWAP 64541.7, EMA20 > EMA50",
+      "ATM 64600 CE long build-up: premium +6.4%, OI +22.7%",
+      "Put writing (64600, 64500, 64400): OI +6.7%",
+      "Opening range high 64699.0 broken, volume 2.4x (vs 20-candle avg)",
+      "SL = previous candle low, target 1:2"
+    ],
+    "result": "OPEN",
+    "exit": null,
+    "exit_time": null,
+    "r": null,
+    "points": null,
+    "opt_exit": null,
+    "opt_points": null,
+    "group": "INDEX",
+    "delta": 0.53,
+    "opt_key": "NSE_FO|59973",
+    "score": 80,
+    "grade": "A",
+    "score_parts": {
+      "Trend strength": 15.0,
+      "Breakout candle": 0.0,
+      "Volume": 9.4,
+      "OI build-up": 15.0,
+      "PCR": 7.1,
+      "Room to OI wall": 15.0,
+      "Option IV": 10.0,
+      "India VIX": 5.0,
+      "Market alignment": 3.3
+    },
+    "score_notes": {
+      "plus": [
+        "strong trend (clear VWAP and EMA gap)",
+        "volume 2.4x average",
+        "heavy fresh OI build-up and writing"
+      ],
+      "minus": [
+        "weak breakout candle (small body / long wick)"
+      ]
+    },
+    "created_at": "2026-12-01 12:30:29",
+    "alt_result": "OPEN",
+    "alt_r": null
   }
 }
