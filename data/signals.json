@@ -10582,8 +10582,8 @@
     "block_reason": "against Nifty trend (Nifty up)",
     "alt_result": "OPEN",
     "alt_r": null,
-    "ltp": 55.9,
-    "ltp_time": "10:39"
+    "ltp": 57.15,
+    "ltp_time": "10:40"
   },
   "2026-12-01|DIVISLAB|09:35": {
     "id": "2026-12-01|DIVISLAB|09:35",
@@ -10660,8 +10660,8 @@
     "block_reason": "not top grade: 78/100 (stocks need 80)",
     "alt_result": "OPEN",
     "alt_r": null,
-    "ltp": 455.0,
-    "ltp_time": "10:39"
+    "ltp": 455.8,
+    "ltp_time": "10:40"
   },
   "2026-12-01|INDHOTEL|09:40": {
     "id": "2026-12-01|INDHOTEL|09:40",
@@ -10737,8 +10737,8 @@
     "block_reason": "not top grade: 75/100 (stocks need 80)",
     "alt_result": "OPEN",
     "alt_r": null,
-    "ltp": 27.1,
-    "ltp_time": "10:39"
+    "ltp": 26.8,
+    "ltp_time": "10:40"
   },
   "2026-12-01|ANGELONE|09:40": {
     "id": "2026-12-01|ANGELONE|09:40",
@@ -10851,13 +10851,13 @@
       "Opening range low 201.6 broken, volume 1.2x (vs 20-candle avg)",
       "SL = previous candle high, target 1:2"
     ],
-    "result": "OPEN",
+    "result": "SL",
     "exit": null,
-    "exit_time": null,
-    "r": null,
-    "points": null,
-    "opt_exit": null,
-    "opt_points": null,
+    "exit_time": "10:40",
+    "r": -1.0,
+    "points": -1.0,
+    "opt_exit": 6.8,
+    "opt_points": -1.0,
     "group": "STOCK",
     "delta": 0.45,
     "opt_key": "NSE_FO|73473",
@@ -10895,8 +10895,9 @@
     "block_reason": "against Nifty trend (Nifty up)",
     "alt_result": "OPEN",
     "alt_r": null,
-    "ltp": 6.88,
-    "ltp_time": "10:39"
+    "ltp": 6.8,
+    "ltp_time": "10:40",
+    "exit_by": "live premium"
   },
   "2026-12-01|BAJAJFINSV|09:45": {
     "id": "2026-12-01|BAJAJFINSV|09:45",
@@ -11208,8 +11209,8 @@
     "block_reason": "against Nifty trend (Nifty mixed)",
     "alt_result": "OPEN",
     "alt_r": null,
-    "ltp": 18.0,
-    "ltp_time": "10:39"
+    "ltp": 17.8,
+    "ltp_time": "10:40"
   },
   "2026-12-01|BDL|10:05": {
     "id": "2026-12-01|BDL|10:05",
@@ -11527,6 +11528,6 @@
     "alt_result": "OPEN",
     "alt_r": null,
     "ltp": 30.65,
-    "ltp_time": "10:39"
+    "ltp_time": "10:40"
   }
 }
