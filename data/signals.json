@@ -11955,13 +11955,13 @@
       "Opening range high 2600.0 broken, volume 4.5x (vs 20-candle avg)",
       "SL = previous candle low, target 1:2"
     ],
-    "result": "OPEN",
-    "exit": null,
-    "exit_time": null,
-    "r": null,
-    "points": null,
-    "opt_exit": null,
-    "opt_points": null,
+    "result": "TP",
+    "exit": 2634.7,
+    "exit_time": "14:55",
+    "r": 1.07,
+    "points": 20.4,
+    "opt_exit": 104.0,
+    "opt_points": 11.8,
     "group": "STOCK",
     "delta": 0.54,
     "opt_key": "NSE_FO|147429",
@@ -11997,9 +11997,11 @@
     "nifty_trend": "against",
     "blocked": true,
     "block_reason": "against Nifty trend (Nifty down)",
-    "alt_result": "OPEN",
-    "alt_r": null,
+    "alt_result": "TP",
+    "alt_r": 2.0,
     "ltp": 104.0,
-    "ltp_time": "14:55"
+    "ltp_time": "14:55",
+    "breakeven": false,
+    "exit_by": "5-min candle"
   }
 }
