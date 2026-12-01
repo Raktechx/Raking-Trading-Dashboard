@@ -11319,13 +11319,13 @@
       "Opening range low 966.0 broken, volume 1.2x (vs 20-candle avg)",
       "SL = previous candle high, target 1:2"
     ],
-    "result": "OPEN",
-    "exit": null,
-    "exit_time": null,
-    "r": null,
-    "points": null,
-    "opt_exit": null,
-    "opt_points": null,
+    "result": "SL",
+    "exit": 963.5,
+    "exit_time": "10:20",
+    "r": -0.31,
+    "points": -3.25,
+    "opt_exit": 37.75,
+    "opt_points": -1.45,
     "group": "STOCK",
     "delta": 0.49,
     "opt_key": "NSE_FO|134770",
@@ -11364,7 +11364,9 @@
     "alt_result": "TP",
     "alt_r": 2.0,
     "ltp": 37.75,
-    "ltp_time": "10:20"
+    "ltp_time": "10:20",
+    "breakeven": false,
+    "exit_by": "5-min candle"
   },
   "2026-12-01|SONACOMS|10:05": {
     "id": "2026-12-01|SONACOMS|10:05",
