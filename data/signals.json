@@ -10583,7 +10583,7 @@
     "alt_result": "OPEN",
     "alt_r": null,
     "ltp": 59.95,
-    "ltp_time": "10:29"
+    "ltp_time": "10:30"
   },
   "2026-12-01|DIVISLAB|09:35": {
     "id": "2026-12-01|DIVISLAB|09:35",
@@ -10660,8 +10660,8 @@
     "block_reason": "not top grade: 78/100 (stocks need 80)",
     "alt_result": "OPEN",
     "alt_r": null,
-    "ltp": 458.0,
-    "ltp_time": "10:29"
+    "ltp": 455.0,
+    "ltp_time": "10:30"
   },
   "2026-12-01|INDHOTEL|09:40": {
     "id": "2026-12-01|INDHOTEL|09:40",
@@ -10737,8 +10737,8 @@
     "block_reason": "not top grade: 75/100 (stocks need 80)",
     "alt_result": "OPEN",
     "alt_r": null,
-    "ltp": 27.0,
-    "ltp_time": "10:29"
+    "ltp": 27.3,
+    "ltp_time": "10:30"
   },
   "2026-12-01|ANGELONE|09:40": {
     "id": "2026-12-01|ANGELONE|09:40",
@@ -10895,8 +10895,8 @@
     "block_reason": "against Nifty trend (Nifty up)",
     "alt_result": "OPEN",
     "alt_r": null,
-    "ltp": 7.64,
-    "ltp_time": "10:29"
+    "ltp": 7.49,
+    "ltp_time": "10:30"
   },
   "2026-12-01|BAJAJFINSV|09:45": {
     "id": "2026-12-01|BAJAJFINSV|09:45",
@@ -11208,8 +11208,8 @@
     "block_reason": "against Nifty trend (Nifty mixed)",
     "alt_result": "OPEN",
     "alt_r": null,
-    "ltp": 17.25,
-    "ltp_time": "10:29"
+    "ltp": 17.15,
+    "ltp_time": "10:30"
   },
   "2026-12-01|BDL|10:05": {
     "id": "2026-12-01|BDL|10:05",
@@ -11446,8 +11446,8 @@
     "block_reason": "against Nifty trend (Nifty mixed)",
     "alt_result": "OPEN",
     "alt_r": null,
-    "ltp": 34.35,
-    "ltp_time": "10:29"
+    "ltp": 33.0,
+    "ltp_time": "10:30"
   },
   "2026-12-01|JINDALSTEL|10:05": {
     "id": "2026-12-01|JINDALSTEL|10:05",
@@ -11525,6 +11525,6 @@
     "alt_result": "OPEN",
     "alt_r": null,
     "ltp": 30.5,
-    "ltp_time": "10:29"
+    "ltp_time": "10:30"
   }
 }
