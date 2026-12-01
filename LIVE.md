@@ -1,13 +1,10 @@
 # 📈 Raking the Trader — Live
 
-**Last update:** 30 Nov 2026, 15:45:20 IST · ⚪ Market closed
+**Last update:** 01 Dec 2026, 09:15:08 IST · 🟢 Market open
 
 ## Today's signals
 
-| Time | Signal | Premium entry | Premium SL | Premium target | Result |
-|---|---|---|---|---|---|
-| 09:40 | **BUY UNIONBANK 215 CE** | 8.8 | 7.75 | 10.9 | TP |
-| 11:50 | **BUY ABB 7200 CE** | 249.0 | 219.1 | 308.75 | TP |
+No signal yet today.
 
 ## Paper trading record
 
