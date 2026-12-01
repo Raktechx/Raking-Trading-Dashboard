@@ -10582,8 +10582,8 @@
     "block_reason": "against Nifty trend (Nifty up)",
     "alt_result": "OPEN",
     "alt_r": null,
-    "ltp": 60.5,
-    "ltp_time": "09:54"
+    "ltp": 59.95,
+    "ltp_time": "09:55"
   },
   "2026-12-01|DIVISLAB|09:35": {
     "id": "2026-12-01|DIVISLAB|09:35",
@@ -10660,8 +10660,8 @@
     "block_reason": "not top grade: 78/100 (stocks need 80)",
     "alt_result": "OPEN",
     "alt_r": null,
-    "ltp": 440.0,
-    "ltp_time": "09:54"
+    "ltp": 460.0,
+    "ltp_time": "09:55"
   },
   "2026-12-01|INDHOTEL|09:40": {
     "id": "2026-12-01|INDHOTEL|09:40",
@@ -10737,8 +10737,8 @@
     "block_reason": "not top grade: 75/100 (stocks need 80)",
     "alt_result": "OPEN",
     "alt_r": null,
-    "ltp": 26.1,
-    "ltp_time": "09:54"
+    "ltp": 26.45,
+    "ltp_time": "09:55"
   },
   "2026-12-01|ANGELONE|09:40": {
     "id": "2026-12-01|ANGELONE|09:40",
@@ -10815,8 +10815,8 @@
     "block_reason": "SL too tight: 0.33% away (min 0.35%)",
     "alt_result": "SL",
     "alt_r": -1.0,
-    "ltp": 16.8,
-    "ltp_time": "09:54"
+    "ltp": 16.6,
+    "ltp_time": "09:55"
   },
   "2026-12-01|ADANIPOWER|09:45": {
     "id": "2026-12-01|ADANIPOWER|09:45",
@@ -10894,8 +10894,8 @@
     "block_reason": "against Nifty trend (Nifty up)",
     "alt_result": "OPEN",
     "alt_r": null,
-    "ltp": 7.69,
-    "ltp_time": "09:54"
+    "ltp": 7.44,
+    "ltp_time": "09:55"
   },
   "2026-12-01|BAJAJFINSV|09:45": {
     "id": "2026-12-01|BAJAJFINSV|09:45",
@@ -10971,8 +10971,8 @@
     "block_reason": "SL too tight: 0.24% away (min 0.35%)",
     "alt_result": "OPEN",
     "alt_r": null,
-    "ltp": 50.05,
-    "ltp_time": "09:54"
+    "ltp": 49.3,
+    "ltp_time": "09:55"
   },
   "2026-12-01|TMPV|09:50": {
     "id": "2026-12-01|TMPV|09:50",
@@ -11049,8 +11049,8 @@
     "block_reason": "against Nifty trend (Nifty mixed)",
     "alt_result": "OPEN",
     "alt_r": null,
-    "ltp": 9.9,
-    "ltp_time": "09:54"
+    "ltp": 9.75,
+    "ltp_time": "09:55"
   },
   "2026-12-01|DIXON|09:50": {
     "id": "2026-12-01|DIXON|09:50",
@@ -11126,7 +11126,7 @@
     "block_reason": "against Nifty trend (Nifty mixed)",
     "alt_result": "OPEN",
     "alt_r": null,
-    "ltp": 520.85,
-    "ltp_time": "09:54"
+    "ltp": 538.0,
+    "ltp_time": "09:55"
   }
 }
