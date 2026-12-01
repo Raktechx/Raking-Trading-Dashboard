@@ -11612,5 +11612,78 @@
     "ltp_time": "11:00",
     "breakeven": false,
     "exit_by": "5-min candle"
+  },
+  "2026-12-01|NAM-INDIA|11:50": {
+    "id": "2026-12-01|NAM-INDIA|11:50",
+    "index": "NAM-INDIA",
+    "day": "2026-12-01",
+    "side": "PE",
+    "setup": "Breakout",
+    "signal_time": "11:50",
+    "future": "NAM-INDIA FUT 29 DEC 26",
+    "entry": 988.7,
+    "sl": 995.9,
+    "tp": 974.3,
+    "risk_pts": 7.2,
+    "strike": 980.0,
+    "expiry": "2026-12-29",
+    "option": "NAM-INDIA 980 PE",
+    "opt_entry": 36.35,
+    "opt_sl": 32.0,
+    "opt_tp": 45.05,
+    "orb_high": 1007.75,
+    "orb_low": 995.1,
+    "vwap": 1003.73,
+    "volume_x": 3.78,
+    "atm_oi_pct": 4.21,
+    "writing_oi_pct": 4.76,
+    "lot_size": 625,
+    "reasons": [
+      "Trend: price below VWAP 1003.7, EMA20 < EMA50",
+      "ATM 980 PE long build-up: premium +8.0%, OI +4.2%",
+      "Call writing (980, 1000, 1020): OI +4.8%",
+      "Opening range low 995.1 broken, volume 3.8x (vs 20-candle avg)",
+      "SL = previous candle high, target 1:2"
+    ],
+    "result": "OPEN",
+    "exit": null,
+    "exit_time": null,
+    "r": null,
+    "points": null,
+    "opt_exit": null,
+    "opt_points": null,
+    "group": "STOCK",
+    "delta": 0.45,
+    "opt_key": "NSE_FO|115442",
+    "score": 85,
+    "grade": "A",
+    "score_parts": {
+      "Trend strength": 7.5,
+      "Breakout candle": 9.5,
+      "Volume": 10.0,
+      "OI build-up": 13.5,
+      "PCR": 10.0,
+      "Room to OI wall": 15.0,
+      "Option IV": 9.3,
+      "India VIX": 5.0,
+      "Market alignment": 5.0
+    },
+    "score_notes": {
+      "plus": [
+        "volume 3.8x average",
+        "heavy fresh OI build-up and writing",
+        "PCR 0.57 falling in your favour"
+      ],
+      "minus": [
+        "price stretched 3.8 ATR from VWAP"
+      ]
+    },
+    "created_at": "2026-12-01 11:52:17",
+    "range_pct": 1.27,
+    "day_move_pct": 1.13,
+    "late_move": false,
+    "nifty_trend": "with",
+    "alt_result": "OPEN",
+    "alt_r": null
   }
 }
