@@ -10582,8 +10582,8 @@
     "block_reason": "against Nifty trend (Nifty up)",
     "alt_result": "OPEN",
     "alt_r": null,
-    "ltp": 61.7,
-    "ltp_time": "10:03"
+    "ltp": 61.1,
+    "ltp_time": "10:04"
   },
   "2026-12-01|DIVISLAB|09:35": {
     "id": "2026-12-01|DIVISLAB|09:35",
@@ -10660,8 +10660,8 @@
     "block_reason": "not top grade: 78/100 (stocks need 80)",
     "alt_result": "OPEN",
     "alt_r": null,
-    "ltp": 447.85,
-    "ltp_time": "10:03"
+    "ltp": 450.0,
+    "ltp_time": "10:04"
   },
   "2026-12-01|INDHOTEL|09:40": {
     "id": "2026-12-01|INDHOTEL|09:40",
@@ -10737,8 +10737,8 @@
     "block_reason": "not top grade: 75/100 (stocks need 80)",
     "alt_result": "OPEN",
     "alt_r": null,
-    "ltp": 26.5,
-    "ltp_time": "10:03"
+    "ltp": 27.0,
+    "ltp_time": "10:04"
   },
   "2026-12-01|ANGELONE|09:40": {
     "id": "2026-12-01|ANGELONE|09:40",
@@ -10895,8 +10895,8 @@
     "block_reason": "against Nifty trend (Nifty up)",
     "alt_result": "OPEN",
     "alt_r": null,
-    "ltp": 8.1,
-    "ltp_time": "10:03"
+    "ltp": 8.06,
+    "ltp_time": "10:04"
   },
   "2026-12-01|BAJAJFINSV|09:45": {
     "id": "2026-12-01|BAJAJFINSV|09:45",
@@ -10930,13 +10930,13 @@
       "Opening range high 1895.9 broken, volume 1.1x (vs 20-candle avg)",
       "SL = previous candle low, target 1:2"
     ],
-    "result": "OPEN",
+    "result": "SL",
     "exit": null,
-    "exit_time": null,
-    "r": null,
-    "points": null,
-    "opt_exit": null,
-    "opt_points": null,
+    "exit_time": "10:04",
+    "r": -1.0,
+    "points": -4.6,
+    "opt_exit": 47.1,
+    "opt_points": -6.6,
     "group": "STOCK",
     "delta": 0.52,
     "opt_key": "NSE_FO|74540",
@@ -10972,8 +10972,9 @@
     "block_reason": "SL too tight: 0.24% away (min 0.35%)",
     "alt_result": "OPEN",
     "alt_r": null,
-    "ltp": 49.25,
-    "ltp_time": "10:03"
+    "ltp": 47.1,
+    "ltp_time": "10:04",
+    "exit_by": "live premium"
   },
   "2026-12-01|TMPV|09:50": {
     "id": "2026-12-01|TMPV|09:50",
@@ -11128,8 +11129,8 @@
     "block_reason": "against Nifty trend (Nifty mixed)",
     "alt_result": "OPEN",
     "alt_r": null,
-    "ltp": 485.0,
-    "ltp_time": "10:03"
+    "ltp": 482.35,
+    "ltp_time": "10:04"
   },
   "2026-12-01|BHEL|09:55": {
     "id": "2026-12-01|BHEL|09:55",
@@ -11205,7 +11206,7 @@
     "block_reason": "against Nifty trend (Nifty mixed)",
     "alt_result": "OPEN",
     "alt_r": null,
-    "ltp": 17.7,
-    "ltp_time": "10:03"
+    "ltp": 18.15,
+    "ltp_time": "10:04"
   }
 }
