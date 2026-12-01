@@ -10662,7 +10662,7 @@
     "alt_result": "OPEN",
     "alt_r": null,
     "ltp": 461.45,
-    "ltp_time": "14:33"
+    "ltp_time": "14:34"
   },
   "2026-12-01|INDHOTEL|09:40": {
     "id": "2026-12-01|INDHOTEL|09:40",
@@ -10738,8 +10738,8 @@
     "block_reason": "not top grade: 75/100 (stocks need 80)",
     "alt_result": "OPEN",
     "alt_r": null,
-    "ltp": 27.2,
-    "ltp_time": "14:33"
+    "ltp": 26.85,
+    "ltp_time": "14:34"
   },
   "2026-12-01|ANGELONE|09:40": {
     "id": "2026-12-01|ANGELONE|09:40",
@@ -11847,8 +11847,8 @@
     "block_reason": "against Nifty trend (Nifty down)",
     "alt_result": "OPEN",
     "alt_r": null,
-    "ltp": 36.25,
-    "ltp_time": "14:33"
+    "ltp": 35.9,
+    "ltp_time": "14:34"
   },
   "2026-12-01|BANKNIFTY|12:30": {
     "id": "2026-12-01|BANKNIFTY|12:30",
@@ -11999,7 +11999,7 @@
     "block_reason": "against Nifty trend (Nifty down)",
     "alt_result": "OPEN",
     "alt_r": null,
-    "ltp": 93.95,
-    "ltp_time": "14:33"
+    "ltp": 95.15,
+    "ltp_time": "14:34"
   }
 }
