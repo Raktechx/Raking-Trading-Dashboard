@@ -11878,13 +11878,13 @@
       "Opening range high 64699.0 broken, volume 2.4x (vs 20-candle avg)",
       "SL = previous candle low, target 1:2"
     ],
-    "result": "OPEN",
-    "exit": null,
-    "exit_time": null,
-    "r": null,
-    "points": null,
-    "opt_exit": null,
-    "opt_points": null,
+    "result": "SL",
+    "exit": 64672.85,
+    "exit_time": "12:40",
+    "r": -0.44,
+    "points": -97.15,
+    "opt_exit": 1200.3,
+    "opt_points": -66.15,
     "group": "INDEX",
     "delta": 0.53,
     "opt_key": "NSE_FO|59973",
@@ -11912,9 +11912,11 @@
       ]
     },
     "created_at": "2026-12-01 12:30:29",
-    "alt_result": "OPEN",
-    "alt_r": null,
+    "alt_result": "SL",
+    "alt_r": -1.0,
     "ltp": 1200.35,
-    "ltp_time": "12:40"
+    "ltp_time": "12:40",
+    "breakeven": false,
+    "exit_by": "5-min candle"
   }
 }
