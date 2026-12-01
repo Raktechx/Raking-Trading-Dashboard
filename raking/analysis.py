@@ -91,7 +91,7 @@ def excel(saved: dict, path) -> None:
         db[[c for c, _ in COLUMNS]].rename(columns=dict(COLUMNS)).to_excel(xw, sheet_name="Blocked signals", index=False)
         for by, name in (("block_reason", "Blocked by reason"), ("instrument", "Blocked by instrument"), ("day", "Blocked by day")):
             breakdown(db, by).to_excel(xw, sheet_name=name, index=False)
-        cf = crude_frame()
+        cf = pd.DataFrame()  # crude removed 1 Dec 2026
         if len(cf):
             cf.to_excel(xw, sheet_name="Crude Oil trades", index=False)
             crude_summary(cf).to_excel(xw, sheet_name="Crude Oil summary", index=False)
