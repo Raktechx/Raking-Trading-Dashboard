@@ -10582,8 +10582,8 @@
     "block_reason": "against Nifty trend (Nifty up)",
     "alt_result": "OPEN",
     "alt_r": null,
-    "ltp": 58.85,
-    "ltp_time": "10:24"
+    "ltp": 59.3,
+    "ltp_time": "10:25"
   },
   "2026-12-01|DIVISLAB|09:35": {
     "id": "2026-12-01|DIVISLAB|09:35",
@@ -10660,8 +10660,8 @@
     "block_reason": "not top grade: 78/100 (stocks need 80)",
     "alt_result": "OPEN",
     "alt_r": null,
-    "ltp": 455.05,
-    "ltp_time": "10:24"
+    "ltp": 460.0,
+    "ltp_time": "10:25"
   },
   "2026-12-01|INDHOTEL|09:40": {
     "id": "2026-12-01|INDHOTEL|09:40",
@@ -10737,8 +10737,8 @@
     "block_reason": "not top grade: 75/100 (stocks need 80)",
     "alt_result": "OPEN",
     "alt_r": null,
-    "ltp": 26.8,
-    "ltp_time": "10:24"
+    "ltp": 26.75,
+    "ltp_time": "10:25"
   },
   "2026-12-01|ANGELONE|09:40": {
     "id": "2026-12-01|ANGELONE|09:40",
@@ -10895,8 +10895,8 @@
     "block_reason": "against Nifty trend (Nifty up)",
     "alt_result": "OPEN",
     "alt_r": null,
-    "ltp": 7.61,
-    "ltp_time": "10:24"
+    "ltp": 7.72,
+    "ltp_time": "10:25"
   },
   "2026-12-01|BAJAJFINSV|09:45": {
     "id": "2026-12-01|BAJAJFINSV|09:45",
@@ -11129,8 +11129,8 @@
     "block_reason": "against Nifty trend (Nifty mixed)",
     "alt_result": "OPEN",
     "alt_r": null,
-    "ltp": 442.85,
-    "ltp_time": "10:24"
+    "ltp": 464.4,
+    "ltp_time": "10:25"
   },
   "2026-12-01|BHEL|09:55": {
     "id": "2026-12-01|BHEL|09:55",
@@ -11206,8 +11206,8 @@
     "block_reason": "against Nifty trend (Nifty mixed)",
     "alt_result": "OPEN",
     "alt_r": null,
-    "ltp": 16.85,
-    "ltp_time": "10:24"
+    "ltp": 17.0,
+    "ltp_time": "10:25"
   },
   "2026-12-01|BDL|10:05": {
     "id": "2026-12-01|BDL|10:05",
@@ -11444,8 +11444,8 @@
     "block_reason": "against Nifty trend (Nifty mixed)",
     "alt_result": "OPEN",
     "alt_r": null,
-    "ltp": 37.3,
-    "ltp_time": "10:24"
+    "ltp": 36.8,
+    "ltp_time": "10:25"
   },
   "2026-12-01|JINDALSTEL|10:05": {
     "id": "2026-12-01|JINDALSTEL|10:05",
@@ -11523,6 +11523,6 @@
     "alt_result": "OPEN",
     "alt_r": null,
     "ltp": 31.05,
-    "ltp_time": "10:24"
+    "ltp_time": "10:25"
   }
 }
