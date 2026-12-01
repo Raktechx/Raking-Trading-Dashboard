@@ -10583,7 +10583,7 @@
     "alt_result": "OPEN",
     "alt_r": null,
     "ltp": 55.05,
-    "ltp_time": "10:50"
+    "ltp_time": "10:52"
   },
   "2026-12-01|DIVISLAB|09:35": {
     "id": "2026-12-01|DIVISLAB|09:35",
@@ -10660,8 +10660,8 @@
     "block_reason": "not top grade: 78/100 (stocks need 80)",
     "alt_result": "OPEN",
     "alt_r": null,
-    "ltp": 470.0,
-    "ltp_time": "10:50"
+    "ltp": 462.8,
+    "ltp_time": "10:52"
   },
   "2026-12-01|INDHOTEL|09:40": {
     "id": "2026-12-01|INDHOTEL|09:40",
@@ -10737,8 +10737,8 @@
     "block_reason": "not top grade: 75/100 (stocks need 80)",
     "alt_result": "OPEN",
     "alt_r": null,
-    "ltp": 28.35,
-    "ltp_time": "10:50"
+    "ltp": 27.4,
+    "ltp_time": "10:52"
   },
   "2026-12-01|ANGELONE|09:40": {
     "id": "2026-12-01|ANGELONE|09:40",
@@ -11167,13 +11167,13 @@
       "Opening range high 443.8 broken, volume 1.6x (vs 20-candle avg)",
       "SL = previous candle low, target 1:2"
     ],
-    "result": "OPEN",
+    "result": "SL",
     "exit": null,
-    "exit_time": null,
-    "r": null,
-    "points": null,
-    "opt_exit": null,
-    "opt_points": null,
+    "exit_time": "10:52",
+    "r": -1.0,
+    "points": -2.65,
+    "opt_exit": 16.35,
+    "opt_points": -2.5,
     "group": "STOCK",
     "delta": 0.56,
     "opt_key": "NSE_FO|90008",
@@ -11209,8 +11209,9 @@
     "block_reason": "against Nifty trend (Nifty mixed)",
     "alt_result": "OPEN",
     "alt_r": null,
-    "ltp": 16.85,
-    "ltp_time": "10:50"
+    "ltp": 16.35,
+    "ltp_time": "10:52",
+    "exit_by": "live premium"
   },
   "2026-12-01|BDL|10:05": {
     "id": "2026-12-01|BDL|10:05",
@@ -11528,6 +11529,6 @@
     "alt_result": "OPEN",
     "alt_r": null,
     "ltp": 30.4,
-    "ltp_time": "10:50"
+    "ltp_time": "10:52"
   }
 }
