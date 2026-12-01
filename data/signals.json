@@ -10661,8 +10661,8 @@
     "block_reason": "not top grade: 78/100 (stocks need 80)",
     "alt_result": "OPEN",
     "alt_r": null,
-    "ltp": 485.0,
-    "ltp_time": "13:23"
+    "ltp": 483.0,
+    "ltp_time": "13:24"
   },
   "2026-12-01|INDHOTEL|09:40": {
     "id": "2026-12-01|INDHOTEL|09:40",
@@ -10738,8 +10738,8 @@
     "block_reason": "not top grade: 75/100 (stocks need 80)",
     "alt_result": "OPEN",
     "alt_r": null,
-    "ltp": 27.6,
-    "ltp_time": "13:23"
+    "ltp": 27.65,
+    "ltp_time": "13:24"
   },
   "2026-12-01|ANGELONE|09:40": {
     "id": "2026-12-01|ANGELONE|09:40",
@@ -11848,7 +11848,7 @@
     "alt_result": "OPEN",
     "alt_r": null,
     "ltp": 36.5,
-    "ltp_time": "13:23"
+    "ltp_time": "13:24"
   },
   "2026-12-01|BANKNIFTY|12:30": {
     "id": "2026-12-01|BANKNIFTY|12:30",
