@@ -11530,5 +11530,81 @@
     "alt_r": null,
     "ltp": 30.15,
     "ltp_time": "10:55"
+  },
+  "2026-12-01|SYRMA|10:55": {
+    "id": "2026-12-01|SYRMA|10:55",
+    "index": "SYRMA",
+    "day": "2026-12-01",
+    "side": "CE",
+    "setup": "Breakout",
+    "signal_time": "10:55",
+    "future": "SYRMA FUT 29 DEC 26",
+    "entry": 1611.0,
+    "sl": 1606.4,
+    "tp": 1620.2,
+    "risk_pts": 4.6,
+    "strike": 1600.0,
+    "expiry": "2026-12-29",
+    "option": "SYRMA 1600 CE",
+    "opt_entry": 79.8,
+    "opt_sl": 70.2,
+    "opt_tp": 98.95,
+    "orb_high": 1605.0,
+    "orb_low": 1585.0,
+    "vwap": 1594.29,
+    "volume_x": 1.25,
+    "atm_oi_pct": 2.17,
+    "writing_oi_pct": 4.8,
+    "lot_size": 325,
+    "reasons": [
+      "Trend: price above VWAP 1594.3, EMA20 > EMA50",
+      "ATM 1600 CE long build-up: premium +9.4%, OI +2.2%",
+      "Put writing (1600, 1580, 1560): OI +4.8%",
+      "Opening range high 1605.0 broken, volume 1.3x (vs 20-candle avg)",
+      "SL = previous candle low, target 1:2"
+    ],
+    "result": "OPEN",
+    "exit": null,
+    "exit_time": null,
+    "r": null,
+    "points": null,
+    "opt_exit": null,
+    "opt_points": null,
+    "group": "STOCK",
+    "delta": 0.54,
+    "opt_key": "NSE_FO|147547",
+    "score": 55,
+    "grade": "C",
+    "score_parts": {
+      "Trend strength": 7.5,
+      "Breakout candle": 2.6,
+      "Volume": 1.7,
+      "OI build-up": 10.5,
+      "PCR": 5.0,
+      "Room to OI wall": 15.0,
+      "Option IV": 8.0,
+      "India VIX": 5.0,
+      "Market alignment": 0.0
+    },
+    "score_notes": {
+      "plus": [
+        "no big OI wall before target (next at 1700)",
+        "premium fairly priced (IV 41.9)"
+      ],
+      "minus": [
+        "price stretched 3.0 ATR from VWAP",
+        "weak breakout candle (small body / long wick)",
+        "volume only just above average"
+      ]
+    },
+    "created_at": "2026-12-01 10:56:46",
+    "range_pct": 1.26,
+    "day_move_pct": 0.56,
+    "late_move": false,
+    "nifty_trend": "against",
+    "blocked": true,
+    "block_reason": "against Nifty trend (Nifty mixed)",
+    "alt_result": "OPEN",
+    "alt_r": null
   }
 }
