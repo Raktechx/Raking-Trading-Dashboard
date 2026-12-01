@@ -184,7 +184,7 @@ def chart(idx: str, c: dict, sigs: list[dict]) -> go.Figure:
 
 
 # ------------------------------------------------------------------ all books: index, stocks, crude (MCX)
-mcx = fetch_json("mcx_paper.json", int(time.time() // 30)) or {}
+mcx = {}  # crude removed 1 Dec 2026
 lv = mcx.get("live") or {}
 todays = store.today_signals(saved, today)
 
@@ -256,10 +256,10 @@ h1.markdown(
     f"<div class='topbar'><div class='brand'>RAKING<span>·</span>TRADER <span style='font-size:.7rem;color:#8b97a8;"
     f"font-weight:600;letter-spacing:.1em'>OPTIONS DESK</span></div><div>"
     f"<span class='pill {'on' if nse_on else 'off'}'>● NSE {'OPEN' if nse_on else 'CLOSED'}</span>"
-    f"<span class='pill {'on' if mcx_on else 'off'}'>● MCX {'OPEN' if mcx_on else 'CLOSED'}</span>"
+    ""
     f"<span class='pill'>🕒 {now:%a %d %b · %H:%M} IST</span>"
     f"<span class='pill'>Scan {str(state.get('updated') or state.get('checked_at') or '—')[11:16] or '—'}</span>"
-    f"<span class='pill'>MCX {lv.get('updated') or '—'}</span></div></div>", unsafe_allow_html=True)
+    "</div></div>", unsafe_allow_html=True)
 if h2.button("🔄 Refresh", width="stretch"):
     fetch_json.clear()
     head_sha.clear()
@@ -284,11 +284,11 @@ tiles = [
 st.markdown("<div class='kpis'>" + "".join(
     f"<div class='kpi'><div class='l'>{l}</div><div class='v {c}'>{v}</div><div class='s'>{s}</div></div>"
     for l, v, c, s in tiles) + "</div>", unsafe_allow_html=True)
-st.caption("All P&L is for 1 lot per trade after brokerage, taxes and 1% slippage (crude: before costs where the "
-           "premium was not recorded). Paper-trading record, not advice.")
+st.caption("All P&L is for 1 lot per trade after brokerage, taxes and 1% slippage. "
+           "Paper-trading record, not advice.")
 
-tab_desk, tab_idx, tab_stk, tab_crude, tab_log, tab_rules = st.tabs(
-    ["⚡ Desk", "📊 Indices", "🏢 Stocks", "🛢 Crude Oil", "📒 Journal & Analytics", "📘 Strategy"])
+tab_crude = None; tab_desk, tab_idx, tab_stk, tab_log, tab_rules = st.tabs(
+    ["⚡ Desk", "📊 Indices", "🏢 Stocks", "📒 Journal & Analytics", "📘 Strategy"])
 
 # ------------------------------------------------------------------ desk: positions, today's blotter, equity, books
 with tab_desk:
@@ -303,7 +303,7 @@ with tab_desk:
         st.markdown("<table class='blot'><tr><th>Book</th><th>Contract</th><th>Since</th><th>Entry</th><th>LTP</th>"
                     "<th>SL</th><th>Target</th><th>Qty</th><th>P&L (1 lot)</th><th>Upd</th></tr>" + rows + "</table>",
                     unsafe_allow_html=True)
-        st.caption("LTP refreshes every minute (index/stock) and after every 5-min candle (crude).")
+        st.caption("LTP refreshes every minute (index/stock).")
     else:
         st.markdown("<div class='card wait'><div class='muted'>Flat — no open positions.</div></div>",
                     unsafe_allow_html=True)
@@ -325,7 +325,7 @@ with tab_desk:
     with c2:
         st.markdown("### Books")
         rows = []
-        for name in ("Index", "Stocks", "Crude"):
+        for name in ("Index", "Stocks"):
             b_all, b_td = bk[bk["book"] == name], td[td["book"] == name]
             rows.append({"Book": name, "Today": round(float(b_td["pnl"].sum())), "Trades": len(b_all),
                          "Win %": round((b_all["pnl"] > 0).mean() * 100) if len(b_all) else None,
@@ -368,9 +368,9 @@ with tab_idx:
             if not any(s.get("result") == "OPEN" for s in sigs):
                 checklist("Live checklist", (state.get("checks") or {}).get(idx))
 
-with tab_crude:
+if False:  # crude tab removed 1 Dec 2026
     # ---- MCX Crude Oil (state written by mcx_paper.py every 5 min)
-    mcx = fetch_json("mcx_paper.json", int(time.time() // 30)) or {}
+    mcx = {}  # crude removed 1 Dec 2026
     lv = mcx.get("live") or {}
     st.markdown("### 🛢 Crude Oil (MCX)")
     if lv:
@@ -609,7 +609,7 @@ no new entry after {S['last_entry']} · open trades closed at {S['exit_time']} �
 
 **Stocks (extra):** with the Nifty trend only · SL {config.STOCKS['min_risk_pct']}–{config.STOCKS['max_risk_pct']}% from entry · entries until {config.STOCKS['last_entry']}.
 
-**Crude oil:** US-open window 19:30–20:00 only · breakout of that range with volume, price on the right side of VWAP, and the trend (EMA20 vs EMA50) agreeing on BOTH 5-min and 15-min candles (27 Nov research: best version, profitable on past and unseen data) · SL 1 ATR · after +1R the SL trails EMA20 · exit by 23:15.
+
 
 **Exit test:** every trade is also scored with Method B (SL on the option's previous candle) so the paper
 record shows which exit earns more.
