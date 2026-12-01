@@ -10894,8 +10894,8 @@
     "nifty_trend": "against",
     "blocked": true,
     "block_reason": "against Nifty trend (Nifty up)",
-    "alt_result": "OPEN",
-    "alt_r": null,
+    "alt_result": "SL",
+    "alt_r": -1.0,
     "ltp": 6.8,
     "ltp_time": "10:40",
     "exit_by": "live premium"
@@ -11527,8 +11527,8 @@
     "nifty_trend": "against",
     "blocked": true,
     "block_reason": "against Nifty trend (Nifty mixed)",
-    "alt_result": "OPEN",
-    "alt_r": null,
+    "alt_result": "SL",
+    "alt_r": -1.0,
     "ltp": 28.8,
     "ltp_time": "11:09",
     "exit_by": "live premium"
