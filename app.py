@@ -334,7 +334,8 @@ with tab_desk:
                          "Win %": round((b_all["pnl"] > 0).mean() * 100) if len(b_all) else None,
                          "R": round(float(b_all["r"].sum()), 1), "Total ₹": round(float(b_all["pnl"].sum()))})
         bdf = pd.DataFrame(rows)
-        st.dataframe(bdf.style.map(lambda v: "color:#16c784" if isinstance(v, (int, float)) and v > 0 else
+        st.dataframe(bdf.style.format({"R": "{:+.1f}", "Today": "{:,.0f}", "Total ₹": "{:,.0f}", "Win %": "{:.0f}"},
+                                      na_rep="—").map(lambda v: "color:#16c784" if isinstance(v, (int, float)) and v > 0 else
                                    "color:#ea3943" if isinstance(v, (int, float)) and v < 0 else "",
                                    subset=["Today", "Total ₹"]), hide_index=True, width="stretch")
 
