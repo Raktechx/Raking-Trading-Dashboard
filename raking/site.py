@@ -114,7 +114,7 @@ td,th{{border-bottom:1px solid #222a3a;padding:5px;text-align:left}} .box{{overf
 <div class="box"><table><tr><th>Day</th><th>Time</th><th>Option</th><th>Entry</th><th>SL</th>
 <th>Target</th><th>Exit</th><th>Result</th><th>R</th></tr>{rows}</table></div>
 <p class="muted">Updated about every 5 minutes during market hours by GitHub Actions. Max {S['max_trades_per_day']} index trades
-and {config.STOCKS['max_trades_per_day']} stock trades a day, no new entry after {S['last_entry']}. Paper-trading tool — not investment advice.</p>
+and {config.STOCKS['max_trades_per_day']} stock trades a day, index entries until {S['last_entry']}, stock entries until {config.STOCKS['last_entry']}. Paper-trading tool — not investment advice.</p>
 </div></body></html>"""
     path = DOCS / "index.html"
     path.write_text(page, encoding="utf-8")
