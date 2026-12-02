@@ -279,7 +279,8 @@ def check_exit(s: dict, ltp: float | None, hhmm: str) -> dict | None:
     if ltp is None or s.get("result") != "OPEN" or not s.get("opt_entry"):
         return None
     if s.get("opt_tp") and ltp >= s["opt_tp"]:
-        res, r = "TP", float(S["reward_risk"])
+        res, r = "TP", float((config.STOCKS.get("strategy") or {}).get("reward_risk", S["reward_risk"])
+                             if _group(s) == "STOCK" else S["reward_risk"])
     elif s.get("opt_sl") and ltp <= s["opt_sl"]:
         res, r = "SL", -1.0
     else:
