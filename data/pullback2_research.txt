@@ -1,0 +1,67 @@
+Stocks loaded: 985. Period 2024-01-01 to 2026-12-01. Train to 2025-07-01, test after. Cost 0.30% per round trip, 5 slots, max 10 days.
+Nifty 50 all: CAGR 6.2%, max DD -15.8%
+Nifty 50 train: CAGR 11.3%, max DD -15.8%
+Nifty 50 test: CAGR 1.0%, max DD -15.6%
+
+Settings tested: 120. Reference (previous best): RSI2<5, grade>=3, equal, sma5, limit1%:
+ RSI2 <   Leader  Size Exit   Entry  Trades/yr  Win %  Avg win %  Avg loss %  Payoff  Avg net %  All CAGR %  All DD %  All Sharpe  Train Sharpe  Test Sharpe  2024 CAGR %  2025 CAGR %  2026 CAGR %
+      5 grade>=3 equal sma5 limit1%        141   61.8       2.83       -3.59    0.79       0.38        10.3     -12.2        0.69          0.48         0.95          7.2          9.7         14.0
+
+Median over all other settings, by leader filter:
+              All CAGR %  All DD %  Win %  Worst Sharpe
+Leader                                                 
+F1 leader           9.00    -15.35  62.60          0.48
+F1+F2               6.10    -15.05  61.95          0.30
+MOMLV top20%       -2.15    -19.05  61.10         -0.50
+grade>=3            7.10    -18.60  62.05          0.32
+none                6.50    -18.20  62.60          0.32
+
+Median over all other settings, by sizing:
+       All CAGR %  All DD %  Win %  Worst Sharpe
+Size                                            
+equal        8.10     -18.7  61.95          0.36
+risk         5.35     -15.0  61.95          0.24
+
+Median over all other settings, by exit:
+         All CAGR %  All DD %  Win %  Worst Sharpe
+Exit                                              
+phigh           8.6    -18.35  63.10          0.44
+sma5            7.2    -13.95  62.60          0.37
+upclose         1.5    -18.15  59.95         -0.08
+
+Median over all other settings, by entry:
+         All CAGR %  All DD %  Win %  Worst Sharpe
+Entry                                             
+close          6.90    -18.45  62.55          0.40
+limit1%        5.55    -15.65  61.10          0.23
+
+Top 12 by the WORSE of train/test Sharpe (must hold in both halves):
+ RSI2 <    Leader  Size  Exit   Entry  Trades/yr  Win %  Avg win %  Avg loss %  Payoff  Avg net %  All CAGR %  All DD %  All Sharpe  Train Sharpe  Test Sharpe  2024 CAGR %  2025 CAGR %  2026 CAGR %
+      5 F1 leader  risk phigh limit1%        106   64.0       3.56       -4.14    0.86       0.78        12.4     -12.2        1.03          1.04         1.02         15.6          8.5         13.0
+      5 F1 leader equal phigh limit1%        106   64.0       3.56       -4.14    0.86       0.78        17.1     -17.4        1.02          1.07         0.95         21.2         14.8         14.9
+      5  grade>=3 equal phigh limit1%        125   63.0       3.20       -3.86    0.83       0.58        14.7     -12.4        0.95          0.91         0.98         24.6          3.7         15.7
+      5      none equal  sma5 limit1%        148   62.7       2.78       -3.41    0.81       0.47        13.9      -9.8        0.89          0.86         0.91         18.7          8.0         14.9
+     10     F1+F2  risk phigh   close        158   64.7       3.56       -4.96    0.72       0.55        12.8     -14.2        0.93          0.84         1.09         16.5          8.9         13.7
+      5     F1+F2  risk phigh   close        132   65.9       3.29       -4.71    0.70       0.56        12.1     -13.1        0.95          1.04         0.82         20.4          4.9         11.8
+     10     F1+F2 equal phigh   close        158   64.7       3.56       -4.96    0.72       0.55        17.3     -20.5        0.91          0.82         1.04         21.8         14.9         15.9
+      5      none  risk  sma5 limit1%        148   62.7       2.78       -3.41    0.81       0.47        10.3      -7.9        0.84          0.80         0.90         14.0          4.0         13.2
+      5     F1+F2 equal phigh limit1%         99   62.5       3.68       -4.40    0.84       0.65        12.8     -16.9        0.82          0.84         0.78         10.7         13.1         15.3
+      5  grade>=3  risk phigh limit1%        125   63.0       3.20       -3.86    0.83       0.58        10.5     -10.1        0.89          0.78         1.06         17.4          1.7         12.3
+      5     F1+F2  risk phigh limit1%         99   62.5       3.68       -4.40    0.84       0.65         8.8     -11.7        0.78          0.75         0.83          8.1          6.6         12.4
+     10  grade>=3  risk phigh   close        174   65.3       2.81       -4.42    0.64       0.30         9.4     -19.6        0.75          0.72         0.81         32.5         -7.8          6.8
+
+ROBUST (profit every year, Sharpe >= 0.7 in train AND test): 11
+ RSI2 <    Leader  Size  Exit   Entry  Trades/yr  Win %  Avg win %  Avg loss %  Payoff  Avg net %  All CAGR %  All DD %  All Sharpe  Train Sharpe  Test Sharpe  2024 CAGR %  2025 CAGR %  2026 CAGR %
+      5 F1 leader  risk phigh limit1%        106   64.0       3.56       -4.14    0.86       0.78        12.4     -12.2        1.03          1.04         1.02         15.6          8.5         13.0
+      5 F1 leader equal phigh limit1%        106   64.0       3.56       -4.14    0.86       0.78        17.1     -17.4        1.02          1.07         0.95         21.2         14.8         14.9
+      5  grade>=3 equal phigh limit1%        125   63.0       3.20       -3.86    0.83       0.58        14.7     -12.4        0.95          0.91         0.98         24.6          3.7         15.7
+      5      none equal  sma5 limit1%        148   62.7       2.78       -3.41    0.81       0.47        13.9      -9.8        0.89          0.86         0.91         18.7          8.0         14.9
+     10     F1+F2  risk phigh   close        158   64.7       3.56       -4.96    0.72       0.55        12.8     -14.2        0.93          0.84         1.09         16.5          8.9         13.7
+     10     F1+F2 equal phigh   close        158   64.7       3.56       -4.96    0.72       0.55        17.3     -20.5        0.91          0.82         1.04         21.8         14.9         15.9
+      5     F1+F2  risk phigh   close        132   65.9       3.29       -4.71    0.70       0.56        12.1     -13.1        0.95          1.04         0.82         20.4          4.9         11.8
+      5      none  risk  sma5 limit1%        148   62.7       2.78       -3.41    0.81       0.47        10.3      -7.9        0.84          0.80         0.90         14.0          4.0         13.2
+      5  grade>=3  risk phigh limit1%        125   63.0       3.20       -3.86    0.83       0.58        10.5     -10.1        0.89          0.78         1.06         17.4          1.7         12.3
+      5     F1+F2 equal phigh limit1%         99   62.5       3.68       -4.40    0.84       0.65        12.8     -16.9        0.82          0.84         0.78         10.7         13.1         15.3
+  cost x1.5 -> (5, 'F1 leader', 'risk', 'phigh', 'limit1%'): CAGR 9.7%, DD -12.5%, test CAGR 7.6%
+  cost x1.5 -> (5, 'F1 leader', 'equal', 'phigh', 'limit1%'): CAGR 13.4%, DD -17.8%, test CAGR 10.6%
+  cost x1.5 -> (5, 'grade>=3', 'equal', 'phigh', 'limit1%'): CAGR 10.5%, DD -13.1%, test CAGR 9.7%
