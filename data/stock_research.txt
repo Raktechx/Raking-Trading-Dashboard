@@ -1,0 +1,35 @@
+  loaded 50/218
+  loaded 100/218
+  loaded 150/218
+  loaded 200/218
+done 3.0R trend True
+done 3.0R trend False
+done 4.0R trend True
+done 4.0R trend False
+
+Top 15 picked on 2024-25 PF (then 2026 check):
+  4R | trend on | to 11:30 | PE | top50: trades 1353, 2024-25 R 177.7 PF 1.28 | 2026 R -65.6 PF 0.8 (428 tr) | total 112.1
+  4R | trend on | to 13:00 | PE | top50: trades 1504, 2024-25 R 189.6 PF 1.27 | 2026 R -73.2 PF 0.81 (487 tr) | total 116.4
+  4R | trend on | to 10:00 | PE | top50: trades 991, 2024-25 R 121.9 PF 1.26 | 2026 R -28.7 PF 0.88 (323 tr) | total 93.2
+  4R | trend on | to 15:00 | PE | top50: trades 1638, 2024-25 R 172.8 PF 1.23 | 2026 R -69.9 PF 0.83 (532 tr) | total 102.9
+  4R | trend off | to 11:30 | PE | top50: trades 1796, 2024-25 R 198.9 PF 1.23 | 2026 R -23.9 PF 0.94 (545 tr) | total 175.0
+  4R | trend off | to 10:00 | PE | top50: trades 1316, 2024-25 R 140.9 PF 1.23 | 2026 R 6.4 PF 1.02 (415 tr) | total 147.3
+  3R | trend on | to 11:30 | PE | top50: trades 1353, 2024-25 R 136.0 PF 1.22 | 2026 R -89.4 PF 0.73 (428 tr) | total 46.6
+  3R | trend on | to 10:00 | PE | top50: trades 991, 2024-25 R 92.6 PF 1.21 | 2026 R -50.2 PF 0.8 (323 tr) | total 42.4
+  4R | trend off | to 13:00 | PE | top50: trades 2001, 2024-25 R 202.0 PF 1.21 | 2026 R -25.9 PF 0.94 (619 tr) | total 176.1
+  3R | trend on | to 13:00 | PE | top50: trades 1504, 2024-25 R 138.5 PF 1.2 | 2026 R -98.3 PF 0.74 (487 tr) | total 40.2
+  3R | trend off | to 11:30 | PE | top50: trades 1796, 2024-25 R 166.1 PF 1.2 | 2026 R -44.6 PF 0.89 (545 tr) | total 121.5
+  3R | trend on | to 11:30 | PE | top100: trades 2875, 2024-25 R 258.7 PF 1.19 | 2026 R -174.5 PF 0.74 (856 tr) | total 84.2
+  4R | trend on | to 11:30 | PE | top100: trades 2875, 2024-25 R 265.5 PF 1.19 | 2026 R -133.1 PF 0.8 (856 tr) | total 132.4
+  3R | trend off | to 13:00 | PE | top50: trades 2001, 2024-25 R 163.5 PF 1.18 | 2026 R -50.0 PF 0.89 (619 tr) | total 113.5
+  3R | trend off | to 10:00 | PE | top50: trades 1316, 2024-25 R 109.8 PF 1.18 | 2026 R -9.6 PF 0.97 (415 tr) | total 100.2
+
+Positive in BOTH 2024-25 and 2026: 5 configs
+  4R | trend off | to 10:00 | CE+PE | top50: total 153.4 PF 1.07 | 2026 R 18.4 PF 1.03
+  4R | trend off | to 10:00 | PE | top50: total 147.3 PF 1.16 | 2026 R 6.4 PF 1.02
+  3R | trend off | to 10:00 | CE+PE | top50: total 68.3 PF 1.03 | 2026 R 11.8 PF 1.02
+  4R | trend on | to 10:00 | CE | top100: total 43.7 PF 1.02 | 2026 R 36.4 PF 1.06
+  4R | trend on | to 10:00 | CE | top50: total 43.6 PF 1.04 | 2026 R 23.6 PF 1.07
+
+Top 50 liquid: HDFCBANK, RELIANCE, ICICIBANK, INFY, SBIN, ETERNAL, TMPV, BHARTIARTL, TCS, AXISBANK, BSE, KOTAKBANK, M&M, BAJFINANCE, LT, HAL, BEL, MAZDOCK, ITC, MARUTI, IDEA, TATASTEEL, JIOFIN, DIXON, SWIGGY, INDUSINDBK, HCLTECH, TRENT, NTPC, VEDL, WAAREEENER, PAYTM, INDIGO, HINDUNILVR, POWERGRID, RECLTD, CDSL, HINDALCO, SHRIRAMFIN, PFC, SUNPHARMA, BAJAJ-AUTO, ADANIPORTS, BHEL, TATAPOWER, ONGC, ULTRACEMCO, ADANIENT, SUZLON, TITAN
+Saved: /home/runner/work/Raking-Trading-Dashboard/Raking-Trading-Dashboard/data/stock_research.xlsx
