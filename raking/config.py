@@ -59,14 +59,7 @@ INDICES = {
         "segment": "NSE_FO",
         "step": 100,
     },
-    "FINNIFTY": {
-        "label": "Fin Nifty",
-        "spot_key": "NSE_INDEX|Nifty Fin Service",
-        "fut_symbol": "FINNIFTY",
-        "master": "NSE",
-        "segment": "NSE_FO",
-        "step": 50,
-    },
+    # FINNIFTY removed 2 Dec 2026: worst index in the 2024-26 backtest (-40R).
     "SENSEX": {
         "label": "Sensex",
         "spot_key": "BSE_INDEX|SENSEX",
@@ -92,7 +85,7 @@ STOCKS = {
     "last_entry": "15:00",          # 27 Nov: 11:00 cap removed on request; same 15:00 cutoff as indexes
     "max_risk_pct": 0.8,            # skip chasing: SL more than 0.8% of price away
     "min_risk_pct": 0.35,           # skip noise: SL closer than 0.35% gets hit by normal swings
-    "min_score": 80,                # stocks: only top grade A (score >= 80) is sent
+    "min_score": 101,               # 2 Dec 2026: stocks LOG-ONLY (101 = nothing is alerted). Backtest 2024-26 lost in 2026; back to 80 once live record has PF > 1.2
     "need_nifty_trend": True,       # back on 26 Nov: choppy day, against-trend stock trades mostly hit SL
 }
 
@@ -126,7 +119,7 @@ STRATEGY = {
     "volume_avg_candles": 20,      # breakout candle volume > average of previous 20 candles
     "breakout_window": 3,          # the range must have broken within the last 3 candles (no late chasing)
     # 4/5. Stop loss = previous candle low/high, target = R:R x risk
-    "reward_risk": 2.0,
+    "reward_risk": 3.0,            # 2 Dec 2026: 3R target (backtest 2024-26: best variant)
     "max_risk_atr": 2.0,           # skip if previous candle SL is too far (> 2 ATR)
     # Minimum SL size, so normal noise does not stop the trade out (fixes tiny SL / target)
     "min_risk_atr": 0.6,           # SL at least 0.6 ATR away from entry
@@ -153,7 +146,7 @@ STRATEGY = {
     # 9. Accuracy upgrades - each one is backtested on its own; switched on only if it adds profit
     "htf_trend": True,              # also need the 15-min trend (EMA60 > EMA150 on 5-min = 15-min EMA20/50)
     "breakeven_at_r": 0.0,         # move SL to entry once price is +1R in profit (0 = off)
-    "skip_entry_window": None,     # e.g. ["12:00", "13:30"]: no new entries in the midday chop
+    "skip_entry_window": ["10:00", "11:55"],  # 2 Dec 2026: no new index entries 10:00-12:00 (backtest: all index losses came from here)
     "max_losses_per_day": 0,       # stop new entries after this many losing trades in a day (0 = off)
 }
 
