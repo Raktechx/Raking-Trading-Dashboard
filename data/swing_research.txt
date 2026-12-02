@@ -1,25 +1,30 @@
-Stocks loaded: 218 (top-50 list: 50)
+Liquid NSE stocks loaded: 1522
+Cost per trade: 0.30% of price. R = result / stop distance. Settings tested: 216
+PF > 1 overall: 2; PF >= 1.2 in 2024-25 AND 2026 (100+ trades): 0
 
-Cost per trade: 0.30% of price. R = result / stop distance.
-Settings with PF >= 1.2 in 2024-25 (and 100+ trades): 0; of them positive in 2026: 0
+BO50 - top 5 picked on 2024-25 PF (then 2026 check):
+Setup Liquidity  Stop ATR    Exit  Max days  Nifty>EMA50  Trades  Trades/month  Win %  Avg R   PF  Max DD R  Avg % net  Avg days  2024 R  2025 R  2026 R  2024-25 PF  2026 PF
+ BO50     liq10       3.0      3R        15         True    4597         131.3   44.6 -0.016 0.96    -117.2       0.01      13.0   -17.0   -23.0   -31.8        0.97     0.91
+ BO50     liq10       3.0    time        15         True    4583         130.9   44.6 -0.026 0.93    -158.4      -0.11      13.1   -57.2   -28.4   -31.8        0.94     0.91
+ BO50     liq10       3.0      3R        15        False    5631         160.9   43.8 -0.040 0.90    -268.2      -0.29      12.9   -42.5   -66.5  -118.4        0.93     0.81
+ BO50     liq10       3.0    time        15        False    5606         160.2   43.9 -0.047 0.88    -302.7      -0.37      13.0   -80.8   -70.1  -112.0        0.91     0.82
+ BO50     liq10       3.0 trail20        15         True    4641         132.6   39.5 -0.040 0.89    -217.5      -0.30      11.4  -121.0   -31.7   -31.0        0.89     0.90
 
-top50 BO20 - top 5 picked on 2024-25 (then 2026 check):
-  none
+PB - top 5 picked on 2024-25 PF (then 2026 check):
+Setup Liquidity  Stop ATR Exit  Max days  Nifty>EMA50  Trades  Trades/month  Win %  Avg R   PF  Max DD R  Avg % net  Avg days  2024 R  2025 R  2026 R  2024-25 PF  2026 PF
+   PB     liq10       3.0   3R        15         True   10679         305.1   46.1  0.010 1.03     -78.7       0.23      13.7   171.6  -124.1    57.5        1.02     1.10
+   PB     liq10       3.0 time        15         True   10661         304.6   46.1  0.011 1.03     -82.6       0.24      13.8   182.4  -124.2    57.3        1.02     1.10
+   PB     liq50       3.0 time        15         True    5588         159.7   47.0 -0.001 1.00     -83.3       0.08      13.7    61.9   -56.7   -12.3        1.00     0.96
+   PB     liq50       3.0   3R        15         True    5594         159.8   46.9 -0.003 0.99     -83.5       0.07      13.6    46.2   -56.3    -7.3        0.99     0.98
+   PB     liq10       3.0 time        15        False   13500         385.7   45.4 -0.009 0.97    -190.4      -0.00      13.7   173.8  -231.1   -70.6        0.98     0.94
 
-top50 PB - top 5 picked on 2024-25 (then 2026 check):
-  none
+RS - top 5 picked on 2024-25 PF (then 2026 check):
+Setup Liquidity  Stop ATR    Exit  Max days  Nifty>EMA50  Trades  Trades/month  Win %  Avg R   PF  Max DD R  Avg % net  Avg days  2024 R  2025 R  2026 R  2024-25 PF  2026 PF
+   RS     liq10       3.0      3R        10        False     756          21.6   42.1 -0.031 0.90     -27.5      -0.80       9.3   -13.5     6.9   -16.7        0.96     0.79
+   RS     liq10       3.0    time        10        False     756          21.6   42.3 -0.033 0.90     -29.3      -0.82       9.4   -11.5     3.5   -16.7        0.95     0.79
+   RS     liq10       3.0 trail20        10        False     882          25.2   34.7 -0.021 0.92     -26.5      -0.59       6.5   -19.1     4.2    -4.0        0.90     0.94
+   RS     liq10       3.0      3R        15        False     664          19.0   41.1 -0.043 0.89     -38.0      -0.98      13.1   -26.6     6.6    -8.6        0.88     0.90
+   RS     liq10       3.0      3R        10         True     484          13.8   42.4 -0.015 0.95     -21.6      -0.47       9.3   -17.4     2.0     8.3        0.88     1.31
 
-top50 MOM - top 5 picked on 2024-25 (then 2026 check):
-  none
-
-all BO20 - top 5 picked on 2024-25 (then 2026 check):
-  none
-
-all PB - top 5 picked on 2024-25 (then 2026 check):
-  none
-
-all MOM - top 5 picked on 2024-25 (then 2026 check):
-  none
-
-Best positive in BOTH periods (PF >= 1.2 each):
+Best in BOTH periods (PF >= 1.2 each), by total R:
   none
