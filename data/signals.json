@@ -12234,8 +12234,8 @@
     "nifty_trend": "with",
     "blocked": true,
     "block_reason": "chasing: SL 0.83% away (max 0.8%)",
-    "alt_result": "OPEN",
-    "alt_r": null,
+    "alt_result": "SL",
+    "alt_r": -1.0,
     "ltp": 9.55,
     "ltp_time": "10:04",
     "exit_by": "live premium"
