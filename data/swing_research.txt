@@ -1,0 +1,25 @@
+Stocks loaded: 218 (top-50 list: 50)
+
+Cost per trade: 0.30% of price. R = result / stop distance.
+Settings with PF >= 1.2 in 2024-25 (and 100+ trades): 0; of them positive in 2026: 0
+
+top50 BO20 - top 5 picked on 2024-25 (then 2026 check):
+  none
+
+top50 PB - top 5 picked on 2024-25 (then 2026 check):
+  none
+
+top50 MOM - top 5 picked on 2024-25 (then 2026 check):
+  none
+
+all BO20 - top 5 picked on 2024-25 (then 2026 check):
+  none
+
+all PB - top 5 picked on 2024-25 (then 2026 check):
+  none
+
+all MOM - top 5 picked on 2024-25 (then 2026 check):
+  none
+
+Best positive in BOTH periods (PF >= 1.2 each):
+  none
