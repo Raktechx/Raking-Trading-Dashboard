@@ -1,13 +1,10 @@
 # 📈 Raking the Trader — Live
 
-**Last update:** 01 Dec 2026, 15:45:21 IST · ⚪ Market closed
+**Last update:** 02 Dec 2026, 09:15:27 IST · 🟢 Market open
 
 ## Today's signals
 
-| Time | Signal | Premium entry | Premium SL | Premium target | Result |
-|---|---|---|---|---|---|
-| 12:30 | **BUY BANKNIFTY 64600 CE** | 1266.45 | 1114.5 | 1570.4 | SL |
-| 11:50 | **BUY NAM-INDIA 980 PE** | 36.35 | 32.0 | 45.05 | SL |
+No signal yet today.
 
 ## Paper trading record
 
