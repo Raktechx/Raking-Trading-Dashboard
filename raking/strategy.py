@@ -283,10 +283,10 @@ def make_signal(d: IndexDay, pos: int, side: str, ev: dict, orb, setup: str = "B
     return sig
 
 
-def opt_levels(opt_px: float, delta: float, risk: float) -> tuple[float, float]:
+def opt_levels(opt_px: float, delta: float, risk: float, rr: float | None = None) -> tuple[float, float]:
     """Option SL / target from the underlying risk x delta, never closer than min_opt_sl_pct."""
     mv = max(delta * risk, S["min_opt_sl_pct"] / 100 * opt_px)
-    return max(r05(opt_px - mv), 0.05), r05(opt_px + S["reward_risk"] * mv)
+    return max(r05(opt_px - mv), 0.05), r05(opt_px + (S["reward_risk"] if rr is None else rr) * mv)
 
 
 def simulate(sig: dict, d: IndexDay) -> dict:
@@ -305,14 +305,14 @@ def simulate(sig: dict, d: IndexDay) -> dict:
             if row["low"] <= sl:
                 hit = ("SL", sl, sl_r)
             elif row["high"] >= sig["tp"]:
-                hit = ("TP", sig["tp"], S["reward_risk"])
+                hit = ("TP", sig["tp"], round(abs(sig["tp"] - sig["entry"]) / sig["risk_pts"], 2))
             elif be_r and not be and row["high"] >= sig["entry"] + be_r * sig["risk_pts"]:
                 be, sl = True, sig["entry"]       # active from the next candle (no look-ahead)
         else:
             if row["high"] >= sl:
                 hit = ("SL", sl, sl_r)
             elif row["low"] <= sig["tp"]:
-                hit = ("TP", sig["tp"], S["reward_risk"])
+                hit = ("TP", sig["tp"], round(abs(sig["tp"] - sig["entry"]) / sig["risk_pts"], 2))
             elif be_r and not be and row["low"] <= sig["entry"] - be_r * sig["risk_pts"]:
                 be, sl = True, sig["entry"]
         if hit is None and row["bar_close"].time() >= xt:
