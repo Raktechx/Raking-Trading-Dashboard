@@ -12119,13 +12119,13 @@
       "Opening range low 12560.0 broken, volume 1.0x (vs 20-candle avg)",
       "SL = previous candle high, target 1:3"
     ],
-    "result": "OPEN",
-    "exit": null,
-    "exit_time": null,
-    "r": null,
-    "points": null,
-    "opt_exit": null,
-    "opt_points": null,
+    "result": "TP",
+    "exit": 12398.0,
+    "exit_time": "12:00",
+    "r": 2.61,
+    "points": 141.0,
+    "opt_exit": 352.2,
+    "opt_points": 84.0,
     "group": "STOCK",
     "delta": 0.46,
     "opt_key": "NSE_FO|152380",
@@ -12160,7 +12160,9 @@
     "alt_result": "TP",
     "alt_r": 3.0,
     "ltp": 341.15,
-    "ltp_time": "11:50"
+    "ltp_time": "11:50",
+    "breakeven": false,
+    "exit_by": "5-min candle"
   },
   "2026-12-02|HINDPETRO|09:40": {
     "id": "2026-12-02|HINDPETRO|09:40",
