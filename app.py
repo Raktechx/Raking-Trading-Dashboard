@@ -556,7 +556,7 @@ with tab_log:
         m = st.columns(6)
         m[0].metric("Closed trades", a["trades"])
         m[1].metric("Win rate", f"{a['win_rate']}%" if a["win_rate"] is not None else "—",
-                    help="At 1:2 reward:risk the break-even win rate is about 33%.")
+                    help=f"Index target 1:{S['reward_risk']:g}: break-even win rate about {100 / (1 + S['reward_risk']):.0f}%.")
         m[2].metric("Total R", a["total_r"])
         m[3].metric("Average R", a["avg_r"] if a["avg_r"] is not None else "—")
         m[4].metric("Max drawdown", f"{a['max_dd']} R")
@@ -597,17 +597,17 @@ with tab_rules:
 
 **BUY CE — all together:** price above VWAP and EMA20 > EMA50 · ATM call long build-up (premium and OI up) ·
 put writing at ATM and 2 strikes below · after 9:30 the 9:15–9:30 high breaks with volume above the 20-candle average ·
-SL previous candle low · target 1:2.
+SL previous candle low · target 1:{S['reward_risk']:g} (indexes) / 1:{config.STOCKS['strategy']['reward_risk']:g} (stocks).
 **BUY PE:** the mirror image.
 
 **SL size:** never tighter than {S['min_risk_atr']} ATR or {S['min_risk_pct']}% of the price, and the option SL is at
-least {S['min_opt_sl_pct']:.0f}% below the entry premium (target = 2× that). Options under ₹{S['min_premium']:.0f} are skipped.
+least {S['min_opt_sl_pct']:.0f}% below the entry premium (target = reward:risk × that). Options under ₹{S['min_premium']:.0f} are skipped.
 
 **Limits (practice mode):** no daily cap - every grade A signal is sent; one open trade per instrument at a time ·
-no new entry after {S['last_entry']} · open trades closed at {S['exit_time']} · alerts never older than
+index entries only {S['entry_start']}–{S['last_entry']} (15-min trend filter {'on' if S['htf_trend'] else 'off'}) · open trades closed at {S['exit_time']} · alerts never older than
 {S['fresh_minutes']} minutes.
 
-**Stocks (extra):** with the Nifty trend only · SL {config.STOCKS['min_risk_pct']}–{config.STOCKS['max_risk_pct']}% from entry · entries until {config.STOCKS['last_entry']}.
+**Stocks (extra):** with the Nifty trend only · SL {config.STOCKS['min_risk_pct']}–{config.STOCKS['max_risk_pct']}% from entry · entries until {config.STOCKS['last_entry']} · sides {'/'.join(config.STOCKS.get('sides', ['CE', 'PE']))} · grade score ≥ {config.STOCKS['min_score']}.
 
 
 
