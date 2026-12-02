@@ -12084,8 +12084,8 @@
     "block_reason": "not top grade: 78/100 (stocks need 80)",
     "alt_result": "OPEN",
     "alt_r": null,
-    "ltp": 29.7,
-    "ltp_time": "10:04"
+    "ltp": 29.15,
+    "ltp_time": "10:05"
   },
   "2026-12-02|ULTRACEMCO|09:35": {
     "id": "2026-12-02|ULTRACEMCO|09:35",
@@ -12159,8 +12159,8 @@
     "nifty_trend": "with",
     "alt_result": "OPEN",
     "alt_r": null,
-    "ltp": 288.8,
-    "ltp_time": "10:04"
+    "ltp": 290.9,
+    "ltp_time": "10:05"
   },
   "2026-12-02|HINDPETRO|09:40": {
     "id": "2026-12-02|HINDPETRO|09:40",
@@ -12312,8 +12312,8 @@
     "nifty_trend": "with",
     "alt_result": "OPEN",
     "alt_r": null,
-    "ltp": 9.2,
-    "ltp_time": "10:04"
+    "ltp": 9.25,
+    "ltp_time": "10:05"
   },
   "2026-12-02|RELIANCE|09:40": {
     "id": "2026-12-02|RELIANCE|09:40",
@@ -12390,7 +12390,7 @@
     "alt_result": "OPEN",
     "alt_r": null,
     "ltp": 36.45,
-    "ltp_time": "10:04"
+    "ltp_time": "10:05"
   },
   "2026-12-02|JIOFIN|09:40": {
     "id": "2026-12-02|JIOFIN|09:40",
@@ -12467,7 +12467,7 @@
     "alt_result": "OPEN",
     "alt_r": null,
     "ltp": 7.27,
-    "ltp_time": "10:04"
+    "ltp_time": "10:05"
   },
   "2026-12-02|JUBLFOOD|09:45": {
     "id": "2026-12-02|JUBLFOOD|09:45",
@@ -12623,7 +12623,7 @@
     "alt_result": "OPEN",
     "alt_r": null,
     "ltp": 59.75,
-    "ltp_time": "10:04"
+    "ltp_time": "10:05"
   },
   "2026-12-02|BAJAJFINSV|09:55": {
     "id": "2026-12-02|BAJAJFINSV|09:55",
@@ -12700,7 +12700,7 @@
     "block_reason": "SL too tight: 0.18% away (min 0.35%)",
     "alt_result": "TP",
     "alt_r": 3.0,
-    "ltp": 48.65,
-    "ltp_time": "10:04"
+    "ltp": 49.3,
+    "ltp_time": "10:05"
   }
 }
