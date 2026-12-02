@@ -1,4 +1,4 @@
-"""Dashboard tab: daily swing signals (data/pullback_signals.json) and the monthly portfolio (data/factor_portfolio.json)."""
+"""Dashboard tab: daily swing signals (data/pullback_signals.json)."""
 from __future__ import annotations
 
 import time
@@ -9,19 +9,17 @@ import streamlit as st
 
 def render(fetch_json) -> None:
     sw = fetch_json("pullback_signals.json", int(time.time() // 120)) or {}
-    st.markdown("### Swing signals — leader pullback (cash equity, 1–2 weeks)")
-    st.caption(f"Updated {sw.get('updated', '—')} IST (after each close) · buy limit 1% below the signal close · "
-               "SL 3 ATR · TP 3 ATR · max 10 trading days · every signal, no cap · paper alerts only, not advice")
+    st.markdown("### Swing signals (1–2 weeks)")
+    st.caption(f"Updated {sw.get('updated', '—')} IST · alerts only")
     pend, opn, cl = sw.get("pending", []), sw.get("open", []), sw.get("closed", [])
     st.markdown("**Buy orders for the next session**")
     if pend:
         rows = "".join(
             f"<tr><td><b>{x['sym']}</b></td><td>{x['valid']}</td><td><b>{x['limit']:,.2f}</b></td>"
-            f"<td class='dn'>{x['sl']:,.2f}</td><td class='up'>{x['tp']:,.2f}</td>"
-            f"<td>{(x['limit'] - x['sl']) / x['limit'] * 100:.1f}%</td><td>{x['rsi2']}</td><td>{x['r6m']:+.0f}%</td></tr>"
+            f"<td class='dn'>{x['sl']:,.2f}</td><td class='up'>{x['tp']:,.2f}</td><td>10 days</td></tr>"
             for x in pend)
-        st.markdown("<table class='blot'><tr><th>Stock</th><th>Valid on</th><th>Buy limit</th><th>SL</th><th>TP</th>"
-                    "<th>Risk</th><th>RSI2</th><th>6m return</th></tr>" + rows + "</table>", unsafe_allow_html=True)
+        st.markdown("<table class='blot'><tr><th>Stock</th><th>Buy on</th><th>Entry</th><th>SL</th><th>TP</th>"
+                    "<th>Max hold</th></tr>" + rows + "</table>", unsafe_allow_html=True)
     else:
         st.info("No pending buy orders.")
     st.markdown("**Open trades**")
@@ -55,14 +53,4 @@ def render(fetch_json) -> None:
         st.markdown("<table class='blot'><tr><th>Stock</th><th>Bought</th><th>Entry</th><th>Sold</th><th>Exit</th>"
                     "<th>Reason</th><th>Net</th></tr>" + rows + "</table>", unsafe_allow_html=True)
     else:
-        st.caption("No closed trades yet. Backtest Jan 2024 – Dec 2026: ~5.5 trades a week, win 57%, "
-                   "avg win +7.2% vs avg loss −5.5%, profit factor 1.73, +1.7% per trade after costs.")
-    fp = fetch_json("factor_portfolio.json", int(time.time() // 600)) or {}
-    st.markdown("### Monthly portfolio — momentum + low volatility (10 stocks)")
-    if fp.get("holdings"):
-        px = fp.get("prices", {})
-        st.markdown(" · ".join(f"<b>{h}</b> {px.get(h, '')}" for h in fp["holdings"]), unsafe_allow_html=True)
-        st.caption(f"Picked on {fp.get('asof', '—')} · rebalanced on the 1st of each month · equal weight · "
-                   "backtest CAGR ~21% vs Nifty ~8%, worst dip ~−14%")
-    else:
-        st.info("Monthly portfolio not built yet.")
+        st.caption("No closed trades yet.")
