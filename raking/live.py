@@ -211,7 +211,7 @@ def scan(api: Upstox | None = None, send_alerts: bool = True, demo_mode: bool = 
 
     # ---------------- stock options (two-step, all F&O stocks)
     stock_days, cands, top = {}, [], []
-    open_stocks = [s["index"] for s in store.today_signals(saved, tday)
+    open_stocks = [s["index"] for s in store.today_signals(saved, tday, include_blocked=True)
                    if _group(s) == "STOCK" and s.get("result") == "OPEN"]
     if config.STOCKS["enabled"] and not demo_mode:
         try:
