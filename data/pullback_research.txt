@@ -1,0 +1,39 @@
+Stocks loaded: 985. Period 2024-01-01 to 2026-12-01. Train to 2025-07-01, test after. Cost 0.30% per round trip, 5 slots, max 10 days.
+Nifty 50 all: CAGR 6.2%, max DD -15.8%
+Nifty 50 train: CAGR 11.3%, max DD -15.8%
+Nifty 50 test: CAGR 1.0%, max DD -15.6%
+
+Every RSI2<10 signal by quality grade (0-6), net % per trade:
+       Trades   Win   Avg  Train avg  Test avg
+Grade                                         
+0          29  79.3  1.97       2.19      1.57
+1         365  66.0  1.40       2.19      0.06
+2        1646  63.2  0.50       0.96     -0.20
+3        3477  62.0  0.37       0.47      0.21
+4        4134  63.5  0.28       0.44      0.03
+5        3132  63.3  0.36       0.40      0.28
+6         436  66.7 -0.10      -0.28      0.21
+  F1: with 0.55% (4813) vs without 0.27% (8406)
+  F2: with 0.42% (10463) vs without 0.18% (2756)
+  F3: with 0.16% (5507) vs without 0.53% (7712)
+  F4: with 0.30% (9631) vs without 0.56% (3588)
+  F5: with 0.22% (11508) vs without 1.42% (1711)
+  F6: with 0.39% (6978) vs without 0.36% (6241)
+
+Settings tested: 96. Top 12 by TRAIN Sharpe (then test check):
+ RSI2 <  Grade >=   Entry       Exit  Trades/yr  Win %  Avg win %  Avg loss %  Payoff  Avg net %  All CAGR %  All DD %  All Sharpe  Train CAGR %  Test CAGR %  Test Sharpe  2024 CAGR %  2025 CAGR %  2026 CAGR %
+      5         4 limit1% rsi70+stop        116   62.4       3.29       -4.61    0.71       0.32         6.8     -12.0        0.54          15.1         -1.6        -0.06          7.6          9.0          3.2
+      5         5 limit1% rsi70+stop         89   64.3       3.09       -4.47    0.69       0.39         6.5     -13.1        0.58          12.5          0.6         0.11          1.4         10.1          8.4
+      5         3 limit1%       sma5        141   62.6       2.95       -3.83    0.77       0.41        11.5     -12.0        0.78          14.3          8.4         0.67         12.5         10.3         11.5
+      5         4 limit1%       sma5        126   61.9       2.96       -3.98    0.74       0.32         7.6     -11.0        0.59          11.9          3.0         0.29          7.8         13.0          1.5
+      5         5   close rsi70+stop        121   65.3       2.82       -4.40    0.64       0.32         7.1     -13.4        0.54          11.4          2.7         0.29         20.2         -6.7          9.3
+      5         3 limit1%  sma5+stop        148   62.1       2.93       -4.13    0.71       0.25         6.9     -14.5        0.51          11.1          2.3         0.24         12.2         -3.3         12.7
+      5         0 limit1%       sma5        148   61.1       2.87       -3.83    0.75       0.26         7.3     -16.4        0.52          10.0          4.1         0.36          7.4          6.5          7.9
+      5         0 limit2%       sma5        118   60.1       3.35       -4.19    0.80       0.34         7.5     -17.9        0.54           9.7          5.2         0.44          2.6         12.4          7.6
+      5         4 limit1%  sma5+stop        133   61.6       2.89       -4.23    0.68       0.16         3.5     -14.3        0.31           8.0         -1.4        -0.05          2.5          6.3          1.1
+      5         4 limit2% rsi70+stop         91   57.0       3.76       -4.69    0.80       0.13         1.5     -14.9        0.18           7.5         -4.5        -0.31         -5.5          5.1          5.6
+     10         0   close rsi70+stop        186   65.6       2.75       -5.30    0.52      -0.02        -2.0     -32.8       -0.03           9.0        -12.0        -0.91         20.9        -10.3        -14.2
+      5         5 limit2% rsi70+stop         68   58.2       3.60       -4.28    0.84       0.30         3.6     -14.4        0.35           5.9          1.2         0.17         -4.6         10.6          5.5
+
+ROBUST (profit every year, Sharpe >= 0.7 in train AND test): 0
+  none
