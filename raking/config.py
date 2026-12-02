@@ -82,13 +82,19 @@ STOCKS = {
     "scan_budget_sec": 150,         # stop loading new stocks after 150 s so each scan still ends inside its 5-min candle
     "max_break_pct": 3.0,           # more than 3% past the opening range = too late to chase
     "max_trades_per_day": 50,       # practice mode: no real daily cap - every grade A stock signal is sent
-    "last_entry": "15:00",          # 27 Nov: 11:00 cap removed on request; same 15:00 cutoff as indexes
+    "last_entry": "10:00",          # 2 Dec 2026: stock backtest 2024-26 - only 9:35-10:00 entries held up in 2026
     "max_risk_pct": 0.8,            # skip chasing: SL more than 0.8% of price away
     "min_risk_pct": 0.35,           # skip noise: SL closer than 0.35% gets hit by normal swings
     "min_score": 80,                # 2 Dec 2026: stock alerts back on (grade A only)
-    "sides": ["PE"],                # 2 Dec 2026: stock PUTS only - backtest 2024-26 with 3R: puts +41R, calls lost
-    # stock settings stay as backtested (3R, 15-min trend on, to 15:00); the index changes below do not touch stocks
-    "strategy": {"reward_risk": 3.0, "htf_trend": True, "last_entry": "15:00", "skip_entry_window": None},
+    "sides": ["CE", "PE"],          # 2 Dec 2026: best stock setup 2024-26 = 4R, trend off, to 10:00, top-50, CE+PE
+    "strategy": {"reward_risk": 4.0, "htf_trend": False, "last_entry": "10:00", "skip_entry_window": None},
+    # top 50 F&O stocks by median daily turnover 2024-25 (stock_research.txt); others lost money in 2026
+    "whitelist": ["HDFCBANK", "RELIANCE", "ICICIBANK", "INFY", "SBIN", "ETERNAL", "TMPV", "BHARTIARTL", "TCS",
+                  "AXISBANK", "BSE", "KOTAKBANK", "M&M", "BAJFINANCE", "LT", "HAL", "BEL", "MAZDOCK", "ITC",
+                  "MARUTI", "IDEA", "TATASTEEL", "JIOFIN", "DIXON", "SWIGGY", "INDUSINDBK", "HCLTECH", "TRENT",
+                  "NTPC", "VEDL", "WAAREEENER", "PAYTM", "INDIGO", "HINDUNILVR", "POWERGRID", "RECLTD", "CDSL",
+                  "HINDALCO", "SHRIRAMFIN", "PFC", "SUNPHARMA", "BAJAJ-AUTO", "ADANIPORTS", "BHEL", "TATAPOWER",
+                  "ONGC", "ULTRACEMCO", "ADANIENT", "SUZLON", "TITAN"],
     "need_nifty_trend": True,       # back on 26 Nov: choppy day, against-trend stock trades mostly hit SL
 }
 
