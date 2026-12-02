@@ -1,0 +1,112 @@
+Index NIFTY ...
+Index BANKNIFTY ...
+Index SENSEX ...
+Stocks: 218 F&O stocks
+  loaded 25/218
+  loaded 50/218
+  loaded 75/218
+  loaded 100/218
+  loaded 125/218
+  loaded 150/218
+  loaded 175/218
+  loaded 200/218
+
+Index ALL - top 5 picked on 2024-25 (then 2026 check):
+  4.0R | skip 10:00-13:00 | CE | to 13:00 | 15m trend off: trades 293, 2024-25 R 59.1 PF 1.45 | 2026 R 11.0 PF 1.15 | total R 70.0
+  4.0R | skip 10:00-12:00 | CE | to 13:00 | 15m trend off: trades 318, 2024-25 R 56.6 PF 1.4 | 2026 R 5.1 PF 1.06 | total R 61.6
+  4.0R | skip 10:00-13:00 | PE | to 13:00 | 15m trend on: trades 195, 2024-25 R 32.7 PF 1.36 | 2026 R 28.9 PF 1.69 | total R 61.6
+  4.0R | skip 10:00-13:00 | CE+PE | to 13:00 | 15m trend off: trades 585, 2024-25 R 98.7 PF 1.36 | 2026 R 33.7 PF 1.25 | total R 132.4
+  4.0R | skip 10:00-13:00 | CE | to 15:00 | 15m trend off: trades 336, 2024-25 R 53.0 PF 1.35 | 2026 R 25.4 PF 1.34 | total R 78.3
+  -> best positive in BOTH periods: 4.0R | skip 10:00-12:00 | CE+PE | to 13:00 | 15m trend off total R 132.8 PF 1.31
+
+Index BANKNIFTY - top 5 picked on 2024-25 (then 2026 check):
+  4.0R | skip 10:00-13:00 | CE | to 13:00 | 15m trend off: trades 114, 2024-25 R 24.5 PF 1.47 | 2026 R 7.2 PF 1.28 | total R 31.7
+  4.0R | skip 10:00-12:00 | CE | to 13:00 | 15m trend off: trades 126, 2024-25 R 22.6 PF 1.4 | 2026 R 1.7 PF 1.05 | total R 24.3
+  3.0R | skip 10:00-13:00 | CE | to 13:00 | 15m trend off: trades 114, 2024-25 R 18.4 PF 1.37 | 2026 R 9.5 PF 1.39 | total R 27.9
+  3.0R | skip 10:00-12:00 | CE | to 13:00 | 15m trend off: trades 126, 2024-25 R 16.4 PF 1.31 | 2026 R 4.0 PF 1.13 | total R 20.5
+  4.0R | skip 10:00-13:00 | CE | to 15:00 | 15m trend off: trades 135, 2024-25 R 18.2 PF 1.29 | 2026 R 6.8 PF 1.24 | total R 25.0
+  -> best positive in BOTH periods: 4.0R | skip 10:00-13:00 | CE+PE | to 13:00 | 15m trend off total R 33.5 PF 1.2
+
+Index NIFTY - top 5 picked on 2024-25 (then 2026 check):
+  4.0R | skip 10:00-12:00 | PE | to 14:00 | 15m trend on: trades 69, 2024-25 R 21.1 PF 1.74 | 2026 R 7.3 PF 1.51 | total R 28.4
+  4.0R | skip 10:00-12:00 | PE | to 13:00 | 15m trend on: trades 68, 2024-25 R 21.1 PF 1.74 | 2026 R 8.4 PF 1.63 | total R 29.5
+  4.0R | skip 10:00-13:00 | PE | to 13:00 | 15m trend on: trades 66, 2024-25 R 20.5 PF 1.72 | 2026 R 5.6 PF 1.46 | total R 26.0
+  4.0R | skip 10:00-13:00 | PE | to 14:00 | 15m trend on: trades 67, 2024-25 R 20.5 PF 1.72 | 2026 R 4.5 PF 1.34 | total R 24.9
+  4.0R | skip 10:00-12:00 | PE | to 15:00 | 15m trend on: trades 72, 2024-25 R 20.8 PF 1.72 | 2026 R 5.1 PF 1.31 | total R 25.8
+  -> best positive in BOTH periods: 4.0R | skip 10:00-13:00 | CE+PE | to 15:00 | 15m trend off total R 47.1 PF 1.35
+
+Index SENSEX - top 5 picked on 2024-25 (then 2026 check):
+  4.0R | skip 10:00-12:00 | PE | to 13:00 | 15m trend on: trades 63, 2024-25 R 21.3 PF 1.88 | 2026 R 14.6 PF 2.02 | total R 35.9
+  4.0R | skip 10:00-12:00 | PE | to 14:00 | 15m trend on: trades 64, 2024-25 R 21.3 PF 1.88 | 2026 R 13.5 PF 1.88 | total R 34.8
+  4.0R | skip 10:00-12:00 | PE | to 15:00 | 15m trend on: trades 66, 2024-25 R 21.3 PF 1.88 | 2026 R 11.3 PF 1.64 | total R 32.6
+  4.0R | skip 10:00-13:00 | PE | to 15:00 | 15m trend on: trades 62, 2024-25 R 19.7 PF 1.81 | 2026 R 7.3 PF 1.44 | total R 27.0
+  4.0R | skip 10:00-13:00 | PE | to 13:00 | 15m trend on: trades 59, 2024-25 R 19.7 PF 1.81 | 2026 R 10.6 PF 1.81 | total R 30.3
+  -> best positive in BOTH periods: 4.0R | skip 10:00-12:00 | CE+PE | to 14:00 | 15m trend off total R 69.5 PF 1.57
+
+Stocks - previous (2R, to 15:00): {'Trades': 17904, 'Win %': np.float64(36.6), 'Total R': np.float64(-1117.3), 'Avg R': np.float64(-0.062), 'Profit factor': np.float64(0.91), 'Max drawdown R': -1126.6}
+  ALL: 2024-25 R -391.9 | 2026 R -725.5 PF 0.82
+  >= 10 trades, PF >= 1.2: 118 pairs | 2026: 1591 trades, R -231.9, PF 0.79
+  >= 10 trades, PF >= 1.2, every year +: 66 pairs | 2026: 909 trades, R -116.5, PF 0.82
+  >= 10 trades, PF >= 1.5: 60 pairs | 2026: 754 trades, R -80.1, PF 0.85
+  >= 10 trades, PF >= 1.5, every year +: 45 pairs | 2026: 590 trades, R -67.5, PF 0.84
+  >= 10 trades, PF >= 2.0: 22 pairs | 2026: 265 trades, R -43.8, PF 0.77
+  >= 10 trades, PF >= 2.0, every year +: 17 pairs | 2026: 218 trades, R -42.9, PF 0.73
+  >= 20 trades, PF >= 1.2: 91 pairs | 2026: 1333 trades, R -168.0, PF 0.82
+  >= 20 trades, PF >= 1.2, every year +: 49 pairs | 2026: 762 trades, R -83.8, PF 0.84
+  >= 20 trades, PF >= 1.5: 43 pairs | 2026: 607 trades, R -48.0, PF 0.88
+  >= 20 trades, PF >= 1.5, every year +: 32 pairs | 2026: 478 trades, R -43.6, PF 0.87
+  >= 20 trades, PF >= 2.0: 13 pairs | 2026: 193 trades, R -26.7, PF 0.8
+  >= 20 trades, PF >= 2.0, every year +: 10 pairs | 2026: 160 trades, R -28.3, PF 0.76
+  >= 30 trades, PF >= 1.2: 52 pairs | 2026: 880 trades, R -154.4, PF 0.76
+  >= 30 trades, PF >= 1.2, every year +: 28 pairs | 2026: 507 trades, R -107.9, PF 0.71
+  >= 30 trades, PF >= 1.5: 23 pairs | 2026: 371 trades, R -62.2, PF 0.77
+  >= 30 trades, PF >= 1.5, every year +: 18 pairs | 2026: 311 trades, R -61.1, PF 0.73
+  >= 30 trades, PF >= 2.0: 6 pairs | 2026: 107 trades, R -29.6, PF 0.64
+  >= 30 trades, PF >= 2.0, every year +: 5 pairs | 2026: 94 trades, R -24.3, PF 0.66
+
+Stocks - current (3R, to 15:00): {'Trades': 17904, 'Win %': np.float64(32.6), 'Total R': np.float64(-418.6), 'Avg R': np.float64(-0.023), 'Profit factor': np.float64(0.97), 'Max drawdown R': -948.0}
+  ALL: 2024-25 R 168.7 | 2026 R -587.4 PF 0.86
+  >= 10 trades, PF >= 1.2: 143 pairs | 2026: 1906 trades, R -207.1, PF 0.85
+  >= 10 trades, PF >= 1.2, every year +: 82 pairs | 2026: 1142 trades, R -162.9, PF 0.81
+  >= 10 trades, PF >= 1.5: 77 pairs | 2026: 1038 trades, R -109.8, PF 0.86
+  >= 10 trades, PF >= 1.5, every year +: 52 pairs | 2026: 722 trades, R -102.0, PF 0.81
+  >= 10 trades, PF >= 2.0: 25 pairs | 2026: 311 trades, R -50.8, PF 0.79
+  >= 10 trades, PF >= 2.0, every year +: 20 pairs | 2026: 253 trades, R -41.7, PF 0.79
+  >= 20 trades, PF >= 1.2: 110 pairs | 2026: 1594 trades, R -132.7, PF 0.89
+  >= 20 trades, PF >= 1.2, every year +: 61 pairs | 2026: 940 trades, R -116.2, PF 0.83
+  >= 20 trades, PF >= 1.5: 56 pairs | 2026: 850 trades, R -70.4, PF 0.89
+  >= 20 trades, PF >= 1.5, every year +: 37 pairs | 2026: 580 trades, R -72.4, PF 0.83
+  >= 20 trades, PF >= 2.0: 16 pairs | 2026: 219 trades, R -32.1, PF 0.81
+  >= 20 trades, PF >= 2.0, every year +: 12 pairs | 2026: 172 trades, R -22.9, PF 0.82
+  >= 30 trades, PF >= 1.2: 62 pairs | 2026: 1019 trades, R -118.2, PF 0.84
+  >= 30 trades, PF >= 1.2, every year +: 34 pairs | 2026: 599 trades, R -95.7, PF 0.79
+  >= 30 trades, PF >= 1.5: 32 pairs | 2026: 545 trades, R -74.0, PF 0.82
+  >= 30 trades, PF >= 1.5, every year +: 22 pairs | 2026: 388 trades, R -72.9, PF 0.76
+  >= 30 trades, PF >= 2.0: 7 pairs | 2026: 106 trades, R -26.5, PF 0.7
+  >= 30 trades, PF >= 2.0, every year +: 6 pairs | 2026: 93 trades, R -20.2, PF 0.73
+
+Stocks - 3R, stocks to 11:30: {'Trades': 15034, 'Win %': np.float64(32.1), 'Total R': np.float64(-251.8), 'Avg R': np.float64(-0.017), 'Profit factor': np.float64(0.98), 'Max drawdown R': -834.9}
+  ALL: 2024-25 R 261.0 | 2026 R -512.8 PF 0.85
+  >= 10 trades, PF >= 1.2: 152 pairs | 2026: 1634 trades, R -171.1, PF 0.86
+  >= 10 trades, PF >= 1.2, every year +: 83 pairs | 2026: 918 trades, R -123.1, PF 0.83
+  >= 10 trades, PF >= 1.5: 87 pairs | 2026: 913 trades, R -72.4, PF 0.89
+  >= 10 trades, PF >= 1.5, every year +: 64 pairs | 2026: 684 trades, R -62.7, PF 0.88
+  >= 10 trades, PF >= 2.0: 33 pairs | 2026: 352 trades, R -62.6, PF 0.77
+  >= 10 trades, PF >= 2.0, every year +: 26 pairs | 2026: 278 trades, R -58.7, PF 0.73
+  >= 20 trades, PF >= 1.2: 101 pairs | 2026: 1264 trades, R -168.4, PF 0.83
+  >= 20 trades, PF >= 1.2, every year +: 50 pairs | 2026: 675 trades, R -136.7, PF 0.74
+  >= 20 trades, PF >= 1.5: 54 pairs | 2026: 672 trades, R -94.8, PF 0.82
+  >= 20 trades, PF >= 1.5, every year +: 38 pairs | 2026: 488 trades, R -80.7, PF 0.79
+  >= 20 trades, PF >= 2.0: 17 pairs | 2026: 232 trades, R -57.0, PF 0.7
+  >= 20 trades, PF >= 2.0, every year +: 12 pairs | 2026: 171 trades, R -50.3, PF 0.64
+  >= 30 trades, PF >= 1.2: 37 pairs | 2026: 532 trades, R -56.2, PF 0.86
+  >= 30 trades, PF >= 1.2, every year +: 18 pairs | 2026: 253 trades, R -51.8, PF 0.74
+  >= 30 trades, PF >= 1.5: 16 pairs | 2026: 210 trades, R -13.4, PF 0.92
+  >= 30 trades, PF >= 1.5, every year +: 12 pairs | 2026: 159 trades, R -19.4, PF 0.84
+  >= 30 trades, PF >= 2.0: 4 pairs | 2026: 53 trades, R -13.0, PF 0.71
+  >= 30 trades, PF >= 2.0, every year +: 3 pairs | 2026: 40 trades, R -10.7, PF 0.68
+
+BEST stock selection: 3R, stocks to 11:30 | >= 30 trades, PF >= 1.5 | 2026 PF 0.92 R -13.4
+Whitelist on 2024-26 (29): ADANIGREEN:PE, AMBER:CE, AMBER:PE, CAMS:PE, CDSL:PE, COALINDIA:CE, COCHINSHIP:PE, COFORGE:CE, CUB:CE, CUMMINSIND:CE, HEROMOTOCO:PE, ICICILIFE:CE, LICI:PE, LTF:PE, MAHABANK:CE, MANKIND:CE, NHPC:PE, OFSS:CE, OFSS:PE, PGEL:CE, POWERINDIA:CE, RVNL:CE, SAIL:PE, SOLARINDS:CE, SUZLON:CE, TATAELXSI:CE, TATAPOWER:PE, TIINDIA:PE, YESBANK:PE
+
+Saved: /home/runner/work/Raking-Trading-Dashboard/Raking-Trading-Dashboard/data/research_2024.xlsx /home/runner/work/Raking-Trading-Dashboard/Raking-Trading-Dashboard/data/research_2024_whitelist.json
