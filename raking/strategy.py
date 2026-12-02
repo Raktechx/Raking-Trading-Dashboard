@@ -23,7 +23,7 @@ from datetime import time, timedelta
 import numpy as np
 import pandas as pd
 
-from .config import STRATEGY as S
+from .config import STOCKS, STRATEGY as S
 
 
 def _t(s: str) -> time:
@@ -359,6 +359,18 @@ def simulate_option(sig: dict, d: IndexDay) -> dict:
 
 
 def day_trades(day, days: dict[str, IndexDay], max_total: int | None = None,
+               full_check: bool = True, pullback: bool = True) -> tuple[list[dict], dict]:
+    """Stocks (full_check=False) run with their own settings from config.STOCKS["strategy"]."""
+    over = {} if full_check else dict(STOCKS.get("strategy") or {})
+    old = {k: S[k] for k in over}
+    S.update(over)
+    try:
+        return _day_trades(day, days, max_total, full_check, pullback)
+    finally:
+        S.update(old)
+
+
+def _day_trades(day, days: dict[str, IndexDay], max_total: int | None = None,
                full_check: bool = True, pullback: bool = True) -> tuple[list[dict], dict]:
     """Run the whole day for all indices in time order, applying the limits.
     Returns (trades, last evaluation per index for the dashboard checklist)."""
