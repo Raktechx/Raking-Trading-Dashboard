@@ -222,15 +222,145 @@ Stocks: 218 F&O stocks (downloads are cached, safe to stop and re-run)
   [217/218] YESBANK
   [218/218] ZYDUSLIFE
 Running backtest variants...
-  Current rules: {'Trades': 18774, 'Win %': np.float64(36.6), 'Total R': np.float64(-1181.8), 'Avg R': np.float64(-0.063), 'Profit factor': np.float64(0.91), 'Max drawdown R': -1203.5}
-  Target 1.5R: {'Trades': 18774, 'Win %': np.float64(41.5), 'Total R': np.float64(-1434.3), 'Avg R': np.float64(-0.076), 'Profit factor': np.float64(0.88), 'Max drawdown R': -1434.1}
-  Target 3R: {'Trades': 18774, 'Win %': np.float64(32.6), 'Total R': np.float64(-419.4), 'Avg R': np.float64(-0.022), 'Profit factor': np.float64(0.97), 'Max drawdown R': -1017.4}
-  No entry after 13:00: {'Trades': 17416, 'Win %': np.float64(36.3), 'Total R': np.float64(-1120.7), 'Avg R': np.float64(-0.064), 'Profit factor': np.float64(0.91), 'Max drawdown R': -1165.6}
-  No entry after 11:30: {'Trades': 15808, 'Win %': np.float64(36.4), 'Total R': np.float64(-920.5), 'Avg R': np.float64(-0.058), 'Profit factor': np.float64(0.91), 'Max drawdown R': -1062.0}
-  CE (calls) only: {'Trades': 10979, 'Win %': np.float64(36.0), 'Total R': np.float64(-863.5), 'Avg R': np.float64(-0.079), 'Profit factor': np.float64(0.88), 'Max drawdown R': -893.8}
-  No volume check: {'Trades': 27074, 'Win %': np.float64(36.2), 'Total R': np.float64(-1838.9), 'Avg R': np.float64(-0.068), 'Profit factor': np.float64(0.9), 'Max drawdown R': -1853.6}
-  Wider stock SL 0.35-1.2%: {'Trades': 21090, 'Win %': np.float64(37.0), 'Total R': np.float64(-1201.9), 'Avg R': np.float64(-0.057), 'Profit factor': np.float64(0.91), 'Max drawdown R': -1240.3}
-  No 15-min trend filter: {'Trades': 25503, 'Win %': np.float64(37.1), 'Total R': np.float64(-1367.5), 'Avg R': np.float64(-0.054), 'Profit factor': np.float64(0.92), 'Max drawdown R': -1406.9}
-  Max 2 trades a day (old rule): {'Trades': 2112, 'Win %': np.float64(35.6), 'Total R': np.float64(-198.0), 'Avg R': np.float64(-0.094), 'Profit factor': np.float64(0.86), 'Max drawdown R': -220.8}
+  Current rules: {'Trades': 18786, 'Win %': np.float64(36.6), 'Total R': np.float64(-1186.0), 'Avg R': np.float64(-0.063), 'Profit factor': np.float64(0.91), 'Max drawdown R': -1203.5}
+      2023 Index: {'Trades': 12, 'Win %': np.float64(16.7), 'Total R': np.float64(-9.3), 'Avg R': np.float64(-0.772), 'Profit factor': np.float64(0.16), 'Max drawdown R': -8.2}
+      2023 Stock: {'Trades': 151, 'Win %': np.float64(28.5), 'Total R': np.float64(-43.5), 'Avg R': np.float64(-0.288), 'Profit factor': np.float64(0.63), 'Max drawdown R': -54.6}
+      2024 Index: {'Trades': 301, 'Win %': np.float64(38.5), 'Total R': np.float64(0.6), 'Avg R': np.float64(0.002), 'Profit factor': np.float64(1.0), 'Max drawdown R': -23.6}
+      2024 Stock: {'Trades': 6068, 'Win %': np.float64(37.3), 'Total R': np.float64(-173.4), 'Avg R': np.float64(-0.029), 'Profit factor': np.float64(0.96), 'Max drawdown R': -291.1}
+      2025 Index: {'Trades': 267, 'Win %': np.float64(31.8), 'Total R': np.float64(-60.5), 'Avg R': np.float64(-0.226), 'Profit factor': np.float64(0.69), 'Max drawdown R': -71.6}
+      2025 Stock: {'Trades': 6006, 'Win %': np.float64(37.9), 'Total R': np.float64(-175.0), 'Avg R': np.float64(-0.029), 'Profit factor': np.float64(0.96), 'Max drawdown R': -380.6}
+      2026 Index: {'Trades': 302, 'Win %': np.float64(38.7), 'Total R': np.float64(0.4), 'Avg R': np.float64(0.001), 'Profit factor': np.float64(1.0), 'Max drawdown R': -57.2}
+      2026 Stock: {'Trades': 5679, 'Win %': np.float64(34.7), 'Total R': np.float64(-725.5), 'Avg R': np.float64(-0.128), 'Profit factor': np.float64(0.82), 'Max drawdown R': -744.2}
+  Target 1.5R: {'Trades': 18786, 'Win %': np.float64(41.5), 'Total R': np.float64(-1440.0), 'Avg R': np.float64(-0.077), 'Profit factor': np.float64(0.88), 'Max drawdown R': -1441.7}
+      2023 Index: {'Trades': 12, 'Win %': np.float64(16.7), 'Total R': np.float64(-9.1), 'Avg R': np.float64(-0.755), 'Profit factor': np.float64(0.18), 'Max drawdown R': -8.0}
+      2023 Stock: {'Trades': 151, 'Win %': np.float64(30.5), 'Total R': np.float64(-53.1), 'Avg R': np.float64(-0.352), 'Profit factor': np.float64(0.53), 'Max drawdown R': -61.7}
+      2024 Index: {'Trades': 301, 'Win %': np.float64(42.2), 'Total R': np.float64(-17.4), 'Avg R': np.float64(-0.058), 'Profit factor': np.float64(0.91), 'Max drawdown R': -25.1}
+      2024 Stock: {'Trades': 6068, 'Win %': np.float64(42.5), 'Total R': np.float64(-276.3), 'Avg R': np.float64(-0.046), 'Profit factor': np.float64(0.93), 'Max drawdown R': -338.2}
+      2025 Index: {'Trades': 267, 'Win %': np.float64(37.8), 'Total R': np.float64(-46.8), 'Avg R': np.float64(-0.175), 'Profit factor': np.float64(0.73), 'Max drawdown R': -70.4}
+      2025 Stock: {'Trades': 6006, 'Win %': np.float64(42.5), 'Total R': np.float64(-328.2), 'Avg R': np.float64(-0.055), 'Profit factor': np.float64(0.91), 'Max drawdown R': -437.3}
+      2026 Index: {'Trades': 302, 'Win %': np.float64(42.7), 'Total R': np.float64(-16.7), 'Avg R': np.float64(-0.055), 'Profit factor': np.float64(0.91), 'Max drawdown R': -54.2}
+      2026 Stock: {'Trades': 5679, 'Win %': np.float64(39.8), 'Total R': np.float64(-692.5), 'Avg R': np.float64(-0.122), 'Profit factor': np.float64(0.81), 'Max drawdown R': -698.4}
+  Target 3R: {'Trades': 18786, 'Win %': np.float64(32.6), 'Total R': np.float64(-421.8), 'Avg R': np.float64(-0.022), 'Profit factor': np.float64(0.97), 'Max drawdown R': -1017.4}
+      2023 Index: {'Trades': 12, 'Win %': np.float64(16.7), 'Total R': np.float64(-9.3), 'Avg R': np.float64(-0.772), 'Profit factor': np.float64(0.16), 'Max drawdown R': -8.2}
+      2023 Stock: {'Trades': 151, 'Win %': np.float64(26.5), 'Total R': np.float64(-28.8), 'Avg R': np.float64(-0.191), 'Profit factor': np.float64(0.76), 'Max drawdown R': -50.2}
+      2024 Index: {'Trades': 301, 'Win %': np.float64(35.2), 'Total R': np.float64(27.9), 'Avg R': np.float64(0.093), 'Profit factor': np.float64(1.13), 'Max drawdown R': -22.9}
+      2024 Stock: {'Trades': 6068, 'Win %': np.float64(33.1), 'Total R': np.float64(163.4), 'Avg R': np.float64(0.027), 'Profit factor': np.float64(1.04), 'Max drawdown R': -262.4}
+      2025 Index: {'Trades': 267, 'Win %': np.float64(29.2), 'Total R': np.float64(-54.6), 'Avg R': np.float64(-0.205), 'Profit factor': np.float64(0.73), 'Max drawdown R': -66.6}
+      2025 Stock: {'Trades': 6006, 'Win %': np.float64(33.7), 'Total R': np.float64(34.1), 'Avg R': np.float64(0.006), 'Profit factor': np.float64(1.01), 'Max drawdown R': -300.4}
+      2026 Index: {'Trades': 302, 'Win %': np.float64(35.4), 'Total R': np.float64(32.8), 'Avg R': np.float64(0.109), 'Profit factor': np.float64(1.16), 'Max drawdown R': -63.6}
+      2026 Stock: {'Trades': 5679, 'Win %': np.float64(30.9), 'Total R': np.float64(-587.4), 'Avg R': np.float64(-0.103), 'Profit factor': np.float64(0.86), 'Max drawdown R': -689.3}
+  No entry after 13:00: {'Trades': 17426, 'Win %': np.float64(36.2), 'Total R': np.float64(-1128.7), 'Avg R': np.float64(-0.065), 'Profit factor': np.float64(0.91), 'Max drawdown R': -1165.6}
+      2023 Index: {'Trades': 12, 'Win %': np.float64(16.7), 'Total R': np.float64(-9.3), 'Avg R': np.float64(-0.772), 'Profit factor': np.float64(0.16), 'Max drawdown R': -8.2}
+      2023 Stock: {'Trades': 139, 'Win %': np.float64(28.1), 'Total R': np.float64(-39.4), 'Avg R': np.float64(-0.283), 'Profit factor': np.float64(0.64), 'Max drawdown R': -48.5}
+      2024 Index: {'Trades': 280, 'Win %': np.float64(38.9), 'Total R': np.float64(3.7), 'Avg R': np.float64(0.013), 'Profit factor': np.float64(1.02), 'Max drawdown R': -23.6}
+      2024 Stock: {'Trades': 5536, 'Win %': np.float64(37.1), 'Total R': np.float64(-148.0), 'Avg R': np.float64(-0.027), 'Profit factor': np.float64(0.96), 'Max drawdown R': -246.0}
+      2025 Index: {'Trades': 260, 'Win %': np.float64(31.5), 'Total R': np.float64(-59.6), 'Avg R': np.float64(-0.229), 'Profit factor': np.float64(0.69), 'Max drawdown R': -68.9}
+      2025 Stock: {'Trades': 5654, 'Win %': np.float64(37.7), 'Total R': np.float64(-147.5), 'Avg R': np.float64(-0.026), 'Profit factor': np.float64(0.96), 'Max drawdown R': -366.0}
+      2026 Index: {'Trades': 279, 'Win %': np.float64(37.3), 'Total R': np.float64(-7.4), 'Avg R': np.float64(-0.026), 'Profit factor': np.float64(0.96), 'Max drawdown R': -60.9}
+      2026 Stock: {'Trades': 5266, 'Win %': np.float64(34.0), 'Total R': np.float64(-721.2), 'Avg R': np.float64(-0.137), 'Profit factor': np.float64(0.81), 'Max drawdown R': -736.5}
+  No entry after 11:30: {'Trades': 15817, 'Win %': np.float64(36.4), 'Total R': np.float64(-927.4), 'Avg R': np.float64(-0.059), 'Profit factor': np.float64(0.91), 'Max drawdown R': -1062.0}
+      2023 Index: {'Trades': 12, 'Win %': np.float64(16.7), 'Total R': np.float64(-9.3), 'Avg R': np.float64(-0.772), 'Profit factor': np.float64(0.16), 'Max drawdown R': -8.2}
+      2023 Stock: {'Trades': 134, 'Win %': np.float64(29.1), 'Total R': np.float64(-33.9), 'Avg R': np.float64(-0.253), 'Profit factor': np.float64(0.67), 'Max drawdown R': -46.3}
+      2024 Index: {'Trades': 259, 'Win %': np.float64(39.0), 'Total R': np.float64(3.0), 'Avg R': np.float64(0.012), 'Profit factor': np.float64(1.02), 'Max drawdown R': -21.7}
+      2024 Stock: {'Trades': 5025, 'Win %': np.float64(37.5), 'Total R': np.float64(-93.2), 'Avg R': np.float64(-0.019), 'Profit factor': np.float64(0.97), 'Max drawdown R': -210.4}
+      2025 Index: {'Trades': 250, 'Win %': np.float64(32.4), 'Total R': np.float64(-52.6), 'Avg R': np.float64(-0.21), 'Profit factor': np.float64(0.71), 'Max drawdown R': -62.1}
+      2025 Stock: {'Trades': 5155, 'Win %': np.float64(37.8), 'Total R': np.float64(-85.2), 'Avg R': np.float64(-0.017), 'Profit factor': np.float64(0.98), 'Max drawdown R': -324.1}
+      2026 Index: {'Trades': 262, 'Win %': np.float64(37.0), 'Total R': np.float64(-10.0), 'Avg R': np.float64(-0.038), 'Profit factor': np.float64(0.94), 'Max drawdown R': -58.1}
+      2026 Stock: {'Trades': 4720, 'Win %': np.float64(34.0), 'Total R': np.float64(-646.3), 'Avg R': np.float64(-0.137), 'Profit factor': np.float64(0.81), 'Max drawdown R': -679.7}
+  CE (calls) only: {'Trades': 10990, 'Win %': np.float64(36.0), 'Total R': np.float64(-869.6), 'Avg R': np.float64(-0.079), 'Profit factor': np.float64(0.88), 'Max drawdown R': -893.8}
+      2023 Index: {'Trades': 10, 'Win %': np.float64(20.0), 'Total R': np.float64(-7.1), 'Avg R': np.float64(-0.706), 'Profit factor': np.float64(0.2), 'Max drawdown R': -6.0}
+      2023 Stock: {'Trades': 127, 'Win %': np.float64(33.1), 'Total R': np.float64(-20.1), 'Avg R': np.float64(-0.158), 'Profit factor': np.float64(0.78), 'Max drawdown R': -41.3}
+      2024 Index: {'Trades': 143, 'Win %': np.float64(37.8), 'Total R': np.float64(-8.6), 'Avg R': np.float64(-0.06), 'Profit factor': np.float64(0.91), 'Max drawdown R': -16.1}
+      2024 Stock: {'Trades': 3567, 'Win %': np.float64(35.2), 'Total R': np.float64(-305.4), 'Avg R': np.float64(-0.086), 'Profit factor': np.float64(0.88), 'Max drawdown R': -323.4}
+      2025 Index: {'Trades': 132, 'Win %': np.float64(28.0), 'Total R': np.float64(-40.4), 'Avg R': np.float64(-0.306), 'Profit factor': np.float64(0.6), 'Max drawdown R': -50.1}
+      2025 Stock: {'Trades': 3489, 'Win %': np.float64(37.1), 'Total R': np.float64(-168.1), 'Avg R': np.float64(-0.048), 'Profit factor': np.float64(0.93), 'Max drawdown R': -240.2}
+      2026 Index: {'Trades': 148, 'Win %': np.float64(43.9), 'Total R': np.float64(11.3), 'Avg R': np.float64(0.076), 'Profit factor': np.float64(1.13), 'Max drawdown R': -28.1}
+      2026 Stock: {'Trades': 3374, 'Win %': np.float64(35.8), 'Total R': np.float64(-331.2), 'Avg R': np.float64(-0.098), 'Profit factor': np.float64(0.86), 'Max drawdown R': -350.1}
+  No volume check: {'Trades': 27111, 'Win %': np.float64(36.2), 'Total R': np.float64(-1856.5), 'Avg R': np.float64(-0.068), 'Profit factor': np.float64(0.9), 'Max drawdown R': -1859.2}
+      2023 Index: {'Trades': 12, 'Win %': np.float64(16.7), 'Total R': np.float64(-9.3), 'Avg R': np.float64(-0.772), 'Profit factor': np.float64(0.16), 'Max drawdown R': -8.2}
+      2023 Stock: {'Trades': 207, 'Win %': np.float64(27.5), 'Total R': np.float64(-63.8), 'Avg R': np.float64(-0.308), 'Profit factor': np.float64(0.6), 'Max drawdown R': -66.7}
+      2024 Index: {'Trades': 301, 'Win %': np.float64(38.5), 'Total R': np.float64(0.6), 'Avg R': np.float64(0.002), 'Profit factor': np.float64(1.0), 'Max drawdown R': -23.6}
+      2024 Stock: {'Trades': 8796, 'Win %': np.float64(37.1), 'Total R': np.float64(-293.5), 'Avg R': np.float64(-0.033), 'Profit factor': np.float64(0.95), 'Max drawdown R': -343.6}
+      2025 Index: {'Trades': 267, 'Win %': np.float64(31.8), 'Total R': np.float64(-60.5), 'Avg R': np.float64(-0.226), 'Profit factor': np.float64(0.69), 'Max drawdown R': -71.6}
+      2025 Stock: {'Trades': 8890, 'Win %': np.float64(37.1), 'Total R': np.float64(-406.2), 'Avg R': np.float64(-0.046), 'Profit factor': np.float64(0.93), 'Max drawdown R': -597.8}
+      2026 Index: {'Trades': 302, 'Win %': np.float64(38.7), 'Total R': np.float64(0.4), 'Avg R': np.float64(0.001), 'Profit factor': np.float64(1.0), 'Max drawdown R': -57.2}
+      2026 Stock: {'Trades': 8336, 'Win %': np.float64(34.5), 'Total R': np.float64(-1024.4), 'Avg R': np.float64(-0.123), 'Profit factor': np.float64(0.83), 'Max drawdown R': -1046.2}
+  Wider stock SL 0.35-1.2%: {'Trades': 21104, 'Win %': np.float64(37.0), 'Total R': np.float64(-1208.3), 'Avg R': np.float64(-0.057), 'Profit factor': np.float64(0.91), 'Max drawdown R': -1240.3}
+      2023 Index: {'Trades': 12, 'Win %': np.float64(16.7), 'Total R': np.float64(-9.3), 'Avg R': np.float64(-0.772), 'Profit factor': np.float64(0.16), 'Max drawdown R': -8.2}
+      2023 Stock: {'Trades': 164, 'Win %': np.float64(28.7), 'Total R': np.float64(-45.8), 'Avg R': np.float64(-0.279), 'Profit factor': np.float64(0.64), 'Max drawdown R': -54.4}
+      2024 Index: {'Trades': 301, 'Win %': np.float64(38.5), 'Total R': np.float64(0.6), 'Avg R': np.float64(0.002), 'Profit factor': np.float64(1.0), 'Max drawdown R': -23.6}
+      2024 Stock: {'Trades': 7072, 'Win %': np.float64(37.4), 'Total R': np.float64(-236.2), 'Avg R': np.float64(-0.033), 'Profit factor': np.float64(0.95), 'Max drawdown R': -317.9}
+      2025 Index: {'Trades': 267, 'Win %': np.float64(31.8), 'Total R': np.float64(-60.5), 'Avg R': np.float64(-0.226), 'Profit factor': np.float64(0.69), 'Max drawdown R': -71.6}
+      2025 Stock: {'Trades': 6698, 'Win %': np.float64(38.4), 'Total R': np.float64(-161.7), 'Avg R': np.float64(-0.024), 'Profit factor': np.float64(0.96), 'Max drawdown R': -443.4}
+      2026 Index: {'Trades': 302, 'Win %': np.float64(38.7), 'Total R': np.float64(0.4), 'Avg R': np.float64(0.001), 'Profit factor': np.float64(1.0), 'Max drawdown R': -57.2}
+      2026 Stock: {'Trades': 6288, 'Win %': np.float64(35.5), 'Total R': np.float64(-696.0), 'Avg R': np.float64(-0.111), 'Profit factor': np.float64(0.84), 'Max drawdown R': -734.7}
+  No 15-min trend filter: {'Trades': 25520, 'Win %': np.float64(37.1), 'Total R': np.float64(-1374.2), 'Avg R': np.float64(-0.054), 'Profit factor': np.float64(0.92), 'Max drawdown R': -1406.9}
+      2023 Index: {'Trades': 15, 'Win %': np.float64(13.3), 'Total R': np.float64(-12.6), 'Avg R': np.float64(-0.837), 'Profit factor': np.float64(0.12), 'Max drawdown R': -11.5}
+      2023 Stock: {'Trades': 189, 'Win %': np.float64(29.6), 'Total R': np.float64(-48.0), 'Avg R': np.float64(-0.254), 'Profit factor': np.float64(0.67), 'Max drawdown R': -58.1}
+      2024 Index: {'Trades': 448, 'Win %': np.float64(39.1), 'Total R': np.float64(1.1), 'Avg R': np.float64(0.003), 'Profit factor': np.float64(1.0), 'Max drawdown R': -35.7}
+      2024 Stock: {'Trades': 8317, 'Win %': np.float64(37.5), 'Total R': np.float64(-237.1), 'Avg R': np.float64(-0.029), 'Profit factor': np.float64(0.96), 'Max drawdown R': -411.9}
+      2025 Index: {'Trades': 429, 'Win %': np.float64(36.8), 'Total R': np.float64(-44.3), 'Avg R': np.float64(-0.103), 'Profit factor': np.float64(0.85), 'Max drawdown R': -47.7}
+      2025 Stock: {'Trades': 8017, 'Win %': np.float64(38.4), 'Total R': np.float64(-163.6), 'Avg R': np.float64(-0.02), 'Profit factor': np.float64(0.97), 'Max drawdown R': -474.8}
+      2026 Index: {'Trades': 439, 'Win %': np.float64(37.1), 'Total R': np.float64(-29.4), 'Avg R': np.float64(-0.067), 'Profit factor': np.float64(0.9), 'Max drawdown R': -82.9}
+      2026 Stock: {'Trades': 7666, 'Win %': np.float64(35.4), 'Total R': np.float64(-840.4), 'Avg R': np.float64(-0.11), 'Profit factor': np.float64(0.84), 'Max drawdown R': -865.7}
+  Max 2 trades a day (old rule): {'Trades': 2116, 'Win %': np.float64(35.5), 'Total R': np.float64(-199.4), 'Avg R': np.float64(-0.094), 'Profit factor': np.float64(0.86), 'Max drawdown R': -220.8}
+      2023 Index: {'Trades': 8, 'Win %': np.float64(25.0), 'Total R': np.float64(-4.9), 'Avg R': np.float64(-0.607), 'Profit factor': np.float64(0.26), 'Max drawdown R': -4.4}
+      2023 Stock: {'Trades': 10, 'Win %': np.float64(40.0), 'Total R': np.float64(1.0), 'Avg R': np.float64(0.1), 'Profit factor': np.float64(1.15), 'Max drawdown R': -6.6}
+      2024 Index: {'Trades': 234, 'Win %': np.float64(38.0), 'Total R': np.float64(-3.5), 'Avg R': np.float64(-0.015), 'Profit factor': np.float64(0.98), 'Max drawdown R': -21.7}
+      2024 Stock: {'Trades': 495, 'Win %': np.float64(36.6), 'Total R': np.float64(-34.0), 'Avg R': np.float64(-0.069), 'Profit factor': np.float64(0.9), 'Max drawdown R': -69.8}
+      2025 Index: {'Trades': 209, 'Win %': np.float64(30.6), 'Total R': np.float64(-55.4), 'Avg R': np.float64(-0.265), 'Profit factor': np.float64(0.64), 'Max drawdown R': -56.0}
+      2025 Stock: {'Trades': 496, 'Win %': np.float64(36.3), 'Total R': np.float64(-31.9), 'Avg R': np.float64(-0.064), 'Profit factor': np.float64(0.91), 'Max drawdown R': -57.0}
+      2026 Index: {'Trades': 215, 'Win %': np.float64(37.7), 'Total R': np.float64(-6.6), 'Avg R': np.float64(-0.031), 'Profit factor': np.float64(0.95), 'Max drawdown R': -45.4}
+      2026 Stock: {'Trades': 449, 'Win %': np.float64(33.6), 'Total R': np.float64(-64.1), 'Avg R': np.float64(-0.143), 'Profit factor': np.float64(0.8), 'Max drawdown R': -68.7}
+  Index skip 10-12: {'Trades': 18535, 'Win %': np.float64(36.6), 'Total R': np.float64(-1121.0), 'Avg R': np.float64(-0.06), 'Profit factor': np.float64(0.91), 'Max drawdown R': -1141.4}
+      2023 Index: {'Trades': 8, 'Win %': np.float64(12.5), 'Total R': np.float64(-6.5), 'Avg R': np.float64(-0.813), 'Profit factor': np.float64(0.16), 'Max drawdown R': -5.5}
+      2023 Stock: {'Trades': 151, 'Win %': np.float64(28.5), 'Total R': np.float64(-43.5), 'Avg R': np.float64(-0.288), 'Profit factor': np.float64(0.63), 'Max drawdown R': -54.6}
+      2024 Index: {'Trades': 214, 'Win %': np.float64(39.3), 'Total R': np.float64(9.8), 'Avg R': np.float64(0.046), 'Profit factor': np.float64(1.07), 'Max drawdown R': -21.5}
+      2024 Stock: {'Trades': 6068, 'Win %': np.float64(37.3), 'Total R': np.float64(-173.4), 'Avg R': np.float64(-0.029), 'Profit factor': np.float64(0.96), 'Max drawdown R': -291.1}
+      2025 Index: {'Trades': 195, 'Win %': np.float64(33.3), 'Total R': np.float64(-30.8), 'Avg R': np.float64(-0.158), 'Profit factor': np.float64(0.78), 'Max drawdown R': -61.7}
+      2025 Stock: {'Trades': 6006, 'Win %': np.float64(37.9), 'Total R': np.float64(-175.0), 'Avg R': np.float64(-0.029), 'Profit factor': np.float64(0.96), 'Max drawdown R': -380.6}
+      2026 Index: {'Trades': 214, 'Win %': np.float64(42.5), 'Total R': np.float64(23.9), 'Avg R': np.float64(0.112), 'Profit factor': np.float64(1.18), 'Max drawdown R': -51.6}
+      2026 Stock: {'Trades': 5679, 'Win %': np.float64(34.7), 'Total R': np.float64(-725.5), 'Avg R': np.float64(-0.128), 'Profit factor': np.float64(0.82), 'Max drawdown R': -744.2}
+  No FinNifty: {'Trades': 18535, 'Win %': np.float64(36.6), 'Total R': np.float64(-1144.4), 'Avg R': np.float64(-0.062), 'Profit factor': np.float64(0.91), 'Max drawdown R': -1158.0}
+      2023 Index: {'Trades': 9, 'Win %': np.float64(22.2), 'Total R': np.float64(-6.0), 'Avg R': np.float64(-0.662), 'Profit factor': np.float64(0.23), 'Max drawdown R': -4.9}
+      2023 Stock: {'Trades': 151, 'Win %': np.float64(28.5), 'Total R': np.float64(-43.5), 'Avg R': np.float64(-0.288), 'Profit factor': np.float64(0.63), 'Max drawdown R': -54.6}
+      2024 Index: {'Trades': 219, 'Win %': np.float64(39.3), 'Total R': np.float64(9.7), 'Avg R': np.float64(0.044), 'Profit factor': np.float64(1.07), 'Max drawdown R': -21.9}
+      2024 Stock: {'Trades': 6068, 'Win %': np.float64(37.3), 'Total R': np.float64(-173.4), 'Avg R': np.float64(-0.029), 'Profit factor': np.float64(0.96), 'Max drawdown R': -291.1}
+      2025 Index: {'Trades': 186, 'Win %': np.float64(32.3), 'Total R': np.float64(-38.5), 'Avg R': np.float64(-0.207), 'Profit factor': np.float64(0.71), 'Max drawdown R': -53.2}
+      2025 Stock: {'Trades': 6006, 'Win %': np.float64(37.9), 'Total R': np.float64(-175.0), 'Avg R': np.float64(-0.029), 'Profit factor': np.float64(0.96), 'Max drawdown R': -380.6}
+      2026 Index: {'Trades': 217, 'Win %': np.float64(40.1), 'Total R': np.float64(7.6), 'Avg R': np.float64(0.035), 'Profit factor': np.float64(1.05), 'Max drawdown R': -36.1}
+      2026 Stock: {'Trades': 5679, 'Win %': np.float64(34.7), 'Total R': np.float64(-725.5), 'Avg R': np.float64(-0.128), 'Profit factor': np.float64(0.82), 'Max drawdown R': -744.2}
+  COMBINED: 3R + idx skip 10-12 + no FinNifty: {'Trades': 18354, 'Win %': np.float64(32.7), 'Total R': np.float64(-353.5), 'Avg R': np.float64(-0.019), 'Profit factor': np.float64(0.97), 'Max drawdown R': -969.6}
+      2023 Index: {'Trades': 6, 'Win %': np.float64(16.7), 'Total R': np.float64(-4.3), 'Avg R': np.float64(-0.717), 'Profit factor': np.float64(0.22), 'Max drawdown R': -4.4}
+      2023 Stock: {'Trades': 151, 'Win %': np.float64(26.5), 'Total R': np.float64(-28.8), 'Avg R': np.float64(-0.191), 'Profit factor': np.float64(0.76), 'Max drawdown R': -50.2}
+      2024 Index: {'Trades': 154, 'Win %': np.float64(37.0), 'Total R': np.float64(33.6), 'Avg R': np.float64(0.218), 'Profit factor': np.float64(1.32), 'Max drawdown R': -25.1}
+      2024 Stock: {'Trades': 6068, 'Win %': np.float64(33.1), 'Total R': np.float64(163.4), 'Avg R': np.float64(0.027), 'Profit factor': np.float64(1.04), 'Max drawdown R': -262.4}
+      2025 Index: {'Trades': 136, 'Win %': np.float64(31.6), 'Total R': np.float64(-14.6), 'Avg R': np.float64(-0.107), 'Profit factor': np.float64(0.85), 'Max drawdown R': -41.6}
+      2025 Stock: {'Trades': 6006, 'Win %': np.float64(33.7), 'Total R': np.float64(34.1), 'Avg R': np.float64(0.006), 'Profit factor': np.float64(1.01), 'Max drawdown R': -300.4}
+      2026 Index: {'Trades': 154, 'Win %': np.float64(40.9), 'Total R': np.float64(50.5), 'Avg R': np.float64(0.328), 'Profit factor': np.float64(1.53), 'Max drawdown R': -34.7}
+      2026 Stock: {'Trades': 5679, 'Win %': np.float64(30.9), 'Total R': np.float64(-587.4), 'Avg R': np.float64(-0.103), 'Profit factor': np.float64(0.86), 'Max drawdown R': -689.3}
+  COMBINED + PE only: {'Trades': 7583, 'Win %': np.float64(33.3), 'Total R': np.float64(75.4), 'Avg R': np.float64(0.01), 'Profit factor': np.float64(1.01), 'Max drawdown R': -595.0}
+      2023 Index: {'Trades': 1, 'Win %': np.float64(0.0), 'Total R': np.float64(-1.1), 'Avg R': np.float64(-1.1), 'Profit factor': np.float64(0.0), 'Max drawdown R': 0.0}
+      2023 Stock: {'Trades': 26, 'Win %': np.float64(3.8), 'Total R': np.float64(-24.6), 'Avg R': np.float64(-0.946), 'Profit factor': np.float64(0.11), 'Max drawdown R': -27.5}
+      2024 Index: {'Trades': 82, 'Win %': np.float64(40.2), 'Total R': np.float64(30.1), 'Avg R': np.float64(0.367), 'Profit factor': np.float64(1.58), 'Max drawdown R': -10.9}
+      2024 Stock: {'Trades': 2504, 'Win %': np.float64(36.3), 'Total R': np.float64(333.7), 'Avg R': np.float64(0.133), 'Profit factor': np.float64(1.2), 'Max drawdown R': -143.8}
+      2025 Index: {'Trades': 64, 'Win %': np.float64(31.2), 'Total R': np.float64(-14.8), 'Avg R': np.float64(-0.231), 'Profit factor': np.float64(0.67), 'Max drawdown R': -18.8}
+      2025 Stock: {'Trades': 2522, 'Win %': np.float64(34.5), 'Total R': np.float64(101.2), 'Avg R': np.float64(0.04), 'Profit factor': np.float64(1.06), 'Max drawdown R': -168.0}
+      2026 Index: {'Trades': 77, 'Win %': np.float64(35.1), 'Total R': np.float64(20.2), 'Avg R': np.float64(0.262), 'Profit factor': np.float64(1.39), 'Max drawdown R': -24.3}
+      2026 Stock: {'Trades': 2307, 'Win %': np.float64(28.9), 'Total R': np.float64(-369.3), 'Avg R': np.float64(-0.16), 'Profit factor': np.float64(0.79), 'Max drawdown R': -468.4}
+  COMBINED + stocks before 11:30: {'Trades': 15484, 'Win %': np.float64(32.3), 'Total R': np.float64(-186.7), 'Avg R': np.float64(-0.012), 'Profit factor': np.float64(0.98), 'Max drawdown R': -858.7}
+      2023 Index: {'Trades': 6, 'Win %': np.float64(16.7), 'Total R': np.float64(-4.3), 'Avg R': np.float64(-0.717), 'Profit factor': np.float64(0.22), 'Max drawdown R': -4.4}
+      2023 Stock: {'Trades': 134, 'Win %': np.float64(26.9), 'Total R': np.float64(-20.1), 'Avg R': np.float64(-0.15), 'Profit factor': np.float64(0.81), 'Max drawdown R': -41.9}
+      2024 Index: {'Trades': 154, 'Win %': np.float64(37.0), 'Total R': np.float64(33.6), 'Avg R': np.float64(0.218), 'Profit factor': np.float64(1.32), 'Max drawdown R': -25.1}
+      2024 Stock: {'Trades': 5025, 'Win %': np.float64(32.8), 'Total R': np.float64(182.5), 'Avg R': np.float64(0.036), 'Profit factor': np.float64(1.05), 'Max drawdown R': -236.8}
+      2025 Index: {'Trades': 136, 'Win %': np.float64(31.6), 'Total R': np.float64(-14.6), 'Avg R': np.float64(-0.107), 'Profit factor': np.float64(0.85), 'Max drawdown R': -41.6}
+      2025 Stock: {'Trades': 5155, 'Win %': np.float64(33.4), 'Total R': np.float64(98.6), 'Avg R': np.float64(0.019), 'Profit factor': np.float64(1.03), 'Max drawdown R': -273.7}
+      2026 Index: {'Trades': 154, 'Win %': np.float64(40.9), 'Total R': np.float64(50.5), 'Avg R': np.float64(0.328), 'Profit factor': np.float64(1.53), 'Max drawdown R': -34.7}
+      2026 Stock: {'Trades': 4720, 'Win %': np.float64(30.1), 'Total R': np.float64(-512.8), 'Avg R': np.float64(-0.109), 'Profit factor': np.float64(0.85), 'Max drawdown R': -598.7}
+  COMBINED indexes only: {'Trades': 450, 'Win %': np.float64(36.4), 'Total R': np.float64(65.2), 'Avg R': np.float64(0.145), 'Profit factor': np.float64(1.21), 'Max drawdown R': -41.6}
+      2023 Index: {'Trades': 6, 'Win %': np.float64(16.7), 'Total R': np.float64(-4.3), 'Avg R': np.float64(-0.717), 'Profit factor': np.float64(0.22), 'Max drawdown R': -4.4}
+      2024 Index: {'Trades': 154, 'Win %': np.float64(37.0), 'Total R': np.float64(33.6), 'Avg R': np.float64(0.218), 'Profit factor': np.float64(1.32), 'Max drawdown R': -25.1}
+      2025 Index: {'Trades': 136, 'Win %': np.float64(31.6), 'Total R': np.float64(-14.6), 'Avg R': np.float64(-0.107), 'Profit factor': np.float64(0.85), 'Max drawdown R': -41.6}
+      2026 Index: {'Trades': 154, 'Win %': np.float64(40.9), 'Total R': np.float64(50.5), 'Avg R': np.float64(0.328), 'Profit factor': np.float64(1.53), 'Max drawdown R': -34.7}
 
 Report saved: /home/runner/work/Raking-Trading-Dashboard/Raking-Trading-Dashboard/data/backtest_2024_report.xlsx
