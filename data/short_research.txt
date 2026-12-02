@@ -1,0 +1,54 @@
+Stocks loaded: 1211, ETFs: ['BANKBEES', 'JUNIORBEES', 'MID150BEES', 'NIFTYBEES']
+Period 2024-01-01 to 2026-12-01. Train 2024-01-01 - 2025-07-01, test 2025-07-01 - 2026-12-01. Cost: stocks 0.30%, ETFs 0.10% per round trip. Settings: 184
+Nifty 50 buy & hold: all CAGR 6.2% DD -15.8% | train 11.3% | test 1.0% (DD -15.6%)
+
+REV - top 5 picked on TRAIN Sharpe (then test check):
+Family                  Rule Universe     Exit  Regime  Slots  Trades  Win %  Avg net %  CAGR %  Max DD %  Sharpe  Train CAGR %  Train Sharpe  Test CAGR %  Test DD %  Test Sharpe
+   REV 5d drop>5% in uptrend    liq25 sma5/10d    True      5     626   59.9       0.04    -0.5     -36.4    0.09           9.6          0.49         -9.6      -23.4        -0.46
+   REV 5d drop>5% in uptrend    liq25  time/5d    True     10     927   47.0       0.07     0.5     -31.3    0.13           7.2          0.42         -6.2      -23.7        -0.29
+   REV            5d drop>5%   top200 sma5/10d   False     10    1711   57.8      -0.10    -8.0     -43.6   -0.21           7.4          0.40        -21.7      -38.2        -0.97
+   REV 5d drop>5% in uptrend    liq25  time/5d   False     10    1418   47.5      -0.08    -7.2     -47.6   -0.13           6.5          0.36        -20.0      -34.6        -0.73
+   REV 5d drop>5% in uptrend    liq25 sma5/10d    True     10    1162   58.3       0.01    -0.8     -25.9    0.05           5.0          0.34         -6.3      -15.3        -0.37
+
+RSI2 - top 5 picked on TRAIN Sharpe (then test check):
+Family                 Rule Universe     Exit  Regime  Slots  Trades  Win %  Avg net %  CAGR %  Max DD %  Sharpe  Train CAGR %  Train Sharpe  Test CAGR %  Test DD %  Test Sharpe
+  RSI2 RSI2<10 above SMA200    liq25 sma5/10d    True      5     593   62.6       0.28    10.8     -14.8    0.69          12.7          0.75          8.6      -11.5         0.60
+  RSI2  RSI2<5 above SMA200    liq25 sma5/10d    True      5     539   62.5       0.25     8.9     -12.5    0.59           8.7          0.55          8.9      -11.0         0.63
+  RSI2  RSI2<5 above SMA200    liq25 sma5/10d    True     10     962   61.5       0.12     3.3     -13.5    0.30           5.1          0.39          1.3      -11.5         0.16
+  RSI2 RSI2<10 above SMA200    liq25 sma5/10d   False      5     889   61.2       0.14     7.0     -31.7    0.41           4.5          0.30          9.4      -22.6         0.51
+  RSI2  RSI2<5 above SMA200    liq25  time/5d   False      5     690   50.9       0.12     3.3     -32.2    0.26           3.1          0.25          3.9      -22.2         0.28
+
+IBS - top 5 picked on TRAIN Sharpe (then test check):
+Family                            Rule Universe     Exit  Regime  Slots  Trades  Win %  Avg net %  CAGR %  Max DD %  Sharpe  Train CAGR %  Train Sharpe  Test CAGR %  Test DD %  Test Sharpe
+   IBS IBS<0.2, down day, above SMA200    liq25  time/3d    True     10    1513   45.9      -0.10    -6.3     -32.3   -0.31          -9.5         -0.41         -2.7      -15.7        -0.16
+   IBS IBS<0.2, down day, above SMA200    liq25 phigh/5d    True     10    1250   52.7      -0.35   -14.9     -45.6   -0.92         -15.4         -0.79        -14.1      -26.5        -1.14
+   IBS IBS<0.2, down day, above SMA200   top200  time/3d   False     10    2319   46.9      -0.24   -18.8     -53.9   -0.87         -21.1         -0.93        -16.3      -27.1        -0.81
+   IBS IBS<0.2, down day, above SMA200   top200  time/3d   False      5    1184   46.3      -0.25   -20.4     -64.7   -0.83         -25.1         -0.96        -15.1      -33.5        -0.67
+   IBS IBS<0.2, down day, above SMA200    liq25 phigh/5d    True      5     621   51.2      -0.55   -22.0     -58.2   -1.24         -22.3         -1.12        -21.9      -34.4        -1.44
+
+VOL - top 5 picked on TRAIN Sharpe (then test check):
+Family                          Rule Universe     Exit  Regime  Slots  Trades  Win %  Avg net %  CAGR %  Max DD %  Sharpe  Train CAGR %  Train Sharpe  Test CAGR %  Test DD %  Test Sharpe
+   VOL vol>3x, day>+8%, strong close    liq10  time/5d   False      5     697   46.9       0.20     4.3     -60.5    0.29          79.5          1.83        -41.5      -60.5        -1.51
+   VOL vol>5x, day>+8%, strong close    liq10  time/5d   False      5     684   45.0      -0.11    -9.0     -61.7   -0.13          41.0          1.22        -43.0      -61.7        -1.58
+   VOL vol>5x, day>+4%, strong close    liq10  time/5d   False      5     710   45.8      -0.23   -15.0     -67.2   -0.35          38.5          1.18        -49.3      -67.2        -1.97
+   VOL vol>3x, day>+8%, strong close    liq10 time/10d   False     10     709   45.7      -0.05    -4.0     -46.3   -0.02          29.0          1.05        -29.5      -46.3        -1.29
+   VOL vol>3x, day>+4%, strong close    liq10  time/5d   False      5     717   43.2      -0.40   -21.6     -72.7   -0.60          27.8          0.93        -53.3      -67.9        -2.22
+
+ETF - top 5 picked on TRAIN Sharpe (then test check):
+Family                Rule                                 Universe      Exit  Regime  Slots  Trades  Win %  Avg net %  CAGR %  Max DD %  Sharpe  Train CAGR %  Train Sharpe  Test CAGR %  Test DD %  Test Sharpe
+   ETF              RSI2<5 JUNIORBEES+BANKBEES+NIFTYBEES+MID150BEES phigh/10d   False      4      96   64.6       0.57     4.6      -4.8    0.93           8.3          1.53          0.9       -4.8         0.21
+   ETF RSI2<5 above SMA200 JUNIORBEES+BANKBEES+NIFTYBEES+MID150BEES phigh/10d   False      4      60   66.7       0.45     2.3      -3.9    0.69           5.9          1.48         -1.4       -3.9        -0.52
+   ETF             RSI2<10 JUNIORBEES+BANKBEES+NIFTYBEES+MID150BEES phigh/10d   False      4     155   63.9       0.31     3.9      -8.3    0.58           7.6          1.01          0.1       -6.3         0.05
+   ETF RSI2<5 above SMA200 JUNIORBEES+BANKBEES+NIFTYBEES+MID150BEES  sma5/10d   False      4      61   65.6       0.21     1.1      -3.1    0.40           3.1          0.96         -1.0       -3.1        -0.45
+   ETF              RSI2<5 JUNIORBEES+BANKBEES+NIFTYBEES+MID150BEES  sma5/10d   False      4      97   64.9       0.31     2.5      -4.2    0.58           4.3          0.93          0.7       -4.2         0.18
+
+ETF-TOM - top 5 picked on TRAIN Sharpe (then test check):
+ Family                          Rule                                 Universe                         Exit  Regime  Slots  Trades  Win %  Avg net %  CAGR %  Max DD %  Sharpe  Train CAGR %  Train Sharpe  Test CAGR %  Test DD %  Test Sharpe
+ETF-TOM buy 4 day(s) before month end JUNIORBEES+BANKBEES+NIFTYBEES+MID150BEES time/4d (day 1 of new month)   False      4     140   55.7       0.22     2.5     -10.7    0.46           9.5          1.74         -4.4       -9.9        -0.67
+ETF-TOM buy 2 day(s) before month end JUNIORBEES+BANKBEES+NIFTYBEES+MID150BEES time/2d (day 1 of new month)   False      4     140   55.7       0.09     1.0     -11.3    0.23           5.6          1.27         -3.7       -8.6        -0.76
+ETF-TOM buy 1 day(s) before month end JUNIORBEES+BANKBEES+NIFTYBEES+MID150BEES time/1d (day 1 of new month)   False      4     140   57.9       0.20     2.4      -3.4    0.65           4.4          1.20          0.2       -3.2         0.07
+ETF-TOM buy 3 day(s) before month end JUNIORBEES+BANKBEES+NIFTYBEES+MID150BEES time/3d (day 1 of new month)   False      4     140   50.0      -0.00    -0.2     -12.7   -0.00           5.1          1.08         -5.5      -10.4        -1.00
+ETF-TOM buy 4 day(s) before month end JUNIORBEES+BANKBEES+NIFTYBEES+MID150BEES time/6d (day 3 of new month)   False      4     140   57.1       0.36     4.2      -7.5    0.59           6.4          0.90          1.8       -6.4         0.28
+
+ROBUST: beat Nifty by 5%+ a year in BOTH train and test, max DD better than -20%: 0
+  none
