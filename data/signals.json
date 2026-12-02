@@ -12424,13 +12424,13 @@
       "Opening range low 222.3 broken, volume 1.2x (vs 20-candle avg)",
       "SL = previous candle high, target 1:3"
     ],
-    "result": "OPEN",
-    "exit": null,
-    "exit_time": null,
-    "r": null,
-    "points": null,
-    "opt_exit": null,
-    "opt_points": null,
+    "result": "TP",
+    "exit": 220.65,
+    "exit_time": "10:45",
+    "r": 0.88,
+    "points": 1.5,
+    "opt_exit": 7.85,
+    "opt_points": 0.75,
     "group": "STOCK",
     "delta": 0.49,
     "opt_key": "NSE_FO|105116",
@@ -12467,7 +12467,9 @@
     "alt_result": "TP",
     "alt_r": 3.0,
     "ltp": 7.85,
-    "ltp_time": "10:45"
+    "ltp_time": "10:45",
+    "breakeven": false,
+    "exit_by": "5-min candle"
   },
   "2026-12-02|JUBLFOOD|09:45": {
     "id": "2026-12-02|JUBLFOOD|09:45",
