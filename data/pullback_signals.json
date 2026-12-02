@@ -1,0 +1,15 @@
+{
+ "version": 1,
+ "last_bar": "2026-12-02",
+ "pending": [],
+ "open": [],
+ "closed": [],
+ "updated": "2026-12-03 00:17",
+ "rules": {
+  "rsi2_below": 5,
+  "sl_atr": 3.0,
+  "tp_atr": 3.0,
+  "max_days": 10,
+  "limit_pct": 1
+ }
+}
