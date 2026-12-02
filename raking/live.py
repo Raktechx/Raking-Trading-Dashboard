@@ -65,6 +65,13 @@ def _group(sig: dict) -> str:
     return "INDEX" if sig.get("index") in config.INDICES else "STOCK"
 
 
+def _rr(sig: dict) -> float:
+    """Target R of a signal: stocks use their own settings (config.STOCKS["strategy"])."""
+    if _group(sig) == "STOCK":
+        return float((config.STOCKS.get("strategy") or {}).get("reward_risk", S["reward_risk"]))
+    return float(S["reward_risk"])
+
+
 def _fresh(sig: dict) -> bool:
     t = pd.Timestamp(f"{sig['day']} {sig['signal_time']}").tz_localize(config.TZ)
     return (pd.Timestamp.now(tz=config.TZ) - t) <= pd.Timedelta(minutes=S["fresh_minutes"])
@@ -97,7 +104,7 @@ def _store_new(trades: list, saved: dict, tday: str, group: str, max_total: int,
                 dl = chain_delta(chain, rec["strike"], rec["side"])
                 if dl:
                     rec["opt_sl"], rec["opt_tp"] = opt_levels(rec["opt_entry"], min(max(dl, 0.2), 0.9),
-                                                              rec["risk_pts"])
+                                                              rec["risk_pts"], _rr(rec))
                     rec["delta"] = round(dl, 2)
             except Exception:
                 pass
@@ -260,7 +267,7 @@ def scan(api: Upstox | None = None, send_alerts: bool = True, demo_mode: bool = 
                     risk = float(s["opt_entry"]) - float(s["opt_sl"])
                     if res.get("opt_exit") is not None and risk > 0:
                         pr = round((float(res["opt_exit"]) - float(s["opt_entry"])) / risk, 2)
-                        res["r"] = max(min(pr, float(S["reward_risk"])), -1.0) if res["result"] != "TIME" else pr
+                        res["r"] = max(min(pr, _rr(s)), -1.0) if res["result"] != "TIME" else pr
                         if res["result"] == "TP" and pr <= 0:
                             res["result"] = "SL" if pr <= -1 else "TIME"
                 except (TypeError, ValueError, KeyError):
