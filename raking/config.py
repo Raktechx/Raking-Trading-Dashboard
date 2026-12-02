@@ -85,7 +85,8 @@ STOCKS = {
     "last_entry": "15:00",          # 27 Nov: 11:00 cap removed on request; same 15:00 cutoff as indexes
     "max_risk_pct": 0.8,            # skip chasing: SL more than 0.8% of price away
     "min_risk_pct": 0.35,           # skip noise: SL closer than 0.35% gets hit by normal swings
-    "min_score": 101,               # 2 Dec 2026: stocks LOG-ONLY (101 = nothing is alerted). Backtest 2024-26 lost in 2026; back to 80 once live record has PF > 1.2
+    "min_score": 80,                # 2 Dec 2026: stock alerts back on (grade A only)
+    "sides": ["PE"],                # 2 Dec 2026: stock PUTS only - backtest 2024-26 with 3R: puts +41R, calls lost
     "need_nifty_trend": True,       # back on 26 Nov: choppy day, against-trend stock trades mostly hit SL
 }
 
