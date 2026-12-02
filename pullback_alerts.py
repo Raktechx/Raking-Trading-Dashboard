@@ -57,15 +57,16 @@ def load(api, now: pd.Timestamp):
         if len(d) > 220 and (d["close"] * d["volume"]).tail(260).mean() >= 1e8:
             frames[sym], keys[sym] = d[["open", "high", "low", "close", "volume"]], key
     tstr = f"{today:%Y-%m-%d}"
-    if (now.hour, now.minute) < (15, 40):   # market still open: never use today's unfinished candle
+    sess = last_session(now)
+    if sess is None:   # market open: never use today's unfinished candle
         nf = nf[nf.index < tstr]
         frames = {s: d[d.index < tstr] for s, d in frames.items()}
-    elif nf.index[-1] < tstr:
+    elif nf.index[-1] < (tstr := sess):
         # today's daily candle is not in the history yet: build it from the end-of-day quotes
         qs = api.quotes([nkey] + list(keys.values()))
 
         def add(d: pd.DataFrame, qt: dict | None) -> pd.DataFrame:
-            if not qt or not qt.get("last_price"):
+            if tstr in d.index or not qt or not qt.get("last_price"):
                 return d
             o = qt.get("ohlc") or {}
             row = pd.DataFrame({"open": [o.get("open")], "high": [o.get("high")], "low": [o.get("low")],
@@ -74,6 +75,19 @@ def load(api, now: pd.Timestamp):
         nf = add(nf, qs.get(nkey))
         frames = {s: add(d, qs.get(keys[s])) for s, d in frames.items()}
     return nf, frames
+
+
+def last_session(now: pd.Timestamp) -> str | None:
+    """Date of the last finished NSE session (before the open or on a holiday: the previous one), None while open."""
+    from raking import holidays
+    d, hm = datetime(now.year, now.month, now.day), (now.hour, now.minute)
+    ok = lambda x: x.weekday() < 5 and not holidays.closed("NSE", x.replace(hour=12))
+    if ok(d) and hm >= (9, 15):
+        return f"{d:%Y-%m-%d}" if hm >= (15, 40) else None
+    d -= timedelta(days=1)
+    while not ok(d):
+        d -= timedelta(days=1)
+    return f"{d:%Y-%m-%d}"
 
 
 def indicators(nf: pd.DataFrame, frames: dict):
