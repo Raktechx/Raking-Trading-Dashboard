@@ -12157,8 +12157,8 @@
     "day_move_pct": 0.72,
     "late_move": false,
     "nifty_trend": "with",
-    "alt_result": "OPEN",
-    "alt_r": null,
+    "alt_result": "TP",
+    "alt_r": 3.0,
     "ltp": 304.4,
     "ltp_time": "10:15"
   },
