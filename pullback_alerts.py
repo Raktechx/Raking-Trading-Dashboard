@@ -27,7 +27,6 @@ from raking import config, notify
 
 PATH = config.DATA_DIR / "pullback_signals.json"
 RSI_MAX, SL_ATR, TP_ATR, HOLD, LIMIT, COST, VERSION = 5, 3.0, 3.0, 10, 0.99, 0.003, 1
-BT = "Backtest 2024-26: win 57% · avg win +7.2% / avg loss -5.5% · +1.7% per trade"
 
 
 def rs(x: float) -> str:
@@ -137,8 +136,7 @@ def step(st: dict, p, d: str) -> list[str]:
             msgs.append(f"🔴 <b>{o['sym']}</b> filled {rs(px)} and hit SL {rs(o['sl'])} the same day: {ret * 100:+.1f}%")
             continue
         st["open"].append(t)
-        msgs.append(f"✅ <b>{o['sym']}</b> bought {rs(px)} on {fdate(d)} · SL {rs(o['sl'])} · TP {rs(o['tp'])} · "
-                    f"exit by close of {HOLD}th trading day")
+        msgs.append(f"✅ <b>{o['sym']}</b> bought {rs(px)} on {fdate(d)} · SL {rs(o['sl'])} · TP {rs(o['tp'])}")
     st["pending"] = keep
     still = []
     for t in st["open"]:
@@ -195,25 +193,11 @@ def new_signals(st: dict, p, sig: pd.DataFrame, r126: pd.DataFrame, d: str, nxt:
 
 
 def card(i: int, s: dict) -> str:
-    risk = s["limit"] - s["sl"]
-    return (f"<b>{i}. {html.escape(s['sym'])}</b>  (close {rs(s['close'])}, RSI2 {s['rsi2']}, 6m {s['r6m']:+.0f}%)\n"
-            f"   🎯 Entry: BUY LIMIT <b>{rs(s['limit'])}</b> (valid {fdate(s['valid'])} only)\n"
-            f"   🛑 SL: <b>{rs(s['sl'])}</b> (-{risk / s['limit'] * 100:.1f}%)\n"
-            f"   ✅ TP: <b>{rs(s['tp'])}</b> (+{(s['tp'] - s['limit']) / s['limit'] * 100:.1f}%)\n"
-            f"   ⏳ Hold: up to {HOLD} trading days (~2 weeks) · RR 1:{TP_ATR / SL_ATR:g}\n"
-            f"   Qty for ₹1,000 risk: {int(1000 // risk) if risk > 0 else 0}")
-
-
-def record(st: dict) -> str:
-    c = st["closed"]
-    if not c:
-        return "Live record: no closed trades yet."
-    r = np.array([x["ret"] for x in c])
-    w, l = r[r > 0], r[r <= 0]
-    aw = f"{w.mean() * 100:+.1f}%" if len(w) else "—"
-    al = f"{l.mean() * 100:+.1f}%" if len(l) else "—"
-    return (f"Live record: {len(r)} trades · win {len(w) / len(r) * 100:.0f}% · avg win {aw} / avg loss {al} · "
-            f"avg {r.mean() * 100:+.2f}% per trade")
+    return (f"<b>{i}. {html.escape(s['sym'])}</b>\n"
+            f"Entry: <b>{rs(s['limit'])}</b> (buy limit)\n"
+            f"SL: <b>{rs(s['sl'])}</b> (-{(s['limit'] - s['sl']) / s['limit'] * 100:.1f}%)\n"
+            f"TP: <b>{rs(s['tp'])}</b> (+{(s['tp'] - s['limit']) / s['limit'] * 100:.1f}%)\n"
+            f"Hold: up to {HOLD} trading days")
 
 
 def chunks(lines: list[str], head: str) -> list[str]:
@@ -264,22 +248,18 @@ def main() -> None:
     st["updated"] = f"{now:%Y-%m-%d %H:%M}"
     st["rules"] = {"rsi2_below": RSI_MAX, "sl_atr": SL_ATR, "tp_atr": TP_ATR, "max_days": HOLD, "limit_pct": 1}
     PATH.write_text(json.dumps(st, indent=1), encoding="utf-8")
-    head = f"🌱 <b>Swing signals · {fdate(latest)}</b> (buy on {fdate(nxt)})"
+    parts = [card(i + 1, x) for i, x in enumerate(new)]
     if new:
-        cards = [card(i + 1, s) for i, s in enumerate(new)]
-        cards.append("How to trade: place the BUY LIMIT before the open on " + fdate(nxt) +
-                     ". If filled, set SL and TP at once (GTT/OCO). Cancel if not filled by the close. "
-                     f"Exit at the close of the {HOLD}th trading day if neither is hit.\n" + BT +
-                     "\nPaper alerts only - not advice.")
-        for m in chunks(cards, head + f"\n{len(new)} new signal{'s' if len(new) > 1 else ''} (no cap)"):
-            notify.send(m)
-    book = [f"• {t['sym']} {net(t['entry'], t.get('last', t['entry'])) * 100:+.1f}% (day {t['days']}/{HOLD}, "
-            f"SL {rs(t['sl'])}, TP {rs(t['tp'])})" for t in st["open"]]
-    lines = upd + (["<b>Open trades</b>\n" + "\n".join(book)] if book else []) + \
-        [f"Open {len(st['open'])} · pending {len(st['pending'])} · " + record(st)]
-    if not new:
-        lines.insert(0, "No new signal today.")
-    for m in chunks(lines, f"📋 <b>Swing update · {fdate(latest)}</b>"):
+        parts.append(f"Buy orders valid {fdate(nxt)} only - cancel if not filled. "
+                     f"Exit at the close of day {HOLD} if SL/TP is not hit.")
+    else:
+        parts.append("No new signal today.")
+    parts += upd
+    if st["open"]:
+        parts.append("<b>Open:</b> " + ", ".join(
+            f"{t['sym']} {net(t['entry'], t.get('last', t['entry'])) * 100:+.1f}% (day {t['days']}/{HOLD})"
+            for t in st["open"]))
+    for m in chunks(parts, f"🌱 <b>Swing signals · {fdate(nxt)}</b>"):
         notify.send(m)
     print(f"Bar {latest}: {len(new)} new signals, {len(st['open'])} open, {len(st['pending'])} pending, "
           f"{len(upd)} updates.")
