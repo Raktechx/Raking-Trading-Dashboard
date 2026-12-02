@@ -10,8 +10,8 @@ Price, VWAP, EMA and volume come from the near-month **future**, because the ind
 2. **OI:** the ATM call shows long build-up, meaning premium and OI are both up compared with 3 candles earlier. At the same time, puts are being written at ATM and the 2 strikes below (put OI up, premium down).
 3. **Entry:** after 9:30, the 9:15–9:30 range high breaks with volume above the average of the previous 20 candles.
 4. **Stop loss:** the previous candle's low.
-5. **Target:** 1:2 reward:risk.
-6. **Limits:** max 2 trades a day, no new entry after 3:00 PM, and an open trade is closed at 3:15 PM.
+5. **Target:** 1:4 reward:risk for indexes, 1:3 for stocks (backtest 2024-26).
+6. **Limits:** index entries only 9:35-10:00 (15-min trend filter off), stock entries until 3:00 PM (stock puts only), and an open trade is closed at 3:15 PM. FinNifty is not traded.
 
 ### BUY PE
 The mirror image: price below VWAP, EMA20 below EMA50, long build-up in the ATM put plus call writing at ATM and the 2 strikes above, the range low breaks with volume, and the SL is the previous candle's high.
