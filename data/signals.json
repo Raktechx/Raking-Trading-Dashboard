@@ -12084,8 +12084,8 @@
     "block_reason": "not top grade: 78/100 (stocks need 80)",
     "alt_result": "OPEN",
     "alt_r": null,
-    "ltp": 27.4,
-    "ltp_time": "09:40"
+    "ltp": 27.55,
+    "ltp_time": "09:42"
   },
   "2026-12-02|ULTRACEMCO|09:35": {
     "id": "2026-12-02|ULTRACEMCO|09:35",
@@ -12160,7 +12160,7 @@
     "alt_result": "OPEN",
     "alt_r": null,
     "ltp": 272.2,
-    "ltp_time": "09:40"
+    "ltp_time": "09:42"
   },
   "2026-12-02|HINDPETRO|09:40": {
     "id": "2026-12-02|HINDPETRO|09:40",
@@ -12235,7 +12235,9 @@
     "blocked": true,
     "block_reason": "chasing: SL 0.83% away (max 0.8%)",
     "alt_result": "OPEN",
-    "alt_r": null
+    "alt_r": null,
+    "ltp": 11.65,
+    "ltp_time": "09:42"
   },
   "2026-12-02|BPCL|09:40": {
     "id": "2026-12-02|BPCL|09:40",
@@ -12308,7 +12310,9 @@
     "late_move": false,
     "nifty_trend": "with",
     "alt_result": "OPEN",
-    "alt_r": null
+    "alt_r": null,
+    "ltp": 9.45,
+    "ltp_time": "09:42"
   },
   "2026-12-02|RELIANCE|09:40": {
     "id": "2026-12-02|RELIANCE|09:40",
@@ -12383,7 +12387,9 @@
     "blocked": true,
     "block_reason": "not top grade: 71/100 (stocks need 80)",
     "alt_result": "OPEN",
-    "alt_r": null
+    "alt_r": null,
+    "ltp": 34.5,
+    "ltp_time": "09:42"
   },
   "2026-12-02|JIOFIN|09:40": {
     "id": "2026-12-02|JIOFIN|09:40",
@@ -12458,6 +12464,8 @@
     "blocked": true,
     "block_reason": "SL too tight: 0.23% away (min 0.35%)",
     "alt_result": "OPEN",
-    "alt_r": null
+    "alt_r": null,
+    "ltp": 7.11,
+    "ltp_time": "09:42"
   }
 }
