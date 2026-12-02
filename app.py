@@ -287,8 +287,11 @@ st.markdown("<div class='kpis'>" + "".join(
 st.caption("All P&L is for 1 lot per trade after brokerage, taxes and 1% slippage. "
            "Paper-trading record, not advice.")
 
-tab_crude = None; tab_desk, tab_idx, tab_stk, tab_log, tab_rules = st.tabs(
-    ["⚡ Desk", "📊 Indices", "🏢 Stocks", "📒 Journal & Analytics", "📘 Strategy"])
+tab_crude = None; tab_desk, tab_idx, tab_stk, tab_swing, tab_log, tab_rules = st.tabs(
+    ["⚡ Desk", "📊 Indices", "🏢 Stocks", "🌱 Swing (1-2 weeks)", "📒 Journal & Analytics", "📘 Strategy"])
+with tab_swing:
+    from raking import swing_tab
+    importlib.reload(swing_tab).render(fetch_json)
 
 # ------------------------------------------------------------------ desk: positions, today's blotter, equity, books
 with tab_desk:
