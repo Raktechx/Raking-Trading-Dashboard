@@ -1,12 +1,13 @@
 """Monthly Momentum + Low-Volatility equity portfolio (paper / alerts only - no orders are placed).
 
-Backtest Jan 2022 - Dec 2026 (run_factor_research.py, MOM_LV, all liquid NSE, 20 stocks, buffer, Nifty 200-DMA filter):
-CAGR 18.8% vs Nifty 8.2%, max drawdown -6.1% vs -14.3% (month-end steps), positive in every calendar year.
+Backtest Jan 2022 - Dec 2026 (run_factor_research.py, MOM_LV, all liquid NSE company shares, 10 stocks, buffer, no filter):
+CAGR 21.4% vs Nifty 8.2%, max drawdown -14.3% vs -14.3% (month-end steps), positive in every calendar year,
+best setting on 2022-24 and still ahead of Nifty in 2025-26 (6.6% vs 5.2% a year).
 Rules, run once a month before the open:
 - Universe: NSE equities with price >= 50 and 20-day average turnover >= 10 cr.
 - Score: rank of NSE-style risk-adjusted momentum (6m + 12m return / 1y volatility) + rank of low 1y volatility.
-- Hold the top 20 equally. Keep a holding while its rank stays inside the top 40 (fewer trades).
-- If Nifty 50 closes below its 200-day average: hold cash (sell everything) until it is back above.
+- Hold the top 10 equally. Keep a holding while its rank stays inside the top 20 (fewer trades).
+- Optional (CASH_FILTER): hold cash while Nifty 50 is below its 200-day average (lower drawdown, lower return).
 Saves data/factor_portfolio.json and sends the buy/sell list to Telegram. No token is printed.
 """
 from __future__ import annotations
@@ -19,7 +20,7 @@ import pandas as pd
 
 from raking import config, notify
 
-N, PATH = 20, config.DATA_DIR / "factor_portfolio.json"
+N, PATH, CASH_FILTER, VERSION = 10, config.DATA_DIR / "factor_portfolio.json", False, 2
 
 
 def zs(x: pd.Series) -> pd.Series:
@@ -60,9 +61,11 @@ def main() -> None:
     try:
         saved = json.loads(PATH.read_text(encoding="utf-8"))
     except (OSError, ValueError):
-        saved = {"holdings": [], "history": []}
+        saved = {}
+    if saved.get("version") != VERSION:  # rules changed: start a fresh paper portfolio
+        saved = {"version": VERSION, "holdings": [], "history": []}
     hold = saved.get("holdings", [])
-    risk_off = bool(nf.iloc[-1] < nf.rolling(200).mean().iloc[-1])
+    risk_off = CASH_FILTER and bool(nf.iloc[-1] < nf.rolling(200).mean().iloc[-1])
     if risk_off:
         new = []
     else:
@@ -84,7 +87,7 @@ def main() -> None:
                 f"<b>BUY ({len(buys)})</b>: " + (", ".join(f"{s} ~{px.get(s)}" for s in buys) or "none") +
                 f"\n<b>SELL ({len(sells)})</b>: " + (", ".join(sells) or "none") +
                 f"\n<b>KEEP ({len(new) - len(buys)})</b>: " + (", ".join(s for s in new if s not in buys) or "none"))
-    msg = f"{head}\n{body}\nDelivery only, no leverage. Backtest 2022-26: CAGR ~19% vs Nifty ~8%; not advice."
+    msg = f"{head}\n{body}\nDelivery only, no leverage. Backtest 2022-26: CAGR ~21% vs Nifty ~8%, worst dip ~-14%; not advice."
     print(msg.replace("<b>", "").replace("</b>", ""))
     notify.send(msg)
 
