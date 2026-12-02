@@ -38,7 +38,7 @@ def equities(api) -> list:
     out = []
     for x in rows:
         sym, name = str(x.get("trading_symbol") or ""), str(x.get("name") or "").upper()
-        if x.get("segment") == "NSE_EQ" and x.get("instrument_type") == "EQ" and "ETF" not in name \
+        if x.get("segment") == "NSE_EQ" and x.get("instrument_type") == "EQ" and str(x.get("instrument_key", "")).startswith("NSE_EQ|INE") and "ETF" not in name \
                 and "BEES" not in sym and "ETF" not in sym:
             out.append((sym, x["instrument_key"]))
     return out
