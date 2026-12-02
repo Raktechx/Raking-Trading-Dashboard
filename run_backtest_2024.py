@@ -39,6 +39,12 @@ VARIANTS = {
     "Wider stock SL 0.35-1.2%": dict(stock_sl=(0.35, 1.2)),
     "No 15-min trend filter": dict(htf=False),
     "Max 2 trades a day (old rule)": dict(idx_day_max=2, stk_day_max=2),
+    "Index skip 10-12": dict(idx_skip=("10:00", "12:00")),
+    "No FinNifty": dict(drop=("FINNIFTY",)),
+    "COMBINED: 3R + idx skip 10-12 + no FinNifty": dict(rr=3.0, idx_skip=("10:00", "12:00"), drop=("FINNIFTY",)),
+    "COMBINED + PE only": dict(rr=3.0, idx_skip=("10:00", "12:00"), drop=("FINNIFTY",), sides=("PE",)),
+    "COMBINED + stocks before 11:30": dict(rr=3.0, idx_skip=("10:00", "12:00"), drop=("FINNIFTY",), stk_last="11:30"),
+    "COMBINED indexes only": dict(rr=3.0, idx_skip=("10:00", "12:00"), drop=("FINNIFTY",), no_stocks=True),
 }
 
 
@@ -116,6 +122,10 @@ def signals(df: pd.DataFrame, name: str, kind: str, cfg: dict, trend: dict | Non
             fb = brk[0]
             for i in range(fb, min(fb + cfg["window"], n)):
                 if a["hm"][i] > cfg["last_entry"]:
+                    break
+                if kind == "Index" and cfg.get("idx_skip") and cfg["idx_skip"][0] <= a["hm"][i] < cfg["idx_skip"][1]:
+                    continue
+                if kind == "Stock" and cfg.get("stk_last") and a["hm"][i] > cfg["stk_last"]:
                     break
                 cl = a["close"][i]
                 if not ((cl > hi) if up else (cl < lo)):
@@ -196,10 +206,16 @@ def run(series: dict, trend: dict) -> tuple[dict, dict]:
         cfg = {**BASE, **over}
         rows = []
         for (name, kind), df in series.items():
+            if name in cfg.get("drop", ()) or (kind == "Stock" and cfg.get("no_stocks")):
+                continue
             rows += signals(df, name, kind, cfg, trend)
         t = apply_limits(pd.DataFrame(rows), cfg)
         results[vname] = t
         print(f"  {vname}: {stats(t)}")
+        if len(t):
+            y = pd.to_datetime(t["day"]).dt.year
+            for (yr, kind), g in t.groupby([y, t["type"]]):
+                print(f"      {yr} {kind}: {stats(g)}")
     return results, tables
 
 
@@ -207,6 +223,12 @@ def save(results: dict, path: Path) -> None:
     base = results["Current rules"]
     with pd.ExcelWriter(path, engine="openpyxl") as xw:
         pd.DataFrame([{"Variant": k, **stats(v)} for k, v in results.items()]).to_excel(xw, sheet_name="Variants", index=False)
+        vy = []
+        for k, v in results.items():
+            if len(v):
+                yy = pd.to_datetime(v["day"]).dt.year
+                vy += [{"Variant": k, "Year": yr, "Type": kd, **stats(g)} for (yr, kd), g in v.groupby([yy, v["type"]])]
+        pd.DataFrame(vy).to_excel(xw, sheet_name="Variants by year", index=False)
         if base.empty:
             return
         b = base.copy()
