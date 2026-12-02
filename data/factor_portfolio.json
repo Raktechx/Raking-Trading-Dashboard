@@ -1,9 +1,6 @@
 {
+ "version": 2,
  "holdings": [
-  "LIQUIDADD",
-  "LIQUID1",
-  "LIQUIDPLUS",
-  "LIQUIDCASE",
   "ANANDRATHI",
   "DIVISLAB",
   "KOTAKBANK",
@@ -13,22 +10,12 @@
   "MARICO",
   "AUROPHARMA",
   "SBC",
-  "FEDERALBNK",
-  "SHYAMMETL",
-  "NYKAA",
-  "ANTHEM",
-  "APOLLOHOSP",
-  "GLENMARK",
-  "PNB"
+  "FEDERALBNK"
  ],
  "history": [
   {
    "asof": "2026-12-01",
    "buy": [
-    "LIQUIDADD",
-    "LIQUID1",
-    "LIQUIDPLUS",
-    "LIQUIDCASE",
     "ANANDRATHI",
     "DIVISLAB",
     "KOTAKBANK",
@@ -38,13 +25,7 @@
     "MARICO",
     "AUROPHARMA",
     "SBC",
-    "FEDERALBNK",
-    "SHYAMMETL",
-    "NYKAA",
-    "ANTHEM",
-    "APOLLOHOSP",
-    "GLENMARK",
-    "PNB"
+    "FEDERALBNK"
    ],
    "sell": [],
    "risk_off": false
@@ -53,25 +34,15 @@
  "asof": "2026-12-01",
  "risk_off": false,
  "prices": {
-  "NYKAA": 359.0,
-  "INDHOTEL": 918.0,
-  "LIQUIDADD": 1157.18,
-  "MARICO": 942.7,
-  "LIQUIDCASE": 117.19,
-  "SHYAMMETL": 1390.2,
-  "TORNTPHARM": 5070.0,
-  "KOTAKBANK": 519.7,
-  "SBC": 71.86,
-  "APOLLOHOSP": 9110.0,
   "FEDERALBNK": 363.0,
-  "ICICIBANK": 1646.0,
-  "ANANDRATHI": 2442.0,
-  "LIQUIDPLUS": 1115.44,
-  "PNB": 150.14,
-  "LIQUID1": 1134.67,
+  "SBC": 71.86,
+  "TORNTPHARM": 5070.0,
   "AUROPHARMA": 1852.1,
-  "GLENMARK": 2915.0,
   "DIVISLAB": 12134.0,
-  "ANTHEM": 1037.1
+  "KOTAKBANK": 519.7,
+  "INDHOTEL": 918.0,
+  "MARICO": 942.7,
+  "ANANDRATHI": 2442.0,
+  "ICICIBANK": 1646.0
  }
 }
