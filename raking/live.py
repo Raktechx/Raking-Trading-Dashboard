@@ -134,6 +134,8 @@ def _store_new(trades: list, saved: dict, tday: str, group: str, max_total: int,
             rec["nifty_trend"] = "with" if nb == (1 if rec["side"] == "CE" else -1) else "against"   # tracked even with the filter off
             if config.STOCKS.get("need_nifty_trend", True) and nb != (1 if rec["side"] == "CE" else -1):
                 why = "against Nifty trend (" + {1: "Nifty up", -1: "Nifty down"}.get(nb, "Nifty mixed") + ")"
+            elif rec["side"] not in config.STOCKS.get("sides", ("CE", "PE")):
+                why = "stock calls off (backtest 2024-26: stock puts only)"
             elif rec["signal_time"] > config.STOCKS.get("last_entry", "13:30"):
                 why = f"after {config.STOCKS.get('last_entry', '13:30')} (afternoon stock entries)"
         if not why:   # chasing check: a wide SL means the entry came after the move already happened
