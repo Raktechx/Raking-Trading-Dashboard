@@ -87,6 +87,8 @@ STOCKS = {
     "min_risk_pct": 0.35,           # skip noise: SL closer than 0.35% gets hit by normal swings
     "min_score": 80,                # 2 Dec 2026: stock alerts back on (grade A only)
     "sides": ["PE"],                # 2 Dec 2026: stock PUTS only - backtest 2024-26 with 3R: puts +41R, calls lost
+    # stock settings stay as backtested (3R, 15-min trend on, to 15:00); the index changes below do not touch stocks
+    "strategy": {"reward_risk": 3.0, "htf_trend": True, "last_entry": "15:00", "skip_entry_window": None},
     "need_nifty_trend": True,       # back on 26 Nov: choppy day, against-trend stock trades mostly hit SL
 }
 
@@ -120,7 +122,7 @@ STRATEGY = {
     "volume_avg_candles": 20,      # breakout candle volume > average of previous 20 candles
     "breakout_window": 3,          # the range must have broken within the last 3 candles (no late chasing)
     # 4/5. Stop loss = previous candle low/high, target = R:R x risk
-    "reward_risk": 3.0,            # 2 Dec 2026: 3R target (backtest 2024-26: best variant)
+    "reward_risk": 4.0,            # 2 Dec 2026 research: 4R target (every index positive in 2024, 2025 and 2026)
     "max_risk_atr": 2.0,           # skip if previous candle SL is too far (> 2 ATR)
     # Minimum SL size, so normal noise does not stop the trade out (fixes tiny SL / target)
     "min_risk_atr": 0.6,           # SL at least 0.6 ATR away from entry
@@ -131,7 +133,7 @@ STRATEGY = {
     # 6. Limits
     "max_trades_per_day": 50,      # practice mode: no real daily cap - every grade A index signal is sent
     "max_trades_per_index": 10,    # re-entry allowed after the previous trade on that instrument has closed
-    "last_entry": "15:00",         # no new entry after 3:00 PM
+    "last_entry": "10:00",         # 2 Dec 2026 research: index entries only 9:35-10:00 (+132R 2024-26 vs +65R)
     "exit_time": "15:15",          # open trade squared off at this time
     "skip_expiry_day": True,       # on expiry day use the next expiry's options
     "assumed_delta": 0.5,          # for option SL/TP when the live delta is not available
@@ -145,9 +147,9 @@ STRATEGY = {
     "pullback_touch_atr": 0.3,     # candle low/high must come within 0.3 ATR of VWAP or EMA20
     "max_blocked_per_index": 3,    # blocked signals logged per instrument per day (to measure the pre-check)
     # 9. Accuracy upgrades - each one is backtested on its own; switched on only if it adds profit
-    "htf_trend": True,              # also need the 15-min trend (EMA60 > EMA150 on 5-min = 15-min EMA20/50)
+    "htf_trend": False,             # 2 Dec 2026 research: off for indexes (stocks keep it on). Also need the 15-min trend (EMA60 > EMA150 on 5-min = 15-min EMA20/50)
     "breakeven_at_r": 0.0,         # move SL to entry once price is +1R in profit (0 = off)
-    "skip_entry_window": ["10:00", "11:55"],  # 2 Dec 2026: no new index entries 10:00-12:00 (backtest: all index losses came from here)
+    "skip_entry_window": None,     # not needed: index entries end at 10:00
     "max_losses_per_day": 0,       # stop new entries after this many losing trades in a day (0 = off)
 }
 
