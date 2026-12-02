@@ -216,9 +216,13 @@ def scan(api: Upstox | None = None, send_alerts: bool = True, demo_mode: bool = 
     if config.STOCKS["enabled"] and not demo_mode:
         try:
             now = now_ist()
-            if (now.hour, now.minute) >= (9, 35):
+            late = (now - pd.Timedelta(minutes=10)).strftime("%H:%M") > config.STOCKS.get("last_entry", "15:00")
+            if (now.hour, now.minute) >= (9, 35) and not late:  # after the entry window: only open trades are loaded
                 orb = data.stock_orbs(api, today)
                 top = data.stock_candidates(api, orb, config.STOCKS["max_candidates_per_scan"])
+                wl = set(config.STOCKS.get("whitelist") or [])
+                if wl:  # backtest 2024-26: only the 50 most liquid stocks held up
+                    top = [r for r in top if r["symbol"] in wl]
                 cands = [r["symbol"] for r in top]
             t0, budget = now_ist(), config.STOCKS.get("scan_budget_sec", 150)
             for sym in dict.fromkeys(open_stocks + cands):   # open trades first, then strongest first
