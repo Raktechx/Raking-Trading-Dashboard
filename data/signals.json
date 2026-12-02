@@ -12085,7 +12085,7 @@
     "alt_result": "OPEN",
     "alt_r": null,
     "ltp": 25.2,
-    "ltp_time": "14:52"
+    "ltp_time": "14:53"
   },
   "2026-12-02|ULTRACEMCO|09:35": {
     "id": "2026-12-02|ULTRACEMCO|09:35",
@@ -12315,7 +12315,7 @@
     "alt_result": "OPEN",
     "alt_r": null,
     "ltp": 11.2,
-    "ltp_time": "14:52"
+    "ltp_time": "14:53"
   },
   "2026-12-02|RELIANCE|09:40": {
     "id": "2026-12-02|RELIANCE|09:40",
@@ -12628,8 +12628,8 @@
     "block_reason": "chasing: SL 0.99% away (max 0.8%)",
     "alt_result": "OPEN",
     "alt_r": null,
-    "ltp": 69.45,
-    "ltp_time": "14:52"
+    "ltp": 68.15,
+    "ltp_time": "14:53"
   },
   "2026-12-02|BAJAJFINSV|09:55": {
     "id": "2026-12-02|BAJAJFINSV|09:55",
