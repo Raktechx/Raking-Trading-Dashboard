@@ -18,7 +18,7 @@ from __future__ import annotations
 
 import html
 import json
-from datetime import date, datetime, timedelta
+from datetime import datetime, timedelta
 
 import numpy as np
 import pandas as pd
@@ -38,8 +38,10 @@ def fdate(d: str) -> str:
     return datetime.strptime(d, "%Y-%m-%d").strftime("%d %b")
 
 
-def load(api, today: date):
-    """Daily panel of liquid NSE company shares + Nifty, with today's bar added from live quotes if needed."""
+def load(api, now: pd.Timestamp):
+    """Daily panel of liquid NSE company shares + Nifty, with today's bar added from live quotes if needed.
+    `now` is the start time of the run (so a run that crosses midnight still treats the same day as today)."""
+    today = now.date()
     import run_short_research as rsr
     from raking.upstox import UpstoxError
     from run_swing_research import equities
@@ -54,7 +56,6 @@ def load(api, today: date):
             continue
         if len(d) > 220 and (d["close"] * d["volume"]).tail(260).mean() >= 1e8:
             frames[sym], keys[sym] = d[["open", "high", "low", "close", "volume"]], key
-    now = pd.Timestamp.now(tz=config.TZ)
     tstr = f"{today:%Y-%m-%d}"
     if (now.hour, now.minute) < (15, 40):   # market still open: never use today's unfinished candle
         nf = nf[nf.index < tstr]
@@ -223,7 +224,6 @@ def next_trading_day(d: str) -> str:
 def main() -> None:
     from raking.upstox import Upstox
     now = pd.Timestamp.now(tz=config.TZ)
-    today = now.date()
     try:
         st = json.loads(PATH.read_text(encoding="utf-8"))
     except (OSError, ValueError):
@@ -232,7 +232,7 @@ def main() -> None:
         st = {"version": VERSION, "last_bar": None, "pending": [], "open": [], "closed": []}
     api = Upstox()
     api.min_gap = 0.2
-    nf, frames = load(api, today)
+    nf, frames = load(api, now)
     p, sig, r126 = indicators(nf, frames)
     dates = [d for d in p.dates if not st["last_bar"] or d > st["last_bar"]]
     if not dates:
