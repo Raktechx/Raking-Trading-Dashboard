@@ -34,6 +34,7 @@ RSI_MAX, SL_ATR, TP_ATR, HOLD, LIMIT, COST, VERSION = 5, 3.0, 3.0, 10, 0.99, 0.0
 RUNS_CSV, EVENTS_CSV = config.DATA_DIR / "swing_runs.csv", config.DATA_DIR / "swing_events.csv"
 RUN_FIELDS = ["run_at", "session", "status", "stocks", "signals", "filled", "exits", "open", "pending", "note"]
 EVENT_FIELDS = ["date", "sym", "event", "price", "note"]
+MAX_ATR_PCT = 8.0   # a wider daily range means bad data (split/bonus not adjusted) or a freak move: skip
 
 
 def rs(x: float) -> str:
@@ -145,6 +146,24 @@ def safe_error(e: Exception) -> str:
     return re.sub(r"[A-Za-z0-9_\-:.]{30,}", "***", f"{type(e).__name__}: {e}")[:160]
 
 
+def sane(x: dict) -> str | None:
+    """Why a signal's numbers are wrong, or None if they are fine: entry, SL and TP positive,
+    SL < entry < TP, SL and TP the same distance from entry (3 ATR each), daily range realistic."""
+    try:
+        lim, sl, tp, atr = float(x["limit"]), float(x["sl"]), float(x["tp"]), float(x["atr_pct"])
+    except (KeyError, TypeError, ValueError):
+        return "missing numbers"
+    if not all(np.isfinite(v) and v > 0 for v in (lim, sl, tp, atr)):
+        return "price not positive"
+    if not sl < lim < tp:
+        return "SL/TP on the wrong side of the entry"
+    if abs((tp - lim) - (lim - sl)) > 0.02 + 0.001 * lim:
+        return "SL and TP not the same distance from the entry"
+    if atr > MAX_ATR_PCT:
+        return f"daily range {atr:.1f}% is above {MAX_ATR_PCT:g}% (bad price data or a freak move)"
+    return None
+
+
 def net(entry: float, exit_: float) -> float:
     return exit_ / entry * (1 - COST / 2) ** 2 - 1
 
@@ -226,10 +245,12 @@ def new_signals(st: dict, p, sig: pd.DataFrame, r126: pd.DataFrame, d: str, nxt:
         if np.isnan(atr) or atr <= 0:
             continue
         lim = round(c * LIMIT, 2)
-        out.append({"sym": sym, "signal": d, "valid": nxt, "close": round(c, 2), "limit": lim,
+        x = {"sym": sym, "signal": d, "valid": nxt, "close": round(c, 2), "limit": lim,
                     "sl": round(lim - SL_ATR * atr, 2), "tp": round(lim + TP_ATR * atr, 2),
                     "atr_pct": round(atr / c * 100, 2), "rsi2": round(float(p.rsi.at[d, sym]), 1),
-                    "r6m": round(float(r126.at[d, sym]) * 100, 1)})
+                    "r6m": round(float(r126.at[d, sym]) * 100, 1)}
+        if sane(x) is None:
+            out.append(x)
     return sorted(out, key=lambda x: x["rsi2"])
 
 
@@ -280,6 +301,16 @@ def save_state(st: dict) -> None:
 
 def run(st: dict, now: pd.Timestamp) -> None:
     from raking.upstox import Upstox
+    bad = [(o, sane(o)) for o in st["pending"] if sane(o)]
+    if bad:   # orders already sent whose numbers fail the check: cancel them at once and say so
+        st["pending"] = [o for o in st["pending"] if not sane(o)]
+        for o, why in bad:
+            event(st, f"{now:%Y-%m-%d}", o["sym"], "CANCELLED", o["limit"], why)
+        append_csv(EVENTS_CSV, EVENT_FIELDS, st["log"][-len(bad):])
+        save_state(st)
+        for m in chunks([f"<b>{html.escape(o['sym'])}</b>: {html.escape(w)}" for o, w in bad],
+                        "⚠️ <b>Swing signal cancelled - do not buy</b>"):
+            notify.send(m)
     api = Upstox()
     api.min_gap = 0.2
     nf, frames = load(api, now)
