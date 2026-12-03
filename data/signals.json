@@ -12790,5 +12790,80 @@
     "alt_r": null,
     "ltp": 84.0,
     "ltp_time": "09:50"
+  },
+  "2026-12-03|SWIGGY|09:50": {
+    "id": "2026-12-03|SWIGGY|09:50",
+    "index": "SWIGGY",
+    "day": "2026-12-03",
+    "side": "PE",
+    "setup": "Breakout",
+    "signal_time": "09:50",
+    "future": "SWIGGY FUT 29 DEC 26",
+    "entry": 190.25,
+    "sl": 192.2,
+    "tp": 182.45,
+    "risk_pts": 1.95,
+    "strike": 190.0,
+    "expiry": "2026-12-29",
+    "option": "SWIGGY 190 PE",
+    "opt_entry": 8.35,
+    "opt_sl": 7.35,
+    "opt_tp": 12.35,
+    "orb_high": 196.0,
+    "orb_low": 191.1,
+    "vwap": 192.04,
+    "volume_x": 2.17,
+    "atm_oi_pct": 1.31,
+    "writing_oi_pct": 2.05,
+    "lot_size": 1825,
+    "reasons": [
+      "Trend: price below VWAP 192.0, EMA20 < EMA50",
+      "ATM 190 PE long build-up: premium +14.4%, OI +1.3%",
+      "Call writing (190, 195, 200): OI +2.1%",
+      "Opening range low 191.1 broken, volume 2.2x (vs 20-candle avg)",
+      "SL = previous candle high, target 1:4"
+    ],
+    "result": "OPEN",
+    "exit": null,
+    "exit_time": null,
+    "r": null,
+    "points": null,
+    "opt_exit": null,
+    "opt_points": null,
+    "group": "STOCK",
+    "delta": 0.47,
+    "opt_key": "NSE_FO|146690",
+    "score": 78,
+    "grade": "B",
+    "score_parts": {
+      "Trend strength": 15.0,
+      "Breakout candle": 12.5,
+      "Volume": 7.8,
+      "OI build-up": 5.0,
+      "PCR": 10.0,
+      "Room to OI wall": 15.0,
+      "Option IV": 8.1,
+      "India VIX": 5.0,
+      "Market alignment": 0.0
+    },
+    "score_notes": {
+      "plus": [
+        "strong trend (clear VWAP and EMA gap)",
+        "strong breakout candle closing near its low",
+        "volume 2.2x average"
+      ],
+      "minus": [
+        "broader market against the trade"
+      ]
+    },
+    "created_at": "2026-12-03 09:50:56",
+    "range_pct": 2.56,
+    "day_move_pct": 2.27,
+    "late_move": true,
+    "nifty_trend": "against",
+    "blocked": true,
+    "block_reason": "against Nifty trend (Nifty mixed)",
+    "alt_result": "OPEN",
+    "alt_r": null
   }
 }
