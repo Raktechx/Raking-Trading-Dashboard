@@ -34,10 +34,11 @@ jobs:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: python pullback_alerts.py
-      - name: Save signals to the repo
+      - name: Save signals and logs to the repo (also after a failed run, so the failure is logged)
+        if: always()
         run: |
           git config user.name "raking-bot"
           git config user.email "actions@users.noreply.github.com"
-          git add -f data/pullback_signals.json
+          for f in data/pullback_signals.json data/swing_runs.csv data/swing_events.csv; do if [ -f "$f" ]; then git add -f "$f"; fi; done
           git commit -q -m "swing signals" || exit 0
           for i in 1 2 3; do git pull -q --rebase && git push -q && break; sleep 5; done
