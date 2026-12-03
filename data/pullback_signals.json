@@ -25,18 +25,6 @@
    "atr_pct": 2.54,
    "rsi2": 4.3,
    "r6m": 20.7
-  },
-  {
-   "sym": "SGMART",
-   "signal": "2026-12-03",
-   "valid": "2026-12-04",
-   "close": 761.6,
-   "limit": 753.98,
-   "sl": 457.66,
-   "tp": 1050.3,
-   "atr_pct": 12.97,
-   "rsi2": 4.3,
-   "r6m": 33.5
   }
  ],
  "open": [],
@@ -70,6 +58,13 @@
    "event": "SIGNAL",
    "price": 753.98,
    "note": "SL 457.66 \u00b7 TP 1050.30 \u00b7 buy on 2026-12-04"
+  },
+  {
+   "date": "2026-12-03",
+   "sym": "SGMART",
+   "event": "CANCELLED",
+   "price": 753.98,
+   "note": "daily range 13.0% is above 8% (bad price data or a freak move)"
   }
  ],
  "runs": [
@@ -90,6 +85,13 @@
    "exits": 0,
    "open": 0,
    "pending": 3
+  },
+  {
+   "run_at": "2026-12-03 18:43",
+   "status": "OK",
+   "session": "2026-12-03",
+   "stocks": 986,
+   "note": "nothing new (already done)"
   }
  ],
  "next_due": "2026-12-04 17:30"
