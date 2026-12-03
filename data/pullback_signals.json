@@ -1,10 +1,47 @@
 {
  "version": 1,
- "last_bar": "2026-12-02",
- "pending": [],
+ "last_bar": "2026-12-03",
+ "pending": [
+  {
+   "sym": "GABRIEL",
+   "signal": "2026-12-03",
+   "valid": "2026-12-04",
+   "close": 1430.2,
+   "limit": 1415.9,
+   "sl": 1222.76,
+   "tp": 1609.04,
+   "atr_pct": 4.5,
+   "rsi2": 3.4,
+   "r6m": 35.4
+  },
+  {
+   "sym": "CHOLAFIN",
+   "signal": "2026-12-03",
+   "valid": "2026-12-04",
+   "close": 1775.0,
+   "limit": 1757.25,
+   "sl": 1622.1,
+   "tp": 1892.4,
+   "atr_pct": 2.54,
+   "rsi2": 4.3,
+   "r6m": 20.7
+  },
+  {
+   "sym": "SGMART",
+   "signal": "2026-12-03",
+   "valid": "2026-12-04",
+   "close": 761.6,
+   "limit": 753.98,
+   "sl": 457.66,
+   "tp": 1050.3,
+   "atr_pct": 12.97,
+   "rsi2": 4.3,
+   "r6m": 33.5
+  }
+ ],
  "open": [],
  "closed": [],
- "updated": "2026-12-03 00:17",
+ "updated": "2026-12-03 17:59",
  "rules": {
   "rsi2_below": 5,
   "sl_atr": 3.0,
@@ -12,7 +49,29 @@
   "max_days": 10,
   "limit_pct": 1
  },
- "log": [],
+ "log": [
+  {
+   "date": "2026-12-03",
+   "sym": "GABRIEL",
+   "event": "SIGNAL",
+   "price": 1415.9,
+   "note": "SL 1222.76 \u00b7 TP 1609.04 \u00b7 buy on 2026-12-04"
+  },
+  {
+   "date": "2026-12-03",
+   "sym": "CHOLAFIN",
+   "event": "SIGNAL",
+   "price": 1757.25,
+   "note": "SL 1622.10 \u00b7 TP 1892.40 \u00b7 buy on 2026-12-04"
+  },
+  {
+   "date": "2026-12-03",
+   "sym": "SGMART",
+   "event": "SIGNAL",
+   "price": 753.98,
+   "note": "SL 457.66 \u00b7 TP 1050.30 \u00b7 buy on 2026-12-04"
+  }
+ ],
  "runs": [
   {
    "run_at": "2026-12-03 07:57",
@@ -20,7 +79,18 @@
    "session": "2026-12-02",
    "stocks": 986,
    "note": "nothing new (already done)"
+  },
+  {
+   "run_at": "2026-12-03 17:59",
+   "status": "OK",
+   "session": "2026-12-03",
+   "stocks": 986,
+   "signals": 3,
+   "filled": 0,
+   "exits": 0,
+   "open": 0,
+   "pending": 3
   }
  ],
- "next_due": "2026-12-03 17:30"
+ "next_due": "2026-12-04 17:30"
 }
