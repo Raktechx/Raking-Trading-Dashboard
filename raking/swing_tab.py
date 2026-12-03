@@ -1,10 +1,58 @@
-"""Dashboard tab: daily swing signals (data/pullback_signals.json)."""
+"""Dashboard: system health strip, and the swing tab (data/pullback_signals.json)."""
 from __future__ import annotations
 
 import time
 
 import pandas as pd
 import streamlit as st
+
+
+TZ = "Asia/Kolkata"
+COLORS = {"ok": ("#16c784", "#052e1a", "#14532d"), "bad": ("#ea3943", "#2a0b0e", "#7f1d1d"),
+          "warn": ("#f5c542", "#2a2208", "#713f12"), "idle": ("#8b97a8", "#0f1623", "#1f2a3a")}
+ICON = {"ok": "🟢", "bad": "🔴", "warn": "🟠", "idle": "⚪"}
+
+
+def _ts(x):
+    try:
+        return pd.Timestamp(x)
+    except (TypeError, ValueError):
+        return None
+
+
+def _px(v) -> str:
+    return "" if v is None else f"{v:,.2f}"
+
+
+def health(fetch_json, state: dict) -> None:
+    """One line on every page: is the live options scanner working, and did the daily swing scan run?"""
+    now = pd.Timestamp.now(tz=TZ).tz_localize(None)
+    items = []
+    chk = _ts(state.get("checked_at") or state.get("updated"))
+    in_mkt = now.weekday() < 5 and (9, 20) <= (now.hour, now.minute) <= (15, 40)
+    if chk is None:
+        items.append(("bad", "Options scanner: no data yet"))
+    elif in_mkt:
+        age = (now - chk).total_seconds() / 60
+        items.append(("ok", f"Options scanner live · checked {chk:%H:%M}") if age <= 15 else
+                     ("bad", f"Options scanner silent for {age:.0f} min (last {chk:%H:%M})"))
+    else:
+        items.append(("idle", f"Options scanner idle (market closed) · last check {chk:%d %b %H:%M}"))
+    sw = fetch_json("pullback_signals.json", int(time.time() // 120)) or {}
+    runs, due = sw.get("runs") or [], _ts(sw.get("next_due"))
+    last = runs[-1] if runs else None
+    if last and last.get("status") == "ERROR":
+        items.append(("bad", f"Swing scan failed {_ts(last['run_at']):%d %b %H:%M} · {str(last.get('note') or '')[:70]}"))
+    elif due is not None and now > due + pd.Timedelta(hours=2):
+        items.append(("warn", f"Swing scan overdue (was due {due:%d %b %H:%M})"))
+    elif last:
+        nxt = f" · next {due:%d %b} after close" if due is not None else ""
+        items.append(("ok", f"Swing scan OK · last run {_ts(last['run_at']):%d %b %H:%M}{nxt}"))
+    else:
+        items.append(("idle", "Swing scan: waiting for its first logged run"))
+    st.markdown(" ".join(
+        f"<span class='pill' style='color:{COLORS[k][0]};background:{COLORS[k][1]};border-color:{COLORS[k][2]}'>"
+        f"{ICON[k]} {t}</span>" for k, t in items), unsafe_allow_html=True)
 
 
 def render(fetch_json) -> None:
@@ -54,3 +102,23 @@ def render(fetch_json) -> None:
                     "<th>Reason</th><th>Net</th></tr>" + rows + "</table>", unsafe_allow_html=True)
     else:
         st.caption("No closed trades yet.")
+    log, runs = sw.get("log") or [], sw.get("runs") or []
+    with st.expander(f"Signal log ({len(log)} recent events) · run log ({len(runs)} runs)"):
+        if log:
+            rows = "".join(
+                f"<tr><td>{e['date']}</td><td><b>{e['sym']}</b></td><td>{e['event']}</td>"
+                f"<td>{_px(e.get('price'))}</td>"
+                f"<td>{e.get('note') or ''}</td></tr>" for e in reversed(log[-40:]))
+            st.markdown("<table class='blot'><tr><th>Date</th><th>Stock</th><th>Event</th><th>Price</th><th>Note</th></tr>"
+                        + rows + "</table>", unsafe_allow_html=True)
+        else:
+            st.caption("No signal events yet.")
+        if runs:
+            rows = "".join(
+                f"<tr><td>{r['run_at']}</td><td>{r.get('session') or ''}</td>"
+                f"<td class='{'up' if r.get('status') == 'OK' else 'dn'}'>{r.get('status')}</td>"
+                f"<td>{r.get('stocks') or ''}</td><td>{'' if r.get('signals') is None else r['signals']}</td>"
+                f"<td>{r.get('note') or ''}</td></tr>" for r in reversed(runs[-10:]))
+            st.markdown("<br><table class='blot'><tr><th>Run (IST)</th><th>Session</th><th>Status</th><th>Stocks scanned</th>"
+                        "<th>Signals</th><th>Note</th></tr>" + rows + "</table>", unsafe_allow_html=True)
+        st.caption("Full history is kept in data/swing_events.csv and data/swing_runs.csv.")
