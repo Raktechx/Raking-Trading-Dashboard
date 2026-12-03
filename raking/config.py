@@ -86,7 +86,7 @@ STOCKS = {
     "max_risk_pct": 0.8,            # skip chasing: SL more than 0.8% of price away
     "min_risk_pct": 0.35,           # skip noise: SL closer than 0.35% gets hit by normal swings
     "min_score": 80,                # 2 Dec 2026: stock alerts back on (grade A only)
-    "sides": ["CE", "PE"],          # 2 Dec 2026: best stock setup 2024-26 = 4R, trend off, to 10:00, top-50, CE+PE
+    "sides": ["PE"],                # 3 Dec 2026 niftyfilter_research: stock CE -75R 2024-26, stock PE +313R (PF 1.24)
     "strategy": {"reward_risk": 4.0, "htf_trend": False, "last_entry": "10:00", "skip_entry_window": None},
     # top 50 F&O stocks by median daily turnover 2024-25 (stock_research.txt); others lost money in 2026
     "whitelist": ["HDFCBANK", "RELIANCE", "ICICIBANK", "INFY", "SBIN", "ETERNAL", "TMPV", "BHARTIARTL", "TCS",
@@ -95,7 +95,7 @@ STOCKS = {
                   "NTPC", "VEDL", "WAAREEENER", "PAYTM", "INDIGO", "HINDUNILVR", "POWERGRID", "RECLTD", "CDSL",
                   "HINDALCO", "SHRIRAMFIN", "PFC", "SUNPHARMA", "BAJAJ-AUTO", "ADANIPORTS", "BHEL", "TATAPOWER",
                   "ONGC", "ULTRACEMCO", "ADANIENT", "SUZLON", "TITAN"],
-    "need_nifty_trend": True,       # back on 26 Nov: choppy day, against-trend stock trades mostly hit SL
+    "need_nifty_trend": False,      # 3 Dec 2026: off - stock PEs against the Nifty trend were the best group (PF 1.36)
 }
 
 
