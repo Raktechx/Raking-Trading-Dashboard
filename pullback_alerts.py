@@ -311,6 +311,9 @@ def run(st: dict, now: pd.Timestamp) -> None:
         for m in chunks([f"<b>{html.escape(o['sym'])}</b>: {html.escape(w)}" for o, w in bad],
                         "⚠️ <b>Swing signal cancelled - do not buy</b>"):
             notify.send(m)
+    if st["last_bar"] and st["last_bar"] == last_session(now):
+        print("Already done for", st["last_bar"])   # extra timer runs stop here, before loading any data
+        return
     api = Upstox()
     api.min_gap = 0.2
     nf, frames = load(api, now)
