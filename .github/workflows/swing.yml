@@ -4,8 +4,12 @@ name: Swing signals (daily after close)
 # Runs on weekdays after the close; the second timer is a backup (a run with nothing new exits at once).
 on:
   schedule:
-    - cron: "20 11 * * 1-5"    # 16:50 IST
-    - cron: "50 12 * * 1-5"    # 18:20 IST backup
+    - cron: "50 10 * * 1-5"    # 16:20 IST (GitHub often skips or delays timers, so several tries;
+    - cron: "20 11 * * 1-5"    # 16:50 IST  the first one that runs does the work, the rest stop
+    - cron: "50 11 * * 1-5"    # 17:20 IST  within a minute without loading any data)
+    - cron: "20 12 * * 1-5"    # 17:50 IST
+    - cron: "50 12 * * 1-5"    # 18:20 IST
+    - cron: "50 13 * * 1-5"    # 19:20 IST
   workflow_dispatch:
 
 permissions:
