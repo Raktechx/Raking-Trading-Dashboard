@@ -79,6 +79,7 @@ jobs:
               continue
             fi
             python scan_once.py || echo "Scan failed - trying again next cycle."
+            python swing_live.py || echo "Swing live prices failed."
             if [ $(( $(date +%s) - last_wake )) -gt 3600 ]; then python wake_app.py; last_wake=$(date +%s); fi
             git add -A data docs LIVE.md
             if ! git diff --cached --quiet; then
