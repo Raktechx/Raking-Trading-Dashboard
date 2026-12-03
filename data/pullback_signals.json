@@ -11,5 +11,16 @@
   "tp_atr": 3.0,
   "max_days": 10,
   "limit_pct": 1
- }
+ },
+ "log": [],
+ "runs": [
+  {
+   "run_at": "2026-12-03 07:57",
+   "status": "OK",
+   "session": "2026-12-02",
+   "stocks": 986,
+   "note": "nothing new (already done)"
+  }
+ ],
+ "next_due": "2026-12-03 17:30"
 }
