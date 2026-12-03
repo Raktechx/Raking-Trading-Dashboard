@@ -60,27 +60,67 @@ def render(fetch_json) -> None:
     st.markdown("### Swing signals (1–2 weeks)")
     st.caption(f"Updated {sw.get('updated', '—')} IST · alerts only")
     pend, opn, cl = sw.get("pending", []), sw.get("open", []), sw.get("closed", [])
+    lv = fetch_json("swing_live.json", int(time.time() // 120)) or {}
+    px = lv.get("prices") or {}
+    upd = _ts(lv.get("updated"))
+    fresh = upd is not None and str(upd.date()) == f"{pd.Timestamp.now(tz=TZ):%Y-%m-%d}"
+    if fresh:
+        st.caption(f"Live prices from Upstox · updated {upd:%H:%M} IST (every 5 min in market hours)")
+    else:
+        st.caption("Live prices update every 5 min from 9:15 to 15:30 IST · outside market hours the last close is shown")
+
+    def _ltp(sym: str):
+        return (px.get(sym) or {}).get("ltp") if fresh else None
+
+    def _chg(sym: str) -> str:
+        c = (px.get(sym) or {}).get("chg_pct") if fresh else None
+        return "" if c is None else f" <span class='{'up' if c >= 0 else 'dn'}'>({c:+.1f}%)</span>"
+
     st.markdown("**Buy orders for the next session**")
     if pend:
+        def _gap(x: dict) -> str:
+            p = _ltp(x["sym"])
+            if p is None:
+                return "—"
+            g = (p / x["limit"] - 1) * 100
+            return "<span class='up'>at / below entry</span>" if g <= 0 else f"{g:.1f}% above entry"
         rows = "".join(
             f"<tr><td><b>{x['sym']}</b></td><td>{x['valid']}</td><td><b>{x['limit']:,.2f}</b></td>"
-            f"<td class='dn'>{x['sl']:,.2f}</td><td class='up'>{x['tp']:,.2f}</td><td>10 days</td></tr>"
+            f"<td class='dn'>{x['sl']:,.2f}</td><td class='up'>{x['tp']:,.2f}</td>"
+            f"<td>{_px(_ltp(x['sym'])) or '—'}{_chg(x['sym'])}</td><td>{_gap(x)}</td><td>10 days</td></tr>"
             for x in pend)
         st.markdown("<table class='blot'><tr><th>Stock</th><th>Buy on</th><th>Entry</th><th>SL</th><th>TP</th>"
-                    "<th>Max hold</th></tr>" + rows + "</table>", unsafe_allow_html=True)
+                    "<th>Live price</th><th>Distance</th><th>Max hold</th></tr>" + rows + "</table>",
+                    unsafe_allow_html=True)
     else:
         st.info("No pending buy orders.")
-    st.markdown("**Open trades**")
+    st.markdown("**Open trades · live P&L**")
     if opn:
-        def _pl(t: dict) -> float:
-            return (t.get("last", t["entry"]) / t["entry"] * 0.997 - 1) * 100
+        def _now(t: dict) -> float:
+            return _ltp(t["sym"]) or t.get("last", t["entry"])
+
+        def _pl(t: dict) -> float:   # after ~0.3% round-trip costs, same as the closed-trade record
+            return (_now(t) / t["entry"] * 0.997 - 1) * 100
+
+        def _r(t: dict) -> float:    # progress in risk units: -1 = at SL, +1 = at TP
+            return (_now(t) - t["entry"]) / (t["entry"] - t["sl"]) if t["entry"] > t["sl"] else 0.0
+
+        pls = [_pl(t) for t in opn]
+        m = st.columns(4)
+        m[0].metric("Open trades", len(opn))
+        m[1].metric("Avg live P&L", f"{sum(pls) / len(pls):+.2f}%")
+        m[2].metric("In profit", f"{sum(p > 0 for p in pls)} / {len(pls)}")
+        m[3].metric("Total (equal money per trade)", f"{sum(pls):+.1f}%")
         rows = "".join(
             f"<tr><td><b>{t['sym']}</b></td><td>{t['entry_date']}</td><td>{t['entry']:,.2f}</td>"
-            f"<td><b>{t.get('last', t['entry']):,.2f}</b></td><td class='dn'>{t['sl']:,.2f}</td>"
-            f"<td class='up'>{t['tp']:,.2f}</td><td>{t['days']}/10</td>"
-            f"<td class='{'up' if _pl(t) > 0 else 'dn'}'>{_pl(t):+.1f}%</td></tr>" for t in opn)
-        st.markdown("<table class='blot'><tr><th>Stock</th><th>Bought</th><th>Entry</th><th>Last close</th><th>SL</th>"
-                    "<th>TP</th><th>Day</th><th>P&L</th></tr>" + rows + "</table>", unsafe_allow_html=True)
+            f"<td><b>{_now(t):,.2f}</b>{_chg(t['sym'])}</td><td class='dn'>{t['sl']:,.2f}</td>"
+            f"<td class='up'>{t['tp']:,.2f}</td><td>{t['days']}/10</td><td>{_r(t):+.2f}R</td>"
+            f"<td class='{'up' if _pl(t) > 0 else 'dn'}'><b>{_pl(t):+.2f}%</b></td></tr>" for t in opn)
+        st.markdown("<table class='blot'><tr><th>Stock</th><th>Bought</th><th>Entry</th>"
+                    f"<th>{'Live price' if fresh else 'Last close'}</th><th>SL</th>"
+                    "<th>TP</th><th>Day</th><th>Progress</th><th>P&L (net)</th></tr>" + rows + "</table>",
+                    unsafe_allow_html=True)
+        st.caption("P&L is after about 0.3% round-trip costs. Progress: −1R = stop loss, +1R = target.")
     else:
         st.info("No open swing trades.")
     st.markdown("**Live record (closed trades)**")
