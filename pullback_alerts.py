@@ -12,12 +12,16 @@ Backtest: ~5.5 trades a week, win 57%, avg win +7.2% vs avg loss -5.5% (payoff 1
 Every signal is sent - no cap on the number of stocks or capital.
 
 Run once each trading day after the close. Keeps data/pullback_signals.json (pending orders, open trades,
-closed trades) and sends Telegram messages for new signals, fills, stop/target/time exits. No token is printed.
+closed trades, recent log) and permanent logs data/swing_runs.csv (one line per run, OK or ERROR) and
+data/swing_events.csv (every signal, fill, lapse and exit). Sends Telegram messages for new signals, fills,
+stop/target/time exits, and an alert if a run fails. No token is printed.
 """
 from __future__ import annotations
 
+import csv
 import html
 import json
+import re
 from datetime import datetime, timedelta
 
 import numpy as np
@@ -27,6 +31,9 @@ from raking import config, notify
 
 PATH = config.DATA_DIR / "pullback_signals.json"
 RSI_MAX, SL_ATR, TP_ATR, HOLD, LIMIT, COST, VERSION = 5, 3.0, 3.0, 10, 0.99, 0.003, 1
+RUNS_CSV, EVENTS_CSV = config.DATA_DIR / "swing_runs.csv", config.DATA_DIR / "swing_events.csv"
+RUN_FIELDS = ["run_at", "session", "status", "stocks", "signals", "filled", "exits", "open", "pending", "note"]
+EVENT_FIELDS = ["date", "sym", "event", "price", "note"]
 
 
 def rs(x: float) -> str:
@@ -109,6 +116,35 @@ def bar(p, sym: str, d: str) -> dict | None:
     return None if np.isnan(c) else {"o": o, "h": h, "l": l, "c": c}
 
 
+def append_csv(path, fields: list[str], rows: list[dict]) -> None:
+    """Permanent log: one line per run / per signal event (the JSON keeps only the recent ones)."""
+    if not rows:
+        return
+    new = not path.exists()
+    with open(path, "a", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, fieldnames=fields, extrasaction="ignore")
+        if new:
+            w.writeheader()
+        w.writerows(rows)
+
+
+def event(st: dict, d: str, sym: str, what: str, price=None, note: str = "") -> None:
+    st.setdefault("log", []).append({"date": d, "sym": sym, "event": what,
+                                     "price": None if price is None else round(float(price), 2), "note": note})
+
+
+def record_run(st: dict, now: pd.Timestamp, status: str, **kw) -> None:
+    row = {"run_at": f"{now:%Y-%m-%d %H:%M}", "status": status, **kw}
+    st.setdefault("runs", []).append(row)
+    st["runs"] = st["runs"][-60:]
+    append_csv(RUNS_CSV, RUN_FIELDS, [row])
+
+
+def safe_error(e: Exception) -> str:
+    """Short error text for logs and Telegram, with anything that looks like a key or token masked."""
+    return re.sub(r"[A-Za-z0-9_\-:.]{30,}", "***", f"{type(e).__name__}: {e}")[:160]
+
+
 def net(entry: float, exit_: float) -> float:
     return exit_ / entry * (1 - COST / 2) ** 2 - 1
 
@@ -122,17 +158,21 @@ def step(st: dict, p, d: str) -> list[str]:
             continue
         b = bar(p, o["sym"], d)
         if b is None:                      # no trade in the stock that day - the order lapses
+            event(st, d, o["sym"], "LAPSED", o["limit"], "no trading")
             msgs.append(f"⚪ <b>{o['sym']}</b> limit {rs(o['limit'])} lapsed (no trading {fdate(d)}).")
             continue
         if b["l"] > o["limit"] or np.isnan(b["l"]):
+            event(st, d, o["sym"], "NOT FILLED", o["limit"], f"low {b['l']:.2f}")
             msgs.append(f"⚪ <b>{o['sym']}</b> not filled on {fdate(d)} (low {rs(b['l'])} > limit {rs(o['limit'])}) - "
                         f"cancel the order.")
             continue
         px = min(b["o"], o["limit"]) if not np.isnan(b["o"]) else o["limit"]
         t = {**o, "entry": round(px, 2), "entry_date": d, "days": 0, "last": b["c"]}
+        event(st, d, o["sym"], "BOUGHT", px)
         if b["l"] <= o["sl"]:
             ret = net(px, o["sl"])
             st["closed"].append({**t, "exit": o["sl"], "exit_date": d, "why": "SL (same day)", "ret": round(ret, 4)})
+            event(st, d, o["sym"], "SL", o["sl"], f"{ret * 100:+.1f}% same day")
             msgs.append(f"🔴 <b>{o['sym']}</b> filled {rs(px)} and hit SL {rs(o['sl'])} the same day: {ret * 100:+.1f}%")
             continue
         st["open"].append(t)
@@ -168,6 +208,7 @@ def step(st: dict, p, d: str) -> list[str]:
             continue
         ret = net(t["entry"], xp)
         st["closed"].append({**t, "exit": round(xp, 2), "exit_date": d, "why": why, "ret": round(ret, 4)})
+        event(st, d, t["sym"], why.split(" (")[0], xp, f"{ret * 100:+.1f}% after {t['days']} days")
         icon = "🟢" if ret > 0 else "🔴"
         msgs.append(f"{icon} <b>{t['sym']}</b> exit {why} {rs(xp)} on {fdate(d)} after {t['days']} days: "
                     f"<b>{ret * 100:+.1f}%</b> (entry {rs(t['entry'])})")
@@ -219,35 +260,59 @@ def next_trading_day(d: str) -> str:
     return f"{x:%Y-%m-%d}"
 
 
-def main() -> None:
-    from raking.upstox import Upstox
-    now = pd.Timestamp.now(tz=config.TZ)
+def load_state() -> dict:
     try:
         st = json.loads(PATH.read_text(encoding="utf-8"))
     except (OSError, ValueError):
         st = {}
     if st.get("version") != VERSION:
         st = {"version": VERSION, "last_bar": None, "pending": [], "open": [], "closed": []}
+    st.setdefault("log", [])
+    st.setdefault("runs", [])
+    return st
+
+
+def save_state(st: dict) -> None:
+    st["log"] = st["log"][-300:]
+    st["closed"] = st["closed"][-500:]
+    PATH.write_text(json.dumps(st, indent=1), encoding="utf-8")
+
+
+def run(st: dict, now: pd.Timestamp) -> None:
+    from raking.upstox import Upstox
     api = Upstox()
     api.min_gap = 0.2
     nf, frames = load(api, now)
     p, sig, r126 = indicators(nf, frames)
     dates = [d for d in p.dates if not st["last_bar"] or d > st["last_bar"]]
     if not dates:
+        if st["last_bar"]:
+            st["next_due"] = f"{next_trading_day(st['last_bar'])} 17:30"
+        record_run(st, now, "OK", session=st["last_bar"], stocks=len(frames), note="nothing new (already done)")
+        save_state(st)
         print("Nothing new since", st["last_bar"])
         return
     latest = dates[-1]
+    n0 = len(st["log"])
     upd = []
     for d in dates:
         upd += step(st, p, d)
     st["last_bar"] = latest
     nxt = next_trading_day(latest)
     new = new_signals(st, p, sig, r126, latest, nxt)
+    for x in new:
+        event(st, latest, x["sym"], "SIGNAL", x["limit"], f"SL {x['sl']:.2f} · TP {x['tp']:.2f} · buy on {nxt}")
     st["pending"] += new
-    st["closed"] = st["closed"][-500:]
     st["updated"] = f"{now:%Y-%m-%d %H:%M}"
+    st["next_due"] = f"{nxt} 17:30"
     st["rules"] = {"rsi2_below": RSI_MAX, "sl_atr": SL_ATR, "tp_atr": TP_ATR, "max_days": HOLD, "limit_pct": 1}
-    PATH.write_text(json.dumps(st, indent=1), encoding="utf-8")
+    evs = st["log"][n0:]
+    record_run(st, now, "OK", session=latest, stocks=len(frames), signals=len(new),
+               filled=sum(e["event"] == "BOUGHT" for e in evs),
+               exits=sum(e["event"] in ("SL", "TARGET", "TIME") for e in evs),
+               open=len(st["open"]), pending=len(st["pending"]))
+    append_csv(EVENTS_CSV, EVENT_FIELDS, evs)
+    save_state(st)
     parts = [card(i + 1, x) for i, x in enumerate(new)]
     if new:
         parts.append(f"Buy orders valid {fdate(nxt)} only - cancel if not filled. "
@@ -262,7 +327,21 @@ def main() -> None:
     for m in chunks(parts, f"🌱 <b>Swing signals · {fdate(nxt)}</b>"):
         notify.send(m)
     print(f"Bar {latest}: {len(new)} new signals, {len(st['open'])} open, {len(st['pending'])} pending, "
-          f"{len(upd)} updates.")
+          f"{len(upd)} updates, {len(frames)} stocks.")
+
+
+def main() -> None:
+    now = pd.Timestamp.now(tz=config.TZ)
+    try:
+        run(load_state(), now)
+    except Exception as e:
+        err = safe_error(e)
+        st = load_state()          # log the failure on the last good state, never on a half-updated one
+        record_run(st, now, "ERROR", session=st.get("last_bar"), note=err)
+        save_state(st)
+        notify.send(f"⚠️ <b>Swing scan failed</b> ({now:%d %b %H:%M})\n{html.escape(err)}\n"
+                    "The backup run will try again; no orders are affected.")
+        raise
 
 
 if __name__ == "__main__":
