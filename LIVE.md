@@ -1,13 +1,10 @@
 # 📈 Raking the Trader — Live
 
-**Last update:** 02 Dec 2026, 15:45:20 IST · ⚪ Market closed
+**Last update:** 03 Dec 2026, 09:15:16 IST · 🟢 Market open
 
 ## Today's signals
 
-| Time | Signal | Premium entry | Premium SL | Premium target | Result |
-|---|---|---|---|---|---|
-| 09:35 | **BUY ULTRACEMCO 12500 PE** | 268.2 | 236.0 | 364.75 | TP |
-| 09:40 | **BUY BPCL 295 PE** | 9.1 | 8.0 | 12.4 | TIME |
+No signal yet today.
 
 ## Paper trading record
 
