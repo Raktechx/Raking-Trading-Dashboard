@@ -12788,8 +12788,8 @@
     "block_reason": "against Nifty trend (Nifty up)",
     "alt_result": "OPEN",
     "alt_r": null,
-    "ltp": 84.25,
-    "ltp_time": "09:59"
+    "ltp": 84.7,
+    "ltp_time": "10:00"
   },
   "2026-12-03|SWIGGY|09:50": {
     "id": "2026-12-03|SWIGGY|09:50",
@@ -12865,7 +12865,7 @@
     "block_reason": "against Nifty trend (Nifty mixed)",
     "alt_result": "OPEN",
     "alt_r": null,
-    "ltp": 8.21,
-    "ltp_time": "09:59"
+    "ltp": 8.01,
+    "ltp_time": "10:00"
   }
 }
