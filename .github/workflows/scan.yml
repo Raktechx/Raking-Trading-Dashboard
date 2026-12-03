@@ -55,7 +55,7 @@ jobs:
           git config user.email "actions@users.noreply.github.com"
           start=$(date +%s)
           python wake_app.py
-          last_wake=$(date +%s); woke=""
+          last_wake=$(date +%s); woke=""; last_wd=0
           while true; do
             dow=$(TZ=Asia/Kolkata date +%u)
             hm=$(TZ=Asia/Kolkata date +%H%M)
@@ -67,6 +67,13 @@ jobs:
               # outside market hours: stay alive (so tomorrow starts on time), wake the dashboard at ~9:05
               if [ "$dow" -le 5 ] && [ "$((10#$hm))" -ge 900 ] && [ "$((10#$hm))" -lt 915 ] && [ "$woke" != "$(date +%F)" ]; then
                 python wake_app.py; woke=$(date +%F); last_wake=$(date +%s)
+              fi
+              # swing watchdog: after 16:30 and before 09:00 on weekdays, every 30 min, start the swing scan if
+              # GitHub skipped all its timers (it does nothing once the day is done)
+              if [ "$dow" -le 5 ] && { [ "$((10#$hm))" -ge 1630 ] || [ "$((10#$hm))" -lt 900 ]; } && [ $(( $(date +%s) - last_wd )) -ge 1800 ]; then
+                git pull -q --rebase || true
+                python swing_watchdog.py || echo "Swing watchdog failed."
+                last_wd=$(date +%s)
               fi
               sleep 60
               continue
