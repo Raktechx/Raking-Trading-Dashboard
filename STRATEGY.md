@@ -1,0 +1,78 @@
+# Raking the Trader - live strategy rules and change log
+
+This file is the single place that says what is live, with every parameter and how it works.
+It is updated in the same session as any change to a strategy. Alerts only: no real orders are placed.
+
+## 1. Equity swing (leader pullback) - `pullback_alerts.py`, runs daily after the close
+
+| Parameter | Live value |
+|---|---|
+| Stock filter | NSE share, price >= Rs 50, 20-day turnover >= Rs 25 cr, close above 200-day average |
+| Leader filter | 6-month return in the top 30% of liquid stocks |
+| Market filter | Nifty 50 above its 50-day average |
+| Trigger | RSI(2) below **3** |
+| Entry | buy limit **2%** below the signal-day close, valid next trading day only |
+| Stop loss | limit - **3 x ATR(14)** |
+| Target | limit + **2 x ATR(14)** |
+| Time exit | close of the **10th** trading day after entry |
+| Quantity | **10** shares per trade (dashboard and Telegram) |
+| Cost used in tests | 0.30% per round trip |
+
+How it works: a strong stock (leader, above its 200-day average, market healthy) has a sharp 1-3 day dip.
+A limit order 2% under the close buys only if the dip goes further. The trade then exits at the target,
+the stop or day 10, whichever comes first. Telegram sends the signal, the fill, the exit and run errors.
+
+## 2. Index options - `raking/live.py` + `raking/config.py`, runs every 5 min 9:15-15:30
+
+| Parameter | Live value |
+|---|---|
+| Instruments | NIFTY, BANKNIFTY, SENSEX (ATM option; FinNifty not traded) |
+| CE rule | price above VWAP, EMA20 above EMA50, ATM call long build-up + put writing, 9:15-9:30 range high breaks with volume |
+| PE rule | mirror image of the CE rule |
+| Entry window | **9:35-10:00**, within 3 candles of the range break |
+| Stop loss | previous candle low (CE) / high (PE); skipped if wider than 2 ATR |
+| Target | **4R** (4 x the risk) |
+| Grade | only grade **A** (quality score **80+**) is sent |
+| 15-min trend filter | off |
+| Exit | target, SL or 3:15 PM |
+| Min premium | Rs 3 |
+
+## 3. Stock options - same scanner, `STOCKS` block in `raking/config.py`
+
+| Parameter | Live value |
+|---|---|
+| Universe | top **50** F&O stocks by turnover (`whitelist`) |
+| Side | **puts (PE) only** - stock calls lost money 2024-26 |
+| Entry rule | same as index PE rule, entry **9:35-10:00** |
+| SL distance | **0.35%-0.8%** of price |
+| Target | **4R** |
+| Grade | score **80+** only |
+| Nifty trend check | **off** (`need_nifty_trend: False`); with/against is still logged |
+
+## Latest full backtest: Jan 2022 - Dec 2026 (`run_all2022_research.py`, `data/all2022_research.txt`)
+
+2022-2023 were never used to pick any live setting, so they are a true out-of-sample check.
+Option prices are modelled (Black-Scholes, IV = realised vol x 1.15, 0.3% slippage each side, full charges);
+the stock list is today's, so old results carry some survivorship bias.
+
+| Strategy (live rule) | Trades/week | PF | 2022 | 2023 | 2024 | 2025 | 2026 | Verdict |
+|---|---|---|---|---|---|---|---|---|
+| Swing (per-trade % summed) | 1.9 | 2.34 | -24% | +242% | +751% | +197% | +117% | works; keep |
+| Index options, ATM per lot | 4.2 | 0.80 | -1.43L | -1.13L | +0.60L | -0.36L | -0.79L | loses after costs |
+| Index signal on the index (R) | 4.2 | 1.16 | +6R | -27R | +78R | +26R | +31R | small edge, +0.11R/trade |
+| Stock options, ATM per lot | 13.4 | 0.92 | -0.81L | -1.10L | +0.57L | -0.23L | -1.26L | loses after costs |
+| Stock futures short (candidate) | 5.8 | 1.42 | +0.93L | +1.14L | +4.93L | +3.62L | +1.16L | profitable every year |
+
+Futures candidate = stock PE signal only when the stock is against the Nifty trend, SL 0.35-1.2%, 4R, entry to 10:00,
+traded as a short in the stock future (not live; needs the user's decision).
+Swing alternative: limit 3% instead of 2% had no losing year (2022 +15%) but 30% fewer trades and less total profit.
+
+## Change log
+
+| Date | Strategy | Change | Why |
+|---|---|---|---|
+| 2 Dec 2026 | Index + stock options | target 4R, entries to 10:00, 15-min trend off, grade A only, top-50 stock whitelist | 2024-26 backtest |
+| 3 Dec 2026 | Stock options | puts only, Nifty trend check off | calls -75R, puts +313R (2024-26) |
+| 4 Dec 2026 | Swing | qty fixed at 10 shares | user request |
+| 4 Dec 2026 | Swing | RSI(2)<5 -> <3, limit 1% -> 2%, target 3 ATR -> 2 ATR | 576-setup test: +1.75% -> +3.0%/trade, test half +0.6% -> +1.9% |
+| 5 Dec 2026 | All | added this file and the 2022-2026 backtest; README corrected (stock options: puts only, top 50, Nifty check off) | keep GitHub docs in step with live rules |
