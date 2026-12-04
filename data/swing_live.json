@@ -1,19 +1,19 @@
 {
- "updated": "2026-12-04 14:25",
+ "updated": "2026-12-04 14:31",
  "prices": {
   "CHOLAFIN": {
-   "ltp": 1747.0,
+   "ltp": 1746.8,
    "open": 1769.0,
    "high": 1778.4,
    "low": 1714.1,
-   "chg_pct": -1.58
+   "chg_pct": -1.59
   },
   "GABRIEL": {
-   "ltp": 1446.0,
+   "ltp": 1446.6,
    "open": 1430.2,
    "high": 1456.6,
    "low": 1398.2,
-   "chg_pct": 1.1
+   "chg_pct": 1.15
   }
  },
  "keys": {
