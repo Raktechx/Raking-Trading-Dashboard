@@ -1,0 +1,21 @@
+{
+ "updated": "2026-12-04 09:16",
+ "prices": {
+  "CHOLAFIN": {
+   "ltp": 1752.2,
+   "high": 1771.3,
+   "low": 1745.0,
+   "chg_pct": -1.28
+  },
+  "GABRIEL": {
+   "ltp": 1404.1,
+   "high": 1432.9,
+   "low": 1400.0,
+   "chg_pct": -1.82
+  }
+ },
+ "keys": {
+  "CHOLAFIN": "NSE_EQ|INE121A01024",
+  "GABRIEL": "NSE_EQ|INE524A01029"
+ }
+}
