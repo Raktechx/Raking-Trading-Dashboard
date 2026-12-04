@@ -1,9 +1,9 @@
 # 📈 Raking the Trader — Combined Strategy
 
-**Instruments:** Nifty 50, Bank Nifty and Sensex index options, plus options of **every NSE F&O stock**, 5-minute candles.
+**Instruments:** Nifty 50, Bank Nifty and Sensex index options, plus put options of the **top 50 NSE F&O stocks**, 5-minute candles.
 Price, VWAP, EMA and volume come from the near-month **future**, because the index itself has no volume. The ATM strike comes from the spot index.
 
-## Rules
+## Rules (every live parameter, latest backtest and change log: [STRATEGY.md](STRATEGY.md))
 
 ### BUY CE — all conditions together
 1. **Trend:** price is above VWAP, and EMA20 is above EMA50.
@@ -11,15 +11,15 @@ Price, VWAP, EMA and volume come from the near-month **future**, because the ind
 3. **Entry:** after 9:30, the 9:15–9:30 range high breaks with volume above the average of the previous 20 candles.
 4. **Stop loss:** the previous candle's low.
 5. **Target:** 1:4 reward:risk for indexes and stocks (backtest 2024-26).
-6. **Limits:** index and stock entries only 9:35-10:00 (15-min trend filter off), stocks only from the 50 most-traded F&O names (calls and puts), and an open trade is closed at 3:15 PM. FinNifty is not traded.
+6. **Limits:** index and stock entries only 9:35-10:00 (15-min trend filter off), stocks only from the 50 most-traded F&O names (puts only), and an open trade is closed at 3:15 PM. FinNifty is not traded.
 
 ### BUY PE
 The mirror image: price below VWAP, EMA20 below EMA50, long build-up in the ATM put plus call writing at ATM and the 2 strikes above, the range low breaks with volume, and the SL is the previous candle's high.
 
-### Stock options (automatic, all F&O stocks)
-Every scan checks **all** F&O stocks that are past their 9:15–9:30 range on the right side of VWAP (no fixed 25/50 cap; a 150-second time budget per scan keeps Upstox calls within limits). A stock signal is sent only if it passes every rule above **and**:
+### Stock options (automatic, top 50 F&O stocks, puts only)
+Every scan checks the **top 50** F&O stocks (`whitelist`) that are past their 9:15–9:30 range on the right side of VWAP (a 150-second time budget per scan keeps Upstox calls within limits). A stock signal is sent only if it passes every rule above **and**:
 - grade **A = quality score 80+** (lower grades are logged, never alerted; the Stocks tab lists only grade A signals),
-- the **Nifty trend** agrees with the trade direction,
+- the Nifty trend is **not** required (off since 3 Dec 2026; with/against is still logged),
 - the stop-loss is **0.35%–0.8%** from entry (too tight gets hit by noise, too wide risks too much),
 - entry before **10:00**. Stock strikes come from the real option list, so uneven strike gaps are handled.
 
