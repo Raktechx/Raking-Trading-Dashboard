@@ -12903,13 +12903,13 @@
       "Opening range high 1432.0 broken, volume 6.0x (vs 20-candle avg)",
       "SL = previous candle low, target 1:4"
     ],
-    "result": "OPEN",
+    "result": "SL",
     "exit": null,
-    "exit_time": null,
-    "r": null,
-    "points": null,
-    "opt_exit": null,
-    "opt_points": null,
+    "exit_time": "10:04",
+    "r": -1.0,
+    "points": -12.6,
+    "opt_exit": 45.05,
+    "opt_points": -7.95,
     "group": "STOCK",
     "delta": 0.56,
     "opt_key": "NSE_FO|95332",
@@ -12946,7 +12946,8 @@
     "block_reason": "stock calls off (backtest 2024-26: stock puts only)",
     "alt_result": "OPEN",
     "alt_r": null,
-    "ltp": 48.8,
-    "ltp_time": "10:03"
+    "ltp": 45.05,
+    "ltp_time": "10:04",
+    "exit_by": "live premium"
   }
 }
