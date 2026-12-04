@@ -3,12 +3,12 @@
 Rules (tested in run_rr_research.py on every signal, no cap, Jan 2024 - Dec 2026, 0.30% cost per round trip):
 - Stock: NSE company share, price >= 50, 20-day turnover >= 25 cr, close above its 200-day average,
   6-month return in the top 30% of liquid stocks (a market leader), Nifty 50 above its 50-day average.
-- Trigger: RSI(2) below 5 (a sharp 1-3 day dip inside an uptrend).
-- Entry: buy limit 1% below the signal-day close, valid the next trading day only.
-- Stop loss 3 ATR(14) below the limit price, target 3 ATR above it, exit at the close of the 10th trading day
+- Trigger: RSI(2) below 3 (a sharp 1-3 day dip inside an uptrend).
+- Entry: buy limit 2% below the signal-day close, valid the next trading day only.
+- Stop loss 3 ATR(14) below the limit price, target 2 ATR above it, exit at the close of the 10th trading day
   after entry if neither is hit.
-Backtest: ~5.5 trades a week, win 57%, avg win +7.2% vs avg loss -5.5% (payoff 1.31), profit factor 1.73,
-+1.7% per trade after costs, positive in both train (Jan 2024 - Jun 2025) and test (Jul 2025 - Dec 2026) halves.
+Backtest (run_setup_research.py, 4 Dec 2026): ~2.5 trades/week, win 65%, profit factor 2.53, +3.0%/trade after costs,
+test half (Jul 2025 on) +1.9%/trade. Old rule (RSI2 < 5, limit 1%, TP 3 ATR): +1.75%/trade, test +0.6%.
 Every signal is sent - no cap on the number of stocks or capital.
 
 Run once each trading day after the close. Keeps data/pullback_signals.json (pending orders, open trades,
@@ -30,7 +30,7 @@ import pandas as pd
 from raking import config, notify
 
 PATH = config.DATA_DIR / "pullback_signals.json"
-RSI_MAX, SL_ATR, TP_ATR, HOLD, LIMIT, COST, VERSION = 5, 3.0, 3.0, 10, 0.99, 0.003, 1
+RSI_MAX, SL_ATR, TP_ATR, HOLD, LIMIT, COST, VERSION = 3, 3.0, 2.0, 10, 0.98, 0.003, 1
 RUNS_CSV, EVENTS_CSV = config.DATA_DIR / "swing_runs.csv", config.DATA_DIR / "swing_events.csv"
 RUN_FIELDS = ["run_at", "session", "status", "stocks", "signals", "filled", "exits", "open", "pending", "note"]
 EVENT_FIELDS = ["date", "sym", "event", "price", "note"]
@@ -165,7 +165,7 @@ def safe_error(e: Exception) -> str:
 
 def sane(x: dict) -> str | None:
     """Why a signal's numbers are wrong, or None if they are fine: entry, SL and TP positive,
-    SL < entry < TP, SL and TP the same distance from entry (3 ATR each), daily range realistic."""
+    SL < entry < TP, SL 3 ATR below and TP 2 ATR above the entry, daily range realistic."""
     try:
         lim, sl, tp, atr = float(x["limit"]), float(x["sl"]), float(x["tp"]), float(x["atr_pct"])
     except (KeyError, TypeError, ValueError):
@@ -174,8 +174,8 @@ def sane(x: dict) -> str | None:
         return "price not positive"
     if not sl < lim < tp:
         return "SL/TP on the wrong side of the entry"
-    if abs((tp - lim) - (lim - sl)) > 0.02 + 0.001 * lim:
-        return "SL and TP not the same distance from the entry"
+    if all(abs((tp - lim) * SL_ATR - (lim - sl) * k) > (0.02 + 0.001 * lim) * SL_ATR for k in (TP_ATR, SL_ATR)):  # old: TP 3 ATR
+        return "SL and TP not at the rule distances from the entry"
     if atr > MAX_ATR_PCT:
         return f"daily range {atr:.1f}% is above {MAX_ATR_PCT:g}% (bad price data or a freak move)"
     return None
@@ -274,9 +274,9 @@ def new_signals(st: dict, p, sig: pd.DataFrame, r126: pd.DataFrame, d: str, nxt:
 
 
 def card(i: int, s: dict) -> str:
-    pct = (s["limit"] - s["sl"]) / s["limit"] * 100
+    pct, up = ((s["limit"] - s["sl"]) / s["limit"] * 100, (s["tp"] - s["limit"]) / s["limit"] * 100)
     return (f"🛒 <b>{html.escape(s['sym'])}</b> · buy limit <b>{rs(s['limit'])}</b> × {qty(s['limit'])}\n"
-            f"SL {rs(s['sl'])} (-{pct:.1f}%) · TP {rs(s['tp'])} (+{pct:.1f}%)\n"
+            f"SL {rs(s['sl'])} (-{pct:.1f}%) · TP {rs(s['tp'])} (+{up:.1f}%)\n"
             f"Exit by {fdate(exit_by(s['valid']))} close")
 
 
@@ -357,7 +357,7 @@ def run(st: dict, now: pd.Timestamp) -> None:
     st["pending"] += new
     st["updated"] = f"{now:%Y-%m-%d %H:%M}"
     st["next_due"] = f"{nxt} 17:30"
-    st["rules"] = {"rsi2_below": RSI_MAX, "sl_atr": SL_ATR, "tp_atr": TP_ATR, "max_days": HOLD, "limit_pct": 1,
+    st["rules"] = {"rsi2_below": RSI_MAX, "sl_atr": SL_ATR, "tp_atr": TP_ATR, "max_days": HOLD, "limit_pct": round((1 - LIMIT) * 100),
                    "qty": QTY}
     evs = st["log"][n0:]
     record_run(st, now, "OK", session=latest, stocks=len(frames), signals=len(new),
