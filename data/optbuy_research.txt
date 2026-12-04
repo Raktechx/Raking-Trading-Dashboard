@@ -1,0 +1,90 @@
+Option BUYING only: which way of buying stock options made money every year, Jan 2022 - today?
+
+Two signal sources, each traded only by BUYING options (no selling, no spreads), Rs per lot after all costs:
+A. SWING (daily data, F&O stocks only): the live leader-pullback scan (RSI(2) < 3 or 5, buy limit 1-2% below
+   the close, SL 3 ATR / TP 2 ATR on the stock, exit by day 3, 5 or 10). Traded as a bought CALL:
+   ATM, 5% ITM or 10% ITM, monthly expiry with >= 15 trading days left (sold well before expiry, so no
+   physical settlement). Shares shown for comparison.
+B. INTRADAY (5-min, top-50 whitelist): opening-range signals (2/3/4R, CE/PE/both, Nifty with/against/any,
+   entry to 10:00 or 11:30, SL bands) traded as a bought ATM, 3% ITM, 6% ITM option of the current month, or
+   3% ITM of the next month when fewer than 10 trading days are left. Futures shown for comparison only.
+Both: optional 'quiet stock' filter (20-day volatility below its 1-year median = cheaper options).
+Option prices are MODELLED (Black-Scholes; no history of real quotes is available):
+  base : IV = 20-day realised vol x 1.15 at entry and at exit (exit uses the vol known that day)
+  harsh: swing IV x 1.30 at entry and x 1.00 at exit (volatility crush); intraday 1.20 -> 1.10;
+         and 1.5x the bid-ask slippage.
+Slippage per side: swing ATM 1%, ITM5 1.25%, ITM10 1.75%; intraday ATM 0.5%, ITM3 0.75%, ITM6 1%.
+Charges: Rs 80 brokerage per round trip, exchange fee, stamp, GST and STT on the sell side by date:
+options 0.0625% (to Sep 2024), 0.10% (Oct 2024 - Mar 2026), 0.15% (from Apr 2026); futures 0.0125/0.02/0.05%.
+A setting must make money in EVERY year under the HARSH case to count. Today's stock list and lot sizes are used
+for all years (survivorship bias). Output: data/optbuy_research.txt / .xlsx. Alerts only, no orders.
+
+
+=== A. SWING -> BOUGHT CALLS: 218 F&O stocks, 2022-01-03 to 2026-12-03 (244 weeks) ===
+
+-- reference rows (live rule) --
+                                         Setting     Bought  Case  Trades/week  Win %   PF  Avg Rs  Avg % on premium  Avg premium Rs  2022 Rs  2023 Rs  2024 Rs  2025 Rs  2026 Rs  Losing years
+RSI2<3 limit 2% exit by day 10 any <= LIVE swing      stock     -         0.66   64.0 2.00   11817               3.0          542878   -76588   285261  1616193    48308    29413             1
+RSI2<3 limit 2% exit by day 10 any <= LIVE swing   ATM call  base         0.66   56.5 1.57    4848              20.3           33116   -16689   152543   830186   -53555  -131922             3
+RSI2<3 limit 2% exit by day 10 any <= LIVE swing   ATM call harsh         0.66   51.6 0.82   -2165              -0.6           37329  -152764    64610   183471  -174722  -269233             3
+RSI2<3 limit 2% exit by day 10 any <= LIVE swing  ITM5 call  base         0.66   59.0 1.54    5658              16.2           48975   -51595   179404   957326   -41917  -132189             3
+RSI2<3 limit 2% exit by day 10 any <= LIVE swing  ITM5 call harsh         0.66   53.4 0.94    -811               3.2           52936  -179490   101718   359311  -153314  -258831             3
+RSI2<3 limit 2% exit by day 10 any <= LIVE swing ITM10 call  base         0.66   59.6 1.49    5850              12.4           68820  -107790   197555  1015266   -43310  -119775             3
+RSI2<3 limit 2% exit by day 10 any <= LIVE swing ITM10 call harsh         0.66   56.5 1.01     127               4.2           72350  -220918   132837   475635  -139596  -227407             3
+
+-- option buys profitable in EVERY year in the HARSH case (>= 0.3 trades/week): 0 of 72 --
+                             Setting     Bought  Case  Trades/week  Win %   PF  Avg Rs  Avg % on premium  Avg premium Rs  2022 Rs  2023 Rs  2024 Rs  2025 Rs  2026 Rs  Losing years
+ RSI2<3 limit 2% exit by day 5 quiet   ATM call harsh         0.33   50.0 0.83   -1433               1.7           29934  -115234     1513   117871   -95230   -23583             3
+ RSI2<3 limit 2% exit by day 3 quiet   ATM call harsh         0.33   42.5 0.69   -2280              -3.9           29806  -121449   -14495    46678  -101563     8374             3
+   RSI2<3 limit 2% exit by day 5 any   ATM call harsh         0.66   46.3 0.76   -2114              -3.1           37306  -139354    19403    28177  -115882  -134914             3
+RSI2<3 limit 2% exit by day 10 quiet   ATM call harsh         0.32   55.7 0.91    -970               5.6           29888   -98074    16631   154443  -144025    -5648             3
+RSI2<3 limit 2% exit by day 10 quiet  ITM5 call harsh         0.32   57.0 0.95    -739               6.8           46433  -144798    27630   185660  -132609     5730             2
+ RSI2<3 limit 2% exit by day 5 quiet  ITM5 call harsh         0.33   51.2 0.92    -770               4.5           46407  -172987    14624   178477   -65822   -15940             3
+ RSI2<5 limit 2% exit by day 5 quiet   ATM call harsh         0.55   43.0 0.59   -3952              -6.7           31110  -143293   -57895  -149104  -175469    -7811             5
+   RSI2<3 limit 2% exit by day 3 any  ITM5 call harsh         0.67   44.2 0.71   -2954              -4.1           52676  -180660    37088  -181804   -93537   -62658             4
+ RSI2<3 limit 2% exit by day 3 quiet  ITM5 call harsh         0.33   51.2 0.79   -1851               0.1           46287  -182907    -3514    91273   -77944    24966             3
+   RSI2<3 limit 2% exit by day 5 any  ITM5 call harsh         0.66   49.4 0.91    -946               1.1           52883  -184646    57102   159415   -79214  -106041             3
+RSI2<3 limit 2% exit by day 10 quiet ITM10 call harsh         0.32   59.5 0.93   -1115               5.2           67289  -204768    35467   196189  -131701    16675             2
+ RSI2<5 limit 2% exit by day 5 quiet  ITM5 call harsh         0.55   44.4 0.66   -4032              -3.1           48347  -209141   -60666  -133285  -163636    22371             4
+ RSI2<3 limit 1% exit by day 5 quiet   ATM call harsh         0.53   38.5 0.60   -3756              -4.9           29527  -189428   -14977   -15084  -222780   -46113             5
+RSI2<5 limit 2% exit by day 10 quiet  ITM5 call harsh         0.54   50.4 0.76   -3355              -0.5           48344  -197051   -47500   -34785  -224698    64414             4
+RSI2<5 limit 2% exit by day 10 quiet   ATM call harsh         0.54   48.1 0.69   -3513              -2.7           31081  -145224   -47197   -68571  -226400    27088             4
+
+=== B. INTRADAY -> BOUGHT OPTIONS: 50 whitelist stocks 5-min, 2022-01-03 to 2026-12-03 (244 weeks) ===
+
+-- reference rows (live rule) --
+                                                          Setting    Bought  Case  Trades/week  Win %   PF  Avg Rs  Avg % on premium  Avg premium Rs  2022 Rs  2023 Rs  2024 Rs  2025 Rs  2026 Rs  Losing years
+                 4R PE Nifty-any to 10:00 SL 0.35-0.8 any <= LIVE       ATM  base        13.36   31.7 0.92     -82              -0.6           16245   -76512  -107191    62583   -18467  -129629             4
+                 4R PE Nifty-any to 10:00 SL 0.35-0.8 any <= LIVE       ATM harsh        13.38   23.5 0.29   -1512              -8.7           16967  -873301  -607823 -1156619 -1130917 -1170387             5
+                 4R PE Nifty-any to 10:00 SL 0.35-0.8 any <= LIVE      ITM3  base        13.44   32.2 0.87    -196              -0.8           25655  -128747  -177386    30341  -120863  -246461             4
+                 4R PE Nifty-any to 10:00 SL 0.35-0.8 any <= LIVE      ITM3 harsh        13.44   25.9 0.35   -1679              -6.1           26416  -953021  -699362 -1235662 -1282128 -1339719             5
+                 4R PE Nifty-any to 10:00 SL 0.35-0.8 any <= LIVE      ITM6  base        13.48   32.3 0.77    -448              -1.4           37597  -257107  -310981  -136906  -303023  -469011             5
+                 4R PE Nifty-any to 10:00 SL 0.35-0.8 any <= LIVE      ITM6 harsh        13.48   26.7 0.36   -1932              -5.0           38363 -1074265  -834515 -1409091 -1467977 -1572015             5
+                 4R PE Nifty-any to 10:00 SL 0.35-0.8 any <= LIVE ITM3 next  base        13.46   32.1 0.81    -267              -1.0           29039  -175192  -189458   -41606  -169040  -304977             5
+                 4R PE Nifty-any to 10:00 SL 0.35-0.8 any <= LIVE ITM3 next harsh        13.47   23.3 0.24   -2153              -7.0           30017 -1252822  -866019 -1647214 -1562276 -1747442             5
+4R PE Nifty-against to 10:00 SL 0.35-1.2 any <= futures candidate       ATM  base         5.60   35.4 1.06      67               0.4           18565   -28146     4829    65217    80272   -30441             2
+4R PE Nifty-against to 10:00 SL 0.35-1.2 any <= futures candidate       ATM harsh         5.60   24.9 0.31   -1565              -8.0           19398  -328760  -261462  -608443  -463162  -478171             5
+4R PE Nifty-against to 10:00 SL 0.35-1.2 any <= futures candidate      ITM3  base         5.63   36.2 1.00       5               0.0           28231   -69081   -17717    89313    55120   -50125             3
+4R PE Nifty-against to 10:00 SL 0.35-1.2 any <= futures candidate      ITM3 harsh         5.63   27.6 0.38   -1696              -5.5           29108  -386028  -295132  -615226  -510172  -524691             5
+4R PE Nifty-against to 10:00 SL 0.35-1.2 any <= futures candidate      ITM6  base         5.67   35.9 0.88    -229              -0.6           40298  -120656   -84487    14347    -6097  -120269             4
+4R PE Nifty-against to 10:00 SL 0.35-1.2 any <= futures candidate      ITM6 harsh         5.67   28.9 0.39   -1936              -4.5           41182  -446477  -371504  -693845  -574039  -592915             5
+4R PE Nifty-against to 10:00 SL 0.35-1.2 any <= futures candidate ITM3 next  base         5.64   35.8 0.94     -86              -0.2           32356   -70239   -26475    40288    25040   -87087             3
+4R PE Nifty-against to 10:00 SL 0.35-1.2 any <= futures candidate ITM3 next harsh         5.65   24.5 0.25   -2271              -6.5           33503  -445022  -374816  -910570  -681321  -717727             5
+
+-- option buys profitable in EVERY year in the HARSH case (>= 1.0 trades/week): 0 of 1296 --
+                                      Setting Bought  Case  Trades/week  Win %   PF  Avg Rs  Avg % on premium  Avg premium Rs  2022 Rs  2023 Rs  2024 Rs  2025 Rs  2026 Rs  Losing years
+4R PE Nifty-against to 10:00 SL 0.5-1.2 quiet    ATM harsh         1.33   30.5 0.45   -1128              -6.5           16734   -56592   -42618   -77946  -120386   -69084             5
+4R PE Nifty-against to 11:30 SL 0.5-1.2 quiet    ATM harsh         1.56   30.5 0.46   -1100              -6.3           16813   -68089   -61706   -84292  -134267   -69705             5
+4R PE Nifty-against to 10:00 SL 0.5-1.2 quiet   ITM3 harsh         1.35   32.2 0.49   -1325              -4.2           27207   -79271   -50031   -84162  -135487   -87285             5
+3R PE Nifty-against to 10:00 SL 0.5-1.2 quiet    ATM harsh         1.33   32.9 0.41   -1172              -6.8           16734   -38158   -46377   -79877  -138461   -78326             5
+4R PE Nifty-against to 11:30 SL 0.5-1.2 quiet   ITM3 harsh         1.58   32.2 0.50   -1280              -4.2           27179   -92478   -85144   -83273  -143788   -88493             5
+2R PE Nifty-against to 10:00 SL 0.5-1.2 quiet    ATM harsh         1.33   34.2 0.30   -1354              -8.1           16734   -45419   -58436  -107772  -145127   -83366             5
+4R PE Nifty-against to 10:00 SL 0.5-1.2 quiet   ITM6 harsh         1.36   32.5 0.50   -1546              -3.7           39644  -100626   -59338  -103108  -150761   -99646             5
+3R PE Nifty-against to 11:30 SL 0.5-1.2 quiet    ATM harsh         1.56   33.2 0.42   -1146              -6.5           16813   -49651   -61913   -90573  -154558   -78948             5
+3R PE Nifty-against to 10:00 SL 0.5-1.2 quiet   ITM3 harsh         1.35   34.3 0.46   -1375              -4.5           27207   -57317   -54686   -83948  -158013   -98654             5
+4R PE Nifty-against to 11:30 SL 0.5-1.2 quiet   ITM6 harsh         1.59   32.6 0.51   -1503              -3.6           39535  -115789  -109714   -99487  -158357  -101346             5
+2R PE Nifty-against to 11:30 SL 0.5-1.2 quiet    ATM harsh         1.56   35.0 0.31   -1303              -7.7           16813   -55908   -71492  -120319  -164337   -83306             5
+2R PE Nifty-against to 10:00 SL 0.5-1.2 quiet   ITM3 harsh         1.35   35.0 0.35   -1607              -5.6           27207   -66429   -69087  -123373  -164545  -105403             5
+3R PE Nifty-against to 11:30 SL 0.5-1.2 quiet   ITM3 harsh         1.58   34.3 0.47   -1335              -4.3           27179   -70520   -85527   -89005  -169117   -99862             5
+3R PE Nifty-against to 10:00 SL 0.5-1.2 quiet   ITM6 harsh         1.36   34.0 0.47   -1605              -3.8           39644   -74840   -64787  -102177  -178379  -112943             5
+   4R PE Nifty-with to 10:00 SL 0.5-1.2 quiet    ATM harsh         2.98   30.5 0.60    -754              -4.6           14161   -28739  -116402   -90649  -178868  -134086             5
