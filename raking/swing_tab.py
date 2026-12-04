@@ -69,6 +69,20 @@ def render(fetch_json) -> None:
     else:
         st.caption("Live prices update every 5 min from 9:15 to 15:30 IST · outside market hours the last close is shown")
 
+    # a buy order whose limit was touched today is shown as an open trade straight away (provisional until the
+    # evening scan records it); fill price follows the scan's rule: the open if it opened below the limit
+    today = f"{pd.Timestamp.now(tz=TZ):%Y-%m-%d}"
+    if fresh:
+        def _hit(x: dict) -> bool:
+            q = px.get(x["sym"]) or {}
+            return x.get("valid") == today and q.get("low") is not None and q["low"] <= x["limit"]
+        filled = [x for x in pend if _hit(x)]
+        pend = [x for x in pend if not _hit(x)]
+        for x in filled:
+            op = (px.get(x["sym"]) or {}).get("open")
+            opn = opn + [{**x, "entry": round(min(op, x["limit"]) if op else x["limit"], 2),
+                          "entry_date": f"{today} (today)", "days": 0}]
+
     def _ltp(sym: str):
         return (px.get(sym) or {}).get("ltp") if fresh else None
 
