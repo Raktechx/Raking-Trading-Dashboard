@@ -46,7 +46,7 @@ def main() -> None:
             continue
         o = q.get("ohlc") or {}
         prev = (q["last_price"] - q["net_change"]) if q.get("net_change") is not None else None
-        prices[s] = {"ltp": q["last_price"], "high": o.get("high"), "low": o.get("low"),
+        prices[s] = {"ltp": q["last_price"], "open": o.get("open"), "high": o.get("high"), "low": o.get("low"),
                      "chg_pct": round(q["net_change"] / prev * 100, 2) if prev else None}
     now = pd.Timestamp.now(tz=config.TZ)
     OUT.write_text(json.dumps({"updated": f"{now:%Y-%m-%d %H:%M}", "prices": prices, "keys": keys}, indent=1),
