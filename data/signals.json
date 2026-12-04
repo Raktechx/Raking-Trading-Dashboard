@@ -12870,5 +12870,81 @@
     "ltp": 12.59,
     "ltp_time": "12:44",
     "exit_by": "live premium"
+  },
+  "2026-12-04|HCLTECH|09:40": {
+    "id": "2026-12-04|HCLTECH|09:40",
+    "index": "HCLTECH",
+    "day": "2026-12-04",
+    "side": "CE",
+    "setup": "Breakout",
+    "signal_time": "09:40",
+    "future": "HCLTECH FUT 29 DEC 26",
+    "entry": 1433.0,
+    "sl": 1420.4,
+    "tp": 1483.4,
+    "risk_pts": 12.6,
+    "strike": 1420.0,
+    "expiry": "2026-12-29",
+    "option": "HCLTECH 1420 CE",
+    "opt_entry": 53.0,
+    "opt_sl": 45.9,
+    "opt_tp": 81.45,
+    "orb_high": 1432.0,
+    "orb_low": 1402.0,
+    "vwap": 1425.4,
+    "volume_x": 6.03,
+    "atm_oi_pct": 17.27,
+    "writing_oi_pct": 9.74,
+    "lot_size": 400,
+    "reasons": [
+      "Trend: price above VWAP 1425.4, EMA20 > EMA50",
+      "ATM 1420 CE long build-up: premium +15.7%, OI +17.3%",
+      "Put writing (1420, 1400, 1380): OI +9.7%",
+      "Opening range high 1432.0 broken, volume 6.0x (vs 20-candle avg)",
+      "SL = previous candle low, target 1:4"
+    ],
+    "result": "OPEN",
+    "exit": null,
+    "exit_time": null,
+    "r": null,
+    "points": null,
+    "opt_exit": null,
+    "opt_points": null,
+    "group": "STOCK",
+    "delta": 0.56,
+    "opt_key": "NSE_FO|95332",
+    "score": 78,
+    "grade": "B",
+    "score_parts": {
+      "Trend strength": 15.0,
+      "Breakout candle": 8.4,
+      "Volume": 10.0,
+      "OI build-up": 15.0,
+      "PCR": 0.0,
+      "Room to OI wall": 15.0,
+      "Option IV": 10.0,
+      "India VIX": 5.0,
+      "Market alignment": 0.0
+    },
+    "score_notes": {
+      "plus": [
+        "strong trend (clear VWAP and EMA gap)",
+        "volume 6.0x average",
+        "heavy fresh OI build-up and writing"
+      ],
+      "minus": [
+        "PCR 0.59 against the trade",
+        "broader market against the trade"
+      ]
+    },
+    "created_at": "2026-12-04 09:40:41",
+    "range_pct": 2.14,
+    "day_move_pct": 2.21,
+    "late_move": false,
+    "nifty_trend": "against",
+    "blocked": true,
+    "block_reason": "stock calls off (backtest 2024-26: stock puts only)",
+    "alt_result": "OPEN",
+    "alt_r": null
   }
 }
