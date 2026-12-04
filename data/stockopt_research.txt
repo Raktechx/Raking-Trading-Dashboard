@@ -1,0 +1,50 @@
+Loaded 50 whitelist stocks, 726 trading days (145 weeks). Train 2024-25, test 2026. Option prices modelled (Black-Scholes); see header for costs.
+
+CURRENT live stock rule (4R, PE, with Nifty, to 10:00, SL 0.35-0.8%), by instrument:
+ RR Side Nifty Last entry     SL % Trade as  Trades/week  Win %   PF  Avg Rs/trade  Total Rs  Train Rs  Train PF  Test Rs  Test PF  Test avg Rs  Worst Rs  Robust (min of neighbours) Rs
+4.0   PE  with      10:00 0.35-0.8      FUT          8.5   34.3 1.16           385    475884    505879      1.26   -29994     0.97          -75    -11328                         -75733
+4.0   PE  with      10:00 0.35-0.8      ATM          8.3   31.4 0.94           -79    -95330      7339      1.01  -102670     0.80         -265     -7176                        -139459
+4.0   PE  with      10:00 0.35-0.8      ITM          8.3   32.0 0.93          -115   -139296     15780      1.01  -155077     0.78         -395     -7943                        -197261
+
+Top 12 FUT (positive after charges in BOTH halves, >= 1 trade/week), by robust Rs: 27 qualify
+ RR Side   Nifty Last entry     SL % Trade as  Trades/week  Win %   PF  Avg Rs/trade  Total Rs  Train Rs  Train PF  Test Rs  Test PF  Test avg Rs  Worst Rs  Robust (min of neighbours) Rs
+4.0   PE against      10:00 0.35-1.2      FUT          6.0   41.2 1.48          1122    970589    854663      1.60   115926     1.19          477    -10329                          43772
+4.0   PE against      10:00  0.5-1.2      FUT          3.6   43.0 1.58          1511    784437    711134      1.73    73302     1.19          538    -10329                          42090
+4.0   PE against      10:00 0.35-0.8      FUT          4.9   40.0 1.37           796    568189    482516      1.45    85672     1.18          409     -9816                          22417
+4.0   PE against      10:30  0.5-1.2      FUT          4.1   43.6 1.59          1512    906261    859253      1.78    47008     1.11          315    -10329                          15795
+4.0   PE against      11:30  0.5-1.2      FUT          4.4   42.1 1.51          1332    860825    807151      1.67    53674     1.11          317    -10329                           8538
+4.0   PE against      10:30 0.35-1.2      FUT          7.1   41.1 1.49          1098   1134641   1056911      1.65    77730     1.11          272    -10329                          -1216
+3.0   PE against      10:00  0.5-1.2      FUT          3.6   43.7 1.48          1234    640701    598611      1.62    42090     1.11          309    -10329                         -15586
+4.0   PE against      10:30 0.35-0.8      FUT          6.0   39.8 1.37           795    687355    636276      1.50    51079     1.09          205     -9816                         -18968
+3.0   PE against      10:30  0.5-1.2      FUT          4.1   44.2 1.49          1249    748500    732705      1.67    15795     1.04          106    -10329                         -26645
+3.0   PE against      10:00 0.35-0.8      FUT          4.9   40.8 1.28           603    430601    408183      1.39    22417     1.05          107     -9816                         -27374
+4.0 both    with      10:00  0.5-1.2      FUT         17.1   35.8 1.12           347    864069    742695      1.14   121374     1.05          160    -15774                         -29024
+4.0   PE against      11:30 0.35-1.2      FUT          8.0   39.7 1.41           922   1066982   1013992      1.56    52990     1.06          157    -10329                         -31291
+
+Top 12 ATM (positive after charges in BOTH halves, >= 1 trade/week), by robust Rs: 0 qualify
+Empty DataFrame
+Columns: [RR, Side, Nifty, Last entry, SL %, Trade as, Trades/week, Win %, PF, Avg Rs/trade, Total Rs, Train Rs, Train PF, Test Rs, Test PF, Test avg Rs, Worst Rs, Robust (min of neighbours) Rs]
+Index: []
+
+Top 12 ITM (positive after charges in BOTH halves, >= 1 trade/week), by robust Rs: 0 qualify
+Empty DataFrame
+Columns: [RR, Side, Nifty, Last entry, SL %, Trade as, Trades/week, Win %, PF, Avg Rs/trade, Total Rs, Train Rs, Train PF, Test Rs, Test PF, Test avg Rs, Worst Rs, Robust (min of neighbours) Rs]
+Index: []
+
+Top 15 overall by the worse half (any instrument, >= 1 trade/week):
+ RR Side   Nifty Last entry     SL % Trade as  Trades/week  Win %   PF  Avg Rs/trade  Total Rs  Train Rs  Train PF  Test Rs  Test PF  Test avg Rs  Worst Rs  Robust (min of neighbours) Rs
+4.0 both    with      10:00  0.5-1.2      FUT         17.1   35.8 1.12           347    864069    742695      1.14   121374     1.05          160    -15774                         -29024
+4.0   PE against      10:00 0.35-1.2      FUT          6.0   41.2 1.48          1122    970589    854663      1.60   115926     1.19          477    -10329                          43772
+4.0   CE     any      10:00  0.5-1.2      FUT         13.7   34.2 1.04           117    234288    111237      1.03   123050     1.07          202    -14131                        -126310
+3.0 both    with      10:00  0.5-1.2      FUT         17.1   37.1 1.11           335    833591    734582      1.15    99009     1.04          130    -15774                         -39602
+3.0   CE     any      10:00  0.5-1.2      FUT         13.7   35.5 1.03           100    200978     87567      1.02   113410     1.06          186    -14131                        -153050
+4.0   PE against      10:00 0.35-0.8      FUT          4.9   40.0 1.37           796    568189    482516      1.45    85672     1.18          409     -9816                          22417
+4.0 both     any      10:00  0.5-1.2      FUT         24.8   36.3 1.15           455   1643359   1562876      1.21    80483     1.03           76    -15774                         -97255
+4.0 both     any      10:00 0.35-1.2      FUT         37.6   34.3 1.11           287   1567615   1489296      1.15    78319     1.02           47    -15774                        -192703
+4.0   PE against      10:30 0.35-1.2      FUT          7.1   41.1 1.49          1098   1134641   1056911      1.65    77730     1.11          272    -10329                          -1216
+4.0   PE against      10:00  0.5-1.2      FUT          3.6   43.0 1.58          1511    784437    711134      1.73    73302     1.19          538    -10329                          42090
+4.0   PE     any      10:00 0.35-0.8      FUT         13.4   36.3 1.23           535   1044074    988396      1.33    55678     1.04           91    -11328                         -36012
+4.0   PE against      11:30  0.5-1.2      FUT          4.4   42.1 1.51          1332    860825    807151      1.67    53674     1.11          317    -10329                           8538
+4.0   PE against      11:30 0.35-1.2      FUT          8.0   39.7 1.41           922   1066982   1013992      1.56    52990     1.06          157    -10329                         -31291
+4.0   PE against      10:30 0.35-0.8      FUT          6.0   39.8 1.37           795    687355    636276      1.50    51079     1.09          205     -9816                         -18968
+4.0 both against      10:00 0.35-0.8      FUT          9.6   33.9 1.07           177    248437    198902      1.08    49535     1.05          122    -10099                         -35788
