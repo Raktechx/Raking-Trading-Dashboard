@@ -35,7 +35,7 @@ RUNS_CSV, EVENTS_CSV = config.DATA_DIR / "swing_runs.csv", config.DATA_DIR / "sw
 RUN_FIELDS = ["run_at", "session", "status", "stocks", "signals", "filled", "exits", "open", "pending", "note"]
 EVENT_FIELDS = ["date", "sym", "event", "price", "note"]
 MAX_ATR_PCT = 8.0   # a wider daily range means bad data (split/bonus not adjusted) or a freak move: skip
-CAPITAL = 100_000   # money per trade used to show a quantity and rupee P&L (alerts only, change freely)
+QTY = 10   # shares per trade used for the rupee P&L (alerts only, change freely)
 
 
 def rs(x: float) -> str:
@@ -51,7 +51,7 @@ def inr(x: float) -> str:
 
 
 def qty(price: float) -> int:
-    return max(1, int(CAPITAL // price))
+    return QTY
 
 
 def exit_by(entry_date: str) -> str:
@@ -358,7 +358,7 @@ def run(st: dict, now: pd.Timestamp) -> None:
     st["updated"] = f"{now:%Y-%m-%d %H:%M}"
     st["next_due"] = f"{nxt} 17:30"
     st["rules"] = {"rsi2_below": RSI_MAX, "sl_atr": SL_ATR, "tp_atr": TP_ATR, "max_days": HOLD, "limit_pct": 1,
-                   "capital": CAPITAL}
+                   "qty": QTY}
     evs = st["log"][n0:]
     record_run(st, now, "OK", session=latest, stocks=len(frames), signals=len(new),
                filled=sum(e["event"] == "BOUGHT" for e in evs),
@@ -368,7 +368,7 @@ def run(st: dict, now: pd.Timestamp) -> None:
     save_state(st)
     parts = [card(i + 1, x) for i, x in enumerate(new)]
     if new:
-        parts.append(f"<i>Orders valid {fdate(nxt)} only · qty for {inr(CAPITAL)[1:]} per trade</i>")
+        parts.append(f"<i>Orders valid {fdate(nxt)} only · qty {QTY} per trade</i>")
     else:
         parts.append("No new buy today.")
     parts += upd
