@@ -35,6 +35,7 @@ RUNS_CSV, EVENTS_CSV = config.DATA_DIR / "swing_runs.csv", config.DATA_DIR / "sw
 RUN_FIELDS = ["run_at", "session", "status", "stocks", "signals", "filled", "exits", "open", "pending", "note"]
 EVENT_FIELDS = ["date", "sym", "event", "price", "note"]
 MAX_ATR_PCT = 8.0   # a wider daily range means bad data (split/bonus not adjusted) or a freak move: skip
+CAPITAL = 100_000   # money per trade used to show a quantity and rupee P&L (alerts only, change freely)
 
 
 def rs(x: float) -> str:
@@ -43,6 +44,22 @@ def rs(x: float) -> str:
 
 def fdate(d: str) -> str:
     return datetime.strptime(d, "%Y-%m-%d").strftime("%d %b")
+
+
+def inr(x: float) -> str:
+    return f"{'+' if x >= 0 else '-'}₹{abs(x):,.0f}"
+
+
+def qty(price: float) -> int:
+    return max(1, int(CAPITAL // price))
+
+
+def exit_by(entry_date: str) -> str:
+    """Last day of the trade: the close of the HOLD-th trading day after the entry day."""
+    d = entry_date
+    for _ in range(HOLD):
+        d = next_trading_day(d)
+    return d
 
 
 def load(api, now: pd.Timestamp):
@@ -182,20 +199,22 @@ def step(st: dict, p, d: str) -> list[str]:
             continue
         if b["l"] > o["limit"] or np.isnan(b["l"]):
             event(st, d, o["sym"], "NOT FILLED", o["limit"], f"low {b['l']:.2f}")
-            msgs.append(f"⚪ <b>{o['sym']}</b> not filled on {fdate(d)} (low {rs(b['l'])} > limit {rs(o['limit'])}) - "
-                        f"cancel the order.")
+            msgs.append(f"⚪ <b>{o['sym']}</b> not filled (low {rs(b['l'])}) - cancel the order.")
             continue
         px = min(b["o"], o["limit"]) if not np.isnan(b["o"]) else o["limit"]
-        t = {**o, "entry": round(px, 2), "entry_date": d, "days": 0, "last": b["c"]}
+        t = {**o, "entry": round(px, 2), "entry_date": d, "days": 0, "last": b["c"], "qty": qty(px),
+             "exit_by": exit_by(d)}
         event(st, d, o["sym"], "BOUGHT", px)
         if b["l"] <= o["sl"]:
             ret = net(px, o["sl"])
             st["closed"].append({**t, "exit": o["sl"], "exit_date": d, "why": "SL (same day)", "ret": round(ret, 4)})
             event(st, d, o["sym"], "SL", o["sl"], f"{ret * 100:+.1f}% same day")
-            msgs.append(f"🔴 <b>{o['sym']}</b> filled {rs(px)} and hit SL {rs(o['sl'])} the same day: {ret * 100:+.1f}%")
+            msgs.append(f"🔴 <b>{o['sym']}</b> bought {rs(px)}, SL hit same day · "
+                        f"<b>{ret * 100:+.1f}% ({inr(ret * px * t['qty'])})</b>")
             continue
         st["open"].append(t)
-        msgs.append(f"✅ <b>{o['sym']}</b> bought {rs(px)} on {fdate(d)} · SL {rs(o['sl'])} · TP {rs(o['tp'])}")
+        msgs.append(f"✅ <b>{o['sym']}</b> bought {rs(px)} × {t['qty']} · SL {rs(o['sl'])} · TP {rs(o['tp'])} · "
+                    f"exit by {fdate(t['exit_by'])}")
     st["pending"] = keep
     still = []
     for t in st["open"]:
@@ -221,16 +240,16 @@ def step(st: dict, p, d: str) -> list[str]:
         if xp is None:
             t["last"] = b["c"]
             if t["days"] == HOLD - 1:
-                msgs.append(f"⏰ <b>{t['sym']}</b> last day tomorrow: sell near the close if SL/TP not hit "
-                            f"(now {rs(b['c'])}, {net(t['entry'], b['c']) * 100:+.1f}%).")
+                msgs.append(f"⏰ <b>{t['sym']}</b> last day tomorrow - sell near the close if SL/TP not hit.")
             still.append(t)
             continue
         ret = net(t["entry"], xp)
         st["closed"].append({**t, "exit": round(xp, 2), "exit_date": d, "why": why, "ret": round(ret, 4)})
         event(st, d, t["sym"], why.split(" (")[0], xp, f"{ret * 100:+.1f}% after {t['days']} days")
         icon = "🟢" if ret > 0 else "🔴"
-        msgs.append(f"{icon} <b>{t['sym']}</b> exit {why} {rs(xp)} on {fdate(d)} after {t['days']} days: "
-                    f"<b>{ret * 100:+.1f}%</b> (entry {rs(t['entry'])})")
+        q = t.get("qty") or qty(t["entry"])
+        msgs.append(f"{icon} <b>{t['sym']}</b> sold {rs(xp)} ({why.split(' (')[0].lower()}) after {t['days']} days · "
+                    f"<b>{ret * 100:+.1f}% ({inr(ret * t['entry'] * q)})</b>")
     st["open"] = still
     return msgs
 
@@ -255,11 +274,10 @@ def new_signals(st: dict, p, sig: pd.DataFrame, r126: pd.DataFrame, d: str, nxt:
 
 
 def card(i: int, s: dict) -> str:
-    return (f"<b>{i}. {html.escape(s['sym'])}</b>\n"
-            f"Entry: <b>{rs(s['limit'])}</b> (buy limit)\n"
-            f"SL: <b>{rs(s['sl'])}</b> (-{(s['limit'] - s['sl']) / s['limit'] * 100:.1f}%)\n"
-            f"TP: <b>{rs(s['tp'])}</b> (+{(s['tp'] - s['limit']) / s['limit'] * 100:.1f}%)\n"
-            f"Hold: up to {HOLD} trading days")
+    pct = (s["limit"] - s["sl"]) / s["limit"] * 100
+    return (f"🛒 <b>{html.escape(s['sym'])}</b> · buy limit <b>{rs(s['limit'])}</b> × {qty(s['limit'])}\n"
+            f"SL {rs(s['sl'])} (-{pct:.1f}%) · TP {rs(s['tp'])} (+{pct:.1f}%)\n"
+            f"Exit by {fdate(exit_by(s['valid']))} close")
 
 
 def chunks(lines: list[str], head: str) -> list[str]:
@@ -339,7 +357,8 @@ def run(st: dict, now: pd.Timestamp) -> None:
     st["pending"] += new
     st["updated"] = f"{now:%Y-%m-%d %H:%M}"
     st["next_due"] = f"{nxt} 17:30"
-    st["rules"] = {"rsi2_below": RSI_MAX, "sl_atr": SL_ATR, "tp_atr": TP_ATR, "max_days": HOLD, "limit_pct": 1}
+    st["rules"] = {"rsi2_below": RSI_MAX, "sl_atr": SL_ATR, "tp_atr": TP_ATR, "max_days": HOLD, "limit_pct": 1,
+                   "capital": CAPITAL}
     evs = st["log"][n0:]
     record_run(st, now, "OK", session=latest, stocks=len(frames), signals=len(new),
                filled=sum(e["event"] == "BOUGHT" for e in evs),
@@ -349,16 +368,19 @@ def run(st: dict, now: pd.Timestamp) -> None:
     save_state(st)
     parts = [card(i + 1, x) for i, x in enumerate(new)]
     if new:
-        parts.append(f"Buy orders valid {fdate(nxt)} only - cancel if not filled. "
-                     f"Exit at the close of day {HOLD} if SL/TP is not hit.")
+        parts.append(f"<i>Orders valid {fdate(nxt)} only · qty for {inr(CAPITAL)[1:]} per trade</i>")
     else:
-        parts.append("No new signal today.")
+        parts.append("No new buy today.")
     parts += upd
     if st["open"]:
-        parts.append("<b>Open:</b> " + ", ".join(
-            f"{t['sym']} {net(t['entry'], t.get('last', t['entry'])) * 100:+.1f}% (day {t['days']}/{HOLD})"
-            for t in st["open"]))
-    for m in chunks(parts, f"🌱 <b>Swing signals · {fdate(nxt)}</b>"):
+        rows, tot = [], 0.0
+        for t in st["open"]:
+            q, r = t.get("qty") or qty(t["entry"]), net(t["entry"], t.get("last", t["entry"]))
+            tot += r * t["entry"] * q
+            rows.append(f"{t['sym']} <b>{r * 100:+.1f}%</b> ({inr(r * t['entry'] * q)}) · "
+                        f"day {t['days']}/{HOLD} · exit {fdate(t.get('exit_by') or exit_by(t['entry_date']))}")
+        parts.append(f"📊 <b>Open {len(rows)} · {inr(tot)}</b>\n" + "\n".join(rows))
+    for m in chunks(parts, f"🌱 <b>Swing · {fdate(nxt)}</b>"):
         notify.send(m)
     print(f"Bar {latest}: {len(new)} new signals, {len(st['open'])} open, {len(st['pending'])} pending, "
           f"{len(upd)} updates, {len(frames)} stocks.")
