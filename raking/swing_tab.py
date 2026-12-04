@@ -78,10 +78,10 @@ def render(fetch_json) -> None:
     st.markdown("### Swing signals (1–2 weeks)")
     st.caption(f"Updated {sw.get('updated', '—')} IST · alerts only")
     pend, opn, cl = sw.get("pending", []), sw.get("open", []), sw.get("closed", [])
-    cap = (sw.get("rules") or {}).get("capital", 100_000)
+    fixed_q = int((sw.get("rules") or {}).get("qty", 10))
 
     def _q(t: dict, price: float) -> int:
-        return int(t.get("qty") or max(1, int(cap // price)))
+        return int(t.get("qty") or fixed_q)
     lv = fetch_json("swing_live.json", int(time.time() // 120)) or {}
     px = lv.get("prices") or {}
     upd = _ts(lv.get("updated"))
@@ -160,7 +160,7 @@ def render(fetch_json) -> None:
                     f"<th>{'Live price' if fresh else 'Last close'}</th><th>SL</th>"
                     "<th>TP</th><th>Exit by (day)</th><th>P&L %</th><th>P&L ₹</th></tr>" + rows + "</table>",
                     unsafe_allow_html=True)
-        st.caption(f"Qty = ₹{cap:,.0f} per trade. P&L is after about 0.3% round-trip costs.")
+        st.caption(f"Qty {fixed_q} shares per trade. P&L is after about 0.3% round-trip costs.")
     else:
         st.info("No open swing trades.")
     st.markdown("**Live record (closed trades)**")
