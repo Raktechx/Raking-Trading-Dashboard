@@ -24,6 +24,24 @@ def _px(v) -> str:
     return "" if v is None else f"{v:,.2f}"
 
 
+def _inr(x: float) -> str:
+    return f"{'+' if x >= 0 else '-'}₹{abs(x):,.0f}"
+
+
+def _exit_by(d: str, hold: int = 10) -> str:
+    """Close of the hold-th NSE trading day after d (same rule as the swing scan)."""
+    try:
+        from raking import holidays
+        x = pd.Timestamp(d)
+        for _ in range(hold):
+            x += pd.Timedelta(days=1)
+            while x.weekday() >= 5 or holidays.closed("NSE", x.replace(hour=12).to_pydatetime()):
+                x += pd.Timedelta(days=1)
+        return f"{x:%d %b}"
+    except Exception:
+        return "—"
+
+
 def health(fetch_json, state: dict) -> None:
     """One line on every page: is the live options scanner working, and did the daily swing scan run?"""
     now = pd.Timestamp.now(tz=TZ).tz_localize(None)
@@ -60,6 +78,10 @@ def render(fetch_json) -> None:
     st.markdown("### Swing signals (1–2 weeks)")
     st.caption(f"Updated {sw.get('updated', '—')} IST · alerts only")
     pend, opn, cl = sw.get("pending", []), sw.get("open", []), sw.get("closed", [])
+    cap = (sw.get("rules") or {}).get("capital", 100_000)
+
+    def _q(t: dict, price: float) -> int:
+        return int(t.get("qty") or max(1, int(cap // price)))
     lv = fetch_json("swing_live.json", int(time.time() // 120)) or {}
     px = lv.get("prices") or {}
     upd = _ts(lv.get("updated"))
@@ -100,11 +122,12 @@ def render(fetch_json) -> None:
             return "<span class='up'>at / below entry</span>" if g <= 0 else f"{g:.1f}% above entry"
         rows = "".join(
             f"<tr><td><b>{x['sym']}</b></td><td>{x['valid']}</td><td><b>{x['limit']:,.2f}</b></td>"
-            f"<td class='dn'>{x['sl']:,.2f}</td><td class='up'>{x['tp']:,.2f}</td>"
-            f"<td>{_px(_ltp(x['sym'])) or '—'}{_chg(x['sym'])}</td><td>{_gap(x)}</td><td>10 days</td></tr>"
+            f"<td>{_q(x, x['limit'])}</td><td class='dn'>{x['sl']:,.2f}</td><td class='up'>{x['tp']:,.2f}</td>"
+            f"<td>{_exit_by(x['valid'])}</td>"
+            f"<td>{_px(_ltp(x['sym'])) or '—'}{_chg(x['sym'])}</td><td>{_gap(x)}</td></tr>"
             for x in pend)
-        st.markdown("<table class='blot'><tr><th>Stock</th><th>Buy on</th><th>Entry</th><th>SL</th><th>TP</th>"
-                    "<th>Live price</th><th>Distance</th><th>Max hold</th></tr>" + rows + "</table>",
+        st.markdown("<table class='blot'><tr><th>Stock</th><th>Buy on</th><th>Entry</th><th>Qty</th><th>SL</th>"
+                    "<th>TP</th><th>Exit by</th><th>Live price</th><th>Distance</th></tr>" + rows + "</table>",
                     unsafe_allow_html=True)
     else:
         st.info("No pending buy orders.")
@@ -116,25 +139,28 @@ def render(fetch_json) -> None:
         def _pl(t: dict) -> float:   # after ~0.3% round-trip costs, same as the closed-trade record
             return (_now(t) / t["entry"] * 0.997 - 1) * 100
 
-        def _r(t: dict) -> float:    # progress in risk units: -1 = at SL, +1 = at TP
-            return (_now(t) - t["entry"]) / (t["entry"] - t["sl"]) if t["entry"] > t["sl"] else 0.0
+        def _rs(t: dict) -> float:   # rupee P&L for the quantity shown
+            return _pl(t) / 100 * t["entry"] * _q(t, t["entry"])
 
-        pls = [_pl(t) for t in opn]
+        pls, rss = [_pl(t) for t in opn], [_rs(t) for t in opn]
+        inv = sum(t["entry"] * _q(t, t["entry"]) for t in opn)
         m = st.columns(4)
         m[0].metric("Open trades", len(opn))
-        m[1].metric("Avg live P&L", f"{sum(pls) / len(pls):+.2f}%")
-        m[2].metric("In profit", f"{sum(p > 0 for p in pls)} / {len(pls)}")
-        m[3].metric("Total (equal money per trade)", f"{sum(pls):+.1f}%")
+        m[1].metric("Live P&L", _inr(sum(rss)), f"{sum(rss) / inv * 100:+.2f}%" if inv else None)
+        m[2].metric("Invested", f"₹{inv:,.0f}")
+        m[3].metric("In profit", f"{sum(p > 0 for p in pls)} / {len(pls)}")
         rows = "".join(
-            f"<tr><td><b>{t['sym']}</b></td><td>{t['entry_date']}</td><td>{t['entry']:,.2f}</td>"
-            f"<td><b>{_now(t):,.2f}</b>{_chg(t['sym'])}</td><td class='dn'>{t['sl']:,.2f}</td>"
-            f"<td class='up'>{t['tp']:,.2f}</td><td>{t['days']}/10</td><td>{_r(t):+.2f}R</td>"
-            f"<td class='{'up' if _pl(t) > 0 else 'dn'}'><b>{_pl(t):+.2f}%</b></td></tr>" for t in opn)
-        st.markdown("<table class='blot'><tr><th>Stock</th><th>Bought</th><th>Entry</th>"
+            f"<tr><td><b>{t['sym']}</b></td><td>{str(t['entry_date'])[:10]}</td><td>{t['entry']:,.2f}</td>"
+            f"<td>{_q(t, t['entry'])}</td><td><b>{_now(t):,.2f}</b>{_chg(t['sym'])}</td>"
+            f"<td class='dn'>{t['sl']:,.2f}</td><td class='up'>{t['tp']:,.2f}</td>"
+            f"<td>{_exit_by(str(t['entry_date'])[:10])} ({t['days']}/10)</td>"
+            f"<td class='{'up' if _pl(t) > 0 else 'dn'}'><b>{_pl(t):+.2f}%</b></td>"
+            f"<td class='{'up' if _pl(t) > 0 else 'dn'}'><b>{_inr(_rs(t))}</b></td></tr>" for t in opn)
+        st.markdown("<table class='blot'><tr><th>Stock</th><th>Bought</th><th>Entry</th><th>Qty</th>"
                     f"<th>{'Live price' if fresh else 'Last close'}</th><th>SL</th>"
-                    "<th>TP</th><th>Day</th><th>Progress</th><th>P&L (net)</th></tr>" + rows + "</table>",
+                    "<th>TP</th><th>Exit by (day)</th><th>P&L %</th><th>P&L ₹</th></tr>" + rows + "</table>",
                     unsafe_allow_html=True)
-        st.caption("P&L is after about 0.3% round-trip costs. Progress: −1R = stop loss, +1R = target.")
+        st.caption(f"Qty = ₹{cap:,.0f} per trade. P&L is after about 0.3% round-trip costs.")
     else:
         st.info("No open swing trades.")
     st.markdown("**Live record (closed trades)**")
@@ -147,13 +173,15 @@ def render(fetch_json) -> None:
         m[2].metric("Avg win", f"{w.mean():+.1f}%" if len(w) else "—")
         m[3].metric("Avg loss", f"{l.mean():+.1f}%" if len(l) else "—")
         m[4].metric("Profit factor", f"{w.sum() / -l.sum():.2f}" if len(l) and l.sum() < 0 else "—")
-        m[5].metric("Avg per trade", f"{r.mean():+.2f}%")
+        m[5].metric("Total P&L", _inr(sum(x["ret"] * x["entry"] * _q(x, x["entry"]) for x in cl)))
         rows = "".join(
             f"<tr><td><b>{x['sym']}</b></td><td>{x['entry_date']}</td><td>{x['entry']:,.2f}</td><td>{x['exit_date']}</td>"
             f"<td>{x['exit']:,.2f}</td><td>{x['why']}</td>"
-            f"<td class='{'up' if x['ret'] > 0 else 'dn'}'>{x['ret'] * 100:+.1f}%</td></tr>" for x in reversed(cl[-40:]))
+            f"<td class='{'up' if x['ret'] > 0 else 'dn'}'>{x['ret'] * 100:+.1f}%</td>"
+            f"<td class='{'up' if x['ret'] > 0 else 'dn'}'>{_inr(x['ret'] * x['entry'] * _q(x, x['entry']))}</td></tr>"
+            for x in reversed(cl[-40:]))
         st.markdown("<table class='blot'><tr><th>Stock</th><th>Bought</th><th>Entry</th><th>Sold</th><th>Exit</th>"
-                    "<th>Reason</th><th>Net</th></tr>" + rows + "</table>", unsafe_allow_html=True)
+                    "<th>Reason</th><th>P&L %</th><th>P&L ₹</th></tr>" + rows + "</table>", unsafe_allow_html=True)
     else:
         st.caption("No closed trades yet.")
     log, runs = sw.get("log") or [], sw.get("runs") or []
