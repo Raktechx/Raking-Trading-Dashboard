@@ -1,0 +1,46 @@
+Stocks loaded: 986. Every signal taken. Cost 0.30% per round trip. Train 2024-01-01 - 2025-07-01, test after. 145 weeks.
+
+CURRENT live setup:
+ RSI2 < Entry   SL   TP  Hold  Trades/week  Win %  Avg win %  Avg loss %  Payoff  Profit factor  Exp % / trade  Sum % / week  Train exp %  Test exp %  2024 exp %  2025 exp %  2026 exp %  Worst trade %  Max losing streak  Robust exp %
+      5    1% 3atr 3atr    10          5.8   57.0       7.24       -5.52    1.31           1.74           1.75          10.1         2.51        0.61         2.4        0.52        2.03          -21.8                 13          0.43
+
+Top 20 by ROBUST expectancy (setting and its neighbours all positive in train AND test, avg win >= avg loss, >= 2 trades/week): 413 qualify
+ RSI2 <  Entry     SL   TP  Hold  Trades/week  Win %  Avg win %  Avg loss %  Payoff  Profit factor  Exp % / trade  Sum % / week  Train exp %  Test exp %  2024 exp %  2025 exp %  2026 exp %  Worst trade %  Max losing streak  Robust exp %
+      3     2%   none 2atr    10          2.5   65.8       7.48       -4.71    1.59           3.06           3.31          8.21         4.12        1.87        4.14        2.25        2.13          -17.1                  6          1.17
+      3     2%   none 3atr    10          2.5   60.9       8.29       -4.48    1.85           2.88           3.30          8.13         4.20        1.66        4.16        2.14        2.14          -17.1                  9          1.13
+      3     2%   4atr 2atr    10          2.5   65.3       7.49       -5.25    1.43           2.68           3.07          7.60         3.74        1.85        3.92        1.81        2.13          -30.9                  7          1.12
+      3     2%   4atr 3atr    10          2.5   60.3       8.33       -5.06    1.65           2.51           3.02          7.45         3.79        1.63        3.89        1.70        2.14          -30.9                  9          1.09
+      3     2%   3atr 2atr    10          2.5   65.3       7.49       -5.56    1.35           2.53           2.96          7.33         3.56        1.89        3.65        1.97        2.17          -20.1                  7          1.05
+      3     2%   3atr 3atr    10          2.5   60.3       8.33       -5.29    1.58           2.40           2.93          7.22         3.62        1.69        3.63        1.89        2.18          -20.1                  9          1.02
+      3     2%   none 4atr    10          2.5   60.1       8.55       -4.45    1.92           2.89           3.36          8.28         4.34        1.60        4.38        1.94        2.06          -17.1                  9          1.01
+      3     2%   4atr 4atr    10          2.5   59.5       8.59       -5.01    1.71           2.52           3.08          7.60         3.93        1.57        4.11        1.51        2.06          -30.9                  9          0.96
+      3     2% 2.5atr 2atr    10          2.5   64.0       7.52       -6.21    1.21           2.15           2.58          6.41         3.16        1.53        3.27        1.60        1.73          -19.6                  7          0.93
+      3     2%   none 3atr     7          2.5   63.6       6.49       -4.10    1.58           2.76           2.63          6.61         3.41        1.23        3.49        1.62        1.25          -11.9                 13          0.92
+      3     2%   none 2atr     7          2.5   66.0       6.39       -4.23    1.51           2.94           2.78          6.99         3.59        1.34        3.71        1.50        1.64          -11.9                 13          0.91
+      3     2%   none 4atr     7          2.5   63.3       6.64       -4.08    1.63           2.80           2.70          6.80         3.52        1.24        3.63        1.61        1.23          -11.9                 13          0.90
+      3     2% 2.5atr 3atr    10          2.5   59.9       8.36       -5.94    1.41           2.10           2.62          6.49         3.30        1.40        3.34        1.62        1.74          -19.6                  9          0.90
+      3     1%   none 3atr     7          3.6   60.9       6.54       -4.07    1.61           2.50           2.39          8.55         3.27        0.92        3.42        1.10        1.14          -12.8                 13          0.90
+      3     2%   3atr 4atr    10          2.5   59.5       8.59       -5.24    1.64           2.41           2.99          7.37         3.75        1.62        3.85        1.70        2.11          -20.1                  9          0.89
+      3 0.5atr   none 2atr    10          2.3   63.2       6.88       -4.51    1.53           2.62           2.69          6.25         3.53        1.32        3.47        1.91        1.40          -16.8                  8          0.87
+      3     1%   none 4atr     7          3.6   60.7       6.60       -4.05    1.63           2.51           2.41          8.62         3.31        0.90        3.50        0.99        1.17          -12.8                 13          0.86
+      3     2%   4atr 3atr     7          2.5   63.6       6.49       -4.50    1.44           2.51           2.48          6.24         3.19        1.21        3.34        1.39        1.25          -30.9                 13          0.86
+      3   open   none 4atr     7          5.3   55.6       6.33       -4.32    1.47           1.84           1.60          8.44         2.10        0.86        2.16        0.43        2.00          -20.1                 21          0.86
+      3     2%   4atr 2atr     7          2.5   66.0       6.39       -4.60    1.39           2.70           2.65          6.67         3.40        1.32        3.60        1.28        1.64          -30.9                 13          0.85
+
+Top 10 by total profit per week (Sum % / week) among the same:
+ RSI2 < Entry   SL   TP  Hold  Trades/week  Win %  Avg win %  Avg loss %  Payoff  Profit factor  Exp % / trade  Sum % / week  Train exp %  Test exp %  2024 exp %  2025 exp %  2026 exp %  Worst trade %  Max losing streak  Robust exp %
+      5  open none 4atr    15          8.0   56.2       8.78       -6.41    1.37           1.76           2.13         17.06         3.43        0.39        3.49        0.31        1.87          -30.7                 12          0.36
+      5  open none 3atr    15          8.1   57.2       8.33       -6.52    1.28           1.71           1.97         15.94         3.17        0.36        3.16        0.26        1.94          -30.7                 12          0.29
+      5  open none 4atr    10          8.5   55.5       7.33       -4.96    1.48           1.84           1.86         15.72         2.84        0.55        2.84        0.27        2.06          -22.2                 25          0.35
+      5  open none 3atr    10          8.5   56.3       7.10       -5.05    1.41           1.81           1.79         15.26         2.69        0.59        2.62        0.43        2.02          -22.2                 25          0.36
+      5  open 4atr 4atr    15          8.1   54.7       8.96       -7.03    1.28           1.54           1.71         13.81         2.72        0.36        2.70        0.18        1.86          -23.3                 12          0.30
+      5    1% none 4atr    15          5.5   55.6       9.10       -6.08    1.50           1.88           2.36         13.02         3.61        0.50        3.79        0.15        2.13          -30.6                 13          0.39
+      5  open none 2atr    10          8.6   58.3       6.25       -5.13    1.22           1.70           1.51         12.88         2.30        0.44        2.18        0.35        1.75          -22.2                 24          0.29
+      5  open 4atr 4atr    10          8.5   54.7       7.40       -5.57    1.33           1.60           1.52         12.87         2.29        0.48        2.26        0.08        2.05          -23.3                 25          0.29
+      5  open 4atr 3atr    15          8.1   55.8       8.44       -7.13    1.18           1.50           1.57         12.76         2.48        0.33        2.39        0.13        1.93          -23.3                 12          0.26
+      5  open 4atr 3atr    10          8.5   55.7       7.15       -5.62    1.27           1.60           1.49         12.73         2.19        0.56        2.09        0.28        2.01          -23.3                 25          0.33
+
+Top 10 with a stop-loss and worst trade better than -15%:
+Empty DataFrame
+Columns: [RSI2 <, Entry, SL, TP, Hold, Trades/week, Win %, Avg win %, Avg loss %, Payoff, Profit factor, Exp % / trade, Sum % / week, Train exp %, Test exp %, 2024 exp %, 2025 exp %, 2026 exp %, Worst trade %, Max losing streak, Robust exp %]
+Index: []
