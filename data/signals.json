@@ -12944,8 +12944,8 @@
     "nifty_trend": "against",
     "blocked": true,
     "block_reason": "stock calls off (backtest 2024-26: stock puts only)",
-    "alt_result": "OPEN",
-    "alt_r": null,
+    "alt_result": "SL",
+    "alt_r": -1.0,
     "ltp": 45.05,
     "ltp_time": "10:04",
     "exit_by": "live premium"
