@@ -12946,7 +12946,7 @@
     "block_reason": "stock calls off (backtest 2024-26: stock puts only)",
     "alt_result": "OPEN",
     "alt_r": null,
-    "ltp": 52.9,
-    "ltp_time": "09:52"
+    "ltp": 51.0,
+    "ltp_time": "09:53"
   }
 }
