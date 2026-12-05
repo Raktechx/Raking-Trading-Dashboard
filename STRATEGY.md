@@ -43,12 +43,14 @@ the stop or day 10, whichever comes first. Telegram sends the signal, the fill, 
 | Parameter | Live value |
 |---|---|
 | Universe | top **50** F&O stocks by turnover (`whitelist`) |
-| Side | **puts (PE) only** - stock calls lost money 2024-26 |
+| Side | **calls (CE) and puts (PE)** |
 | Entry rule | same as index PE rule, entry **9:35-10:00** |
-| SL distance | **0.35%-0.8%** of price |
-| Target | **4R** |
+| SL distance | **0.8%-1.5%** of price (index: max 0.8%, unchanged) |
+| Strength vs Nifty | stock move from the open minus Nifty move, in the trade direction, at least **1.5%** |
+| Target | **3R** |
 | Grade | score **80+** only |
 | Nifty trend check | **off** (`need_nifty_trend: False`); with/against is still logged |
+| Late-move block | off for stocks (big early movers were the best trades) |
 
 ## Latest full backtest: Jan 2022 - Dec 2026 (`run_all2022_research.py`, `data/all2022_research.txt`)
 
@@ -77,6 +79,7 @@ sold after a volatility drop (IV x 1.00) and 1.5x the bid-ask spread. Charges in
 |---|---|---|---|---|
 | Intraday stock options (1,296 versions: ATM / ITM / next month, all filters) | 1-13 | none profitable every year | none | no buying edge |
 | Intraday ORB on 'stocks in play' (Zarattini 2024; 1,152 versions: 5/15-min range, top 3/5/10 by relative volume, stop 0.05-0.2 ATR, CE/PE, ATM/ITM) | 1-13 | none profitable even in total (best PF 0.82) | none | no buying edge (`run_orb_research.py`) |
+| Live stock rule + new filters, CE and PE (`run_sigfeat_research.py`, 43,644 trades) | 5.1 | **+Rs 4.9L, PF 1.26, profitable all 5 years** (2026 only +Rs 3k) | loses | live as alerts: SL 0.8-1.5%, 3R, 1.5%+ stronger than Nifty |
 | Swing pullback -> ATM call, exit by day 5 | 0.66 | PF 2.08, profitable all 5 years, ~Rs 5,500/trade | loses (PF 0.76) | best buying setup, not proven: paper test |
 | Swing pullback -> ATM call, exit by day 3 | 0.67 | PF 1.87, profitable all 5 years | loses | second best |
 
@@ -92,3 +95,4 @@ sold after a volatility drop (IV x 1.00) and 1.5x the bid-ask spread. Charges in
 | 5 Dec 2026 | Swing | Telegram + dashboard show an option PAPER TEST for F&O stock signals: 1 lot ATM call (expiry >= 15 trading days), exit at the stock's SL/TP or day-5 close | best buying setup in run_optbuy_research.py; not proven, so paper only |
 | 5 Dec 2026 | All | new Telegram look: action first (BUY CALL / BUY PUT / SWING PLAN), app name, grey price box, risk:reward, paper-call reminders on fills and exits | user request; no rule or number changed |
 | 5 Dec 2026 | Stock options | tested the best-known public intraday strategy (Opening Range Breakout on high relative-volume stocks) as bought options, 2022-2026: all 1,152 versions lost money | no live change; stock options stay alerts-only, puts only |
+| 5 Dec 2026 | Stock options | calls back on (CE+PE); SL 0.8-1.5% (was 0.35-0.8%); target 3R (was 4R); new filter: stock 1.5%+ stronger than Nifty; late-move block off for stocks | sigfeat research 2022-26 at fair option prices: old rule -Rs 2.8L (puts) and -Rs 17L (calls); new rule +Rs 4.9L, every year positive |
