@@ -10,6 +10,8 @@ Rules (tested in run_rr_research.py on every signal, no cap, Jan 2024 - Dec 2026
 Backtest (run_setup_research.py, 4 Dec 2026): ~2.5 trades/week, win 65%, profit factor 2.53, +3.0%/trade after costs,
 test half (Jul 2025 on) +1.9%/trade. Old rule (RSI2 < 5, limit 1%, TP 3 ATR): +1.75%/trade, test +0.6%.
 Every signal is sent - no cap on the number of stocks or capital.
+F&O stocks also get an option PAPER TEST line: buy 1 lot of the ATM call (expiry >= 15 trading days away), exit at
+the stock's SL/TP or at the close of day 5 (run_optbuy_research.py, 5 Dec 2026: best option-buying setup, not yet proven).
 
 Run once each trading day after the close. Keeps data/pullback_signals.json (pending orders, open trades,
 closed trades, recent log) and permanent logs data/swing_runs.csv (one line per run, OK or ERROR) and
@@ -36,6 +38,7 @@ RUN_FIELDS = ["run_at", "session", "status", "stocks", "signals", "filled", "exi
 EVENT_FIELDS = ["date", "sym", "event", "price", "note"]
 MAX_ATR_PCT = 8.0   # a wider daily range means bad data (split/bonus not adjusted) or a freak move: skip
 QTY = 10   # shares per trade used for the rupee P&L (alerts only, change freely)
+OPT_DAYS, OPT_MIN_LEFT = 5, 15   # option paper test: exit by day 5, expiry with >= 15 trading days left
 
 
 def rs(x: float) -> str:
@@ -273,11 +276,45 @@ def new_signals(st: dict, p, sig: pd.DataFrame, r126: pd.DataFrame, d: str, nxt:
     return sorted(out, key=lambda x: x["rsi2"])
 
 
+def exit_after(entry_date: str, n: int) -> str:
+    d = entry_date
+    for _ in range(n):
+        d = next_trading_day(d)
+    return d
+
+
+def option_idea(api, sigs: list[dict], fill: str) -> None:
+    """Add the ATM call of an F&O stock to each new signal (paper test, alerts only). Never stops the swing scan."""
+    try:
+        m = api.master("NSE")
+        ce = m[(m["instrument_type"] == "CE") & (m["segment"] == "NSE_FO") & (m["underlying_type"] == "EQUITY")]
+        d0 = datetime.strptime(fill, "%Y-%m-%d").date()
+        for x in sigs:
+            o = ce[ce["underlying_symbol"] == x["sym"]]
+            o = o.loc[np.array([np.busday_count(d0, e) >= OPT_MIN_LEFT for e in o["expiry_date"]], dtype=bool)]
+            if o.empty:
+                continue
+            o = o[o["expiry_date"] == o["expiry_date"].min()]
+            r = o.iloc[int((o["strike_price"].astype(float) - x["limit"]).abs().values.argmin())]
+            x["opt"] = {"symbol": str(r["trading_symbol"]), "strike": float(r["strike_price"]), "lot": int(r["lot_size"]),
+                        "expiry": f"{r['expiry_date']:%Y-%m-%d}", "exit_by": exit_after(fill, OPT_DAYS)}
+    except Exception as e:      # the option line is extra: a failure must not stop the stock alerts
+        print("Option idea skipped:", safe_error(e))
+
+
+def opt_line(s: dict) -> str:
+    o = s.get("opt")
+    if not o:
+        return ""
+    return (f"\n📈 <i>Option paper test:</i> buy <b>{html.escape(o['symbol'])}</b> × 1 lot ({o['lot']}) · "
+            f"exit at the stock's SL/TP or {fdate(o['exit_by'])} close")
+
+
 def card(i: int, s: dict) -> str:
     pct, up = ((s["limit"] - s["sl"]) / s["limit"] * 100, (s["tp"] - s["limit"]) / s["limit"] * 100)
     return (f"🛒 <b>{html.escape(s['sym'])}</b> · buy limit <b>{rs(s['limit'])}</b> × {qty(s['limit'])}\n"
             f"SL {rs(s['sl'])} (-{pct:.1f}%) · TP {rs(s['tp'])} (+{up:.1f}%)\n"
-            f"Exit by {fdate(exit_by(s['valid']))} close")
+            f"Exit by {fdate(exit_by(s['valid']))} close") + opt_line(s)
 
 
 def chunks(lines: list[str], head: str) -> list[str]:
@@ -352,6 +389,7 @@ def run(st: dict, now: pd.Timestamp) -> None:
     st["last_bar"] = latest
     nxt = next_trading_day(latest)
     new = new_signals(st, p, sig, r126, latest, nxt)
+    option_idea(api, new, nxt)
     for x in new:
         event(st, latest, x["sym"], "SIGNAL", x["limit"], f"SL {x['sl']:.2f} · TP {x['tp']:.2f} · buy on {nxt}")
     st["pending"] += new
