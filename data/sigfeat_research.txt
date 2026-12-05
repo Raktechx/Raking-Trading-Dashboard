@@ -1,0 +1,16 @@
+Stock options, BOTH sides (CE + PE): every live-rule signal 2022-today with its market context, so filters
+that raise accuracy and profit can be found and checked year by year (train 2022-24, test 2025-26).
+
+Signals: live price rule (opening-range break after 9:30, EMA20/50, VWAP, volume, SL = previous candle,
+stock SL 0.3-1.5%, entries to 11:30), targets 2R / 3R / 4R, exit 15:15. Each trade row carries:
+  Nifty: EMA20/50 trend, % move from open and from previous close, side of its 9:15-9:30 range
+  Stock: gap %, % move from open at entry, previous-day return, 5-day return, vs 20/50-day average,
+         opening relative volume (first 15 min vs 14-day average), entry-bar volume ratio, range width / ATR,
+         distance from VWAP, break size, relative strength vs Nifty, days to expiry, 20-day realised vol
+  Result: R on the stock, Rs per lot for FUT and bought ATM / ITM3 option, fair and harsh pricing.
+Output: data/sigfeat_research.xlsx (one row per trade) + summary text. Alerts only, no orders, no token printed.
+
+
+50 stocks, 43644 trade rows, 2022-01-03 to 2026-12-04
+Live rule 4R to 10:00 SL 0.35-0.8 CE: 4197 trades, win 30%, R -243, ATM fair Rs -1,744,923, harsh -7,823,362 | by year {2022: -271260.0, 2023: -304293.0, 2024: -404781.0, 2025: -404961.0, 2026: -359628.0}
+Live rule 4R to 10:00 SL 0.35-0.8 PE: 3268 trades, win 35%, R +371, ATM fair Rs -283,993, harsh -4,895,813 | by year {2022: -81460.0, 2023: -111203.0, 2024: 62867.0, 2025: -12585.0, 2026: -141612.0}
