@@ -69,23 +69,19 @@ def _box(rows: list[tuple[str, str, str]]) -> str:
 
 
 def signal_alert(s: dict) -> bool:
+    """Simple entry alert: option, expiry, entry/SL/target, qty, time (6 Dec 2026: no app name or extras)."""
     up = s["side"] == "CE"
     e, sl, tp, lot = _num(s.get("opt_entry")), _num(s.get("opt_sl")), _num(s.get("opt_tp")), _num(s.get("lot_size"))
     lines = [f"{'🟢' if up else '🔴'} <b>BUY {html.escape(str(s['option']))}</b>",
-             f"⚡ <i>{config.APP_NAME} · Intraday {_kind(s)} · exp {_day(s.get('expiry'))}</i>"]
-    if s.get("grade"):
-        lines.append(f"⭐ Grade <b>{s['grade']}</b> · {s.get('score')}/100")
+             f"Expiry {_day(s.get('expiry'))}"]
     if e:
         pct = lambda x: f"{(x - e) / e * 100:+.1f}%" if x is not None else ""
         lines.append(_box([("Entry", _rs(e), ""), ("SL", _rs(sl), pct(sl)), ("Target", _rs(tp), pct(tp))]))
         if lot:
-            lines.append(f"📦 1 lot {lot:,.0f} qty · 💰 Capital ₹{e * lot:,.0f}")
-            if sl is not None and tp is not None and e > sl:
-                lines.append(f"⚖️ Risk ₹{(e - sl) * lot:,.0f} → Reward ₹{(tp - e) * lot:,.0f} "
-                             f"<b>(1:{(tp - e) / (e - sl):.1f})</b>")
+            lines.append(f"Qty {lot:,.0f} (1 lot)")
     else:
         lines.append("⚠️ Premium not available - check the option price in your broker app first.")
-    lines.append(f"⏰ Signal {s['signal_time']} · square off by {config.STRATEGY['exit_time']}")
+    lines.append(f"⏰ {s['signal_time']} · exit by {config.STRATEGY['exit_time']}")
     return send("\n".join(lines))
 
 
@@ -98,12 +94,8 @@ def result_alert(s: dict) -> bool:
     if pts is not None:
         amt = pts * lot if lot else pts
         head += f" · {'+' if amt > 0 else '-' if amt < 0 else ''}₹{abs(amt):,.{0 if lot else 2}f}" + ("" if lot else "/unit")
-    r = _num(s.get("r"))
-    res_txt = (f"{'+' if pts >= 0 else '-'}₹{abs(pts):,.2f}/unit" if pts is not None else "-") + \
-              (f" · {r:+.1f}R" if r is not None else "")
     lines = [head + "</b>",
-             f"<b>{html.escape(str(s.get('option', '')))}</b> · <i>{config.APP_NAME} · Intraday</i>",
+             f"<b>{html.escape(str(s.get('option', '')))}</b>",
              _box([("Bought", _rs(s.get("opt_entry")), str(s.get("signal_time") or "")),
-                   ("Sold", _rs(s.get("opt_exit")), str(s.get("exit_time") or ""))]),
-             f"📊 {res_txt}" + (f" · lot {lot:,.0f} qty" if lot else "")]
+                   ("Sold", _rs(s.get("opt_exit")), str(s.get("exit_time") or ""))])]
     return send("\n".join(lines))
