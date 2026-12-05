@@ -1,0 +1,61 @@
+Check of the 'VWAP + ATR Volatility Breakout' README strategy (option BUYING only), 2020 - today.
+Rules as written: ORB = 09:15-09:30 range, entry 09:30-14:15 on a 5-min close above ORB high + VWAP + EMA20
+(CE) or below ORB low + VWAP + EMA20 (PE), stocks need volume > 1.3x 20-bar average, max 2 trades/symbol/day,
+SL 1.2 ATR, breakeven lock (+0.1 ATR) after 1.2 ATR, target 3.2 ATR, exit 15:15, SL checked first in a bar.
+Priced three ways: README delta proxy (+0.12 bonus, Rs 140), fair Black-Scholes ATM option, harsh option.
+Swing: same idea on DAILY bars for cash equity (long only): close > 5-day high + 20-day VWAP + EMA20,
+volume > 1.3x, SL 1.2 ATR, BE after 1R, target 3.2 ATR, max hold 5 or 10 days, 0.3% costs.
+Upstox 5-min data starts Jan 2022; earlier months are skipped and reported. No orders, no token printed.
+
+######## INDEX OPTIONS (1 lot ATM, weekly expiry)
+NIFTY: 5-min data 2022-01-03 to 2026-12-04
+
+== NIFTY: 2180 trades (8.6/week), 2022-02-02 to 2026-12-04
+  README win   24%  PF 1.05  total Rs      71,021  losing years 1/5  | 2022:+12k  2023:-14k  2024:+51k  2025:+1k  2026:+21k
+  fair   win   20%  PF 0.59  total Rs    -669,464  losing years 5/5  | 2022:-138k  2023:-117k  2024:-103k  2025:-154k  2026:-158k
+  harsh  win   18%  PF 0.16  total Rs  -2,896,160  losing years 5/5  | 2022:-672k  2023:-333k  2024:-630k  2025:-544k  2026:-718k
+BANKNIFTY: 5-min data 2022-01-03 to 2026-12-04
+
+== BANKNIFTY: 2153 trades (8.5/week), 2022-02-02 to 2026-12-04
+  README win   30%  PF 1.02  total Rs      31,164  losing years 3/5  | 2022:-20k  2023:-42k  2024:+98k  2025:-53k  2026:+47k
+  fair   win   19%  PF 0.60  total Rs    -854,296  losing years 5/5  | 2022:-190k  2023:-156k  2024:-106k  2025:-211k  2026:-191k
+  harsh  win   13%  PF 0.10  total Rs  -5,473,829  losing years 5/5  | 2022:-831k  2023:-581k  2024:-911k  2025:-1215k  2026:-1936k
+
+
+######## STOCK OPTIONS (top-50 F&O stocks, 1 lot ATM, monthly expiry)
+
+== ALL STOCK OPTIONS: 82439 trades (326.8/week), 2022-02-02 to 2026-12-04
+  README win   23%  PF 1.00  total Rs     200,171  losing years 2/5  | 2022:-677k  2023:-822k  2024:+1093k  2025:+473k  2026:+134k
+  fair   win   20%  PF 0.61  total Rs -21,569,672  losing years 5/5  | 2022:-3418k  2023:-3437k  2024:-4767k  2025:-4810k  2026:-5137k
+  harsh  win    7%  PF 0.03  total Rs -226,619,826  losing years 5/5  | 2022:-30875k  2023:-30757k  2024:-58367k  2025:-53590k  2026:-53031k
+
+== ICICIBANK: 1785 trades (7.1/week), 2022-02-02 to 2026-12-04
+  README win   18%  PF 0.83  total Rs    -163,381  losing years 4/5  | 2022:-42k  2023:-110k  2024:-16k  2025:-56k  2026:+62k
+  fair   win   16%  PF 0.51  total Rs    -553,717  losing years 5/5  | 2022:-107k  2023:-151k  2024:-103k  2025:-129k  2026:-64k
+  harsh  win    5%  PF 0.02  total Rs  -4,573,674  losing years 5/5  | 2022:-811k  2023:-736k  2024:-999k  2025:-951k  2026:-1077k
+
+== RELIANCE: 1779 trades (7.1/week), 2022-02-02 to 2026-12-04
+  README win   20%  PF 0.98  total Rs     -19,286  losing years 3/5  | 2022:+66k  2023:-40k  2024:+16k  2025:-50k  2026:-11k
+  fair   win   19%  PF 0.56  total Rs    -421,809  losing years 5/5  | 2022:-35k  2023:-89k  2024:-80k  2025:-114k  2026:-104k
+  harsh  win    5%  PF 0.02  total Rs  -4,264,036  losing years 5/5  | 2022:-876k  2023:-676k  2024:-937k  2025:-826k  2026:-948k
+
+== INFY: 1591 trades (6.3/week), 2022-02-03 to 2026-12-04
+  README win   22%  PF 0.95  total Rs     -37,889  losing years 3/5  | 2022:-2k  2023:-42k  2024:+9k  2025:+0k  2026:-3k
+  fair   win   21%  PF 0.55  total Rs    -413,851  losing years 5/5  | 2022:-97k  2023:-99k  2024:-70k  2025:-73k  2026:-75k
+  harsh  win    5%  PF 0.02  total Rs  -4,097,140  losing years 5/5  | 2022:-990k  2023:-731k  2024:-838k  2025:-786k  2026:-753k
+
+== SBIN: 1873 trades (7.4/week), 2022-02-02 to 2026-12-04
+  README win   20%  PF 0.90  total Rs     -89,555  losing years 4/5  | 2022:-19k  2023:-32k  2024:-7k  2025:-36k  2026:+5k
+  fair   win   19%  PF 0.55  total Rs    -468,980  losing years 5/5  | 2022:-74k  2023:-85k  2024:-105k  2025:-93k  2026:-112k
+  harsh  win    7%  PF 0.02  total Rs  -4,214,247  losing years 5/5  | 2022:-650k  2023:-627k  2024:-1063k  2025:-711k  2026:-1163k
+
+
+######## SWING EQUITY (daily bars, long only, Rs 1,00,000 per trade, 0.3% costs)
+
+== Swing max 5 days: 3180 trades, 50 stocks, win 45%, avg +0.43%/trade, PF 1.31, total Rs 1,363,473, losing years 1/7
+   2020:+495k  2021:+431k  2022:+64k  2023:+303k  2024:+119k  2025:+1k  2026:-49k
+   exits: TIME 1316, SL 1043, BE 492, TARGET 329
+
+== Swing max 10 days: 2930 trades, 50 stocks, win 40%, avg +0.61%/trade, PF 1.39, total Rs 1,801,645, losing years 1/7
+   2020:+617k  2021:+581k  2022:+53k  2023:+419k  2024:+121k  2025:+15k  2026:-5k
+   exits: SL 1191, BE 720, TARGET 545, TIME 474
