@@ -59,7 +59,7 @@ def _day(x) -> str:
 
 
 def _kind(s: dict) -> str:
-    return "stock option" if s.get("group") == "STOCK" or s.get("index") not in config.INDICES else "index option"
+    return "🔶 <b>STOCK OPTIONS</b>" if s.get("group") == "STOCK" or s.get("index") not in config.INDICES else "🔷 <b>INDEX OPTIONS</b>"
 
 
 def _box(rows: list[tuple[str, str, str]]) -> str:
@@ -71,10 +71,8 @@ def _box(rows: list[tuple[str, str, str]]) -> str:
 def signal_alert(s: dict) -> bool:
     up = s["side"] == "CE"
     e, sl, tp, lot = _num(s.get("opt_entry")), _num(s.get("opt_sl")), _num(s.get("opt_tp")), _num(s.get("lot_size"))
-    lines = [f"{'🟢' if up else '🔴'} <b>BUY {'CALL' if up else 'PUT'} — {html.escape(str(s['option']))}</b>",
-             f"⚡ <i>{config.APP_NAME} · Intraday {_kind(s)} · exp {_day(s.get('expiry'))}</i>"]
-    if s.get("grade"):
-        lines.append(f"⭐ Grade <b>{s['grade']}</b> · {s.get('score')}/100")
+    lines = [_kind(s), f"{'🟢' if up else '🔴'} <b>BUY {'CALL' if up else 'PUT'} — {html.escape(str(s['option']))}</b>",
+             f"exp {_day(s.get('expiry'))}" + (f" · ⭐ Grade <b>{s['grade']}</b> {s.get('score')}/100" if s.get("grade") else "")]
     if e:
         pct = lambda x: f"{(x - e) / e * 100:+.1f}%" if x is not None else ""
         lines.append(_box([("Entry", _rs(e), ""), ("SL", _rs(sl), pct(sl)), ("Target", _rs(tp), pct(tp))]))
@@ -101,8 +99,8 @@ def result_alert(s: dict) -> bool:
     r = _num(s.get("r"))
     res_txt = (f"{'+' if pts >= 0 else '-'}₹{abs(pts):,.2f}/unit" if pts is not None else "-") + \
               (f" · {r:+.1f}R" if r is not None else "")
-    lines = [head + "</b>",
-             f"<b>{html.escape(str(s.get('option', '')))}</b> · <i>{config.APP_NAME} · Intraday</i>",
+    lines = [_kind(s), head + "</b>",
+             f"<b>{html.escape(str(s.get('option', '')))}</b>",
              _box([("Bought", _rs(s.get("opt_entry")), str(s.get("signal_time") or "")),
                    ("Sold", _rs(s.get("opt_exit")), str(s.get("exit_time") or ""))]),
              f"📊 {res_txt}" + (f" · lot {lot:,.0f} qty" if lot else "")]
