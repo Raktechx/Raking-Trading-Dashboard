@@ -39,6 +39,7 @@ EVENT_FIELDS = ["date", "sym", "event", "price", "note"]
 MAX_ATR_PCT = 8.0   # a wider daily range means bad data (split/bonus not adjusted) or a freak move: skip
 QTY = 10   # shares per trade used for the rupee P&L (alerts only, change freely)
 OPT_DAYS, OPT_MIN_LEFT = 5, 15   # option paper test: exit by day 5, expiry with >= 15 trading days left
+SOLD_AS = {"SL": "STOP", "TARGET": "TARGET", "TIME": "TIME UP"}
 
 
 def rs(x: float) -> str:
@@ -198,11 +199,11 @@ def step(st: dict, p, d: str) -> list[str]:
         b = bar(p, o["sym"], d)
         if b is None:                      # no trade in the stock that day - the order lapses
             event(st, d, o["sym"], "LAPSED", o["limit"], "no trading")
-            msgs.append(f"⚪ <b>{o['sym']}</b> limit {rs(o['limit'])} lapsed (no trading {fdate(d)}).")
+            msgs.append(f"⚪ <b>LAPSED</b> {html.escape(o['sym'])} · no trading {fdate(d)} · cancel the order")
             continue
         if b["l"] > o["limit"] or np.isnan(b["l"]):
             event(st, d, o["sym"], "NOT FILLED", o["limit"], f"low {b['l']:.2f}")
-            msgs.append(f"⚪ <b>{o['sym']}</b> not filled (low {rs(b['l'])}) - cancel the order.")
+            msgs.append(f"⚪ <b>NOT FILLED</b> {html.escape(o['sym'])} (low {rs(b['l'])}) · cancel the order")
             continue
         px = min(b["o"], o["limit"]) if not np.isnan(b["o"]) else o["limit"]
         t = {**o, "entry": round(px, 2), "entry_date": d, "days": 0, "last": b["c"], "qty": qty(px),
@@ -212,12 +213,13 @@ def step(st: dict, p, d: str) -> list[str]:
             ret = net(px, o["sl"])
             st["closed"].append({**t, "exit": o["sl"], "exit_date": d, "why": "SL (same day)", "ret": round(ret, 4)})
             event(st, d, o["sym"], "SL", o["sl"], f"{ret * 100:+.1f}% same day")
-            msgs.append(f"🔴 <b>{o['sym']}</b> bought {rs(px)}, SL hit same day · "
+            msgs.append(f"🔴 <b>BOUGHT + STOP HIT</b> {html.escape(o['sym'])} {rs(px)} same day · "
                         f"<b>{ret * 100:+.1f}% ({inr(ret * px * t['qty'])})</b>")
             continue
         st["open"].append(t)
-        msgs.append(f"✅ <b>{o['sym']}</b> bought {rs(px)} × {t['qty']} · SL {rs(o['sl'])} · TP {rs(o['tp'])} · "
-                    f"exit by {fdate(t['exit_by'])}")
+        msgs.append(f"✅ <b>BOUGHT</b> {html.escape(o['sym'])} {rs(px)} × {t['qty']} · SL {rs(o['sl'])} · TP {rs(o['tp'])} · "
+                    f"last day {fdate(t['exit_by'])}" + (f"\n   📈 paper call {html.escape(o['opt']['symbol'])}: exit at the "
+                    f"stock's SL/TP or {fdate(o['opt']['exit_by'])} close" if o.get("opt") else ""))
     st["pending"] = keep
     still = []
     for t in st["open"]:
@@ -243,7 +245,9 @@ def step(st: dict, p, d: str) -> list[str]:
         if xp is None:
             t["last"] = b["c"]
             if t["days"] == HOLD - 1:
-                msgs.append(f"⏰ <b>{t['sym']}</b> last day tomorrow - sell near the close if SL/TP not hit.")
+                msgs.append(f"⏰ <b>LAST DAY TOMORROW</b> {html.escape(t['sym'])} · sell near the close if SL/TP not hit")
+            if t.get("opt") and t["days"] == OPT_DAYS - 1:
+                msgs.append(f"📈 <b>PAPER CALL LAST DAY TOMORROW</b> {html.escape(t['opt']['symbol'])} · sell near the close")
             still.append(t)
             continue
         ret = net(t["entry"], xp)
@@ -251,8 +255,9 @@ def step(st: dict, p, d: str) -> list[str]:
         event(st, d, t["sym"], why.split(" (")[0], xp, f"{ret * 100:+.1f}% after {t['days']} days")
         icon = "🟢" if ret > 0 else "🔴"
         q = t.get("qty") or qty(t["entry"])
-        msgs.append(f"{icon} <b>{t['sym']}</b> sold {rs(xp)} ({why.split(' (')[0].lower()}) after {t['days']} days · "
-                    f"<b>{ret * 100:+.1f}% ({inr(ret * t['entry'] * q)})</b>")
+        msgs.append(f"{icon} <b>SOLD · {SOLD_AS.get(why.split(' (')[0], why)}</b> {html.escape(t['sym'])} {rs(xp)} · day {t['days']} · "
+                    f"<b>{ret * 100:+.1f}% ({inr(ret * t['entry'] * q)})</b>"
+                    + ("\n   📈 close the paper call too" if t.get("opt") and t["days"] <= OPT_DAYS else ""))
     st["open"] = still
     return msgs
 
@@ -306,15 +311,19 @@ def opt_line(s: dict) -> str:
     o = s.get("opt")
     if not o:
         return ""
-    return (f"\n📈 <i>Option paper test:</i> buy <b>{html.escape(o['symbol'])}</b> × 1 lot ({o['lot']}) · "
-            f"exit at the stock's SL/TP or {fdate(o['exit_by'])} close")
+    return (f"\n📈 <b>Option paper test</b> <i>(not real money)</i>\n"
+            f"Buy <b>{html.escape(o['symbol'])}</b> · 1 lot ({o['lot']})\n"
+            f"<i>Exit when the stock hits SL/TP, or {fdate(o['exit_by'])} close</i>")
 
 
 def card(i: int, s: dict) -> str:
     pct, up = ((s["limit"] - s["sl"]) / s["limit"] * 100, (s["tp"] - s["limit"]) / s["limit"] * 100)
-    return (f"🛒 <b>{html.escape(s['sym'])}</b> · buy limit <b>{rs(s['limit'])}</b> × {qty(s['limit'])}\n"
-            f"SL {rs(s['sl'])} (-{pct:.1f}%) · TP {rs(s['tp'])} (+{up:.1f}%)\n"
-            f"Exit by {fdate(exit_by(s['valid']))} close") + opt_line(s)
+    w = max(len(rs(s["sl"])), len(rs(s["tp"])))
+    box = (f"Buy limit  {rs(s['limit'])} × {qty(s['limit'])}\n"
+           f"SL         {rs(s['sl']):<{w}}  -{pct:.1f}%\n"
+           f"Target     {rs(s['tp']):<{w}}  +{up:.1f}%\n"
+           f"Last day   {fdate(exit_by(s['valid']))} close")
+    return f"<b>{i}. {html.escape(s['sym'])}</b> · stock\n<pre>{box}</pre>" + opt_line(s)
 
 
 def chunks(lines: list[str], head: str) -> list[str]:
@@ -404,12 +413,7 @@ def run(st: dict, now: pd.Timestamp) -> None:
                open=len(st["open"]), pending=len(st["pending"]))
     append_csv(EVENTS_CSV, EVENT_FIELDS, evs)
     save_state(st)
-    parts = [card(i + 1, x) for i, x in enumerate(new)]
-    if new:
-        parts.append(f"<i>Orders valid {fdate(nxt)} only · qty {QTY} per trade</i>")
-    else:
-        parts.append("No new buy today.")
-    parts += upd
+    parts = (["\n".join(upd)] if upd else []) + [card(i + 1, x) for i, x in enumerate(new)]
     if st["open"]:
         rows, tot = [], 0.0
         for t in st["open"]:
@@ -417,8 +421,11 @@ def run(st: dict, now: pd.Timestamp) -> None:
             tot += r * t["entry"] * q
             rows.append(f"{t['sym']} <b>{r * 100:+.1f}%</b> ({inr(r * t['entry'] * q)}) · "
                         f"day {t['days']}/{HOLD} · exit {fdate(t.get('exit_by') or exit_by(t['entry_date']))}")
-        parts.append(f"📊 <b>Open {len(rows)} · {inr(tot)}</b>\n" + "\n".join(rows))
-    for m in chunks(parts, f"🌱 <b>Swing · {fdate(nxt)}</b>"):
+        parts.append(f"📊 <b>Open trades {len(rows)} · {inr(tot)}</b>\n" + "\n".join(rows))
+    head = (f"🌱 <b>SWING PLAN · {datetime.strptime(nxt, '%Y-%m-%d'):%a %d %b}</b>\n<i>{config.APP_NAME} · leader pullback · "
+            + (f"{len(new)} new buy{'s' * (len(new) > 1)} · limit orders valid {fdate(nxt)} only · qty {QTY}"
+               if new else "no new buy today") + "</i>")
+    for m in chunks(parts, head):
         notify.send(m)
     print(f"Bar {latest}: {len(new)} new signals, {len(st['open'])} open, {len(st['pending'])} pending, "
           f"{len(upd)} updates, {len(frames)} stocks.")
