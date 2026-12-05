@@ -69,7 +69,7 @@ def _box(rows: list[tuple[str, str, str]]) -> str:
 
 
 def signal_alert(s: dict) -> bool:
-    """Simple entry alert: option, expiry, entry/SL/target, qty, time (6 Dec 2026: no app name or extras)."""
+    """Simple entry alert: option, expiry, entry/SL/target, qty + capital, risk:reward, time (no app name)."""
     up = s["side"] == "CE"
     e, sl, tp, lot = _num(s.get("opt_entry")), _num(s.get("opt_sl")), _num(s.get("opt_tp")), _num(s.get("lot_size"))
     lines = [f"{'🟢' if up else '🔴'} <b>BUY {html.escape(str(s['option']))}</b>",
@@ -78,7 +78,9 @@ def signal_alert(s: dict) -> bool:
         pct = lambda x: f"{(x - e) / e * 100:+.1f}%" if x is not None else ""
         lines.append(_box([("Entry", _rs(e), ""), ("SL", _rs(sl), pct(sl)), ("Target", _rs(tp), pct(tp))]))
         if lot:
-            lines.append(f"Qty {lot:,.0f} (1 lot)")
+            lines.append(f"Qty {lot:,.0f} (1 lot) · Capital ₹{e * lot:,.0f}")
+            if sl is not None and tp is not None and e > sl:
+                lines.append(f"⚖️ Risk ₹{(e - sl) * lot:,.0f} → Reward ₹{(tp - e) * lot:,.0f} (1:{(tp - e) / (e - sl):.1f})")
     else:
         lines.append("⚠️ Premium not available - check the option price in your broker app first.")
     lines.append(f"⏰ {s['signal_time']} · exit by {config.STRATEGY['exit_time']}")
