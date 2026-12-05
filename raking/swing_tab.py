@@ -123,11 +123,11 @@ def render(fetch_json) -> None:
         rows = "".join(
             f"<tr><td><b>{x['sym']}</b></td><td>{x['valid']}</td><td><b>{x['limit']:,.2f}</b></td>"
             f"<td>{_q(x, x['limit'])}</td><td class='dn'>{x['sl']:,.2f}</td><td class='up'>{x['tp']:,.2f}</td>"
-            f"<td>{_exit_by(x['valid'])}</td>"
+            f"<td>{_exit_by(x['valid'])}</td><td>{(x.get('opt') or {}).get('symbol', '—')}</td>"
             f"<td>{_px(_ltp(x['sym'])) or '—'}{_chg(x['sym'])}</td><td>{_gap(x)}</td></tr>"
             for x in pend)
         st.markdown("<table class='blot'><tr><th>Stock</th><th>Buy on</th><th>Entry</th><th>Qty</th><th>SL</th>"
-                    "<th>TP</th><th>Exit by</th><th>Live price</th><th>Distance</th></tr>" + rows + "</table>",
+                    "<th>TP</th><th>Exit by</th><th>Option (paper, exit day 5)</th><th>Live price</th><th>Distance</th></tr>" + rows + "</table>",
                     unsafe_allow_html=True)
     else:
         st.info("No pending buy orders.")
