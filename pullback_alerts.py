@@ -422,7 +422,7 @@ def run(st: dict, now: pd.Timestamp) -> None:
             rows.append(f"{t['sym']} <b>{r * 100:+.1f}%</b> ({inr(r * t['entry'] * q)}) · "
                         f"day {t['days']}/{HOLD} · exit {fdate(t.get('exit_by') or exit_by(t['entry_date']))}")
         parts.append(f"📊 <b>Open trades {len(rows)} · {inr(tot)}</b>\n" + "\n".join(rows))
-    head = (f"🌱 <b>SWING PLAN · {datetime.strptime(nxt, '%Y-%m-%d'):%a %d %b}</b>\n<i>{config.APP_NAME} · leader pullback · "
+    head = (f"🌱 <b>SWING PLAN · {datetime.strptime(nxt, '%Y-%m-%d'):%a %d %b}</b>\n<i>"
             + (f"{len(new)} new buy{'s' * (len(new) > 1)} · limit orders valid {fdate(nxt)} only · qty {QTY}"
                if new else "no new buy today") + "</i>")
     for m in chunks(parts, head):
