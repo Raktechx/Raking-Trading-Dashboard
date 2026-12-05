@@ -157,4 +157,4 @@ def test_stock_two_step_scan(tmp_path, monkeypatch):
     hi_a = orb["AAA"][0]
     api.quotes = lambda keys: {"FUT|A": {"last_price": hi_a + 5, "average_price": hi_a - 5},
                                "FUT|B": {"last_price": orb["BBB"][0] - 1, "average_price": 1}}
-    assert dmod.stock_candidates(api, orb, 8) == ["AAA"]
+    assert [c["symbol"] for c in dmod.stock_candidates(api, orb, 8)] == ["AAA"]
