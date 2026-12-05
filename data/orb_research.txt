@@ -1,0 +1,54 @@
+Intraday stock OPTION BUYING, new idea from published research: Opening Range Breakout on 'Stocks in Play'.
+
+Source: Zarattini, Barbon & Aziz (2024) 'A Profitable Day Trading Strategy For The U.S. Equity Market' (SSRN 4729284):
+5-min ORB traded only on the stocks with the highest opening RELATIVE VOLUME (opening-range volume / its 14-day
+average), in the direction of the first candle, stop 10% of the 14-day ATR, NO profit target, exit at the close.
+Also: Crabel (1990) ORB; Taiwan futures study (targets hurt ORB, stops help).
+
+Tested here on the top-50 F&O whitelist, 5-min data, Jan 2022 - today, BUYING options only (no selling):
+  opening range 5 or 15 min; first candle up -> buy CALL above the range high, down -> buy PUT below the low
+  stocks in play: top 3 / 5 / 10 / all by relative volume (relative volume >= 1 required)
+  stop 0.05 / 0.10 / 0.20 x daily ATR(14) on the stock; exit 15:15 (no target) or a 3R target
+  entry by 10:00 or 11:30; side CE / PE / both; Nifty first-candle same direction or any
+Option prices are MODELLED like run_optbuy_research.py (Black-Scholes, IV = 20-day realised vol x 1.15;
+harsh case 1.20 -> 1.10 and 1.5x slippage), ATM and 3% ITM of the current month, full charges and STT by date.
+A setting must make money in EVERY year in the HARSH case to count. Alerts only, no orders.
+
+
+50 stocks, 2022-01-21 to 2026-12-04 (240 weeks), 512208 trade paths
+
+-- BASE (fair prices): 1152 settings, 0 profitable in total, 0 profitable EVERY year --
+                                                Setting Bought Case  Trades/week  Win %   PF  Avg Rs  Avg % on premium  Avg premium Rs  2022 Rs  2023 Rs  2024 Rs  2025 Rs  2026 Rs  Losing years  Total Rs
+ORB15 top3 CE stop 0.2ATR no target to 11:30 Nifty-with    ATM base         2.62   21.9 0.82    -261              -2.0           18820   -50791   -16193    15036   -81197   -31529             4   -164675
+ORB15 top3 PE stop 0.2ATR no target to 10:00 Nifty-with    ATM base         2.19   21.9 0.73    -334              -1.9           16339    -4662   -27510   -56301   -52090   -35137             5   -175702
+       ORB15 top3 PE stop 0.2ATR 3R to 10:00 Nifty-with    ATM base         2.19   24.7 0.69    -369              -2.5           16339   -23293   -50348   -24503   -48250   -48213             5   -194609
+ORB15 top3 CE stop 0.2ATR no target to 10:00 Nifty-with    ATM base         2.25   20.1 0.75    -364              -2.6           18740   -62397   -12532    28113  -105082   -45222             4   -197120
+ ORB15 top3 PE stop 0.2ATR no target to 10:00 Nifty-any    ATM base         3.57   22.4 0.80    -246              -1.4           16243     4393   -37795    12269  -131081   -59394             3   -211607
+ORB15 top3 PE stop 0.2ATR no target to 11:30 Nifty-with    ATM base         2.61   22.2 0.72    -354              -2.3           17002    -1557   -17188   -90101   -72439   -40792             5   -222078
+ ORB5 top3 PE stop 0.2ATR no target to 10:00 Nifty-with    ATM base         2.84   19.1 0.75    -328              -1.9           16832    23841   -37085   -10082   -94346  -106134             4   -223806
+       ORB15 top3 PE stop 0.2ATR 3R to 11:30 Nifty-with    ATM base         2.61   24.9 0.71    -361              -2.6           17002   -18512   -41124   -57496   -61913   -46961             5   -226008
+       ORB15 top3 CE stop 0.2ATR 3R to 11:30 Nifty-with    ATM base         2.62   26.3 0.73    -363              -2.2           18820   -24319   -41356   -38856   -68047   -56127             5   -228707
+        ORB15 top3 PE stop 0.2ATR 3R to 10:00 Nifty-any    ATM base         3.57   25.8 0.78    -267              -1.8           16243   -39575   -61838    13642   -81943   -59245             4   -228959
+ ORB15 top3 PE stop 0.2ATR no target to 11:30 Nifty-any    ATM base         4.22   23.4 0.81    -231              -1.6           16795     6500   -38755    -5818  -159301   -37658             4   -235033
+       ORB15 top3 CE stop 0.2ATR 3R to 10:00 Nifty-with    ATM base         2.25   24.6 0.68    -437              -2.4           18740   -38062   -38355   -32035   -68164   -60339             5   -236957
+ORB5 top3 PE stop 0.05ATR no target to 10:00 Nifty-with    ATM base         2.84    2.3 0.42    -364              -2.4           16832       85   -60613   -11251   -69196  -107448             4   -248424
+        ORB15 top3 PE stop 0.2ATR 3R to 11:30 Nifty-any    ATM base         4.22   26.4 0.79    -247              -1.9           16795   -37230   -61619   -12654  -103909   -35986             5   -251400
+ ORB5 top3 PE stop 0.2ATR no target to 11:30 Nifty-with    ATM base         3.07   19.7 0.74    -341              -1.9           16923    24351   -43633   -19358   -99156  -113764             4   -251561
+
+-- HARSH case: 1152 settings, 0 profitable in total, 0 profitable EVERY year --
+                                                 Setting Bought  Case  Trades/week  Win %   PF  Avg Rs  Avg % on premium  Avg premium Rs  2022 Rs  2023 Rs  2024 Rs  2025 Rs  2026 Rs  Losing years  Total Rs
+        ORB15 top3 CE stop 0.2ATR 3R to 10:00 Nifty-with    ATM harsh         2.25   22.0 0.25   -1825              -9.2           19451  -152353  -156010  -206357  -241849  -231275             5   -987846
+        ORB15 top3 PE stop 0.2ATR 3R to 10:00 Nifty-with    ATM harsh         2.20   22.2 0.23   -1757             -10.2           17022  -112911  -129072  -220737  -219516  -244107             5   -926345
+ ORB15 top3 PE stop 0.2ATR no target to 10:00 Nifty-with    ATM harsh         2.20   18.0 0.28   -1717              -9.6           17022   -93826  -105932  -252027  -222825  -230685             5   -905297
+       ORB15 top3 CE stop 0.05ATR 3R to 10:00 Nifty-with    ATM harsh         2.25    2.2 0.02   -1987             -10.5           19451  -164670  -150291  -257861  -256678  -245573             5  -1075074
+ORB15 top3 CE stop 0.05ATR no target to 10:00 Nifty-with    ATM harsh         2.25    1.5 0.02   -2017             -10.3           19451  -155891  -163387  -259155  -262555  -250513             5  -1091503
+       ORB15 top3 PE stop 0.05ATR 3R to 10:00 Nifty-with    ATM harsh         2.20    1.3 0.01   -1944             -11.5           17022  -130526  -119346  -264530  -243364  -267202             5  -1024971
+        ORB15 top3 CE stop 0.2ATR 3R to 10:00 Nifty-with   ITM3 harsh         2.26   23.1 0.30   -2042              -6.9           29131  -168401  -189598  -212080  -270076  -266714             5  -1106871
+ORB15 top3 PE stop 0.05ATR no target to 10:00 Nifty-with    ATM harsh         2.20    1.3 0.03   -1933             -11.0           17022  -131922  -108968  -274318  -247496  -256458             5  -1019165
+ ORB15 top3 PE stop 0.2ATR no target to 10:00 Nifty-with   ITM3 harsh         2.22   18.2 0.32   -2021              -6.9           27602  -105720  -149904  -277875  -270845  -273316             5  -1077662
+ ORB15 top3 CE stop 0.2ATR no target to 10:00 Nifty-with    ATM harsh         2.25   15.2 0.32   -1747              -9.4           19451  -176390  -129502  -145441  -278349  -215502             5   -945186
+        ORB15 top3 CE stop 0.2ATR 3R to 11:30 Nifty-with    ATM harsh         2.62   23.2 0.27   -1761              -8.9           19536  -153107  -165021  -239103  -271650  -281167             5  -1110050
+ ORB15 top3 CE stop 0.2ATR no target to 11:30 Nifty-with    ATM harsh         2.62   16.7 0.35   -1655              -8.7           19536  -179229  -139135  -184414  -284180  -255717             5  -1042677
+        ORB15 top3 CE stop 0.1ATR 3R to 10:00 Nifty-with    ATM harsh         2.25    9.1 0.04   -2102             -11.1           19451  -162351  -140017  -285467  -276136  -273211             5  -1137184
+        ORB15 top3 PE stop 0.1ATR 3R to 10:00 Nifty-with    ATM harsh         2.20    9.3 0.04   -2029             -11.9           17022  -121783  -118669  -267762  -274392  -286942             5  -1069550
+        ORB15 top3 PE stop 0.2ATR 3R to 10:00 Nifty-with   ITM3 harsh         2.22   22.3 0.28   -2071              -7.4           27602  -130840  -176932  -240948  -266533  -288788             5  -1104043
