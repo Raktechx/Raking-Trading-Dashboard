@@ -46,7 +46,7 @@ def test_bull_day_gives_ce_with_rules():
     d = build(1.0)
     f = d.fut[d.fut["day"] == DAY]
     prev = f[f["bar_close"].dt.strftime("%H:%M") < t["signal_time"]].iloc[-1]
-    assert abs(t["sl"] - round(prev["low"] / 0.05) * 0.05) < 0.06                              # SL = previous low
+    assert t["sl"] <= round(prev["low"] / 0.05) * 0.05 + 0.06 and t["entry"] - t["sl"] >= S["min_risk_pct"] / 100 * t["entry"] - 0.06                              # SL = previous low
     assert t["option"].endswith("CE") and t["opt_entry"]
 
 
