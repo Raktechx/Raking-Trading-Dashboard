@@ -150,10 +150,10 @@ def main() -> None:
         for idx, msg in out["status"].items():
             print(f"  {idx}: {msg}")
             if not msg.startswith("OK") and msg not in st["errors_sent"] and not is_demo:
-                notify.send(f"⚠️ <b>{config.APP_NAME}</b> — {config.label(idx)}: {msg}")
+                notify.send(f"⚠️ {config.label(idx)}: {msg}")
                 st["errors_sent"].append(msg)
         if not st["start_sent"] and not is_demo and all(v.startswith("OK") for v in out["status"].values()):
-            notify.send(f"✅ <b>{config.APP_NAME}</b> scanner running for {today}. "
+            notify.send(f"✅ Scanner running for {today}. "
                         f"Watching Nifty 50, Bank Nifty, Sensex and all F&O stock options every 5 minutes.")
             st["start_sent"] = True
         for s in out["today"]:
@@ -170,7 +170,7 @@ def main() -> None:
             notify.send(week_text(saved, today))
         days = token_days_left()
         if days is not None and days <= 15:
-            notify.send(f"🔑 <b>{config.APP_NAME}</b>: your Upstox token expires in {days} day(s). "
+            notify.send(f"🔑 Your Upstox token expires in {days} day(s). "
                         "Generate a new Analytics Token on the Upstox Developer Apps page and update the "
                         "UPSTOX_ANALYTICS_TOKEN secret on GitHub.")
         st["eod_sent"] = True
