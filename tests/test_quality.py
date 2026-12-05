@@ -44,7 +44,7 @@ def test_bias():
 
 def test_precheck_only_grade_a_and_never_unscored():
     from raking.config import STRATEGY as S
-    assert S["min_quality"] == 70
+    assert S["min_quality"] == 80   # grade A = 80+
     assert quality.passes({"score": 70}, 70) and quality.passes({"score": 91}, 70)
     assert not quality.passes({"score": 69}, 70)
     assert not quality.passes({}, 70)          # could not be checked -> not sent
