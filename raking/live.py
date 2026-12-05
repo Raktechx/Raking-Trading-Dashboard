@@ -135,6 +135,16 @@ def _store_new(trades: list, saved: dict, tday: str, group: str, max_total: int,
                                         or mv > config.STOCKS.get("max_day_move_pct", 3.0))
             except Exception:
                 pass
+        if group == "STOCK":   # relative strength: stock move from the open minus Nifty move, in the trade direction
+            try:
+                d = (days or {}).get(t["index"])
+                so = float(d.fut[d.fut["day"] == pd.Timestamp(tday).date()]["open"].iloc[0])
+                nd = ctx["nifty_dd"]
+                nrow = nd[nd["bar_close"].dt.strftime("%H:%M") <= rec["signal_time"]]
+                nm = float(nrow["close"].iloc[-1]) / float(nd["open"].iloc[0]) - 1
+                rec["rel_strength"] = round((float(rec["entry"]) / so - 1 - nm) * 100 * (1 if rec["side"] == "CE" else -1), 2)
+            except Exception:
+                rec["rel_strength"] = None
         why = None
         if group == "STOCK":
             nb = (ctx.get("market") or {}).get("NIFTY")
@@ -142,14 +152,19 @@ def _store_new(trades: list, saved: dict, tday: str, group: str, max_total: int,
             if config.STOCKS.get("need_nifty_trend", True) and nb != (1 if rec["side"] == "CE" else -1):
                 why = "against Nifty trend (" + {1: "Nifty up", -1: "Nifty down"}.get(nb, "Nifty mixed") + ")"
             elif rec["side"] not in config.STOCKS.get("sides", ("CE", "PE")):
-                why = "stock calls off (backtest 2024-26: stock puts only)"
+                why = f"stock {rec['side']} off in settings"
+            elif config.STOCKS.get("min_rel_strength") is not None and (
+                    rec.get("rel_strength") is None or rec["rel_strength"] < config.STOCKS["min_rel_strength"]):
+                why = (f"weak vs Nifty: {rec.get('rel_strength')}% stronger than Nifty "
+                       f"(need {config.STOCKS['min_rel_strength']}%+)")
             elif rec["signal_time"] > config.STOCKS.get("last_entry", "13:30"):
                 why = f"after {config.STOCKS.get('last_entry', '13:30')} (afternoon stock entries)"
         if not why:   # chasing check: a wide SL means the entry came after the move already happened
             try:
                 rp = float(rec["risk_pts"]) / float(rec["entry"]) * 100
-                if rp > config.STOCKS.get("max_risk_pct", 0.6):
-                    why = f"chasing: SL {rp:.2f}% away (max {config.STOCKS.get('max_risk_pct', 0.6)}%)"
+                mx = config.STOCKS.get("max_risk_pct", 0.6) if group == "STOCK" else config.STOCKS.get("index_max_risk_pct", 0.8)
+                if rp > mx:
+                    why = f"chasing: SL {rp:.2f}% away (max {mx}%)"
                 elif group == "STOCK" and rp < config.STOCKS.get("min_risk_pct", 0):
                     why = f"SL too tight: {rp:.2f}% away (min {config.STOCKS.get('min_risk_pct')}%)"
                 elif group == "STOCK" and (rec.get("score") or 0) < config.STOCKS.get("min_score", 0):
@@ -203,6 +218,8 @@ def scan(api: Upstox | None = None, send_alerts: bool = True, demo_mode: bool = 
     charts = {k: d.fut[d.fut["day"] == today].copy() for k, d in days.items()}
     checks = {}
     ctx = {"market": {k: quality.bias(d) for k, d in days.items()}}
+    if "NIFTY" in days:   # today's Nifty bars: stock strength vs Nifty at the signal
+        ctx["nifty_dd"] = days["NIFTY"].fut[days["NIFTY"].fut["day"] == today]
     if days:
         trades, evs = day_trades(today, days, S["max_trades_per_day"], pullback=S["pullback_live"])
         checks = {k: _checklist(v) for k, v in evs.items()}
