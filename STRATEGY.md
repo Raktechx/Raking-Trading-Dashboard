@@ -17,6 +17,7 @@ It is updated in the same session as any change to a strategy. Alerts only: no r
 | Time exit | close of the **10th** trading day after entry |
 | Quantity | **10** shares per trade (dashboard and Telegram) |
 | Cost used in tests | 0.30% per round trip |
+| Option paper test | F&O stocks only: buy 1 lot of the ATM call (monthly expiry >= 15 trading days away); exit at the stock's SL/TP or the close of day 5 |
 
 How it works: a strong stock (leader, above its 200-day average, market healthy) has a sharp 1-3 day dip.
 A limit order 2% under the close buys only if the dip goes further. The trade then exits at the target,
@@ -67,6 +68,17 @@ Futures candidate = stock PE signal only when the stock is against the Nifty tre
 traded as a short in the stock future (not live; needs the user's decision).
 Swing alternative: limit 3% instead of 2% had no losing year (2022 +15%) but 30% fewer trades and less total profit.
 
+## Option buying research: Jan 2022 - Dec 2026 (`run_optbuy_research.py`, `data/optbuy_research.txt`)
+
+Buying options only (no selling, no spreads). Every setup is also tested in a HARSH case: option bought dearer (IV x 1.30),
+sold after a volatility drop (IV x 1.00) and 1.5x the bid-ask spread. Charges include STT 0.15% on options from Apr 2026.
+
+| Setup | Trades/week | Fair option prices | Harsh case | Verdict |
+|---|---|---|---|---|
+| Intraday stock options (1,296 versions: ATM / ITM / next month, all filters) | 1-13 | none profitable every year | none | no buying edge |
+| Swing pullback -> ATM call, exit by day 5 | 0.66 | PF 2.08, profitable all 5 years, ~Rs 5,500/trade | loses (PF 0.76) | best buying setup, not proven: paper test |
+| Swing pullback -> ATM call, exit by day 3 | 0.67 | PF 1.87, profitable all 5 years | loses | second best |
+
 ## Change log
 
 | Date | Strategy | Change | Why |
@@ -76,3 +88,4 @@ Swing alternative: limit 3% instead of 2% had no losing year (2022 +15%) but 30%
 | 4 Dec 2026 | Swing | qty fixed at 10 shares | user request |
 | 4 Dec 2026 | Swing | RSI(2)<5 -> <3, limit 1% -> 2%, target 3 ATR -> 2 ATR | 576-setup test: +1.75% -> +3.0%/trade, test half +0.6% -> +1.9% |
 | 5 Dec 2026 | All | added this file and the 2022-2026 backtest; README corrected (stock options: puts only, top 50, Nifty check off) | keep GitHub docs in step with live rules |
+| 5 Dec 2026 | Swing | Telegram + dashboard show an option PAPER TEST for F&O stock signals: 1 lot ATM call (expiry >= 15 trading days), exit at the stock's SL/TP or day-5 close | best buying setup in run_optbuy_research.py; not proven, so paper only |
