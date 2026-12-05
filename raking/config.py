@@ -83,11 +83,15 @@ STOCKS = {
     "max_break_pct": 3.0,           # more than 3% past the opening range = too late to chase
     "max_trades_per_day": 50,       # practice mode: no real daily cap - every grade A stock signal is sent
     "last_entry": "10:00",          # 2 Dec 2026: stock backtest 2024-26 - only 9:35-10:00 entries held up in 2026
-    "max_risk_pct": 0.8,            # skip chasing: SL more than 0.8% of price away
-    "min_risk_pct": 0.35,           # skip noise: SL closer than 0.35% gets hit by normal swings
+    "max_risk_pct": 1.5,            # 5 Dec 2026 sigfeat_research: stock SL 0.8-1.5% of price (wider SL = real moves)
+    "min_risk_pct": 0.8,            # 5 Dec 2026: SL closer than 0.8% lost money as bought options 2022-26
+    "index_max_risk_pct": 0.8,      # index chasing check stays at 0.8% (unchanged)
+    "min_rel_strength": 1.5,        # 5 Dec 2026: stock must have moved 1.5%+ more than Nifty since the open, in the trade direction
+    "max_range_pct": 99,            # late-move block off for stocks: big early movers were the best trades in the test
+    "max_day_move_pct": 99,
     "min_score": 80,                # 2 Dec 2026: stock alerts back on (grade A only)
-    "sides": ["PE"],                # 3 Dec 2026 niftyfilter_research: stock CE -75R 2024-26, stock PE +313R (PF 1.24)
-    "strategy": {"reward_risk": 4.0, "htf_trend": False, "last_entry": "10:00", "skip_entry_window": None},
+    "sides": ["CE", "PE"],          # 5 Dec 2026: calls back on - with the relative-strength filter both sides made money
+    "strategy": {"reward_risk": 3.0, "htf_trend": False, "last_entry": "10:00", "skip_entry_window": None},
     # top 50 F&O stocks by median daily turnover 2024-25 (stock_research.txt); others lost money in 2026
     "whitelist": ["HDFCBANK", "RELIANCE", "ICICIBANK", "INFY", "SBIN", "ETERNAL", "TMPV", "BHARTIARTL", "TCS",
                   "AXISBANK", "BSE", "KOTAKBANK", "M&M", "BAJFINANCE", "LT", "HAL", "BEL", "MAZDOCK", "ITC",
