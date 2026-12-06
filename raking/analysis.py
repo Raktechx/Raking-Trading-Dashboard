@@ -15,6 +15,7 @@ COLUMNS = [
     ("exit_time", "Exit time"), ("exit_by", "Exit checked on"), ("r", "R"), ("alt_result", "Method B result"), ("alt_r", "Method B R"),
     ("atm_oi_pct", "ATM OI %"), ("writing_oi_pct", "Writing OI %"), ("volume_x", "Volume x avg"),
     ("lot_size", "Lot qty"), ("pnl_gross", "P&L 1 lot ₹ (gross)"), ("pnl_net", "P&L 1 lot ₹ (net)"),
+    ("pnl_fut", "Futures P&L 1 lot ₹ (net, paper)"),
     ("prev_day_pct", "Prev-day move % (trade dir)"), ("vs50_pct", "vs 50-day avg % (trade dir)"),
     ("nifty_or", "Nifty vs opening range (+1 with / -1 against)"), ("rules_version", "Rules version"), ("reasons", "Why (all conditions)"),
 ]
@@ -30,10 +31,11 @@ def frame(saved: dict) -> pd.DataFrame:
     df["reasons"] = df["reasons"].map(lambda r: " | ".join(r) if isinstance(r, list) else r)
     df["pnl_gross"] = [None if (v := gross_pnl(s)) is None else round(v) for s in saved.values()]
     df["pnl_net"] = [None if (v := net_pnl(s)) is None else round(v) for s in saved.values()]
+    df["pnl_fut"] = [None if (v := fut_pnl(s)) is None else round(v) for s in saved.values()]
     for c, _ in COLUMNS:
         if c not in df:
             df[c] = None
-    for c in ("r", "alt_r", "opt_entry", "opt_exit", "opt_points", "pnl_gross", "pnl_net"):
+    for c in ("r", "alt_r", "opt_entry", "opt_exit", "opt_points", "pnl_gross", "pnl_net", "pnl_fut"):
         df[c] = pd.to_numeric(df[c], errors="coerce")
     df["score"] = pd.to_numeric(df["score"], errors="coerce")
     df["grade"] = df["grade"].fillna("-")
@@ -66,7 +68,8 @@ def breakdown(df: pd.DataFrame, by: str) -> pd.DataFrame:
         return pd.DataFrame(columns=[by, "Trades", "Win %", "Total R", "Avg R"])
     g = d.groupby(by)["r"]
     return pd.DataFrame({"Trades": g.size(), "Win %": g.apply(lambda x: round((x > 0).mean() * 100, 1)),
-                         "Total R": g.sum().round(2), "Avg R": g.mean().round(2), "Net P&L 1 lot ₹": d.groupby(by)["pnl_net"].sum().round(0)}).reset_index()
+                         "Total R": g.sum().round(2), "Avg R": g.mean().round(2), "Net P&L 1 lot ₹": d.groupby(by)["pnl_net"].sum().round(0),
+                         "Futures P&L ₹ (paper)": d.groupby(by)["pnl_fut"].sum().round(0)}).reset_index()
 
 
 def equity(df: pd.DataFrame) -> pd.DataFrame:
@@ -134,6 +137,31 @@ COSTS = {
     "stamp_buy_pct": 0.003,        # stamp duty on the buy side
     "slippage_pct": 1.0,           # worse fill than the screen price, each side
 }
+
+
+FUT_COSTS = {
+    "brokerage_per_order": 20.0,
+    "stt_sell_pct": 0.02,          # STT on futures sell turnover
+    "exchange_pct": 0.00183,
+    "gst_pct": 18.0,
+    "stamp_buy_pct": 0.002,
+    "slippage_pct": 0.05,          # each side; the 2022-26 test stayed positive every year at this level
+}
+
+
+def fut_pnl(s: dict) -> float | None:
+    """Same signal traded as 1 lot of the stock/index FUTURE at the alert's future entry / SL / target,
+    after costs. Paper comparison: 2022-26 research showed futures beat bought options on these signals."""
+    pts, lot, e = s.get("points"), s.get("lot_size"), s.get("entry")
+    if not isinstance(pts, (int, float)) or not lot or not e or s.get("result") not in CLOSED:
+        return None
+    c, lot, e = FUT_COSTS, float(lot), float(e)
+    buy = sell = e * lot
+    brk = 2 * c["brokerage_per_order"]
+    exch = (buy + sell) * c["exchange_pct"] / 100
+    cost = (brk + exch + (brk + exch) * c["gst_pct"] / 100 + sell * c["stt_sell_pct"] / 100
+            + buy * c["stamp_buy_pct"] / 100 + (buy + sell) * c["slippage_pct"] / 100)
+    return float(pts) * lot - cost
 
 
 def gross_pnl(s: dict) -> float | None:

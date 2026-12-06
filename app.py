@@ -605,6 +605,14 @@ with tab_log:
             fd.update_layout(height=200, template="plotly_dark", margin=dict(l=10, r=10, t=10, b=10),
                              yaxis_title="R per day")
             st.plotly_chart(fd, width="stretch", key="daily")
+        fo = d[d["result"].isin(analysis.CLOSED)]
+        if fo["pnl_fut"].notna().any():
+            c1, c2 = st.columns(2)
+            c1.metric("Options P&L (1 lot, net)", f"₹{fo['pnl_net'].sum():+,.0f}")
+            c2.metric("Same signals as FUTURES (1 lot, net, paper)", f"₹{fo['pnl_fut'].sum():+,.0f}",
+                      help="Futures at the alert's future entry/SL/target, after costs and 0.05% slippage a side. "
+                           "2022-26 research: futures made money every year on these signals; bought options "
+                           "only under fair option pricing. Futures need ~₹1 lakh margin per stock lot.")
         bt = _backtest_all()
         if bt and a["trades"]:
             st.markdown("**Live vs backtest** — if live falls far below the backtest, the edge may be fading.")

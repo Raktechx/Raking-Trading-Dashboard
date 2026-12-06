@@ -1,0 +1,27 @@
+1. WALK-FORWARD: automatic filter search vs current live rules (bought ATM option, fair pricing)
+  search with up to 1 filters
+    2024: search n70 win 35.7% avg Rs +323 PF 1.18 | live rules n122 win 50.8% avg Rs +2,434 PF 2.69
+    2025: search n40 win 37.5% avg Rs +582 PF 1.25 | live rules n89 win 43.8% avg Rs +565 PF 1.28
+    2026: search n28 win 46.4% avg Rs +896 PF 1.32 | live rules n62 win 43.5% avg Rs +929 PF 1.46
+  search with up to 2 filters
+    2024: search n68 win 36.8% avg Rs +359 PF 1.20 | live rules n122 win 50.8% avg Rs +2,434 PF 2.69
+    2025: search n23 win 43.5% avg Rs +1,066 PF 1.48 | live rules n89 win 43.8% avg Rs +565 PF 1.28
+    2026: search n25 win 48.0% avg Rs +1,153 PF 1.42 | live rules n62 win 43.5% avg Rs +929 PF 1.46
+  search with up to 4 filters
+    2024: search n62 win 38.7% avg Rs +515 PF 1.30 | live rules n122 win 50.8% avg Rs +2,434 PF 2.69
+    2025: search n23 win 43.5% avg Rs +1,066 PF 1.48 | live rules n89 win 43.8% avg Rs +565 PF 1.28
+    2026: search n16 win 50.0% avg Rs +3,075 PF 2.36 | live rules n62 win 43.5% avg Rs +929 PF 1.46
+
+2. CURRENT LIVE RULES (target 3R): bought ATM option vs stock future, Rs per lot after costs
+      trades  option_fair  option_harsh  future  future_+0.05%slip  future_+0.1%slip
+year                                                                                
+2022     108        -1236       -123126   31410              12235             -6940
+2023      72        20938        -46392   27175              13097              -981
+2024     126       296908         24204  594782             558300            521818
+2025      99        50329       -172084  184781             155617            126453
+2026      65        57629        -82079  102067              81540             61014
+ALL      470       424568       -399477  940215             820789            701364
+
+  option: n430 win 43.3% avg Rs +987 PF 1.65
+  future: n470 win 47.2% avg Rs +2,000 PF 1.70
+  median future contract value Rs 532,198 (margin roughly 20%)
