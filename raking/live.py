@@ -1,6 +1,7 @@
 """Live scanner: today's candles -> combined-strategy signals -> fixed store + Excel + Telegram."""
 from __future__ import annotations
 
+import sys
 from datetime import datetime
 
 import pandas as pd
@@ -10,6 +11,27 @@ from .config import STRATEGY as S
 from .strategy import opt_levels, public, r05, simulate, simulate_option
 from .strategy import _t, day_trades, evaluate, orb_levels
 from .upstox import Upstox, UpstoxError, chain_delta, skey
+
+
+def _warn(where: str, e: Exception) -> None:
+    """Log a non-fatal problem to the run log instead of hiding it (the scan keeps going)."""
+    print(f"  WARN {where}: {type(e).__name__}: {e}", file=sys.stderr)
+
+
+def daily_loss_hit(saved: dict, tday: str) -> bool:
+    """True once today's closed alerted trades have lost the daily limit (config: daily_loss_limit_r, 0 = off)."""
+    lim = float(S.get("daily_loss_limit_r") or 0)
+    if lim <= 0:
+        return False
+    r = sum(float(s["r"]) for s in store.today_signals(saved, tday)
+            if s.get("result") in ("TP", "SL", "TIME") and s.get("r") is not None)
+    return r <= -lim
+
+
+def max_open_hit(saved: dict, tday: str) -> bool:
+    """True when the number of open alerted trades has reached config max_open_trades (0 = off)."""
+    mx = int(S.get("max_open_trades") or 0)
+    return mx > 0 and sum(s.get("result") == "OPEN" for s in store.today_signals(saved, tday)) >= mx
 
 
 def now_ist() -> datetime:
@@ -97,7 +119,8 @@ def _store_new(trades: list, saved: dict, tday: str, group: str, max_total: int,
         if not demo_mode:
             try:
                 chain = api.option_chain(t["index"], pd.Timestamp(rec["expiry"]).date())
-            except Exception:
+            except Exception as e:
+                _warn('live', e)
                 chain = None
         if chain and rec.get("opt_entry"):
             try:   # use the live delta for the option SL / target
@@ -106,14 +129,14 @@ def _store_new(trades: list, saved: dict, tday: str, group: str, max_total: int,
                     rec["opt_sl"], rec["opt_tp"] = opt_levels(rec["opt_entry"], min(max(dl, 0.2), 0.9),
                                                               rec["risk_pts"], _rr(rec))
                     rec["delta"] = round(dl, 2)
-            except Exception:
-                pass
+            except Exception as e:
+                _warn('live', e)
         if not demo_mode:
             try:   # option instrument key, so exits can be checked every minute on the live premium
                 rec["opt_key"] = api.listed_option_keys(
                     t["index"], pd.Timestamp(rec["expiry"]).date()).get((skey(rec["strike"]), rec["side"]))
-            except Exception:
-                pass
+            except Exception as e:
+                _warn('live', e)
         try:   # quality score (pre-check below)
             if "vix" not in ctx:
                 ctx["vix"] = None if demo_mode else quality.vix(api)
@@ -121,8 +144,9 @@ def _store_new(trades: list, saved: dict, tday: str, group: str, max_total: int,
             if d is not None:
                 rec.update(quality.score({**t, "group": group}, d, chain, ctx["vix"], ctx.get("market")))
                 rec.pop("_pos", None)
-        except Exception:
-            pass
+        except Exception as e:
+            _warn('live', e)
+        rec["rules_version"] = config.RULES_VERSION
         rec["created_at"] = now_ist().strftime("%Y-%m-%d %H:%M:%S")
         if group == "STOCK":   # late-move check: the stock already made its move before the breakout
             try:
@@ -133,8 +157,8 @@ def _store_new(trades: list, saved: dict, tday: str, group: str, max_total: int,
                 rec["range_pct"], rec["day_move_pct"] = round(rng, 2), round(mv, 2)
                 rec["late_move"] = bool(rng > config.STOCKS.get("max_range_pct", 2.5)
                                         or mv > config.STOCKS.get("max_day_move_pct", 3.0))
-            except Exception:
-                pass
+            except Exception as e:
+                _warn('live', e)
         if group == "STOCK":   # relative strength: stock move from the open minus Nifty move, in the trade direction
             try:
                 d = (days or {}).get(t["index"])
@@ -143,7 +167,8 @@ def _store_new(trades: list, saved: dict, tday: str, group: str, max_total: int,
                 nrow = nd[nd["bar_close"].dt.strftime("%H:%M") <= rec["signal_time"]]
                 nm = float(nrow["close"].iloc[-1]) / float(nd["open"].iloc[0]) - 1
                 rec["rel_strength"] = round((float(rec["entry"]) / so - 1 - nm) * 100 * (1 if rec["side"] == "CE" else -1), 2)
-            except Exception:
+            except Exception as e:
+                _warn('live', e)
                 rec["rel_strength"] = None
         why = None
         if group == "STOCK":
@@ -171,6 +196,10 @@ def _store_new(trades: list, saved: dict, tday: str, group: str, max_total: int,
                     why = f"not top grade: {rec.get('score')}/100 (stocks need {config.STOCKS.get('min_score')})"
             except (TypeError, ValueError, KeyError, ZeroDivisionError):
                 pass
+        if not why and not demo_mode and daily_loss_hit(saved, tday):
+            why = f"daily loss limit hit ({S['daily_loss_limit_r']:g}R) - no new entries today"
+        elif not why and not demo_mode and max_open_hit(saved, tday):
+            why = f"{S['max_open_trades']} trades already open (max open trades)"
         late = bool(rec.get("late_move"))
         if why or late or not quality.passes(rec, S["min_quality"]):
             if len(n_blocked) >= S["max_blocked_per_index"]:
@@ -266,8 +295,8 @@ def scan(api: Upstox | None = None, send_alerts: bool = True, demo_mode: bool = 
                 if r["symbol"] in stock_days:
                     try:
                         r["rules3_at"], r["vol_x"] = _price_rules_timeline(stock_days[r["symbol"]], today, r["side"])
-                    except Exception:
-                        pass
+                    except Exception as e:
+                        _warn('live', e)
             _store_new(st_trades, saved, tday, "STOCK", config.STOCKS["max_trades_per_day"], api, demo_mode,
                        send_alerts, stock_days, ctx)
 
@@ -277,8 +306,8 @@ def scan(api: Upstox | None = None, send_alerts: bool = True, demo_mode: bool = 
         if s.get("alt_result") in (None, "OPEN") and s["index"] in every:
             try:
                 s.update(simulate_option(s, every[s["index"]]))
-            except Exception:   # the shadow test must never stop the real scan
-                pass
+            except Exception as e:   # the shadow test must never stop the real scan
+                _warn('live', e)
         if s.get("result") == "OPEN" and s["index"] in every:
             res = simulate(s, every[s["index"]])
             if res["result"] != "OPEN":
@@ -335,8 +364,8 @@ def fast_exits(api: Upstox | None = None, send_alerts: bool = True) -> list[dict
             try:
                 s["opt_key"] = api.listed_option_keys(
                     s["index"], pd.Timestamp(s["expiry"]).date()).get((skey(s["strike"]), s["side"]))
-            except Exception:
-                pass
+            except Exception as e:
+                _warn('live', e)
     keys = [s["opt_key"] for s in open_ if s.get("opt_key")]
     q = api.quotes(keys) if keys else {}
     hhmm = now.strftime("%H:%M")

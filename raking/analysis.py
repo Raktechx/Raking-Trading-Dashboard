@@ -15,7 +15,7 @@ COLUMNS = [
     ("exit_time", "Exit time"), ("exit_by", "Exit checked on"), ("r", "R"), ("alt_result", "Method B result"), ("alt_r", "Method B R"),
     ("atm_oi_pct", "ATM OI %"), ("writing_oi_pct", "Writing OI %"), ("volume_x", "Volume x avg"),
     ("lot_size", "Lot qty"), ("pnl_gross", "P&L 1 lot ₹ (gross)"), ("pnl_net", "P&L 1 lot ₹ (net)"),
-    ("reasons", "Why (all conditions)"),
+    ("rules_version", "Rules version"), ("reasons", "Why (all conditions)"),
 ]
 
 
@@ -70,8 +70,30 @@ def breakdown(df: pd.DataFrame, by: str) -> pd.DataFrame:
 
 def equity(df: pd.DataFrame) -> pd.DataFrame:
     d = df[df["result"].isin(CLOSED)].iloc[::-1]
-    return pd.DataFrame({"Trade": range(1, len(d) + 1), "Cumulative R": d["r"].cumsum().values,
+    cum = d["r"].cumsum()
+    return pd.DataFrame({"Trade": range(1, len(d) + 1), "Cumulative R": cum.values,
+                         "Drawdown R": (cum - cum.cummax()).values,
                          "When": (d["day"] + " " + d["signal_time"]).values})
+
+
+def daily(df: pd.DataFrame) -> pd.DataFrame:
+    """R and net P&L per day (oldest first), for the daily bar chart and streak stats."""
+    d = df[df["result"].isin(CLOSED)]
+    if d.empty:
+        return pd.DataFrame(columns=["day", "Trades", "R", "Net P&L 1 lot ₹"])
+    g = d.groupby("day")
+    return pd.DataFrame({"Trades": g.size(), "R": g["r"].sum().round(2),
+                         "Net P&L 1 lot ₹": g["pnl_net"].sum().round(0)}).reset_index()
+
+
+def streaks(df: pd.DataFrame) -> dict:
+    """Longest winning and losing run of closed trades (in time order)."""
+    r = df[df["result"].isin(CLOSED)]["r"].dropna().iloc[::-1]
+    best = worst = cur = 0
+    for v in r:
+        cur = (cur + 1 if cur > 0 else 1) if v > 0 else (cur - 1 if cur < 0 else -1)
+        best, worst = max(best, cur), min(worst, cur)
+    return {"win": best, "loss": -worst}
 
 
 def excel(saved: dict, path) -> None:

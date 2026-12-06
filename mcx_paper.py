@@ -5,7 +5,7 @@ Signals use CRUDEOIL futures 5-min candles; the alert names the ATM Crude Oil Mi
 (smaller lot, less capital). Option SL/target are approximate (ATM delta ~0.5).
 State: data/mcx_paper.json (alerts already sent + trade log)."""
 import json
-from datetime import datetime, timedelta, time as dtime
+from datetime import timedelta, time as dtime
 
 import pandas as pd
 

@@ -21,6 +21,10 @@ load_dotenv(ENV_FILE, override=True)
 APP_NAME = "Raking the Trader"
 TZ = "Asia/Kolkata"
 
+# Bump this whenever a live rule changes (target, grade cut-off, time window...). Every logged
+# signal records it, so live results can be compared only between signals made under the same rules.
+RULES_VERSION = "2026-12-05"
+
 
 def env(name: str, default: str = "") -> str:
     return os.getenv(name, default).strip()
@@ -161,6 +165,10 @@ STRATEGY = {
     "breakeven_at_r": 0.0,         # move SL to entry once price is +1R in profit (0 = off)
     "skip_entry_window": None,     # not needed: index entries end at 10:00
     "max_losses_per_day": 0,       # stop new entries after this many losing trades in a day (0 = off)
+    # 10. Live risk controls (practice mode: off, so every grade A signal is still measured).
+    #     Signals stopped by these are logged as blocked, never alerted. Turn on before trading real money.
+    "daily_loss_limit_r": 0,       # e.g. 3 = no new entries once today's closed trades total -3R (0 = off)
+    "max_open_trades": 0,          # e.g. 3 = no new entry while 3 alerted trades are open (0 = off)
 }
 
 UPSTOX_BASE = "https://api.upstox.com"
