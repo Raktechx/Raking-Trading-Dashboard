@@ -54,3 +54,8 @@ def test_index_opening_range_width():
     assert daily_atr(bars) == 20.0
     assert daily_atr({"high": [1], "low": [1], "close": [1]}) is None
     assert config.STRATEGY["min_or_width_atr"] == 0.43
+
+
+def test_15min_trend_on_for_indexes_only():
+    assert config.STRATEGY["htf_trend"] is True
+    assert config.STOCKS["strategy"]["htf_trend"] is False   # stocks keep it off (day_trades override)

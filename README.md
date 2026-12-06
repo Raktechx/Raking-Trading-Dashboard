@@ -11,7 +11,7 @@ Price, VWAP, EMA and volume come from the near-month **future**, because the ind
 3. **Entry:** after 9:30, the 9:15–9:30 range high breaks with volume above the average of the previous 20 candles.
 4. **Stop loss:** the previous candle's low.
 5. **Target:** 1:4 reward:risk for indexes, 1:3 for stocks (backtests 2022-26).
-6. **Limits:** index and stock entries only 9:35-10:00 (15-min trend filter off), stocks only from the 50 most-traded F&O names (calls and puts), and an open trade is closed at 3:15 PM. FinNifty is not traded.
+6. **Limits:** index and stock entries only 9:35-10:00 (15-min trend filter on for indexes, off for stocks), stocks only from the 50 most-traded F&O names (calls and puts), and an open trade is closed at 3:15 PM. FinNifty is not traded.
 
 ### BUY PE
 The mirror image: price below VWAP, EMA20 below EMA50, long build-up in the ATM put plus call writing at ATM and the 2 strikes above, the range low breaks with volume, and the SL is the previous candle's high.
@@ -28,7 +28,7 @@ Every scan checks the **top 50** F&O stocks (`whitelist`) that are past their 9:
 - entry before **10:00**. Stock strikes come from the real option list, so uneven strike gaps are handled.
 
 ### Index options
-Only grade **A (score 80+)** index signals are sent, and only on days whose 9:15–9:30 range is at least **0.43× the 14-day daily ATR** (narrow-range days rarely move far enough to pay for a bought option; added 7 Dec 2026).
+Only grade **A (score 80+)** index signals are sent, and only on days whose 9:15–9:30 range is at least **0.43× the 14-day daily ATR** (narrow-range days rarely move far enough to pay for a bought option; added 7 Dec 2026), and only when the 15-minute trend (EMA20/50 on 15-min candles) agrees with the trade.
 
 Note: Sensex futures trade thinly, so its volume check is less reliable than Nifty's and Bank Nifty's.
 
