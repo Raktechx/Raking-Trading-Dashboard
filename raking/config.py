@@ -23,7 +23,7 @@ TZ = "Asia/Kolkata"
 
 # Bump this whenever a live rule changes (target, grade cut-off, time window...). Every logged
 # signal records it, so live results can be compared only between signals made under the same rules.
-RULES_VERSION = "2026-12-07b"
+RULES_VERSION = "2026-12-07c"
 
 
 def env(name: str, default: str = "") -> str:
@@ -174,6 +174,11 @@ STRATEGY = {
     "breakeven_at_r": 0.0,         # move SL to entry once price is +1R in profit (0 = off)
     "skip_entry_window": None,     # not needed: index entries end at 10:00
     "max_losses_per_day": 0,       # stop new entries after this many losing trades in a day (0 = off)
+    # 9b. 7 Dec 2026 index filter (run_idxfeat_research.py, cut chosen on 2022-24): the 9:15-9:30 range must be
+    #     at least 0.43 x the 14-day daily ATR. Bought ATM option, 4R to 10:00, 2022-26: -Rs 2.91L on 1,013 trades
+    #     -> +Rs 0.17L on 299; 2025-26 -Rs 1.09L -> +Rs 0.35L. Narrow-range days rarely trend far enough to pay
+    #     for the option. None/0 = off. Missing data never blocks.
+    "min_or_width_atr": 0.43,
     # 10. Live risk controls (practice mode: off, so every grade A signal is still measured).
     #     Signals stopped by these are logged as blocked, never alerted. Turn on before trading real money.
     "daily_loss_limit_r": 0,       # e.g. 3 = no new entries once today's closed trades total -3R (0 = off)

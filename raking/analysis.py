@@ -17,7 +17,7 @@ COLUMNS = [
     ("lot_size", "Lot qty"), ("pnl_gross", "P&L 1 lot ₹ (gross)"), ("pnl_net", "P&L 1 lot ₹ (net)"),
     ("pnl_fut", "Futures P&L 1 lot ₹ (net, paper)"),
     ("prev_day_pct", "Prev-day move % (trade dir)"), ("vs50_pct", "vs 50-day avg % (trade dir)"),
-    ("nifty_or", "Nifty vs opening range (+1 with / -1 against)"), ("rv20", "20-day volatility"), ("rules_version", "Rules version"), ("reasons", "Why (all conditions)"),
+    ("nifty_or", "Nifty vs opening range (+1 with / -1 against)"), ("rv20", "20-day volatility"), ("or_width_atr", "Opening range / daily ATR"), ("rules_version", "Rules version"), ("reasons", "Why (all conditions)"),
 ]
 
 
