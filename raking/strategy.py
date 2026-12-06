@@ -430,3 +430,33 @@ def _day_trades(day, days: dict[str, IndexDay], max_total: int | None = None,
 
 def public(sig: dict) -> dict:
     return {k: v for k, v in sig.items() if not k.startswith("_")}
+
+
+# ---------------------------------------------------------------- stock context filters (5 Dec 2026 research)
+def stock_context(closes, side: str) -> dict:
+    """Previous-day move and distance from the 50-day average, signed so + means 'in the trade direction'.
+    `closes` = daily closes up to YESTERDAY (oldest first). Missing history -> None values."""
+    sg = 1 if side == "CE" else -1
+    c = [float(x) for x in closes if x == x]
+    out = {"prev_day_pct": None, "vs50_pct": None}
+    if len(c) >= 2:
+        out["prev_day_pct"] = round((c[-1] / c[-2] - 1) * 100 * sg, 2)
+    if len(c) >= 50:
+        out["vs50_pct"] = round((c[-1] / (sum(c[-50:]) / 50) - 1) * 100 * sg, 2)
+    return out
+
+
+def nifty_or_side(nifty_bars, hhmm: str, side: str, orb_end: str = "09:30") -> int | None:
+    """Where Nifty is versus its 9:15-9:30 range at the signal: +1 broken in the trade direction,
+    -1 broken against it, 0 inside. `nifty_bars` = today's 5-min bars (bar_close, high, low, close)."""
+    try:
+        hm = nifty_bars["bar_close"].dt.strftime("%H:%M")
+        orb = nifty_bars[hm <= orb_end]
+        now = nifty_bars[hm <= hhmm]
+        if orb.empty or now.empty:
+            return None
+        c, hi, lo = float(now["close"].iloc[-1]), float(orb["high"].max()), float(orb["low"].min())
+        pos = 1 if c > hi else (-1 if c < lo else 0)
+        return pos * (1 if side == "CE" else -1)
+    except (KeyError, AttributeError, ValueError, TypeError):
+        return None

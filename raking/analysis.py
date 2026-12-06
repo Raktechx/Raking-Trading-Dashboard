@@ -15,7 +15,8 @@ COLUMNS = [
     ("exit_time", "Exit time"), ("exit_by", "Exit checked on"), ("r", "R"), ("alt_result", "Method B result"), ("alt_r", "Method B R"),
     ("atm_oi_pct", "ATM OI %"), ("writing_oi_pct", "Writing OI %"), ("volume_x", "Volume x avg"),
     ("lot_size", "Lot qty"), ("pnl_gross", "P&L 1 lot ₹ (gross)"), ("pnl_net", "P&L 1 lot ₹ (net)"),
-    ("rules_version", "Rules version"), ("reasons", "Why (all conditions)"),
+    ("prev_day_pct", "Prev-day move % (trade dir)"), ("vs50_pct", "vs 50-day avg % (trade dir)"),
+    ("nifty_or", "Nifty vs opening range (+1 with / -1 against)"), ("rules_version", "Rules version"), ("reasons", "Why (all conditions)"),
 ]
 
 

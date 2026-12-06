@@ -45,12 +45,15 @@ the stop or day 10, whichever comes first. Telegram sends the signal, the fill, 
 | Universe | top **50** F&O stocks by turnover (`whitelist`) |
 | Side | **calls (CE) and puts (PE)** |
 | Entry rule | same as index PE rule, entry **9:35-10:00** |
-| SL distance | **0.8%-1.5%** of price (index: max 0.8%, unchanged) |
+| SL distance | **0.9%-1.5%** of price (index: max 0.8%, unchanged) |
 | Strength vs Nifty | stock move from the open minus Nifty move, in the trade direction, at least **1.5%** |
 | Target | **3R** |
 | Grade | score **80+** only |
 | Nifty trend check | **off** (`need_nifty_trend: False`); with/against is still logged |
 | Late-move block | off for stocks (big early movers were the best trades) |
+| Yesterday's move | skip if the stock rose **> 2.7%** yesterday in the trade direction (`max_prev_day_pct`) |
+| 50-day average | skip if the stock is **> 10%** past its 50-day average in the trade direction (`max_vs50_pct`) |
+| Nifty opening range | skip if Nifty has broken its 9:15-9:30 range **against** the trade (`block_nifty_or_against`) |
 
 ## Latest full backtest: Jan 2022 - Dec 2026 (`run_all2022_research.py`, `data/all2022_research.txt`)
 
@@ -96,3 +99,4 @@ sold after a volatility drop (IV x 1.00) and 1.5x the bid-ask spread. Charges in
 | 5 Dec 2026 | All | new Telegram look: action first (BUY CALL / BUY PUT / SWING PLAN), app name, grey price box, risk:reward, paper-call reminders on fills and exits | user request; no rule or number changed |
 | 5 Dec 2026 | Stock options | tested the best-known public intraday strategy (Opening Range Breakout on high relative-volume stocks) as bought options, 2022-2026: all 1,152 versions lost money | no live change; stock options stay alerts-only, puts only |
 | 5 Dec 2026 | Stock options | calls back on (CE+PE); SL 0.8-1.5% (was 0.35-0.8%); target 3R (was 4R); new filter: stock 1.5%+ stronger than Nifty; late-move block off for stocks | sigfeat research 2022-26 at fair option prices: old rule -Rs 2.8L (puts) and -Rs 17L (calls); new rule +Rs 4.9L, every year positive |
+| 7 Dec 2026 | Stock options | SL min 0.9%; skip if yesterday > +2.7%, > 10% past 50-day avg, or Nifty broke its range against the trade | sigfeat_research (chosen on 2022-24, checked on 2025-26): test avg per lot Rs 196 -> Rs 715, PF 1.10 -> 1.35, 409 -> 151 trades. No historical OI in that test; harsh option pricing still loses, so use limit orders |

@@ -20,7 +20,9 @@ The mirror image: price below VWAP, EMA20 below EMA50, long build-up in the ATM 
 Every scan checks the **top 50** F&O stocks (`whitelist`) that are past their 9:15–9:30 range on the right side of VWAP (a 150-second time budget per scan keeps Upstox calls within limits). A stock signal is sent only if it passes every rule above **and**:
 - grade **A = quality score 80+** (lower grades are logged, never alerted; the Stocks tab lists only grade A signals),
 - the Nifty trend is **not** required (off since 3 Dec 2026; with/against is still logged),
-- the stop-loss is **0.8%–1.5%** from entry (tighter stops lost money as bought options in 2022-26),
+- the stop-loss is **0.9%–1.5%** from entry (tighter stops lost money as bought options in 2022-26),
+- the stock did **not** already run more than 2.7% yesterday, is **not** more than 10% past its 50-day average
+  (both in the trade direction), and Nifty has **not** broken its opening range against the trade (added 7 Dec 2026),
 - the stock has moved at least **1.5% more than Nifty** since the open, in the trade direction (strong stocks only),
 - entry before **10:00**. Stock strikes come from the real option list, so uneven strike gaps are handled.
 
