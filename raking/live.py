@@ -76,7 +76,29 @@ def _checklist(ev: dict | None) -> dict | None:
                          e["breakout"] or (S["pullback_live"] and e.get("pullback", False)),
                      "Volume > 20-candle avg": e["volume"]}
         out[side + "_atm"] = e["oi"].get("atm")
+    if S.get("htf_trend"):   # the trend tick already includes the 15-min trend when it is on
+        for side in ("CE", "PE"):
+            out[side] = {("Trend (VWAP + EMA20/50 + 15-min)" if k.startswith("Trend") else k): v
+                         for k, v in out[side].items()}
     return out
+
+
+def _add_range_gate(chk: dict | None, d, api, idx: str, today, demo_mode: bool) -> None:
+    """Index checklist: is today's 9:15-9:30 range wide enough (min_or_width_atr x daily ATR)?"""
+    mw = S.get("min_or_width_atr")
+    if not chk or not mw or demo_mode:
+        return
+    try:
+        orb = orb_levels(d.fut[d.fut["day"] == today])
+        atr = daily_atr(data.daily_bars(api, config.INDICES[idx]["spot_key"], today))
+        if not orb or not atr:
+            return
+        w = (orb[0] - orb[1]) / atr
+        chk["or_width_atr"] = round(w, 2)
+        for side in ("CE", "PE"):
+            chk[side][f"Wide opening range ({w:.2f} of {mw}× ATR)"] = w >= mw
+    except Exception as e:
+        _warn("checklist range", e)
 
 
 def _price_rules_timeline(d, day, side: str) -> tuple[str | None, float | None]:
@@ -290,6 +312,8 @@ def scan(api: Upstox | None = None, send_alerts: bool = True, demo_mode: bool = 
     if days:
         trades, evs = day_trades(today, days, S["max_trades_per_day"], pullback=S["pullback_live"])
         checks = {k: _checklist(v) for k, v in evs.items()}
+        for k in checks:
+            _add_range_gate(checks[k], days[k], api, k, today, demo_mode)
         _store_new(trades, saved, tday, "INDEX", S["max_trades_per_day"], api, demo_mode, send_alerts,
                    days, ctx)
 
