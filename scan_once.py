@@ -48,7 +48,7 @@ def eod_text(saved: dict, today: str, everything: dict | None = None) -> str:
         for s in sigs:
             r = s.get("r")
             lines.append(f"{icon.get(s.get('result'), '•')} {s['signal_time']} <b>{s['option']}</b> "
-                         f"entry ₹{s.get('opt_entry')} · SL ₹{s.get('opt_sl')} · TP ₹{s.get('opt_tp')} → exit ₹{s.get('opt_exit')}"
+                         f"entry {notify._rs(s.get('opt_entry'))} · SL {notify._rs(s.get('opt_sl'))} · TP {notify._rs(s.get('opt_tp'))} → exit {notify._rs(s.get('opt_exit'))}"
                          + (f" {float(r):+.1f}R" if r is not None else "")
                          + (f" ₹{lot_pnl(s):+,.0f}" if lot_pnl(s) is not None else ""))
         rs = [float(s["r"]) for s in sigs if s.get("r") is not None]
@@ -172,7 +172,7 @@ def main() -> None:
                 st["errors_sent"].append(msg)
         if not st["start_sent"] and not is_demo and all(v.startswith("OK") for v in out["status"].values()):
             notify.send(f"✅ Scanner running for {today}. "
-                        f"Watching Nifty 50, Bank Nifty, Sensex and all F&O stock options every 5 minutes.")
+                        f"Watching Nifty 50, Bank Nifty, Sensex and the top 50 F&O stocks every 5 minutes.")
             st["start_sent"] = True
         for s in out["today"]:
             print(f"  SIGNAL {s['option']} @ {s['signal_time']}  future entry {s['entry']} SL {s['sl']} "

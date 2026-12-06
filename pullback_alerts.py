@@ -195,7 +195,7 @@ def net(entry: float, exit_: float) -> float:
 
 def step(st: dict, p, d: str) -> list[str]:
     """Advance pending orders and open trades through bar d. Returns Telegram lines."""
-    msgs, keep = [], []
+    msgs, keep, unfilled = [], [], []
     for o in st["pending"]:
         if o["signal"] >= d:
             keep.append(o)
@@ -207,7 +207,7 @@ def step(st: dict, p, d: str) -> list[str]:
             continue
         if b["l"] > o["limit"] or np.isnan(b["l"]):
             event(st, d, o["sym"], "NOT FILLED", o["limit"], f"low {b['l']:.2f}")
-            msgs.append(f"⚪ <b>NOT FILLED</b> {html.escape(o['sym'])} (low {rs(b['l'])}) · cancel the order")
+            unfilled.append(html.escape(o['sym']))
             continue
         px = min(b["o"], o["limit"]) if not np.isnan(b["o"]) else o["limit"]
         t = {**o, "entry": round(px, 2), "entry_date": d, "days": 0, "last": b["c"], "qty": qty(px),
@@ -224,6 +224,8 @@ def step(st: dict, p, d: str) -> list[str]:
         msgs.append(f"✅ <b>BOUGHT</b> {html.escape(o['sym'])} {rs(px)} × {t['qty']} · SL {rs(o['sl'])} · TP {rs(o['tp'])} · "
                     f"last day {fdate(t['exit_by'])}" + (f"\n   📈 paper call {html.escape(o['opt']['symbol'])}: exit at the "
                     f"stock's SL/TP or {fdate(o['opt']['exit_by'])} close" if o.get("opt") else ""))
+    if unfilled:
+        msgs.insert(0, f"⚪ <b>NOT FILLED</b> {', '.join(unfilled)} · cancel these orders")
     st["pending"] = keep
     still = []
     for t in st["open"]:
