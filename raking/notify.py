@@ -72,7 +72,9 @@ def signal_alert(s: dict) -> bool:
     """Simple entry alert: option, expiry, entry/SL/target, qty + capital, risk:reward, time (no app name)."""
     up = s["side"] == "CE"
     e, sl, tp, lot = _num(s.get("opt_entry")), _num(s.get("opt_sl")), _num(s.get("opt_tp")), _num(s.get("lot_size"))
+    tag = "📈 Index" if _kind(s) == "index option" else "🏢 Stock"
     lines = [f"{'🟢' if up else '🔴'} <b>BUY {html.escape(str(s['option']))}</b>",
+             tag,
              f"Expiry {_day(s.get('expiry'))}"]
     if e:
         pct = lambda x: f"{(x - e) / e * 100:+.1f}%" if x is not None else ""
@@ -93,9 +95,20 @@ def result_alert(s: dict) -> bool:
             "TIME": f"⏱️ <b>CLOSED AT {config.STRATEGY['exit_time']}"}.get(res, f"ℹ️ <b>{html.escape(str(res))}")
     if res == "SL" and s.get("breakeven"):
         head = "🟰 <b>STOPPED AT COST"
-    if pts is not None:
+    net = None
+    try:
+        from . import analysis
+        net = analysis.net_pnl(s) if lot else None
+    except Exception:
+        net = None
+    if net is not None:
+        head += f" · {'+' if net > 0 else '-' if net < 0 else ''}₹{abs(net):,.0f} net"
+    elif pts is not None:
         amt = pts * lot if lot else pts
         head += f" · {'+' if amt > 0 else '-' if amt < 0 else ''}₹{abs(amt):,.{0 if lot else 2}f}" + ("" if lot else "/unit")
+    r = _num(s.get("r"))
+    if r is not None:
+        head += f" · {r:+.1f}R"
     lines = [head + "</b>",
              f"<b>{html.escape(str(s.get('option', '')))}</b>",
              _box([("Bought", _rs(s.get("opt_entry")), str(s.get("signal_time") or "")),
