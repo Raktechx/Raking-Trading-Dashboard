@@ -6,3 +6,4 @@ data/cache/
 data/demo_*
 data/*.tmp
 data/backtest_report.xlsx
+data/swingbars_research.csv.gz

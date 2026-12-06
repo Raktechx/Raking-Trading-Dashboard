@@ -5,7 +5,7 @@ Rules (tested in run_rr_research.py on every signal, no cap, Jan 2024 - Dec 2026
   6-month return in the top 30% of liquid stocks (a market leader), Nifty 50 above its 50-day average.
 - Trigger: RSI(2) below 3 (a sharp 1-3 day dip inside an uptrend).
 - Entry: buy limit 2% below the signal-day close, valid the next trading day only.
-- Stop loss 3 ATR(14) below the limit price, target 2 ATR above it, exit at the close of the 10th trading day
+- Stop loss 6 ATR(14) below the limit price (a safety stop; 3 ATR until 7 Dec 2026), target 2 ATR above it, exit at the close of the 10th trading day
   after entry if neither is hit.
 Backtest (run_setup_research.py, 4 Dec 2026): ~2.5 trades/week, win 65%, profit factor 2.53, +3.0%/trade after costs,
 test half (Jul 2025 on) +1.9%/trade. Old rule (RSI2 < 5, limit 1%, TP 3 ATR): +1.75%/trade, test +0.6%.
@@ -32,7 +32,10 @@ import pandas as pd
 from raking import config, notify
 
 PATH = config.DATA_DIR / "pullback_signals.json"
-RSI_MAX, SL_ATR, TP_ATR, HOLD, LIMIT, COST, VERSION = 3, 3.0, 2.0, 10, 0.98, 0.003, 1
+# SL 3 -> 6 ATR on 7 Dec 2026 (run_swingdeep_research.py, 2022-26): a tight stop sold normal dips at the low.
+# Per trade +2.74% -> +3.31% (2022-24) and +1.72% -> +1.93% (2025-26); 2022 -0.19% -> +0.41%.
+RSI_MAX, SL_ATR, TP_ATR, HOLD, LIMIT, COST, VERSION = 3, 6.0, 2.0, 10, 0.98, 0.003, 1
+OLD_SL_TP = ((3.0, 2.0), (3.0, 3.0))   # earlier rules: orders made under them still pass the check
 RUNS_CSV, EVENTS_CSV = config.DATA_DIR / "swing_runs.csv", config.DATA_DIR / "swing_events.csv"
 RUN_FIELDS = ["run_at", "session", "status", "stocks", "signals", "filled", "exits", "open", "pending", "note"]
 EVENT_FIELDS = ["date", "sym", "event", "price", "note"]
@@ -169,7 +172,7 @@ def safe_error(e: Exception) -> str:
 
 def sane(x: dict) -> str | None:
     """Why a signal's numbers are wrong, or None if they are fine: entry, SL and TP positive,
-    SL < entry < TP, SL 3 ATR below and TP 2 ATR above the entry, daily range realistic."""
+    SL < entry < TP, SL and TP at the rule distances (current or earlier rules), daily range realistic."""
     try:
         lim, sl, tp, atr = float(x["limit"]), float(x["sl"]), float(x["tp"]), float(x["atr_pct"])
     except (KeyError, TypeError, ValueError):
@@ -178,7 +181,8 @@ def sane(x: dict) -> str | None:
         return "price not positive"
     if not sl < lim < tp:
         return "SL/TP on the wrong side of the entry"
-    if all(abs((tp - lim) * SL_ATR - (lim - sl) * k) > (0.02 + 0.001 * lim) * SL_ATR for k in (TP_ATR, SL_ATR)):  # old: TP 3 ATR
+    ratio = (lim - sl) / (tp - lim)   # SL distance / TP distance, e.g. 6 ATR / 2 ATR = 3
+    if not any(abs(ratio - a / b) <= 0.03 * a / b + 0.02 for a, b in ((SL_ATR, TP_ATR), *OLD_SL_TP)):
         return "SL and TP not at the rule distances from the entry"
     if atr > MAX_ATR_PCT:
         return f"daily range {atr:.1f}% is above {MAX_ATR_PCT:g}% (bad price data or a freak move)"

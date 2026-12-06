@@ -12,7 +12,7 @@ It is updated in the same session as any change to a strategy. Alerts only: no r
 | Market filter | Nifty 50 above its 50-day average |
 | Trigger | RSI(2) below **3** |
 | Entry | buy limit **2%** below the signal-day close, valid next trading day only |
-| Stop loss | limit - **3 x ATR(14)** |
+| Stop loss | limit - **6 x ATR(14)** (safety stop; 3 ATR until 7 Dec 2026) |
 | Target | limit + **2 x ATR(14)** |
 | Time exit | close of the **10th** trading day after entry |
 | Quantity | **10** shares per trade (dashboard and Telegram) |
@@ -104,3 +104,4 @@ sold after a volatility drop (IV x 1.00) and 1.5x the bid-ask spread. Charges in
 | 7 Dec 2026 | Stock options | skip stocks with 20-day volatility > 55% | option buying 2022-26: every year positive at fair pricing, Rs 4.25L -> 4.50L with 85 fewer trades, harsh-pricing loss halved |
 | 7 Dec 2026 | Index options | trade only days whose 9:15-9:30 range is >= 0.43 x the 14-day daily ATR | run_idxfeat_research: bought ATM option 4R to 10:00 2022-26 -Rs 2.91L -> +Rs 0.17L (2025-26 -1.09L -> +0.35L). Still loses in 2022-23 and under harsh pricing: the live OI/volume/grade checks must add the rest |
 | 7 Dec 2026 | Index options | 15-min trend filter back ON for indexes | run_idxdeep_research (bar-by-bar option pricing from India VIX): with the wide-range filter -Rs 4k (280 trades) -> +Rs 50k (203), 2025-26 +54k, all 3 indexes positive, max drawdown -79k -> -52k. Exits, strikes, expiry, longer opening ranges tested: no meaningful gain |
+| 7 Dec 2026 | Swing | stop loss 3 ATR -> 6 ATR | run_swingdeep_research on 1,236 shares 2022-26 (first test incl. 2022): +2.74% -> +3.31%/trade 2022-24, +1.72% -> +1.93% 2025-26, 2022 turns positive, profit factor 2.05 -> 2.50. Entry filters, holds, targets and other exits tested: no gain in both periods |
