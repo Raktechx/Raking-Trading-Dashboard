@@ -85,3 +85,10 @@ def test_reports_text():
     assert "MARKET CLOSE REPORT" in eod and "+3.0R" in eod
     week = scan_once.week_text(saved, DAY)
     assert "WEEKLY REPORT" in week and "Trades: <b>2</b>" in week
+
+
+def test_futures_paper_pnl():
+    s = _sig(9, "TP", 3.0, entry=1000.0, points=30.0, lot_size=100)
+    v = analysis.fut_pnl(s)
+    assert 2800 < v < 3000                         # 30 pts x 100 minus ~Rs 140 costs
+    assert analysis.fut_pnl(_sig(10, entry=1000.0, points=5.0, lot_size=100)) is None   # still open

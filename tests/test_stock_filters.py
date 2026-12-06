@@ -1,0 +1,48 @@
+"""7 Dec 2026 stock context filters: previous-day move, 50-day average, Nifty vs its opening range."""
+import pandas as pd
+
+from raking import config, live
+from raking.strategy import nifty_or_side, stock_context
+
+
+def test_stock_context_signed_by_side():
+    closes = [100.0] * 49 + [100.0, 104.0]          # yesterday +4%
+    ce, pe = stock_context(closes, "CE"), stock_context(closes, "PE")
+    assert ce["prev_day_pct"] == 4.0 and pe["prev_day_pct"] == -4.0
+    assert ce["vs50_pct"] > 3.5 and pe["vs50_pct"] < -3.5
+
+
+def test_stock_context_missing_history():
+    assert stock_context([], "CE") == {"prev_day_pct": None, "vs50_pct": None, "rv20": None}
+    assert stock_context([100, 101], "CE")["vs50_pct"] is None      # < 50 days: no 50-day average
+
+
+def _nifty(path):
+    ts = pd.date_range("2026-12-07 09:20", periods=len(path), freq="5min", tz=config.TZ)
+    return pd.DataFrame({"bar_close": ts, "high": [p + 5 for p in path], "low": [p - 5 for p in path], "close": path})
+
+
+def test_nifty_or_side():
+    up = _nifty([100, 100, 100, 120, 130])         # 09:20-09:30 range 95-105, then breaks up
+    assert nifty_or_side(up, "09:40", "CE") == 1
+    assert nifty_or_side(up, "09:40", "PE") == -1
+    assert nifty_or_side(up, "09:30", "CE") == 0   # still inside at 9:30
+    assert nifty_or_side(None, "09:40", "CE") is None
+
+
+def test_context_block_rules():
+    assert live.context_block({"prev_day_pct": 3.0}) .startswith("already ran")
+    assert live.context_block({"prev_day_pct": 2.0, "vs50_pct": 12.0}).startswith("stretched")
+    assert "against" in live.context_block({"nifty_or": -1})
+    assert live.context_block({"prev_day_pct": -5.0, "vs50_pct": -20.0, "nifty_or": 0}) is None
+    assert live.context_block({}) is None          # missing data never blocks
+    assert config.STOCKS["min_risk_pct"] == 0.9
+
+
+def test_volatility_filter():
+    calm = [100 * (1.001 ** i) for i in range(60)]
+    wild = [100 * (1.05 if i % 2 else 0.95) for i in range(60)]
+    assert stock_context(calm, "CE")["rv20"] < 0.05
+    assert stock_context(wild, "CE")["rv20"] > 0.55
+    assert live.context_block({"rv20": 0.8}).startswith("too volatile")
+    assert live.context_block({"rv20": 0.3}) is None

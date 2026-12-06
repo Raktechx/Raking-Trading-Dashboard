@@ -9,7 +9,7 @@ import pandas as pd
 from . import config, data, demo, holidays, notify, quality, store
 from .config import STRATEGY as S
 from .strategy import opt_levels, public, r05, simulate, simulate_option
-from .strategy import _t, day_trades, evaluate, orb_levels
+from .strategy import _t, day_trades, evaluate, nifty_or_side, orb_levels, stock_context
 from .upstox import Upstox, UpstoxError, chain_delta, skey
 
 
@@ -32,6 +32,22 @@ def max_open_hit(saved: dict, tday: str) -> bool:
     """True when the number of open alerted trades has reached config max_open_trades (0 = off)."""
     mx = int(S.get("max_open_trades") or 0)
     return mx > 0 and sum(s.get("result") == "OPEN" for s in store.today_signals(saved, tday)) >= mx
+
+
+def context_block(rec: dict) -> str | None:
+    """Reason to block a stock signal on the 7 Dec 2026 context filters, or None. Missing data never blocks."""
+    C = config.STOCKS
+    pd_, v50, nor = rec.get("prev_day_pct"), rec.get("vs50_pct"), rec.get("nifty_or")
+    if C.get("max_prev_day_pct") is not None and pd_ is not None and pd_ > C["max_prev_day_pct"]:
+        return f"already ran {pd_:+.1f}% yesterday (max {C['max_prev_day_pct']}%)"
+    if C.get("max_vs50_pct") is not None and v50 is not None and v50 > C["max_vs50_pct"]:
+        return f"stretched {v50:+.1f}% past its 50-day average (max {C['max_vs50_pct']}%)"
+    rv = rec.get("rv20")
+    if C.get("max_rv20") is not None and rv is not None and rv > C["max_rv20"]:
+        return f"too volatile for option buying: 20-day volatility {rv:.0%} (max {C['max_rv20']:.0%})"
+    if C.get("block_nifty_or_against") and nor == -1:
+        return "Nifty has broken its opening range against the trade"
+    return None
 
 
 def now_ist() -> datetime:
@@ -170,6 +186,14 @@ def _store_new(trades: list, saved: dict, tday: str, group: str, max_total: int,
             except Exception as e:
                 _warn('live', e)
                 rec["rel_strength"] = None
+        if group == "STOCK":   # 7 Dec 2026 context: yesterday's move, 50-day average, Nifty vs its opening range
+            try:
+                closes = [] if demo_mode else data.daily_closes(api, api.spec(t["index"])["spot_key"], pd.Timestamp(tday).date())
+                rec.update(stock_context(closes, rec["side"]))
+            except Exception as e:
+                _warn("daily context", e)
+                rec.update(stock_context([], rec["side"]))
+            rec["nifty_or"] = nifty_or_side(ctx.get("nifty_dd"), rec["signal_time"], rec["side"])
         why = None
         if group == "STOCK":
             nb = (ctx.get("market") or {}).get("NIFTY")
@@ -182,6 +206,8 @@ def _store_new(trades: list, saved: dict, tday: str, group: str, max_total: int,
                     rec.get("rel_strength") is None or rec["rel_strength"] < config.STOCKS["min_rel_strength"]):
                 why = (f"weak vs Nifty: {rec.get('rel_strength')}% stronger than Nifty "
                        f"(need {config.STOCKS['min_rel_strength']}%+)")
+            elif why_ctx := context_block(rec):
+                why = why_ctx
             elif rec["signal_time"] > config.STOCKS.get("last_entry", "13:30"):
                 why = f"after {config.STOCKS.get('last_entry', '13:30')} (afternoon stock entries)"
         if not why:   # chasing check: a wide SL means the entry came after the move already happened
