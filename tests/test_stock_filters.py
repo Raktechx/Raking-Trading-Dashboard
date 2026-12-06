@@ -59,3 +59,17 @@ def test_index_opening_range_width():
 def test_15min_trend_on_for_indexes_only():
     assert config.STRATEGY["htf_trend"] is True
     assert config.STOCKS["strategy"]["htf_trend"] is False   # stocks keep it off (day_trades override)
+
+
+def test_index_checklist_range_gate(monkeypatch):
+    import datetime as dt
+    from types import SimpleNamespace
+    ts = pd.date_range("2026-12-07 09:15", periods=6, freq="5min", tz=config.TZ)
+    fut = pd.DataFrame({"ts": ts, "bar_close": ts + pd.Timedelta(minutes=5), "day": dt.date(2026, 12, 7),
+                        "high": [110.0] * 6, "low": [100.0] * 6})
+    monkeypatch.setattr(live.data, "daily_bars", lambda api, key, d: {"high": [120.0] * 20, "low": [100.0] * 20,
+                                                                      "close": [110.0] * 20})
+    chk = {"CE": {}, "PE": {}}
+    live._add_range_gate(chk, SimpleNamespace(fut=fut), None, "NIFTY", dt.date(2026, 12, 7), False)
+    assert chk["or_width_atr"] == 0.5          # range 10 / daily ATR 20
+    assert list(chk["CE"].values()) == [True]  # 0.5 >= 0.43

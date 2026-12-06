@@ -651,33 +651,39 @@ with tab_log:
 
 # ------------------------------------------------------------------ rules
 with tab_rules:
+    import pullback_alerts as _sw   # swing rules live in pullback_alerts.py
+    C_ = config.STOCKS
+    st.caption(f"Every value below is read from the live settings · rules version {config.RULES_VERSION} · "
+               "full history and backtests: STRATEGY.md")
     st.markdown(f"""
-**Instruments:** Nifty 50, Bank Nifty, Sensex and every NSE F&O stock — {S['candle_minutes']}-minute candles.
-
-**BUY CE — all together:** price above VWAP and EMA20 > EMA50 · ATM call long build-up (premium and OI up) ·
-put writing at ATM and 2 strikes below · after 9:30 the 9:15–9:30 high breaks with volume above the 20-candle average ·
-SL previous candle low · target 1:{S['reward_risk']:g} (indexes) / 1:{config.STOCKS['strategy']['reward_risk']:g} (stocks).
+#### 1 · Index options (Nifty 50, Bank Nifty, Sensex) · intraday option buying
+**BUY CE — all together:** price above VWAP and EMA20 > EMA50{' and the 15-min trend up' if S['htf_trend'] else ''} ·
+ATM call long build-up (premium and OI up) · put writing at ATM and 2 strikes below · after 9:30 the 9:15–9:30 high
+breaks with volume above the 20-candle average · SL previous candle low · target **1:{S['reward_risk']:g}**.
 **BUY PE:** the mirror image.
+**Wide-range days only:** the 9:15–9:30 range must be at least **{S.get('min_or_width_atr') or 0}× the 14-day daily ATR**
+(narrow days rarely move enough to pay for a bought option).
+Entries {S['entry_start']}–{S['last_entry']} · closed at {S['exit_time']} · grade A (score ≥ {S['min_quality']}) only.
 
-**SL size:** never tighter than {S['min_risk_atr']} ATR or {S['min_risk_pct']}% of the price, and the option SL is at
-least {S['min_opt_sl_pct']:.0f}% below the entry premium (target = reward:risk × that). Options under ₹{S['min_premium']:.0f} are skipped.
+#### 2 · Stock options (top {len(C_['whitelist'])} F&O stocks) · intraday option buying
+Same entry rules as indexes, target **1:{C_['strategy']['reward_risk']:g}**, entries until {C_['last_entry']}, sides {'/'.join(C_.get('sides', ['CE', 'PE']))}, plus:
+- SL **{C_['min_risk_pct']}–{C_['max_risk_pct']}%** from entry · grade score ≥ {C_['min_score']}
+- stock moved at least **{C_['min_rel_strength']}%** more than Nifty since the open, in the trade direction
+- skip if it already ran more than **{C_.get('max_prev_day_pct')}%** yesterday or is more than **{C_.get('max_vs50_pct')}%** past its 50-day average (trade direction)
+- skip if Nifty has broken its opening range against the trade{'' if C_.get('block_nifty_or_against') else ' (off)'}
+- skip if the stock's 20-day volatility is above **{(C_.get('max_rv20') or 0) * 100:.0f}%** a year (options too expensive)
+- Nifty trend check: {'on' if C_.get('need_nifty_trend') else 'off (with/against is still logged)'}
 
-**Limits (practice mode):** no daily cap - every grade A signal is sent; one open trade per instrument at a time ·
-index entries only {S['entry_start']}–{S['last_entry']} (15-min trend filter {'on' if S['htf_trend'] else 'off'}) · open trades closed at {S['exit_time']} · alerts never older than
-{S['fresh_minutes']} minutes.
+**Both option books:** SL never tighter than {S['min_risk_atr']} ATR or {S['min_risk_pct']}% of the price; option SL at
+least {S['min_opt_sl_pct']:.0f}% below the entry premium; options under ₹{S['min_premium']:.0f} skipped; alerts never older
+than {S['fresh_minutes']} minutes. Signals that fail a rule are logged as **blocked** with the reason and still tracked,
+so the Journal shows whether each filter helps. Risk limits: daily loss limit
+{f"{S['daily_loss_limit_r']:g}R" if S.get('daily_loss_limit_r') else 'off'} · max open trades {S.get('max_open_trades') or 'off'}.
 
-**Stocks (extra):** with the Nifty trend only · SL {config.STOCKS['min_risk_pct']}–{config.STOCKS['max_risk_pct']}% from entry · entries until {config.STOCKS['last_entry']} · sides {'/'.join(config.STOCKS.get('sides', ['CE', 'PE']))} · grade score ≥ {config.STOCKS['min_score']}.
-
-
-
-**Exit test:** every trade is also scored with Method B (SL on the option's previous candle) so the paper
-record shows which exit earns more.
-
-**Quality grade (0–100):** each signal is also graded on trend strength, breakout candle, volume, OI build-up,
-PCR, room to the next big OI wall, option IV, India VIX and broader-market alignment.
-**Quality pre-check:** only grade A (score ≥ {S['min_quality']}) is sent to Telegram and shown as a live signal.
-Lower grades, or a signal whose quality cannot be checked, are blocked. They're logged with the reason and their
-result is still tracked, so the "Sent vs blocked" table shows whether the filter really improves results.
+#### 3 · Swing (leader pullback, NSE shares, 1–2 weeks)
+Liquid share above its 200-day average, 6-month return in the top 30%, Nifty above its 50-day average ·
+RSI(2) below **{_sw.RSI_MAX}** · buy limit **{(1 - _sw.LIMIT) * 100:.0f}%** under the signal-day close, next day only ·
+SL **{_sw.SL_ATR:g} ATR** · target **{_sw.TP_ATR:g} ATR** · exit at the close of day **{_sw.HOLD}** · {_sw.QTY} shares per trade.
 
 ⚠️ Paper-trading tool, not investment advice.
 """)
