@@ -17,6 +17,8 @@ strikes above, range low breaks with volume, SL previous candle high).
 """
 from __future__ import annotations
 
+import math
+
 from dataclasses import dataclass, field
 from datetime import time, timedelta
 
@@ -438,9 +440,13 @@ def stock_context(closes, side: str) -> dict:
     `closes` = daily closes up to YESTERDAY (oldest first). Missing history -> None values."""
     sg = 1 if side == "CE" else -1
     c = [float(x) for x in closes if x == x]
-    out = {"prev_day_pct": None, "vs50_pct": None}
+    out = {"prev_day_pct": None, "vs50_pct": None, "rv20": None}
     if len(c) >= 2:
         out["prev_day_pct"] = round((c[-1] / c[-2] - 1) * 100 * sg, 2)
+    if len(c) >= 21:   # 20-day realised volatility, annualised (0.30 = 30%)
+        rets = [math.log(c[i] / c[i - 1]) for i in range(len(c) - 20, len(c))]
+        m = sum(rets) / 20
+        out["rv20"] = round(math.sqrt(sum((r - m) ** 2 for r in rets) / 19) * math.sqrt(252), 3)
     if len(c) >= 50:
         out["vs50_pct"] = round((c[-1] / (sum(c[-50:]) / 50) - 1) * 100 * sg, 2)
     return out

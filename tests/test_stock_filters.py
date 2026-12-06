@@ -13,7 +13,7 @@ def test_stock_context_signed_by_side():
 
 
 def test_stock_context_missing_history():
-    assert stock_context([], "CE") == {"prev_day_pct": None, "vs50_pct": None}
+    assert stock_context([], "CE") == {"prev_day_pct": None, "vs50_pct": None, "rv20": None}
     assert stock_context([100, 101], "CE")["vs50_pct"] is None      # < 50 days: no 50-day average
 
 
@@ -37,3 +37,12 @@ def test_context_block_rules():
     assert live.context_block({"prev_day_pct": -5.0, "vs50_pct": -20.0, "nifty_or": 0}) is None
     assert live.context_block({}) is None          # missing data never blocks
     assert config.STOCKS["min_risk_pct"] == 0.9
+
+
+def test_volatility_filter():
+    calm = [100 * (1.001 ** i) for i in range(60)]
+    wild = [100 * (1.05 if i % 2 else 0.95) for i in range(60)]
+    assert stock_context(calm, "CE")["rv20"] < 0.05
+    assert stock_context(wild, "CE")["rv20"] > 0.55
+    assert live.context_block({"rv20": 0.8}).startswith("too volatile")
+    assert live.context_block({"rv20": 0.3}) is None

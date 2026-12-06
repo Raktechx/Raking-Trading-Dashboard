@@ -42,6 +42,9 @@ def context_block(rec: dict) -> str | None:
         return f"already ran {pd_:+.1f}% yesterday (max {C['max_prev_day_pct']}%)"
     if C.get("max_vs50_pct") is not None and v50 is not None and v50 > C["max_vs50_pct"]:
         return f"stretched {v50:+.1f}% past its 50-day average (max {C['max_vs50_pct']}%)"
+    rv = rec.get("rv20")
+    if C.get("max_rv20") is not None and rv is not None and rv > C["max_rv20"]:
+        return f"too volatile for option buying: 20-day volatility {rv:.0%} (max {C['max_rv20']:.0%})"
     if C.get("block_nifty_or_against") and nor == -1:
         return "Nifty has broken its opening range against the trade"
     return None

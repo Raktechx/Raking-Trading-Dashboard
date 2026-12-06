@@ -23,7 +23,7 @@ TZ = "Asia/Kolkata"
 
 # Bump this whenever a live rule changes (target, grade cut-off, time window...). Every logged
 # signal records it, so live results can be compared only between signals made under the same rules.
-RULES_VERSION = "2026-12-07"
+RULES_VERSION = "2026-12-07b"
 
 
 def env(name: str, default: str = "") -> str:
@@ -108,7 +108,10 @@ STOCKS = {
     # Values are signed: + = in the trade direction. None = off. Missing data never blocks.
     "max_prev_day_pct": 2.7,        # skip if the stock already ran > 2.7% yesterday in the trade direction
     "max_vs50_pct": 10.0,           # skip if the stock is > 10% past its 50-day average in the trade direction
-    "block_nifty_or_against": True, # skip if Nifty has broken its 9:15-9:30 range AGAINST the trade
+    "block_nifty_or_against": True,
+    "max_rv20": 0.55,               # 7 Dec 2026 option-buying filter: skip stocks with 20-day volatility > 55%/yr
+                                    # (expensive options). 2022-26: profit Rs 4.25L -> 4.50L on 385 vs 470 trades,
+                                    # every year positive, pessimistic-pricing loss -4.0L -> -1.7L (edge_research.txt) # skip if Nifty has broken its 9:15-9:30 range AGAINST the trade
     "need_nifty_trend": False,      # 3 Dec 2026: off - stock PEs against the Nifty trend were the best group (PF 1.36)
 }
 
