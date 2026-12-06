@@ -685,9 +685,5 @@ Liquid share above its 200-day average, 6-month return in the top 30%, Nifty abo
 RSI(2) below **{_sw.RSI_MAX}** · buy limit **{(1 - _sw.LIMIT) * 100:.0f}%** under the signal-day close, next day only ·
 SL **{_sw.SL_ATR:g} ATR** · target **{_sw.TP_ATR:g} ATR** · exit at the close of day **{_sw.HOLD}** · {_sw.QTY} shares per trade.
 
-#### 4 · Monthly factor portfolio
-Once a month: the 10 NSE shares with the best momentum + low-volatility score, held equally; a holding stays while
-it ranks in the top 20. The buy/sell list is sent to Telegram.
-
 ⚠️ Paper-trading tool, not investment advice.
 """)
