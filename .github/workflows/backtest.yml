@@ -32,6 +32,6 @@ jobs:
         run: |
           git config user.name "raking-bot"
           git config user.email "actions@users.noreply.github.com"
-          for f in data/backtest_report.xlsx data/backtest_summary.txt data/crude_research.txt data/backtest_2024_report.xlsx data/backtest_2024_summary.txt data/research_2024.xlsx data/research_2024_whitelist.json data/research_2024_summary.txt data/stock_research.xlsx data/stock_research.txt data/swing_research.xlsx data/swing_research.txt data/factor_research.xlsx data/factor_research.txt data/*_research.xlsx data/*_research.txt; do [ -f "$f" ] && git add -f "$f"; done
+          for f in data/backtest_report.xlsx data/backtest_summary.txt data/crude_research.txt data/backtest_2024_report.xlsx data/backtest_2024_summary.txt data/research_2024.xlsx data/research_2024_whitelist.json data/research_2024_summary.txt data/stock_research.xlsx data/stock_research.txt data/swing_research.xlsx data/swing_research.txt data/factor_research.xlsx data/factor_research.txt data/*_research.xlsx data/*_research.txt data/*_research.csv.gz; do [ -f "$f" ] && git add -f "$f"; done
           git commit -q -m "backtest report" || exit 0
           for i in 1 2 3; do git pull -q --rebase && git push -q && break; sleep 5; done

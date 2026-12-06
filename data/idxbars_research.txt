@@ -1,0 +1,5 @@
+NIFTY: 91332 bars, 2022-01-03 to 2026-12-04
+BANKNIFTY: 91318 bars, 2022-01-03 to 2026-12-04
+SENSEX: 91252 bars, 2022-01-03 to 2026-12-04
+VIX: 91245 bars, 2022-01-03 to 2026-12-04
+saved idxbars_research.csv.gz: 365147 rows

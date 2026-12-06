@@ -23,7 +23,7 @@ TZ = "Asia/Kolkata"
 
 # Bump this whenever a live rule changes (target, grade cut-off, time window...). Every logged
 # signal records it, so live results can be compared only between signals made under the same rules.
-RULES_VERSION = "2026-12-07c"
+RULES_VERSION = "2026-12-07d"
 
 
 def env(name: str, default: str = "") -> str:
@@ -170,7 +170,10 @@ STRATEGY = {
     "pullback_touch_atr": 0.3,     # candle low/high must come within 0.3 ATR of VWAP or EMA20
     "max_blocked_per_index": 3,    # blocked signals logged per instrument per day (to measure the pre-check)
     # 9. Accuracy upgrades - each one is backtested on its own; switched on only if it adds profit
-    "htf_trend": False,             # 2 Dec 2026 research: off for indexes (stocks keep it on). Also need the 15-min trend (EMA60 > EMA150 on 5-min = 15-min EMA20/50)
+    "htf_trend": True,              # 7 Dec 2026 deep dive (run_idxdeep_research.py): back ON for indexes (stocks keep their
+                                    # own False in STOCKS["strategy"]). With the wide-range filter, bought ATM option 2022-26:
+                                    # -Rs 4k on 280 trades -> +Rs 50k on 203; 2025-26 +30k -> +54k; all 3 indexes positive.
+                                    # 15-min trend = EMA60 > EMA150 on 5-min (= 15-min EMA20/50)
     "breakeven_at_r": 0.0,         # move SL to entry once price is +1R in profit (0 = off)
     "skip_entry_window": None,     # not needed: index entries end at 10:00
     "max_losses_per_day": 0,       # stop new entries after this many losing trades in a day (0 = off)
