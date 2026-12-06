@@ -28,7 +28,7 @@ Every scan checks the **top 50** F&O stocks (`whitelist`) that are past their 9:
 - entry before **10:00**. Stock strikes come from the real option list, so uneven strike gaps are handled.
 
 ### Index options
-Only grade **A (score 80+)** index signals are sent.
+Only grade **A (score 80+)** index signals are sent, and only on days whose 9:15–9:30 range is at least **0.43× the 14-day daily ATR** (narrow-range days rarely move far enough to pay for a bought option; added 7 Dec 2026).
 
 Note: Sensex futures trade thinly, so its volume check is less reliable than Nifty's and Bank Nifty's.
 

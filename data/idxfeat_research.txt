@@ -1,0 +1,22 @@
+Index options buying, feature research (Nifty 50, Bank Nifty, Sensex), 2022 - today.
+
+Every live-rule index signal (opening-range break after 9:30, EMA20/50, SL = previous candle, min 0.6 ATR /
+0.15%, max 2 ATR) for targets 2R / 3R / 4R and entries up to 11:30, each with its market context, so
+filters that raise profit for BOUGHT ATM OPTIONS can be found and checked year by year
+(choose on 2022-24, check on 2025-26). Index spot has no volume, so VWAP / volume / OI are not in the test.
+
+Context per trade (signed so that + means "in the trade's favour"):
+  gap %, move from open %, previous-day move %, 5-day move %, vs 20/50-day average %, 15-min trend (EMA60/150),
+  opening-range width / daily ATR, break size / ATR, SL %, other two indexes' EMA trend agreeing (0-2),
+  20-day realised volatility, days to expiry, weekday.
+Result: R on the index, Rs per lot of the ATM option bought, fair and harsh pricing
+  fair  = IV 1.15 x realised vol, 0.3% slippage each side
+  harsh = IV 1.20 x at entry, 1.10 x at exit, 0.45% slippage each side
+Output: data/idxfeat_research.xlsx (one row per trade) + summary text. No orders, no token printed.
+Run on GitHub: Actions -> "Raking the Trader - backtest" -> years = idxfeat
+
+
+4023 trade rows, 2022-01-03 to 2026-12-04, lots {'NIFTY': 65, 'BANKNIFTY': 30, 'SENSEX': 25}
+LIVE rule NIFTY: 318 trades, win 28%, R +53, fair Rs -67,005, harsh Rs -324,853 | by year {2022: -21982.0, 2023: -23362.0, 2024: 31240.0, 2025: -20446.0, 2026: -32454.0}
+LIVE rule BANKNIFTY: 382 trades, win 26%, R -6, fair Rs -155,403, harsh Rs -655,386 | by year {2022: -81613.0, 2023: -56768.0, 2024: 5423.0, 2025: -14246.0, 2026: -8200.0}
+LIVE rule SENSEX: 313 trades, win 31%, R +69, fair Rs -68,430, harsh Rs -384,030 | by year {2022: -31988.0, 2023: -29548.0, 2024: 27176.0, 2025: 2678.0, 2026: -36748.0}

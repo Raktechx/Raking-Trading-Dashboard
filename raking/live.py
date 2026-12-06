@@ -9,7 +9,7 @@ import pandas as pd
 from . import config, data, demo, holidays, notify, quality, store
 from .config import STRATEGY as S
 from .strategy import opt_levels, public, r05, simulate, simulate_option
-from .strategy import _t, day_trades, evaluate, nifty_or_side, orb_levels, stock_context
+from .strategy import _t, daily_atr, day_trades, evaluate, nifty_or_side, orb_levels, stock_context
 from .upstox import Upstox, UpstoxError, chain_delta, skey
 
 
@@ -194,7 +194,19 @@ def _store_new(trades: list, saved: dict, tday: str, group: str, max_total: int,
                 _warn("daily context", e)
                 rec.update(stock_context([], rec["side"]))
             rec["nifty_or"] = nifty_or_side(ctx.get("nifty_dd"), rec["signal_time"], rec["side"])
+        if group == "INDEX":   # 7 Dec 2026: opening-range width vs the daily ATR (idxfeat_research)
+            try:
+                atr = None if demo_mode else daily_atr(data.daily_bars(api, config.INDICES[t["index"]]["spot_key"],
+                                                                     pd.Timestamp(tday).date()))
+                rec["or_width_atr"] = (round((float(rec["orb_high"]) - float(rec["orb_low"])) / atr, 2)
+                                       if atr else None)
+            except Exception as e:
+                _warn("index daily ATR", e)
+                rec["or_width_atr"] = None
         why = None
+        mw = S.get("min_or_width_atr")
+        if group == "INDEX" and mw and rec.get("or_width_atr") is not None and rec["or_width_atr"] < mw:
+            why = f"narrow opening range: {rec['or_width_atr']:.2f} x daily ATR (need {mw}+)"
         if group == "STOCK":
             nb = (ctx.get("market") or {}).get("NIFTY")
             rec["nifty_trend"] = "with" if nb == (1 if rec["side"] == "CE" else -1) else "against"   # tracked even with the filter off

@@ -466,3 +466,15 @@ def nifty_or_side(nifty_bars, hhmm: str, side: str, orb_end: str = "09:30") -> i
         return pos * (1 if side == "CE" else -1)
     except (KeyError, AttributeError, ValueError, TypeError):
         return None
+
+
+def daily_atr(bars, n: int = 14) -> float | None:
+    """Average true range of the last n daily candles (`bars`: high, low, close, oldest first)."""
+    try:
+        h, l, c = (list(map(float, bars[k])) for k in ("high", "low", "close"))
+    except (KeyError, TypeError, ValueError):
+        return None
+    if len(c) < n + 1:
+        return None
+    tr = [max(h[i] - l[i], abs(h[i] - c[i - 1]), abs(l[i] - c[i - 1])) for i in range(len(c) - n, len(c))]
+    return sum(tr) / n

@@ -46,3 +46,11 @@ def test_volatility_filter():
     assert stock_context(wild, "CE")["rv20"] > 0.55
     assert live.context_block({"rv20": 0.8}).startswith("too volatile")
     assert live.context_block({"rv20": 0.3}) is None
+
+
+def test_index_opening_range_width():
+    from raking.strategy import daily_atr
+    bars = {"high": [110.0] * 20, "low": [90.0] * 20, "close": [100.0] * 20}
+    assert daily_atr(bars) == 20.0
+    assert daily_atr({"high": [1], "low": [1], "close": [1]}) is None
+    assert config.STRATEGY["min_or_width_atr"] == 0.43

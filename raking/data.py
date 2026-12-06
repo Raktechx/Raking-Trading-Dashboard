@@ -103,11 +103,15 @@ def live_day(api: Upstox, idx: str, today: date) -> IndexDay | None:
 
 
 # ---------------------------------------------------------------- stocks
-def daily_closes(api: Upstox, key: str, today: date) -> pd.Series:
-    """Daily closes up to yesterday (about 100 calendar days), cached on disk once a day."""
+def daily_bars(api: Upstox, key: str, today: date) -> pd.DataFrame:
+    """Daily candles up to yesterday (about 100 calendar days), cached on disk once a day."""
     start, end = today - timedelta(days=110), today - timedelta(days=1)
     df = cached(f"daily_{key}", start, end, lambda: api.daily(key, start, end))
-    return df.sort_values("ts")["close"].astype(float).reset_index(drop=True)
+    return df.sort_values("ts").reset_index(drop=True)
+
+
+def daily_closes(api: Upstox, key: str, today: date) -> pd.Series:
+    return daily_bars(api, key, today)["close"].astype(float).reset_index(drop=True)
 
 
 def stock_orbs(api: Upstox, today: date) -> dict:
