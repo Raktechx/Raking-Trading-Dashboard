@@ -1,0 +1,1 @@
+1236 stocks + Nifty, 1518763 rows, 2021-01-01 to 2026-12-04 -> swingbars_research.csv.gz
