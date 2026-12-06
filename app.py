@@ -189,6 +189,18 @@ lv = mcx.get("live") or {}
 todays = store.today_signals(saved, today)
 
 
+def _backtest_all() -> dict | None:
+    """Win rate, avg R and profit factor of the 'ALL' row in data/backtest_summary.txt."""
+    try:
+        for line in (config.DATA_DIR / "backtest_summary.txt").read_text(encoding="utf-8").splitlines():
+            p = line.split()
+            if p and p[0] == "ALL":
+                return {"win": float(p[3]), "avg_r": float(p[8]), "pf": float(p[14])}
+    except (OSError, ValueError, IndexError):
+        pass
+    return None
+
+
 def _crude_net(t: dict) -> float:
     oe, ox, lot = t.get("opt_entry"), t.get("opt_exit"), t.get("lot")
     if oe is not None and ox is not None and lot:
@@ -575,6 +587,31 @@ with tab_log:
             fig.update_layout(height=260, template="plotly_dark", margin=dict(l=10, r=10, t=10, b=10),
                               xaxis_title="Trade #", yaxis_title="Cumulative R")
             st.plotly_chart(fig, width="stretch", key="eq")
+            fdd = go.Figure(go.Scatter(x=eq["Trade"], y=eq["Drawdown R"], mode="lines", fill="tozeroy",
+                                       text=eq["When"], line=dict(color="#ea3943")))
+            fdd.update_layout(height=180, template="plotly_dark", margin=dict(l=10, r=10, t=10, b=10),
+                              xaxis_title="Trade #", yaxis_title="Drawdown R")
+            st.plotly_chart(fdd, width="stretch", key="dd")
+        dd_ = analysis.daily(d)
+        if not dd_.empty:
+            sk = analysis.streaks(d)
+            k = st.columns(4)
+            k[0].metric("Green days", f"{int((dd_['R'] > 0).sum())} / {len(dd_)}")
+            k[1].metric("Best day", f"{dd_['R'].max():+.1f} R")
+            k[2].metric("Worst day", f"{dd_['R'].min():+.1f} R")
+            k[3].metric("Longest win / loss run", f"{sk['win']} / {sk['loss']}")
+            fd = go.Figure(go.Bar(x=dd_["day"], y=dd_["R"],
+                                  marker_color=["#16c784" if v > 0 else "#ea3943" for v in dd_["R"]]))
+            fd.update_layout(height=200, template="plotly_dark", margin=dict(l=10, r=10, t=10, b=10),
+                             yaxis_title="R per day")
+            st.plotly_chart(fd, width="stretch", key="daily")
+        bt = _backtest_all()
+        if bt and a["trades"]:
+            st.markdown("**Live vs backtest** — if live falls far below the backtest, the edge may be fading.")
+            st.dataframe(pd.DataFrame({"": ["Win rate %", "Average R", "Profit factor"],
+                                       "Live (paper)": [a["win_rate"], a["avg_r"], a["pf"]],
+                                       "Backtest (1 yr)": [bt["win"], bt["avg_r"], bt["pf"]]}),
+                         hide_index=True, width="stretch")
         st.markdown("**Quality pre-check** — sent (grade A) vs blocked signals. Blocked ones are never alerted, "
                     "but their result is still tracked to prove the filter works.")
         st.dataframe(analysis.breakdown(dall, "status"), hide_index=True, width="stretch")
@@ -583,6 +620,15 @@ with tab_log:
         b1.dataframe(analysis.breakdown(d, "instrument"), hide_index=True, width="stretch")
         b2.markdown("**By signal hour**")
         b2.dataframe(analysis.breakdown(d, "hour"), hide_index=True, width="stretch")
+        b5, b6 = st.columns(2)
+        b5.markdown("**By type (index / stock)**")
+        b5.dataframe(analysis.breakdown(d, "group"), hide_index=True, width="stretch")
+        b6.markdown("**By grade (all signals, sent + blocked)**")
+        b6.dataframe(analysis.breakdown(dall, "grade"), hide_index=True, width="stretch")
+        if d["rules_version"].notna().any():
+            st.markdown("**By rules version** — compare results only within one version")
+            st.dataframe(analysis.breakdown(d.fillna({"rules_version": "before versioning"}), "rules_version"),
+                         hide_index=True, width="stretch")
         b3, b4 = st.columns(2)
         b3.markdown("**By side**")
         b3.dataframe(analysis.breakdown(d, "side"), hide_index=True, width="stretch")

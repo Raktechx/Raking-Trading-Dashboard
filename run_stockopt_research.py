@@ -104,7 +104,7 @@ def stats(g, col, weeks):
     v = g[col].dropna()
     if len(v) < 40:
         return None
-    w, l = v[v > 0], v[v <= 0]
+    w = v[v > 0]
     tr, te = g.loc[g["day"].astype(str) <= TRAIN_END, col].dropna(), g.loc[g["day"].astype(str) > TRAIN_END, col].dropna()
     pf = lambda x: round(x[x > 0].sum() / -x[x <= 0].sum(), 2) if (x <= 0).any() else np.nan
     return {"Trades": len(v), "Trades/week": round(len(v) / weeks, 1), "Win %": round(len(w) / len(v) * 100, 1),

@@ -34,6 +34,14 @@ You can change these in `raking/config.py`:
 - No entry if the range broke more than 3 candles ago (no late chasing).
 - The trade is skipped if the SL is wider than 2 ATR.
 
+### Risk controls (off in practice mode)
+In `raking/config.py`, `daily_loss_limit_r` (e.g. 3 = stop new entries after -3R in a day) and
+`max_open_trades` (e.g. 3) are 0 = off, so every grade A signal is still measured. Turn them on before
+trading real money. Signals they stop are logged as blocked, never alerted.
+
+Every logged signal records `RULES_VERSION` (bump it in `config.py` whenever a live rule changes), and the
+Journal tab splits results by it.
+
 Once a signal appears, its entry, SL and target are **fixed**. Every signal and its result goes to `data/signal_log.xlsx`.
 
 ---

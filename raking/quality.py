@@ -6,7 +6,6 @@ outcome is still tracked, so the log proves whether the pre-check really saves l
 """
 from __future__ import annotations
 
-import pandas as pd
 
 from .upstox import skey
 

@@ -38,7 +38,7 @@ def eod_text(saved: dict, today: str, everything: dict | None = None) -> str:
     icon = {"TP": "🎯", "SL": "🛑", "TIME": "⏱️", "OPEN": "🟡"}
     sigs = store.today_signals(saved, today)
     day = pd.Timestamp(today).strftime("%a %d %b %Y")
-    lines = [f"📊 <b>MARKET CLOSE REPORT</b>", day, ""]
+    lines = ["📊 <b>MARKET CLOSE REPORT</b>", day, ""]
     if not sigs:
         lines.append("No signal sent today - the rules never all lined up with grade A.")
     else:
@@ -79,7 +79,7 @@ def week_text(saved: dict, today: str) -> str:
     start = str((pd.Timestamp(today) - pd.Timedelta(days=6)).date())
     week = [s for s in saved.values() if start <= s["day"] <= today]
     done = [s for s in week if s.get("result") in ("TP", "SL", "TIME")]
-    lines = [f"🗓️ <b>WEEKLY REPORT</b>", f"{pd.Timestamp(start):%d %b} – {pd.Timestamp(today):%d %b %Y}", ""]
+    lines = ["🗓️ <b>WEEKLY REPORT</b>", f"{pd.Timestamp(start):%d %b} – {pd.Timestamp(today):%d %b %Y}", ""]
     if not done:
         lines.append("No closed trades this week.")
         return "\n".join(lines)
@@ -127,6 +127,20 @@ def save_live_state(out, status: str) -> None:
     path.write_text(json.dumps(st, default=str), encoding="utf-8")
 
 
+def scan_gap_minutes(now: pd.Timestamp, path=None) -> float | None:
+    """Minutes since the previous scan today, when that gap is too long (> 15 min) - None otherwise.
+    A gap means GitHub skipped or restarted the run and signals may have been missed."""
+    path = path or config.DATA_DIR / "live_state.json"
+    try:
+        last = pd.Timestamp(json.loads(path.read_text(encoding="utf-8"))["checked_at"]).tz_localize(config.TZ)
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
+    if last.date() != now.date() or (last.hour, last.minute) < (9, 15):
+        return None
+    gap = (now - last).total_seconds() / 60
+    return round(gap) if gap > 15 else None
+
+
 def exits_only() -> None:
     closed = live.fast_exits()
     for s in closed:
@@ -145,6 +159,10 @@ def main() -> None:
     weekday = now.weekday() < 5
 
     if is_demo or live.market_open():
+        gap = None if is_demo else scan_gap_minutes(now)
+        if gap:
+            notify.send(f"⚠️ Scanner was silent for {gap} min - it is running again now. "
+                        "Signals in that gap may have been missed.")
         out = live.scan(send_alerts=not is_demo, demo_mode=is_demo)
         print("Scan time:", out["time"].strftime("%Y-%m-%d %H:%M:%S"))
         for idx, msg in out["status"].items():
