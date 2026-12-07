@@ -1,0 +1,132 @@
+Stock options: would MORE stocks help? Every F&O stock, live rules + all current filters, 2022 - today.
+
+Stocks are ranked by median daily turnover in 2022-24 only (the test years stay unseen), then grouped
+1-50 (today's list) / 51-100 / 101-150 / 151+. For each group: trades, win %, option P&L per lot
+(ATM, fair and harsh pricing, after costs), train 2022-24 vs test 2025-26, plus a per-stock table.
+Live rule: 3R, entries to 10:00, SL 0.9-1.5%, 1.5%+ stronger than Nifty, prev day <= 2.7%,
+vs 50-day <= 10%, 20-day vol <= 55%, Nifty not broken its range against the trade.
+Output: data/wideuni_research.xlsx + summary text. No orders, no token printed.
+Run on GitHub: Actions -> "Raking the Trader - backtest" -> years = wideuni
+
+  25/218 stocks
+  50/218 stocks
+  75/218 stocks
+  100/218 stocks
+  125/218 stocks
+  150/218 stocks
+  175/218 stocks
+  200/218 stocks
+
+218 stocks, 205431 raw rows, 2445 live-rule trades, 2022-01-04 to 2026-12-04
+
+By liquidity band (ATM option, 1 lot, after costs):
+  1-50       313 trades (1.22/wk) win  43% PF 1.45 | fair Rs   +236,345 harsh   -342,150 | train  +194,401 (183) test   +41,945 (130) test harsh  -239,701
+  51-100     559 trades (2.18/wk) win  36% PF 1.32 | fair Rs   +289,220 harsh   -603,674 | train  +252,098 (377) test   +37,122 (182) test harsh  -320,460
+  101-150    538 trades (2.10/wk) win  33% PF 0.93 | fair Rs    -77,426 harsh   -996,482 | train   -44,226 (347) test   -33,200 (191) test harsh  -417,275
+  151+      1035 trades (4.04/wk) win  31% PF 0.98 | fair Rs    -29,297 harsh -1,632,382 | train   +17,587 (629) test   -46,884 (406) test harsh  -862,710
+  current    385 trades (1.50/wk) win  41% PF 1.87 | fair Rs   +450,147 harsh   -174,238 | train  +341,299 (245) test  +108,847 (140) test harsh  -178,789
+  top100     872 trades (3.40/wk) win  38% PF 1.37 | fair Rs   +525,565 harsh   -945,824 | train  +446,499 (560) test   +79,066 (312) test harsh  -560,161
+  top150    1410 trades (5.50/wk) win  36% PF 1.18 | fair Rs   +448,139 harsh -1,942,306 | train  +402,273 (907) test   +45,867 (503) test harsh  -977,435
+
+Per stock, ranks 51-150 (sorted by rank):
+  #51  APOLLOHOSP       9 trades (0.04/wk) win  22% PF 0.68 | fair Rs     -7,717 harsh    -20,476 | train   -23,903 (7) test   +16,186 (2) test harsh   +12,232
+  #52  YESBANK         18 trades (0.07/wk) win  11% PF 3.72 | fair Rs    +11,256 harsh     +3,829 | train    +9,180 (16) test    +2,076 (2) test harsh      +756
+  #53  DLF              6 trades (0.02/wk) win  17% PF 0.08 | fair Rs    -12,107 harsh    -20,545 | train    -3,158 (2) test    -8,949 (4) test harsh   -15,352
+  #54  BAJAJ-AUTO       4 trades (0.02/wk) win  50% PF 2.16 | fair Rs    +11,450 harsh     +6,573 | train   +21,300 (2) test    -9,850 (2) test harsh   -12,892
+  #55  EICHERMOT        2 trades (0.01/wk) win 100% PF 8766.33 | fair Rs     +8,766 harsh     +6,995 | train    +8,766 (2) test        +0 (0) test harsh        +0
+  #56  BANDHANBNK      12 trades (0.05/wk) win  50% PF 1.81 | fair Rs    +23,971 harsh     -3,142 | train   +29,200 (7) test    -5,228 (5) test harsh   -20,147
+  #57  MAZDOCK         27 trades (0.11/wk) win  41% PF 1.50 | fair Rs    +15,353 harsh    -11,581 | train   +21,601 (20) test    -6,247 (7) test harsh   -18,619
+  #58  HDFCLIFE         6 trades (0.02/wk) win  50% PF 0.89 | fair Rs     -1,330 harsh     -6,402 | train    +6,910 (4) test    -8,240 (2) test harsh    -9,264
+  #59  IDEA            26 trades (0.10/wk) win   4% PF 22832.50 | fair Rs    +22,832 harsh    +17,501 | train   +22,832 (16) test        +0 (10) test harsh        +0
+  #60  RECLTD          13 trades (0.05/wk) win  46% PF 3.37 | fair Rs    +51,313 harsh    +15,749 | train   +52,258 (10) test      -945 (3) test harsh    -8,269
+  #61  IDFCFIRSTB       9 trades (0.04/wk) win  22% PF 0.46 | fair Rs     -7,390 harsh    -15,933 | train    -1,968 (7) test    -5,422 (2) test harsh   -10,043
+  #62  HEROMOTOCO       6 trades (0.02/wk) win  50% PF 0.67 | fair Rs     -3,187 harsh    -11,726 | train    -3,187 (6) test        +0 (0) test harsh        +0
+  #63  IRFC            18 trades (0.07/wk) win  44% PF 1.10 | fair Rs     +3,437 harsh    -52,821 | train   +10,369 (11) test    -6,932 (7) test harsh   -24,936
+  #64  VBL             17 trades (0.07/wk) win  29% PF 0.37 | fair Rs    -20,463 harsh    -46,857 | train   -11,235 (15) test    -9,228 (2) test harsh   -13,180
+  #65  CIPLA            1 trades (0.00/wk) win   0% PF 0.00 | fair Rs     -3,011 harsh     -4,417 | train    -3,011 (1) test        +0 (0) test harsh        +0
+  #66  DRREDDY          3 trades (0.01/wk) win  33% PF 2.23 | fair Rs    +11,461 harsh     +8,660 | train    -4,186 (1) test   +15,647 (2) test harsh   +13,689
+  #67  LTM              9 trades (0.04/wk) win  22% PF 0.16 | fair Rs    -24,144 harsh    -43,992 | train    -9,336 (2) test   -14,808 (7) test harsh   -28,181
+  #68  INDIGO           4 trades (0.02/wk) win  25% PF 1.56 | fair Rs     +2,467 harsh     -1,558 | train    +2,467 (4) test        +0 (0) test harsh        +0
+  #69  ADANIGREEN      11 trades (0.04/wk) win  55% PF 3.45 | fair Rs    +53,156 harsh    +27,017 | train   +27,792 (7) test   +25,365 (4) test harsh   +14,678
+  #70  AMBUJACEM        8 trades (0.03/wk) win  38% PF 1.20 | fair Rs     +2,265 harsh     -8,340 | train   +10,217 (4) test    -7,952 (4) test harsh   -13,604
+  #71  ADANIPOWER      20 trades (0.08/wk) win  40% PF 0.98 | fair Rs       -472 harsh    -27,625 | train   -11,804 (8) test   +11,332 (12) test harsh    -6,969
+  #72  ASHOKLEY         7 trades (0.03/wk) win  43% PF 1.04 | fair Rs       +396 harsh     -8,812 | train    +4,958 (6) test    -4,562 (1) test harsh    -5,912
+  #73  JSWSTEEL        11 trades (0.04/wk) win  36% PF 0.81 | fair Rs     -3,919 harsh    -21,112 | train    +1,424 (10) test    -5,343 (1) test harsh    -7,741
+  #74  RBLBANK         17 trades (0.07/wk) win  29% PF 1.11 | fair Rs     +4,216 harsh    -29,414 | train   +17,238 (13) test   -13,022 (4) test harsh   -22,282
+  #75  DIXON           16 trades (0.06/wk) win  38% PF 2.13 | fair Rs    +29,063 harsh     +2,905 | train    +2,842 (9) test   +26,222 (7) test harsh   +12,382
+  #76  SHRIRAMFIN       8 trades (0.03/wk) win  38% PF 1.72 | fair Rs     +7,887 harsh     -4,199 | train    +2,533 (4) test    +5,355 (4) test harsh    -3,374
+  #77  GAIL             7 trades (0.03/wk) win  43% PF 1.45 | fair Rs     +4,300 harsh     -6,679 | train    +5,496 (4) test    -1,197 (3) test harsh    -6,730
+  #78  JINDALSTEL      13 trades (0.05/wk) win  31% PF 0.55 | fair Rs    -10,368 harsh    -32,303 | train      +292 (9) test   -10,659 (4) test harsh   -22,738
+  #79  DIVISLAB         5 trades (0.02/wk) win  20% PF 0.15 | fair Rs     -8,199 harsh    -12,485 | train    -4,469 (4) test    -3,730 (1) test harsh    -5,039
+  #80  COFORGE         16 trades (0.06/wk) win  56% PF 2.76 | fair Rs    +34,386 harsh     +8,722 | train    +3,925 (10) test   +30,461 (6) test harsh   +18,553
+  #81  FEDERALBNK       4 trades (0.02/wk) win  25% PF 0.12 | fair Rs     -6,271 harsh    -11,572 | train    -3,577 (3) test    -2,693 (1) test harsh    -4,092
+  #82  BPCL            12 trades (0.05/wk) win  42% PF 0.62 | fair Rs     -9,794 harsh    -30,144 | train    -9,842 (10) test       +48 (2) test harsh    -2,530
+  #83  RVNL            11 trades (0.04/wk) win  36% PF 1.66 | fair Rs    +14,091 harsh     -6,497 | train    +6,046 (9) test    +8,045 (2) test harsh    +2,852
+  #84  PERSISTENT      17 trades (0.07/wk) win  65% PF 8.47 | fair Rs    +64,870 harsh    +36,935 | train   +41,839 (8) test   +23,030 (9) test harsh    +3,172
+  #85  NATIONALUM      21 trades (0.08/wk) win  33% PF 0.71 | fair Rs     -7,712 harsh    -30,288 | train    -3,800 (17) test    -3,913 (4) test harsh    -9,965
+  #86  POLYCAB          5 trades (0.02/wk) win  60% PF 3.99 | fair Rs     +7,490 harsh     -1,575 | train    +7,490 (5) test        +0 (0) test harsh        +0
+  #87  SUZLON          14 trades (0.05/wk) win  36% PF 3.15 | fair Rs    +33,610 harsh     +4,527 | train   +15,283 (9) test   +18,326 (5) test harsh    +6,711
+  #88  CHOLAFIN        15 trades (0.06/wk) win  33% PF 0.74 | fair Rs     -8,399 harsh    -44,706 | train    +1,033 (9) test    -9,432 (6) test harsh   -31,653
+  #89  TVSMOTOR         5 trades (0.02/wk) win  40% PF 0.58 | fair Rs     -3,086 harsh     -7,936 | train    -3,385 (3) test      +299 (2) test harsh    -2,081
+  #90  INDHOTEL         8 trades (0.03/wk) win  25% PF 0.71 | fair Rs     -5,242 harsh    -19,494 | train    -2,559 (4) test    -2,683 (4) test harsh   -13,645
+  #91  DMART           11 trades (0.04/wk) win  18% PF 0.25 | fair Rs    -20,946 harsh    -38,873 | train    -4,257 (5) test   -16,689 (6) test harsh   -27,055
+  #92  SBILIFE          1 trades (0.00/wk) win   0% PF 0.00 | fair Rs     -3,777 harsh     -5,936 | train        +0 (0) test    -3,777 (1) test harsh    -5,936
+  #93  UPL              8 trades (0.03/wk) win  25% PF 1.44 | fair Rs     +9,883 harsh    -12,171 | train   -17,004 (5) test   +26,886 (3) test harsh   +19,711
+  #94  NMDC            18 trades (0.07/wk) win  44% PF 1.47 | fair Rs    +10,074 harsh    -10,425 | train    +8,576 (13) test    +1,498 (5) test harsh    -4,756
+  #95  NESTLEIND        2 trades (0.01/wk) win  50% PF 0.42 | fair Rs     -1,867 harsh     -4,455 | train    -3,215 (1) test    +1,347 (1) test harsh        +7
+  #96  NAUKRI          19 trades (0.07/wk) win  26% PF 0.83 | fair Rs     -6,912 harsh    -36,607 | train    +9,547 (15) test   -16,459 (4) test harsh   -25,641
+  #97  BSE             14 trades (0.05/wk) win  36% PF 1.37 | fair Rs     +3,231 harsh     -9,207 | train    -2,505 (10) test    +5,737 (4) test harsh    -3,931
+  #98  ADANIENSOL      18 trades (0.07/wk) win  33% PF 0.87 | fair Rs     -5,917 harsh    -53,588 | train    -6,170 (10) test      +253 (8) test harsh   -20,871
+  #99  IOC             11 trades (0.04/wk) win  55% PF 1.43 | fair Rs     +9,631 harsh    -14,219 | train    +7,961 (9) test    +1,669 (2) test harsh    -2,820
+  #100 JUBLFOOD        16 trades (0.06/wk) win  38% PF 1.57 | fair Rs    +20,591 harsh    -14,977 | train   +25,291 (11) test    -4,699 (5) test harsh   -14,958
+  #102 GRASIM           2 trades (0.01/wk) win   0% PF 0.00 | fair Rs     -6,467 harsh     -9,970 | train    -6,467 (2) test        +0 (0) test harsh        +0
+  #103 AUBANK          12 trades (0.05/wk) win  42% PF 1.15 | fair Rs     +2,338 harsh     -8,432 | train    -1,669 (5) test    +4,007 (7) test harsh    -2,117
+  #104 VOLTAS           8 trades (0.03/wk) win  25% PF 1.47 | fair Rs     +6,334 harsh     -5,996 | train   +16,366 (4) test   -10,032 (4) test harsh   -17,823
+  #105 SAGILITY        11 trades (0.04/wk) win  27% PF 0.38 | fair Rs    -15,727 harsh    -37,564 | train    -4,170 (1) test   -11,557 (10) test harsh   -29,602
+  #106 HINDPETRO       13 trades (0.05/wk) win  31% PF 0.44 | fair Rs    -12,498 harsh    -34,466 | train    -7,748 (12) test    -4,749 (1) test harsh    -7,105
+  #107 TATACONSUM       3 trades (0.01/wk) win  33% PF 0.20 | fair Rs     -5,812 harsh     -9,480 | train      -931 (2) test    -4,881 (1) test harsh    -6,098
+  #108 MOTHERSON       14 trades (0.05/wk) win  36% PF 0.92 | fair Rs     -1,684 harsh    -24,892 | train    +2,206 (11) test    -3,890 (3) test harsh   -10,934
+  #109 HYUNDAI          3 trades (0.01/wk) win  33% PF 1.12 | fair Rs       +725 harsh     -7,074 | train    -2,946 (1) test    +3,671 (2) test harsh    -2,852
+  #110 SRF              6 trades (0.02/wk) win  17% PF 0.01 | fair Rs    -16,811 harsh    -26,930 | train   -13,887 (5) test    -2,924 (1) test harsh    -4,331
+  #111 AUROPHARMA      12 trades (0.05/wk) win  17% PF 0.74 | fair Rs     -8,172 harsh    -31,488 | train    -7,661 (8) test      -510 (4) test harsh   -10,980
+  #112 INDUSTOWER      14 trades (0.05/wk) win  36% PF 1.22 | fair Rs     +4,768 harsh    -16,736 | train    +7,268 (11) test    -2,500 (3) test harsh    -8,669
+  #113 MPHASIS         17 trades (0.07/wk) win  41% PF 0.72 | fair Rs    -10,632 harsh    -42,544 | train      +390 (14) test   -11,021 (3) test harsh   -14,291
+  #114 TRENT           10 trades (0.04/wk) win  40% PF 2.35 | fair Rs    +18,442 harsh     -2,296 | train    -8,120 (5) test   +26,562 (5) test harsh   +10,365
+  #115 SIEMENS          7 trades (0.03/wk) win  43% PF 2.03 | fair Rs     +9,247 harsh     -3,602 | train    +3,295 (3) test    +5,952 (4) test harsh    -3,975
+  #116 KPITTECH        29 trades (0.11/wk) win  48% PF 1.92 | fair Rs    +55,994 harsh    -16,869 | train   +62,456 (18) test    -6,462 (11) test harsh   -31,879
+  #117 LICI             6 trades (0.02/wk) win   0% PF 0.00 | fair Rs    -25,051 harsh    -33,666 | train   -21,737 (5) test    -3,314 (1) test harsh    -4,502
+  #118 ABB              8 trades (0.03/wk) win  50% PF 0.54 | fair Rs     -8,182 harsh    -22,027 | train      +518 (6) test    -8,700 (2) test harsh   -11,642
+  #119 GODREJPROP      15 trades (0.06/wk) win  40% PF 1.00 | fair Rs        +46 harsh    -33,844 | train    +8,386 (4) test    -8,339 (11) test harsh   -36,396
+  #120 TATAELXSI       11 trades (0.04/wk) win  36% PF 1.00 | fair Rs        +22 harsh    -30,255 | train   -29,201 (7) test   +29,223 (4) test harsh   +22,875
+  #121 LUPIN            6 trades (0.02/wk) win  33% PF 2.30 | fair Rs     +8,721 harsh        +75 | train    -4,087 (5) test   +12,808 (1) test harsh   +10,328
+  #122 UNIONBANK       13 trades (0.05/wk) win  23% PF 0.35 | fair Rs    -13,616 harsh    -36,375 | train   -15,542 (8) test    +1,926 (5) test harsh    -9,579
+  #123 BHARATFORG       7 trades (0.03/wk) win  43% PF 1.25 | fair Rs     +4,174 harsh    -11,516 | train   +14,540 (3) test   -10,365 (4) test harsh   -21,519
+  #124 HDFCAMC         10 trades (0.04/wk) win  30% PF 0.65 | fair Rs     -6,774 harsh    -20,224 | train   -12,669 (8) test    +5,895 (2) test harsh    +2,832
+  #125 HAVELLS          2 trades (0.01/wk) win   0% PF 0.00 | fair Rs     -6,746 harsh     -9,803 | train    -6,746 (2) test        +0 (0) test harsh        +0
+  #126 CUMMINSIND       6 trades (0.02/wk) win  17% PF 0.33 | fair Rs     -5,212 harsh     -9,412 | train    +1,060 (3) test    -6,272 (3) test harsh    -8,594
+  #127 GODREJCP         5 trades (0.02/wk) win  20% PF 0.05 | fair Rs     -9,965 harsh    -17,939 | train    -6,568 (4) test    -3,397 (1) test harsh    -5,180
+  #128 DABUR            3 trades (0.01/wk) win   0% PF 0.00 | fair Rs     -5,865 harsh     -8,425 | train      -888 (1) test    -4,977 (2) test harsh    -5,638
+  #129 POLICYBZR       18 trades (0.07/wk) win  33% PF 0.92 | fair Rs     -1,941 harsh    -22,336 | train      +791 (14) test    -2,732 (4) test harsh   -11,448
+  #130 LICHSGFIN       13 trades (0.05/wk) win  15% PF 0.46 | fair Rs    -15,065 harsh    -32,848 | train    -2,311 (9) test   -12,755 (4) test harsh   -19,171
+  #131 CDSL            14 trades (0.05/wk) win  50% PF 3.86 | fair Rs    +37,524 harsh    +14,311 | train   +36,981 (13) test      +544 (1) test harsh    -1,964
+  #132 MAXHEALTH       23 trades (0.09/wk) win  35% PF 1.14 | fair Rs     +4,085 harsh    -20,085 | train    +1,264 (18) test    +2,821 (5) test harsh    -4,259
+  #133 CONCOR           5 trades (0.02/wk) win  20% PF 1.22 | fair Rs     +2,857 harsh     -9,993 | train    +2,857 (5) test        +0 (0) test harsh        +0
+  #134 ANGELONE        20 trades (0.08/wk) win  35% PF 1.01 | fair Rs       +248 harsh    -47,521 | train    -2,178 (11) test    +2,425 (9) test harsh   -21,878
+  #135 SBICARD          3 trades (0.01/wk) win  33% PF 1.84 | fair Rs     +3,602 harsh     -1,315 | train    +6,971 (2) test    -3,369 (1) test harsh    -5,308
+  #136 NYKAA           16 trades (0.06/wk) win  19% PF 0.45 | fair Rs    -20,481 harsh    -49,581 | train    -8,351 (13) test   -12,129 (3) test harsh   -17,295
+  #137 UNITDSPR         5 trades (0.02/wk) win  40% PF 0.84 | fair Rs     -1,641 harsh     -5,875 | train    +2,172 (4) test    -3,813 (1) test harsh    -5,475
+  #138 MCX             20 trades (0.08/wk) win  40% PF 0.62 | fair Rs     -7,591 harsh    -29,662 | train      -205 (11) test    -7,386 (9) test harsh   -22,896
+  #139 MANAPPURAM      22 trades (0.09/wk) win  36% PF 0.87 | fair Rs     -6,774 harsh    -51,436 | train    +6,955 (10) test   -13,730 (12) test harsh   -44,609
+  #140 PIIND            7 trades (0.03/wk) win  43% PF 3.11 | fair Rs    +23,134 harsh    +14,252 | train   +16,130 (5) test    +7,004 (2) test harsh    +5,102
+  #141 PIDILITIND       4 trades (0.02/wk) win  25% PF 0.17 | fair Rs    -10,450 harsh    -14,680 | train    -5,223 (3) test    -5,227 (1) test harsh    -6,177
+  #142 BIOCON          14 trades (0.05/wk) win  29% PF 0.65 | fair Rs    -13,282 harsh    -52,917 | train    -4,434 (11) test    -8,848 (3) test harsh   -17,039
+  #143 SHREECEM         6 trades (0.02/wk) win  33% PF 0.68 | fair Rs     -5,490 harsh    -14,240 | train    +7,107 (3) test   -12,597 (3) test harsh   -17,681
+  #144 BDL             22 trades (0.09/wk) win  41% PF 1.20 | fair Rs     +5,832 harsh    -21,586 | train    -2,280 (16) test    +8,113 (6) test harsh    -6,548
+  #145 PAGEIND          5 trades (0.02/wk) win  20% PF 0.36 | fair Rs    -13,319 harsh    -25,806 | train    -3,990 (3) test    -9,328 (2) test harsh   -12,915
+  #146 ASTRAL          14 trades (0.05/wk) win  36% PF 0.87 | fair Rs     -3,967 harsh    -29,874 | train   -13,203 (6) test    +9,236 (8) test harsh    -2,250
+  #147 ICICIGI          4 trades (0.02/wk) win  50% PF 2.89 | fair Rs     +9,430 harsh     +6,014 | train    -2,097 (1) test   +11,528 (3) test harsh    +9,643
+  #148 COCHINSHIP      22 trades (0.09/wk) win  27% PF 1.36 | fair Rs    +14,817 harsh    -22,144 | train   -20,122 (10) test   +34,939 (12) test harsh    +7,058
+  #149 NHPC            14 trades (0.05/wk) win   7% PF 0.18 | fair Rs    -17,648 harsh    -31,290 | train   -14,029 (12) test    -3,618 (2) test harsh    -6,338
+  #150 JSWENERGY       14 trades (0.05/wk) win  29% PF 0.58 | fair Rs    -12,905 harsh    -36,118 | train   -12,476 (9) test      -430 (5) test harsh    -8,519
+
+Not in today's list but in the top 50 by 2022-24 turnover: VMM, PREMIERENE, BANKBARODA, PNB, ASIANPAINT, TECHM, WIPRO, BAJAJFINSV, COALINDIA, CANBK, SAIL
