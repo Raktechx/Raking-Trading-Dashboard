@@ -13,7 +13,7 @@ import sys
 
 import pandas as pd
 
-from raking import analysis, config, live, notify, site, store
+from raking import analysis, config, hold2, live, notify, site, store
 
 STATE = config.DATA_DIR / "state.json"
 
@@ -61,6 +61,12 @@ def eod_text(saved: dict, today: str, everything: dict | None = None) -> str:
         p = sum(lot_pnl(s) or 0 for s in done)
         lines += ["", f"📈 All-time: {len(done)} trades · win {(r > 0).mean() * 100:.0f}% · "
                       f"<b>{r.sum():+.1f}R · ₹{p:+,.0f}</b> (1 lot, after costs)"]
+    carry = [s for s in hold2.open_carry(saved, "") if s.get("day") <= today and not s.get("blocked")]
+    if carry:
+        lines.append(f"🧪 2-day hold test: {len(carry)} still held overnight ({', '.join(s['index'] for s in carry)})")
+    h2 = hold2.summary(saved)
+    if h2:
+        lines.append(h2)
     return "\n".join(lines)
 
 
@@ -100,6 +106,9 @@ def week_text(saved: dict, today: str) -> str:
         if grp:
             lines.append(f"{name}: {len(grp)} · {sum(float(s['r']) for s in grp):+.1f}R · "
                          f"₹{sum(lot_pnl(s) or 0 for s in grp):+,.0f}")
+    h2 = hold2.summary(saved, str(start))
+    if h2:
+        lines += ["", h2.replace("test:", "test this week:")]
     return "\n".join(lines)
 
 

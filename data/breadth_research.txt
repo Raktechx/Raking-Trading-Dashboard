@@ -1,0 +1,78 @@
+Index options from HEAVYWEIGHT BREADTH: do the big Nifty / Bank Nifty stocks lead the index? 2022 - today.
+
+Breadth per 5-min bar = weighted move of the top index stocks since 09:15 (wret, %) and the weighted share
+of them that are up (wup, 0-1). Weights: approximate current index weights (fixed; a small look-ahead).
+  NIFTY     : top 20 stocks (~75% of the index)       BANKNIFTY: top 6 banks (~80%)
+1. Diagnostic: at 09:30 / 09:45 / 10:00, how often the index moves the same way as breadth until 15:15.
+2. LIVE index signal (opening-range break, 15-min trend, wide range, 4R) + breadth agreement filters.
+3. BREADTH-LED entry 09:35-10:30: heavyweights strongly one way (wup / wret) + index EMA20/50 agreeing.
+4. CATCH-UP entry 09:45-11:00: heavyweights moved X% more than the index, index trend agreeing.
+Exits: index SL / target (2R / 3R / 4R) / 15:15. Priced as an ATM option bought (fair and harsh), after costs.
+Train 2022-24, test 2025-26. Output: data/breadth_research.xlsx + summary text. No orders, no token printed.
+Run on GitHub: Actions -> "Raking the Trader - backtest" -> years = breadth
+
+  NIFTY: 2706 trade rows
+  BANKNIFTY: 3756 trade rows
+
+1. DOES BREADTH LEAD? share of days the index moves the breadth's way from that time to 15:15
+  BANKNIFTY 09:30 all                            n1199  same way  48%  avg move -0.05%
+  BANKNIFTY 09:30 wup>=0.7 or <=0.3              n 643  same way  48%  avg move -0.04%
+  BANKNIFTY 09:30 |wret|>=0.5%                   n 204  same way  53%  avg move +0.02%
+  BANKNIFTY 09:30 heavy ahead of index by 0.2%+  n  82  same way  44%  avg move -0.12%
+  BANKNIFTY 09:45 all                            n1200  same way  51%  avg move -0.01%
+  BANKNIFTY 09:45 wup>=0.7 or <=0.3              n 656  same way  50%  avg move -0.02%
+  BANKNIFTY 09:45 |wret|>=0.5%                   n 248  same way  53%  avg move +0.00%
+  BANKNIFTY 09:45 heavy ahead of index by 0.2%+  n 100  same way  53%  avg move -0.05%
+  BANKNIFTY 10:00 all                            n1200  same way  50%  avg move -0.02%
+  BANKNIFTY 10:00 wup>=0.7 or <=0.3              n 649  same way  51%  avg move -0.01%
+  BANKNIFTY 10:00 |wret|>=0.5%                   n 283  same way  52%  avg move -0.03%
+  BANKNIFTY 10:00 heavy ahead of index by 0.2%+  n 124  same way  51%  avg move +0.00%
+  NIFTY     09:30 all                            n1199  same way  52%  avg move +0.01%
+  NIFTY     09:30 wup>=0.7 or <=0.3              n 467  same way  50%  avg move -0.02%
+  NIFTY     09:30 |wret|>=0.5%                   n 108  same way  50%  avg move -0.05%
+  NIFTY     09:30 heavy ahead of index by 0.2%+  n  30  same way  43%  avg move -0.12%
+  NIFTY     09:45 all                            n1200  same way  53%  avg move +0.03%
+  NIFTY     09:45 wup>=0.7 or <=0.3              n 462  same way  52%  avg move +0.01%
+  NIFTY     09:45 |wret|>=0.5%                   n 136  same way  47%  avg move -0.04%
+  NIFTY     09:45 heavy ahead of index by 0.2%+  n  38  same way  45%  avg move -0.05%
+  NIFTY     10:00 all                            n1200  same way  53%  avg move +0.03%
+  NIFTY     10:00 wup>=0.7 or <=0.3              n 479  same way  52%  avg move +0.01%
+  NIFTY     10:00 |wret|>=0.5%                   n 183  same way  50%  avg move +0.02%
+  NIFTY     10:00 heavy ahead of index by 0.2%+  n  45  same way  47%  avg move -0.05%
+
+2-4. STRATEGIES (ATM option, 1 lot, after costs)
+CATCHUP0.15 2R                                       n 170 win  32% PF 0.60 fair  -101,442 harsh   -328,436 | train   -44,762 test   -56,680 | {2022: -30700, 2023: -5100, 2024: -9000, 2025: -12000, 2026: -44600}
+  CATCHUP0.15 2R + 15-min trend                      n 106 win  25% PF 0.47 fair   -89,245 harsh   -232,261 | train   -28,773 test   -60,472 | {2022: -28200, 2023: -2600, 2024: 2100, 2025: -19500, 2026: -41000}
+CATCHUP0.15 3R                                       n 170 win  27% PF 0.67 fair   -89,666 harsh   -315,665 | train   -44,162 test   -45,505 | {2022: -29500, 2023: -6300, 2024: -8400, 2025: -2100, 2026: -43400}
+  CATCHUP0.15 3R + 15-min trend                      n 106 win  22% PF 0.55 fair   -77,699 harsh   -220,276 | train   -15,535 test   -62,164 | {2022: -22400, 2023: 100, 2024: 6800, 2025: -16000, 2026: -46100}
+CATCHUP0.15 4R                                       n 170 win  24% PF 0.58 fair  -119,513 harsh   -345,071 | train   -47,802 test   -71,711 | {2022: -36200, 2023: -3400, 2024: -8200, 2025: -10600, 2026: -61100}
+  CATCHUP0.15 4R + 15-min trend                      n 106 win  18% PF 0.50 fair   -92,408 harsh   -234,787 | train   -23,696 test   -68,712 | {2022: -31200, 2023: 3000, 2024: 4500, 2025: -21200, 2026: -47600}
+CATCHUP0.3 2R                                        n  52 win  33% PF 0.54 fair   -38,949 harsh   -139,718 | train    -7,219 test   -31,730 | {2022: -7200, 2023: 300, 2024: -200, 2025: -1000, 2026: -30700}
+  CATCHUP0.3 2R + 15-min trend                       n  33 win  27% PF 0.38 fair   -35,620 harsh    -98,598 | train    -4,268 test   -31,351 | {2022: -7200, 2024: 3000, 2025: -8500, 2026: -22900}
+CATCHUP0.3 3R                                        n  52 win  27% PF 0.69 fair   -26,760 harsh   -127,273 | train   -11,590 test   -15,170 | {2022: -9400, 2023: -2000, 2024: -200, 2025: 5700, 2026: -20900}
+  CATCHUP0.3 3R + 15-min trend                       n  33 win  21% PF 0.49 fair   -29,904 harsh    -92,749 | train    -6,382 test   -23,523 | {2022: -9400, 2024: 3000, 2025: -6000, 2026: -17500}
+CATCHUP0.3 4R                                        n  52 win  23% PF 0.65 fair   -32,329 harsh   -132,608 | train   -11,590 test   -20,739 | {2022: -9400, 2023: -2000, 2024: -200, 2025: 12100, 2026: -32900}
+  CATCHUP0.3 4R + 15-min trend                       n  33 win  18% PF 0.54 fair   -28,454 harsh    -91,213 | train    -6,382 test   -22,073 | {2022: -9400, 2024: 3000, 2025: -3300, 2026: -18800}
+LEAD70 2R                                            n 616 win  33% PF 0.65 fair  -319,399 harsh -1,030,644 | train  -215,445 test  -103,954 | {2022: -92200, 2023: -67900, 2024: -55300, 2025: -44500, 2026: -59500}
+  LEAD70 2R + 15-min trend                           n 372 win  33% PF 0.65 fair  -195,643 harsh   -637,425 | train  -114,575 test   -81,067 | {2022: -54200, 2023: -33800, 2024: -26700, 2025: -35600, 2026: -45400}
+LEAD70 3R                                            n 616 win  28% PF 0.67 fair  -329,471 harsh -1,036,583 | train  -217,071 test  -112,399 | {2022: -112200, 2023: -49500, 2024: -55400, 2025: -40700, 2026: -71700}
+  LEAD70 3R + 15-min trend                           n 372 win  28% PF 0.65 fair  -212,907 harsh   -652,472 | train  -111,300 test  -101,606 | {2022: -73200, 2023: -14700, 2024: -23400, 2025: -40800, 2026: -60800}
+LEAD70 4R                                            n 616 win  27% PF 0.64 fair  -364,330 harsh -1,070,298 | train  -248,218 test  -116,112 | {2022: -130300, 2023: -52500, 2024: -65400, 2025: -50400, 2026: -65700}
+  LEAD70 4R + 15-min trend                           n 372 win  26% PF 0.59 fair  -254,219 harsh   -693,158 | train  -146,624 test  -107,595 | {2022: -91000, 2023: -11000, 2024: -44600, 2025: -46300, 2026: -61300}
+LEAD80 2R                                            n 497 win  32% PF 0.63 fair  -283,690 harsh   -889,318 | train  -176,533 test  -107,158 | {2022: -75800, 2023: -60400, 2024: -40300, 2025: -62100, 2026: -45100}
+  LEAD80 2R + 15-min trend                           n 300 win  32% PF 0.64 fair  -171,085 harsh   -545,397 | train   -91,034 test   -80,051 | {2022: -52500, 2023: -25600, 2024: -13000, 2025: -46900, 2026: -33200}
+LEAD80 3R                                            n 497 win  27% PF 0.61 fair  -319,346 harsh   -921,713 | train  -196,354 test  -122,992 | {2022: -103800, 2023: -50400, 2024: -42200, 2025: -69900, 2026: -53100}
+  LEAD80 3R + 15-min trend                           n 300 win  27% PF 0.57 fair  -218,051 harsh   -590,654 | train  -110,866 test  -107,185 | {2022: -79500, 2023: -16700, 2024: -14700, 2025: -55900, 2026: -51300}
+LEAD80 4R                                            n 497 win  27% PF 0.62 fair  -312,089 harsh   -913,634 | train  -201,247 test  -110,842 | {2022: -110100, 2023: -55500, 2024: -35600, 2025: -64400, 2026: -46500}
+  LEAD80 4R + 15-min trend                           n 300 win  26% PF 0.57 fair  -221,681 harsh   -593,964 | train  -117,780 test  -103,901 | {2022: -85500, 2023: -14500, 2024: -17800, 2025: -51800, 2026: -52100}
+LIVE 2R                                              n 819 win  35% PF 0.70 fair  -325,148 harsh -1,175,400 | train  -230,559 test   -94,590 | {2022: -91100, 2023: -84900, 2024: -54600, 2025: -53700, 2026: -40900}
+LIVE 3R                                              n 819 win  29% PF 0.75 fair  -297,157 harsh -1,142,446 | train  -215,508 test   -81,649 | {2022: -103600, 2023: -76500, 2024: -35400, 2025: -60100, 2026: -21500}
+LIVE 4R                                              n 819 win  27% PF 0.77 fair  -283,935 harsh -1,126,298 | train  -209,542 test   -74,393 | {2022: -100000, 2023: -75200, 2024: -34300, 2025: -52400, 2026: -22000}
+  LIVE now (15-min trend + wide range)               n 170 win  36% PF 1.35 fair   +79,666 harsh    -70,749 | train   +23,270 test   +56,396 | {2022: 14300, 2023: -6600, 2024: 15600, 2025: -6200, 2026: 62600}
+  + breadth agrees (wret>0)                          n 162 win  35% PF 1.34 fair   +74,574 harsh    -69,931 | train   +15,463 test   +59,112 | {2022: 13500, 2023: -10400, 2024: 12400, 2025: -3700, 2026: 62800}
+  + wret >= 0.2%                                     n 138 win  36% PF 1.39 fair   +70,438 harsh    -63,634 | train   +26,771 test   +43,667 | {2022: 17400, 2023: -10300, 2024: 19700, 2025: -5600, 2026: 49300}
+  + wup >= 0.6                                       n 134 win  33% PF 1.19 fair   +34,904 harsh    -93,150 | train   +22,427 test   +12,477 | {2022: 8600, 2023: -4500, 2024: 18300, 2025: -20100, 2026: 32600}
+  + wup >= 0.7                                       n 104 win  37% PF 1.45 fair   +59,811 harsh    -40,375 | train   +29,016 test   +30,795 | {2022: 24600, 2023: -15400, 2024: 19700, 2025: -11500, 2026: 42300}
+  + breadth against (wret<0)                         n   7 win  57% PF 2.42 fair    +8,098 harsh     +3,994 | train   +10,813 test    -2,716 | {2022: 3800, 2023: 3800, 2024: 3200, 2025: -2500, 2026: -200}
+  LIVE (trend only) + wup >= 0.7                     n 275 win  29% PF 0.91 fair   -35,799 harsh   -345,005 | train   -47,579 test   +11,780 | {2022: -24700, 2023: -47500, 2024: 24600, 2025: -24500, 2026: 36300}
+  LIVE (no filters) + wup >= 0.7                     n 426 win  29% PF 0.84 fair  -100,994 harsh   -595,719 | train  -101,069 test       +75 | {2022: -38500, 2023: -64800, 2024: 2200, 2025: -9400, 2026: 9500}
