@@ -45,9 +45,12 @@ def trade(df_days, days, t, lot, rv, hold, rr):
     ex, ed, eh, why = None, None, None, "TIME"
     for d in days[k0:k0 + hold + 1]:
         bars = df_days[d]
-        for hm, hi, lo, cl in bars:
+        for n_, (hm, hi, lo, cl, op) in enumerate(bars):
             if d == t["day"] and hm <= t["time"]:
                 continue
+            if n_ == 0 and d != t["day"] and ((op <= t["sl"]) if up else (op >= t["sl"])):
+                ex, ed, eh, why = op, d, hm, "SLgap"   # opened through the stop: sold at the open
+                break
             if (lo <= t["sl"]) if up else (hi >= t["sl"]):
                 ex, ed, eh, why = t["sl"], d, hm, "SL"
                 break
@@ -60,7 +63,7 @@ def trade(df_days, days, t, lot, rv, hold, rr):
         if ex is not None:
             break
     if ex is None:
-        hm, _, _, cl = df_days[last][-1]
+        hm, _, _, cl, _ = df_days[last][-1]
         ex, ed, eh = cl, last, hm
     exp = SO.expiry_for(t["day"])
     if exp <= last:
@@ -113,7 +116,7 @@ def main() -> None:
         cfg = {**B.BASE, "rr": 3.0, "htf": False, "last_entry": "11:30", "nifty_filter": False, "stock_sl": (0.3, 1.5)}
         sigs = [t for t in B.signals(df, sym, "Stock", cfg, None) if (t["day"], t["side"], t["time"]) in keys]
         days = sorted(df["day"].unique())
-        df_days = {d: list(zip(g["hm"], g["high"], g["low"], g["close"])) for d, g in df.groupby("day")}
+        df_days = {d: list(zip(g["hm"], g["high"], g["low"], g["close"], g["open"])) for d, g in df.groupby("day")}
         for t in sigs:
             for hold in (0, 1, 2):
                 for rr in (3.0, 4.0, 6.0):
@@ -125,6 +128,7 @@ def main() -> None:
     T = pd.DataFrame(rows)
     T.to_excel(OUT, index=False)
     print(f"\n{T.groupby(['hold', 'rr']).size().max()} signals, {T.day.min()} to {T.day.max()} (ATM option, 1 lot, after costs)\n")
+    print("Overnight stop gaps (sold at the open):", int((T.why == "SLgap").sum()), "trade rows")
     for (hold, rr), g in T.groupby(["hold", "rr"]):
         tr, te = g[g.day <= TRAIN_END], g[g.day > TRAIN_END]
         w, l_ = g.fair[g.fair > 0].sum(), -g.fair[g.fair <= 0].sum()
