@@ -1,0 +1,72 @@
+Stock options: same-day exit (live rule) vs holding the option 1 or 2 more days. 2022 - today.
+
+Signals: exactly the live stock rule + all current filters (the 50-stock list, 3R, entries to 10:00,
+SL 0.9-1.5%, 1.5%+ stronger than Nifty, prev day / 50-day / volatility / Nifty-range filters).
+Exits: stock SL or target (3R, 4R, 6R) or the close (15:15) of day 0 / 1 / 2.
+Option: ATM, bought at the signal; if its monthly expiry falls inside the hold, next month is used.
+Pricing per lot after costs, fair and harsh (same as run_optbuy_research.py).
+Train 2022-24, test 2025-26. Output: data/stockhold_research.xlsx + summary text. No orders.
+Run on GitHub: Actions -> "Raking the Trader - backtest" -> years = stockhold
+
+  ADANIENT: 9 signals
+  ADANIPORTS: 4 signals
+  AXISBANK: 1 signals
+  BAJAJ-AUTO: 4 signals
+  BAJFINANCE: 6 signals
+  BEL: 8 signals
+  BHARTIARTL: 2 signals
+  BHEL: 18 signals
+  BSE: 14 signals
+  CDSL: 14 signals
+  DIXON: 16 signals
+  ETERNAL: 15 signals
+  HAL: 8 signals
+  HCLTECH: 1 signals
+  HDFCBANK: 0 signals
+  HINDALCO: 11 signals
+  HINDUNILVR: 1 signals
+  ICICIBANK: 0 signals
+  IDEA: 26 signals
+  INDIGO: 4 signals
+  INDUSINDBK: 9 signals
+  INFY: 2 signals
+  ITC: 2 signals
+  JIOFIN: 3 signals
+  KOTAKBANK: 3 signals
+  LT: 1 signals
+  M&M: 4 signals
+  MARUTI: 3 signals
+  MAZDOCK: 27 signals
+  NTPC: 1 signals
+  ONGC: 16 signals
+  PAYTM: 28 signals
+  PFC: 10 signals
+  POWERGRID: 5 signals
+  RECLTD: 13 signals
+  RELIANCE: 0 signals
+  SBIN: 3 signals
+  SHRIRAMFIN: 8 signals
+  SUNPHARMA: 1 signals
+  SUZLON: 14 signals
+  SWIGGY: 7 signals
+  TATAPOWER: 8 signals
+  TATASTEEL: 7 signals
+  TCS: 3 signals
+  TITAN: 2 signals
+  TMPV: 10 signals
+  TRENT: 10 signals
+  ULTRACEMCO: 1 signals
+  VEDL: 11 signals
+  WAAREEENER: 11 signals
+
+357 signals, 2022-01-04 to 2026-12-02 (ATM option, 1 lot, after costs)
+
+hold 0d target 3R: n357 win  45% PF 1.88 fair   +451,714 harsh   -172,160 | train  +342,407 test  +109,307 test harsh  -178,349 | {2022: 31800, 2023: 17400, 2024: 293300, 2025: 56600, 2026: 52700}
+hold 0d target 4R: n357 win  43% PF 1.88 fair   +464,666 harsh   -157,725 | train  +381,241 test   +83,425 test harsh  -203,818 | {2022: 33700, 2023: 15800, 2024: 331700, 2025: 31800, 2026: 51600}
+hold 0d target 6R: n357 win  43% PF 1.92 fair   +482,643 harsh   -138,978 | train  +401,184 test   +81,460 test harsh  -205,486 | {2022: 32700, 2023: 13800, 2024: 354700, 2025: 41600, 2026: 39800}
+hold 1d target 3R: n357 win  41% PF 1.83 fair   +524,952 harsh    -95,094 | train  +330,812 test  +194,140 test harsh   -91,805 | {2022: 5400, 2023: 15400, 2024: 310000, 2025: 89900, 2026: 104200}
+hold 1d target 4R: n357 win  36% PF 1.69 fair   +480,593 harsh   -136,333 | train  +275,363 test  +205,231 test harsh   -79,289 | {2022: -15100, 2023: 18900, 2024: 271500, 2025: 114700, 2026: 90600}
+hold 1d target 6R: n357 win  35% PF 1.91 fair   +648,597 harsh    +36,169 | train  +302,269 test  +346,328 test harsh   +64,420 | {2022: -14400, 2023: 21100, 2024: 295600, 2025: 222300, 2026: 124100}
+hold 2d target 3R: n357 win  40% PF 1.87 fair   +572,025 harsh    -48,180 | train  +350,736 test  +221,290 test harsh   -65,035 | {2022: 12200, 2023: 14100, 2024: 324300, 2025: 120400, 2026: 100900}
+hold 2d target 4R: n357 win  32% PF 1.62 fair   +486,695 harsh   -129,058 | train  +291,886 test  +194,809 test harsh   -89,607 | {2022: -17000, 2023: 15500, 2024: 293400, 2025: 127900, 2026: 66900}
+hold 2d target 6R: n357 win  30% PF 1.81 fair   +660,372 harsh    +50,739 | train  +290,921 test  +369,451 test harsh   +88,275 | {2022: -22400, 2023: -1800, 2024: 315200, 2025: 271800, 2026: 97700}
