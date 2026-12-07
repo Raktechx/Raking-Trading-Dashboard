@@ -6,10 +6,10 @@ from datetime import datetime
 
 import pandas as pd
 
-from . import config, data, demo, holidays, notify, quality, store
+from . import config, data, demo, hold2, holidays, notify, quality, store
 from .config import STRATEGY as S
 from .strategy import opt_levels, public, r05, simulate, simulate_option
-from .strategy import _t, daily_atr, day_trades, evaluate, nifty_or_side, orb_levels, stock_context
+from .strategy import _asof, _t, daily_atr, day_trades, evaluate, nifty_or_side, orb_levels, stock_context
 from .upstox import Upstox, UpstoxError, chain_delta, skey
 
 
@@ -321,6 +321,7 @@ def scan(api: Upstox | None = None, send_alerts: bool = True, demo_mode: bool = 
     stock_days, cands, top = {}, [], []
     open_stocks = [s["index"] for s in store.today_signals(saved, tday, include_blocked=True)
                    if _group(s) == "STOCK" and s.get("result") == "OPEN"]
+    open_stocks += [s["index"] for s in hold2.open_carry(saved, tday)]   # 2-day hold shadow test
     if config.STOCKS["enabled"] and not demo_mode:
         try:
             now = now_ist()
@@ -387,10 +388,47 @@ def scan(api: Upstox | None = None, send_alerts: bool = True, demo_mode: bool = 
                 s.update(res)
                 if send_alerts and not s.get("blocked"):
                     notify.result_alert(s)
+        if _group(s) == "STOCK":
+            try:
+                hold2.start(s)
+            except Exception as e:
+                _warn('hold2 start', e)
+    try:
+        _hold2_carry(api, saved, tday, today, every)
+    except Exception as e:   # the shadow test must never stop the real scan
+        _warn('hold2 carry', e)
     store.save(saved, spath)
     store.write_excel(saved, xpath)
     return {"signals": saved, "today": store.today_signals(saved, tday), "status": status,
             "charts": charts, "checks": checks, "time": now_ist(), "candidates": cands, "top_stocks": top}
+
+
+def _hold2_carry(api, saved: dict, tday: str, today, every: dict) -> None:
+    """2-day hold shadow test: walk today's candles for signals still open from earlier days."""
+    for s in hold2.open_carry(saved, tday):
+        if s.get("h2_last") != tday:
+            s["h2_day"], s["h2_last"] = int(s.get("h2_day") or 0) + 1, tday
+        try:
+            expired = pd.Timestamp(s["expiry"]).date() < today
+        except (KeyError, ValueError, TypeError):
+            expired = False
+        if expired:
+            s.update(h2_result="EXPIRED", h2_exit_day=tday)
+            continue
+        d = every.get(s["index"])
+        if d is None:
+            continue
+        f = d.fut[d.fut["day"] == today]
+        bars = list(zip(f["bar_close"].dt.strftime("%H:%M"), f["open"], f["high"], f["low"], f["close"]))
+        hit = hold2.walk(s, bars, final=s["h2_day"] >= hold2.HOLD_DAYS)
+        if not hit:
+            continue
+        ts = f[f["bar_close"].dt.strftime("%H:%M") == hit["h2_exit_time"]]["ts"]
+        px = _asof(d.opts.get((s["strike"], s["side"])), ts.iloc[0], "close") if len(ts) else None
+        if px is None and s.get("opt_key") and api is not None:
+            px = (api.quotes([s["opt_key"]]).get(s["opt_key"]) or {}).get("last_price")
+        s.update(hit, h2_exit_day=tday, h2_opt_exit=r05(float(px)) if px else None)
+        s["h2_pnl"] = hold2.pnl(s)
 
 
 def check_exit(s: dict, ltp: float | None, hhmm: str) -> dict | None:
