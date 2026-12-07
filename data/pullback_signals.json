@@ -1,20 +1,7 @@
 {
  "version": 1,
- "last_bar": "2026-12-04",
- "pending": [
-  {
-   "sym": "MANORAMA",
-   "signal": "2026-12-04",
-   "valid": "2026-12-07",
-   "close": 1802.0,
-   "limit": 1783.98,
-   "sl": 1612.66,
-   "tp": 1955.3,
-   "atr_pct": 3.17,
-   "rsi2": 3.6,
-   "r6m": 23.4
-  }
- ],
+ "last_bar": "2026-12-07",
+ "pending": [],
  "open": [
   {
    "sym": "GABRIEL",
@@ -29,8 +16,8 @@
    "r6m": 35.4,
    "entry": 1415.9,
    "entry_date": "2026-12-04",
-   "days": 0,
-   "last": 1445.9
+   "days": 1,
+   "last": 1443.5
   },
   {
    "sym": "CHOLAFIN",
@@ -45,18 +32,37 @@
    "r6m": 20.7,
    "entry": 1757.25,
    "entry_date": "2026-12-04",
+   "days": 1,
+   "last": 1716.8
+  },
+  {
+   "sym": "MANORAMA",
+   "signal": "2026-12-04",
+   "valid": "2026-12-07",
+   "close": 1802.0,
+   "limit": 1783.98,
+   "sl": 1612.66,
+   "tp": 1955.3,
+   "atr_pct": 3.17,
+   "rsi2": 3.6,
+   "r6m": 23.4,
+   "entry": 1783.98,
+   "entry_date": "2026-12-07",
    "days": 0,
-   "last": 1732.7
+   "last": 1827.0,
+   "qty": 10,
+   "exit_by": "2026-12-21"
   }
  ],
  "closed": [],
- "updated": "2026-12-04 16:30",
+ "updated": "2026-12-07 16:30",
  "rules": {
-  "rsi2_below": 5,
-  "sl_atr": 3.0,
-  "tp_atr": 3.0,
+  "rsi2_below": 3,
+  "sl_atr": 6.0,
+  "tp_atr": 2.0,
   "max_days": 10,
-  "limit_pct": 1
+  "limit_pct": 2,
+  "qty": 10
  },
  "log": [
   {
@@ -107,6 +113,13 @@
    "event": "SIGNAL",
    "price": 1783.98,
    "note": "SL 1612.66 \u00b7 TP 1955.30 \u00b7 buy on 2026-12-07"
+  },
+  {
+   "date": "2026-12-07",
+   "sym": "MANORAMA",
+   "event": "BOUGHT",
+   "price": 1783.98,
+   "note": ""
   }
  ],
  "runs": [
@@ -159,7 +172,18 @@
    "exits": 0,
    "open": 2,
    "pending": 1
+  },
+  {
+   "run_at": "2026-12-07 16:30",
+   "status": "OK",
+   "session": "2026-12-07",
+   "stocks": 984,
+   "signals": 0,
+   "filled": 1,
+   "exits": 0,
+   "open": 3,
+   "pending": 0
   }
  ],
- "next_due": "2026-12-07 17:30"
+ "next_due": "2026-12-08 17:30"
 }
