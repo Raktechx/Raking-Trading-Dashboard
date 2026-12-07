@@ -7,3 +7,6 @@ data/demo_*
 data/*.tmp
 data/backtest_report.xlsx
 data/swingbars_research.csv.gz
+data/*_research.xlsx
+data/backtest_2024_report.xlsx
+data/research_2024.xlsx
