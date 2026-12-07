@@ -61,12 +61,13 @@ Run on GitHub: Actions -> "Raking the Trader - backtest" -> years = stockhold
 
 357 signals, 2022-01-04 to 2026-12-02 (ATM option, 1 lot, after costs)
 
+Overnight stop gaps (sold at the open): 34 trade rows
 hold 0d target 3R: n357 win  45% PF 1.88 fair   +451,714 harsh   -172,160 | train  +342,407 test  +109,307 test harsh  -178,349 | {2022: 31800, 2023: 17400, 2024: 293300, 2025: 56600, 2026: 52700}
 hold 0d target 4R: n357 win  43% PF 1.88 fair   +464,666 harsh   -157,725 | train  +381,241 test   +83,425 test harsh  -203,818 | {2022: 33700, 2023: 15800, 2024: 331700, 2025: 31800, 2026: 51600}
 hold 0d target 6R: n357 win  43% PF 1.92 fair   +482,643 harsh   -138,978 | train  +401,184 test   +81,460 test harsh  -205,486 | {2022: 32700, 2023: 13800, 2024: 354700, 2025: 41600, 2026: 39800}
-hold 1d target 3R: n357 win  41% PF 1.83 fair   +524,952 harsh    -95,094 | train  +330,812 test  +194,140 test harsh   -91,805 | {2022: 5400, 2023: 15400, 2024: 310000, 2025: 89900, 2026: 104200}
-hold 1d target 4R: n357 win  36% PF 1.69 fair   +480,593 harsh   -136,333 | train  +275,363 test  +205,231 test harsh   -79,289 | {2022: -15100, 2023: 18900, 2024: 271500, 2025: 114700, 2026: 90600}
-hold 1d target 6R: n357 win  35% PF 1.91 fair   +648,597 harsh    +36,169 | train  +302,269 test  +346,328 test harsh   +64,420 | {2022: -14400, 2023: 21100, 2024: 295600, 2025: 222300, 2026: 124100}
-hold 2d target 3R: n357 win  40% PF 1.87 fair   +572,025 harsh    -48,180 | train  +350,736 test  +221,290 test harsh   -65,035 | {2022: 12200, 2023: 14100, 2024: 324300, 2025: 120400, 2026: 100900}
-hold 2d target 4R: n357 win  32% PF 1.62 fair   +486,695 harsh   -129,058 | train  +291,886 test  +194,809 test harsh   -89,607 | {2022: -17000, 2023: 15500, 2024: 293400, 2025: 127900, 2026: 66900}
-hold 2d target 6R: n357 win  30% PF 1.81 fair   +660,372 harsh    +50,739 | train  +290,921 test  +369,451 test harsh   +88,275 | {2022: -22400, 2023: -1800, 2024: 315200, 2025: 271800, 2026: 97700}
+hold 1d target 3R: n357 win  41% PF 1.76 fair   +499,565 harsh   -119,997 | train  +323,839 test  +175,727 test harsh  -109,829 | {2022: -1000, 2023: 14900, 2024: 310000, 2025: 71500, 2026: 104200}
+hold 1d target 4R: n357 win  36% PF 1.63 fair   +455,207 harsh   -161,236 | train  +268,389 test  +186,818 test harsh   -97,312 | {2022: -21500, 2023: 18400, 2024: 271500, 2025: 96300, 2026: 90600}
+hold 1d target 6R: n357 win  35% PF 1.84 fair   +621,258 harsh     +9,342 | train  +293,344 test  +327,915 test harsh   +46,397 | {2022: -20900, 2023: 20600, 2024: 293600, 2025: 203800, 2026: 124100}
+hold 2d target 3R: n357 win  40% PF 1.80 fair   +546,479 harsh    -73,243 | train  +343,602 test  +202,877 test harsh   -83,059 | {2022: 5800, 2023: 13600, 2024: 324200, 2025: 102000, 2026: 100900}
+hold 2d target 4R: n357 win  32% PF 1.57 fair   +459,399 harsh   -155,854 | train  +284,752 test  +174,647 test harsh  -109,364 | {2022: -23400, 2023: 14900, 2024: 293300, 2025: 109500, 2026: 65200}
+hold 2d target 6R: n357 win  30% PF 1.75 fair   +631,125 harsh    +22,020 | train  +281,836 test  +349,289 test harsh   +68,518 | {2022: -28900, 2023: -2400, 2024: 313100, 2025: 253300, 2026: 95900}
