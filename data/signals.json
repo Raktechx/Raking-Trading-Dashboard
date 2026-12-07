@@ -13031,8 +13031,8 @@
     "block_reason": "weak vs Nifty: 0.6% stronger than Nifty (need 1.5%+)",
     "alt_result": "OPEN",
     "alt_r": null,
-    "ltp": 14.55,
-    "ltp_time": "09:52"
+    "ltp": 14.45,
+    "ltp_time": "09:53"
   },
   "2026-12-07|INFY|09:45": {
     "id": "2026-12-07|INFY|09:45",
@@ -13112,7 +13112,7 @@
     "block_reason": "SL too tight: 0.73% away (min 0.9%)",
     "alt_result": "OPEN",
     "alt_r": null,
-    "ltp": 39.5,
-    "ltp_time": "09:52"
+    "ltp": 39.1,
+    "ltp_time": "09:53"
   }
 }
