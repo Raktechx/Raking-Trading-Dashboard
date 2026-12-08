@@ -13189,8 +13189,8 @@
     "block_reason": "narrow opening range: 0.16 x daily ATR (need 0.43+)",
     "alt_result": "OPEN",
     "alt_r": null,
-    "ltp": 288.0,
-    "ltp_time": "10:16"
+    "ltp": 290.65,
+    "ltp_time": "10:17"
   },
   "2026-12-08|SENSEX|09:35": {
     "id": "2026-12-08|SENSEX|09:35",
@@ -13262,8 +13262,8 @@
     "block_reason": "narrow opening range: 0.18 x daily ATR (need 0.43+)",
     "alt_result": "OPEN",
     "alt_r": null,
-    "ltp": 664.45,
-    "ltp_time": "10:16"
+    "ltp": 665.85,
+    "ltp_time": "10:17"
   },
   "2026-12-08|BANKNIFTY|09:40": {
     "id": "2026-12-08|BANKNIFTY|09:40",
@@ -13335,8 +13335,8 @@
     "block_reason": "narrow opening range: 0.31 x daily ATR (need 0.43+)",
     "alt_result": "SL",
     "alt_r": -1.0,
-    "ltp": 1196.35,
-    "ltp_time": "10:16"
+    "ltp": 1185.0,
+    "ltp_time": "10:17"
   },
   "2026-12-08|INFY|09:35": {
     "id": "2026-12-08|INFY|09:35",
@@ -13418,8 +13418,8 @@
     "block_reason": "weak vs Nifty: -0.11% stronger than Nifty (need 1.5%+)",
     "alt_result": "OPEN",
     "alt_r": null,
-    "ltp": 42.6,
-    "ltp_time": "10:16"
+    "ltp": 43.25,
+    "ltp_time": "10:17"
   },
   "2026-12-08|TITAN|09:45": {
     "id": "2026-12-08|TITAN|09:45",
@@ -13501,8 +13501,8 @@
     "block_reason": "SL too tight: 0.26% away (min 0.9%)",
     "alt_result": "OPEN",
     "alt_r": null,
-    "ltp": 121.0,
-    "ltp_time": "10:16"
+    "ltp": 120.25,
+    "ltp_time": "10:17"
   },
   "2026-12-08|ULTRACEMCO|09:55": {
     "id": "2026-12-08|ULTRACEMCO|09:55",
@@ -13584,7 +13584,7 @@
     "block_reason": "weak vs Nifty: 0.34% stronger than Nifty (need 1.5%+)",
     "alt_result": "OPEN",
     "alt_r": null,
-    "ltp": 292.0,
-    "ltp_time": "10:16"
+    "ltp": 304.5,
+    "ltp_time": "10:17"
   }
 }
