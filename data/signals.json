@@ -13337,8 +13337,8 @@
     "block_reason": "narrow opening range: 0.31 x daily ATR (need 0.43+)",
     "alt_result": "SL",
     "alt_r": -1.0,
-    "ltp": 1127.9,
-    "ltp_time": "10:38"
+    "ltp": 1124.5,
+    "ltp_time": "10:39"
   },
   "2026-12-08|INFY|09:35": {
     "id": "2026-12-08|INFY|09:35",
@@ -13504,8 +13504,8 @@
     "block_reason": "SL too tight: 0.26% away (min 0.9%)",
     "alt_result": "OPEN",
     "alt_r": null,
-    "ltp": 145.0,
-    "ltp_time": "10:38"
+    "ltp": 145.25,
+    "ltp_time": "10:39"
   },
   "2026-12-08|ULTRACEMCO|09:55": {
     "id": "2026-12-08|ULTRACEMCO|09:55",
