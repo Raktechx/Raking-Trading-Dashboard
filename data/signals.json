@@ -13189,8 +13189,8 @@
     "block_reason": "narrow opening range: 0.16 x daily ATR (need 0.43+)",
     "alt_result": "OPEN",
     "alt_r": null,
-    "ltp": 233.25,
-    "ltp_time": "09:39"
+    "ltp": 236.0,
+    "ltp_time": "09:40"
   },
   "2026-12-08|SENSEX|09:35": {
     "id": "2026-12-08|SENSEX|09:35",
@@ -13262,7 +13262,7 @@
     "block_reason": "narrow opening range: 0.18 x daily ATR (need 0.43+)",
     "alt_result": "OPEN",
     "alt_r": null,
-    "ltp": 471.55,
-    "ltp_time": "09:39"
+    "ltp": 479.4,
+    "ltp_time": "09:40"
   }
 }
