@@ -13151,13 +13151,13 @@
       "Opening range high 26065.0 broken, volume 1.7x (vs 20-candle avg)",
       "SL = previous candle low, target 1:4"
     ],
-    "result": "OPEN",
+    "result": "TP",
     "exit": null,
-    "exit_time": null,
-    "r": null,
-    "points": null,
-    "opt_exit": null,
-    "opt_points": null,
+    "exit_time": "10:27",
+    "r": 4.0,
+    "points": 184.0,
+    "opt_exit": 354.05,
+    "opt_points": 118.05,
     "group": "INDEX",
     "delta": 0.54,
     "opt_key": "NSE_FO|52816",
@@ -13189,8 +13189,9 @@
     "block_reason": "narrow opening range: 0.16 x daily ATR (need 0.43+)",
     "alt_result": "TP",
     "alt_r": 4.0,
-    "ltp": 333.6,
-    "ltp_time": "10:26"
+    "ltp": 354.05,
+    "ltp_time": "10:27",
+    "exit_by": "live premium"
   },
   "2026-12-08|SENSEX|09:35": {
     "id": "2026-12-08|SENSEX|09:35",
@@ -13336,8 +13337,8 @@
     "block_reason": "narrow opening range: 0.31 x daily ATR (need 0.43+)",
     "alt_result": "SL",
     "alt_r": -1.0,
-    "ltp": 1209.8,
-    "ltp_time": "10:26"
+    "ltp": 1225.0,
+    "ltp_time": "10:27"
   },
   "2026-12-08|INFY|09:35": {
     "id": "2026-12-08|INFY|09:35",
@@ -13419,8 +13420,8 @@
     "block_reason": "weak vs Nifty: -0.11% stronger than Nifty (need 1.5%+)",
     "alt_result": "OPEN",
     "alt_r": null,
-    "ltp": 45.6,
-    "ltp_time": "10:26"
+    "ltp": 46.75,
+    "ltp_time": "10:27"
   },
   "2026-12-08|TITAN|09:45": {
     "id": "2026-12-08|TITAN|09:45",
@@ -13502,8 +13503,8 @@
     "block_reason": "SL too tight: 0.26% away (min 0.9%)",
     "alt_result": "OPEN",
     "alt_r": null,
-    "ltp": 117.7,
-    "ltp_time": "10:26"
+    "ltp": 120.65,
+    "ltp_time": "10:27"
   },
   "2026-12-08|ULTRACEMCO|09:55": {
     "id": "2026-12-08|ULTRACEMCO|09:55",
@@ -13585,7 +13586,7 @@
     "block_reason": "weak vs Nifty: 0.34% stronger than Nifty (need 1.5%+)",
     "alt_result": "OPEN",
     "alt_r": null,
-    "ltp": 314.1,
-    "ltp_time": "10:26"
+    "ltp": 337.8,
+    "ltp_time": "10:27"
   }
 }
