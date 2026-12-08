@@ -13189,8 +13189,8 @@
     "block_reason": "narrow opening range: 0.16 x daily ATR (need 0.43+)",
     "alt_result": "OPEN",
     "alt_r": null,
-    "ltp": 313.8,
-    "ltp_time": "10:24"
+    "ltp": 318.45,
+    "ltp_time": "10:25"
   },
   "2026-12-08|SENSEX|09:35": {
     "id": "2026-12-08|SENSEX|09:35",
@@ -13224,13 +13224,13 @@
       "Opening range high 84974.7 broken, volume 2.0x (vs 20-candle avg)",
       "SL = previous candle low, target 1:4"
     ],
-    "result": "OPEN",
+    "result": "TP",
     "exit": null,
-    "exit_time": null,
-    "r": null,
-    "points": null,
-    "opt_exit": null,
-    "opt_points": null,
+    "exit_time": "10:25",
+    "r": 4.0,
+    "points": 510.2,
+    "opt_exit": 758.8,
+    "opt_points": 281.6,
     "group": "INDEX",
     "delta": 0.52,
     "opt_key": "BSE_FO|824646",
@@ -13262,8 +13262,9 @@
     "block_reason": "narrow opening range: 0.18 x daily ATR (need 0.43+)",
     "alt_result": "OPEN",
     "alt_r": null,
-    "ltp": 741.7,
-    "ltp_time": "10:24"
+    "ltp": 758.8,
+    "ltp_time": "10:25",
+    "exit_by": "live premium"
   },
   "2026-12-08|BANKNIFTY|09:40": {
     "id": "2026-12-08|BANKNIFTY|09:40",
@@ -13335,8 +13336,8 @@
     "block_reason": "narrow opening range: 0.31 x daily ATR (need 0.43+)",
     "alt_result": "SL",
     "alt_r": -1.0,
-    "ltp": 1186.25,
-    "ltp_time": "10:24"
+    "ltp": 1186.35,
+    "ltp_time": "10:25"
   },
   "2026-12-08|INFY|09:35": {
     "id": "2026-12-08|INFY|09:35",
@@ -13418,8 +13419,8 @@
     "block_reason": "weak vs Nifty: -0.11% stronger than Nifty (need 1.5%+)",
     "alt_result": "OPEN",
     "alt_r": null,
-    "ltp": 44.6,
-    "ltp_time": "10:24"
+    "ltp": 45.3,
+    "ltp_time": "10:25"
   },
   "2026-12-08|TITAN|09:45": {
     "id": "2026-12-08|TITAN|09:45",
@@ -13501,8 +13502,8 @@
     "block_reason": "SL too tight: 0.26% away (min 0.9%)",
     "alt_result": "OPEN",
     "alt_r": null,
-    "ltp": 121.0,
-    "ltp_time": "10:24"
+    "ltp": 117.6,
+    "ltp_time": "10:25"
   },
   "2026-12-08|ULTRACEMCO|09:55": {
     "id": "2026-12-08|ULTRACEMCO|09:55",
@@ -13584,7 +13585,7 @@
     "block_reason": "weak vs Nifty: 0.34% stronger than Nifty (need 1.5%+)",
     "alt_result": "OPEN",
     "alt_r": null,
-    "ltp": 303.0,
-    "ltp_time": "10:24"
+    "ltp": 309.6,
+    "ltp_time": "10:25"
   }
 }
