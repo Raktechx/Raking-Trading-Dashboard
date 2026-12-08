@@ -1,6 +1,6 @@
 {
  "version": 1,
- "last_bar": "2026-12-07",
+ "last_bar": "2026-12-08",
  "pending": [],
  "open": [
   {
@@ -16,8 +16,8 @@
    "r6m": 35.4,
    "entry": 1415.9,
    "entry_date": "2026-12-04",
-   "days": 1,
-   "last": 1443.5
+   "days": 2,
+   "last": 1518.0
   },
   {
    "sym": "CHOLAFIN",
@@ -32,8 +32,8 @@
    "r6m": 20.7,
    "entry": 1757.25,
    "entry_date": "2026-12-04",
-   "days": 1,
-   "last": 1716.8
+   "days": 2,
+   "last": 1759.5
   },
   {
    "sym": "MANORAMA",
@@ -48,14 +48,14 @@
    "r6m": 23.4,
    "entry": 1783.98,
    "entry_date": "2026-12-07",
-   "days": 0,
-   "last": 1827.0,
+   "days": 1,
+   "last": 1790.9,
    "qty": 10,
    "exit_by": "2026-12-21"
   }
  ],
  "closed": [],
- "updated": "2026-12-07 16:30",
+ "updated": "2026-12-08 16:30",
  "rules": {
   "rsi2_below": 3,
   "sl_atr": 6.0,
@@ -183,7 +183,18 @@
    "exits": 0,
    "open": 3,
    "pending": 0
+  },
+  {
+   "run_at": "2026-12-08 16:30",
+   "status": "OK",
+   "session": "2026-12-08",
+   "stocks": 986,
+   "signals": 0,
+   "filled": 0,
+   "exits": 0,
+   "open": 3,
+   "pending": 0
   }
  ],
- "next_due": "2026-12-08 17:30"
+ "next_due": "2026-12-09 17:30"
 }
