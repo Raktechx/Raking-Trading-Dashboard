@@ -1,6 +1,6 @@
 # 📈 Raking the Trader — Live
 
-**Last update:** 07 Dec 2026, 15:45:21 IST · ⚪ Market closed
+**Last update:** 08 Dec 2026, 09:15:50 IST · 🟢 Market open
 
 ## Today's signals
 
