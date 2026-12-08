@@ -13333,8 +13333,8 @@
     "or_width_atr": 0.31,
     "blocked": true,
     "block_reason": "narrow opening range: 0.31 x daily ATR (need 0.43+)",
-    "alt_result": "OPEN",
-    "alt_r": null,
+    "alt_result": "SL",
+    "alt_r": -1.0,
     "ltp": 1147.2,
     "ltp_time": "10:05"
   },
