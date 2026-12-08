@@ -1,0 +1,76 @@
+Index options with REAL option prices (Upstox Plus expired-option candles) instead of the VIX model.
+
+1. Access check: which expiries Upstox serves for Nifty / Bank Nifty / Sensex.
+2. Calibration: real ATM premium vs the model premium at the same moment (how wrong the model was).
+3. LIVE index buying signal (opening-range break + 15-min trend + wide range, 4R, 15:15) priced with the
+   real ATM option of the nearest expiry: entry at the signal candle close, exit at the exit candle close.
+4. Nifty IRON FLY every day: sell ATM call + put at 09:20, buy wings 1.5% / 2% / 3% away, exit 15:15
+   (also: expiry day only / skipping expiry day).
+Costs: 0.5% slippage per leg per side + brokerage/taxes per leg (run_all2022_research.idx_charges).
+Train 2022-24, test 2025-26 (whatever part Upstox serves). Output: data/realopt_research.xlsx + text.
+No orders, no token printed. Run on GitHub: Actions -> backtest -> years = realopt
+
+NIFTY: 114 expired expiries, 2024-10-03 to 2026-12-01
+BANKNIFTY: 32 expired expiries, 2024-10-01 to 2026-11-23
+SENSEX: 113 expired expiries, 2024-10-04 to 2026-12-03
+
+LIVE signals priced with real options: 95 of 203 (missing candles: 216)
+CALIBRATION real / model ATM premium at entry: median 0.81, 25-75% 0.75-0.89  (>1 = real options were dearer than modelled)
+
+3. LIVE INDEX BUYING SIGNAL, REAL OPTION PRICES (ATM, nearest expiry, 1 lot, after costs)
+all                                            n   95 win  38% PF 1.92 total   +106,823 train    +36,421 test    +70,402 worst   -3,714 | {2024: 36400, 2025: -9200, 2026: 79600}
+  calls only                                   n   32 win  41% PF 2.25 total    +49,619 train     +4,229 test    +45,389 worst   -3,401 | {2024: 4200, 2025: -5800, 2026: 51200}
+  puts only                                    n   63 win  37% PF 1.75 total    +57,205 train    +32,192 test    +25,013 worst   -3,714 | {2024: 32200, 2025: -3400, 2026: 28400}
+  expiry day                                   n    9 win  22% PF 1.31 total     +4,139 train     +9,143 test     -5,004 worst   -2,467 | {2024: 9100, 2025: -6100, 2026: 1100}
+  not expiry day                               n   86 win  40% PF 2.00 total   +102,685 train    +27,279 test    +75,406 worst   -3,714 | {2024: 27300, 2025: -3100, 2026: 78500}
+  BANKNIFTY                                    n   26 win  50% PF 3.24 total    +52,222 train       -942 test    +53,164 worst   -2,705 | {2024: -900, 2025: 8700, 2026: 44500}
+  NIFTY                                        n   35 win  34% PF 1.54 total    +26,199 train    +22,379 test     +3,820 worst   -3,709 | {2024: 22400, 2025: -9600, 2026: 13400}
+  SENSEX                                       n   34 win  32% PF 1.64 total    +28,402 train    +14,984 test    +13,418 worst   -3,714 | {2024: 15000, 2025: -8300, 2026: 21700}
+  candles failed NSE_FO|47562|20-01-2026 UpstoxError
+  candles failed NSE_FO|58689|27-01-2026 UpstoxError
+  candles failed NSE_FO|58690|27-01-2026 UpstoxError
+  candles failed NSE_FO|58703|27-01-2026 UpstoxError
+  candles failed NSE_FO|58704|27-01-2026 UpstoxError
+  candles failed NSE_FO|58695|27-01-2026 UpstoxError
+  candles failed NSE_FO|58702|27-01-2026 UpstoxError
+  candles failed NSE_FO|58651|27-01-2026 UpstoxError
+  candles failed NSE_FO|58652|27-01-2026 UpstoxError
+  candles failed NSE_FO|49799|03-02-2026 UpstoxError
+  candles failed NSE_FO|49800|03-02-2026 UpstoxError
+  candles failed NSE_FO|49795|03-02-2026 UpstoxError
+  candles failed NSE_FO|49796|03-02-2026 UpstoxError
+  candles failed NSE_FO|49793|03-02-2026 UpstoxError
+  candles failed NSE_FO|49794|03-02-2026 UpstoxError
+  candles failed NSE_FO|49779|03-02-2026 UpstoxError
+  candles failed NSE_FO|49780|03-02-2026 UpstoxError
+  candles failed NSE_FO|49838|03-02-2026 UpstoxError
+  candles failed NSE_FO|49839|03-02-2026 UpstoxError
+  candles failed NSE_FO|42532|10-02-2026 UpstoxError
+  candles failed NSE_FO|42535|10-02-2026 UpstoxError
+  candles failed NSE_FO|42530|10-02-2026 UpstoxError
+  candles failed NSE_FO|42531|10-02-2026 UpstoxError
+  candles failed NSE_FO|42526|10-02-2026 UpstoxError
+  candles failed NSE_FO|42527|10-02-2026 UpstoxError
+  candles failed NSE_FO|42537|10-02-2026 UpstoxError
+  candles failed NSE_FO|42540|10-02-2026 UpstoxError
+  candles failed NSE_FO|42543|10-02-2026 UpstoxError
+  candles failed NSE_FO|48236|17-02-2026 UpstoxError
+  candles failed NSE_FO|48237|17-02-2026 UpstoxError
+  candles failed NSE_FO|48230|17-02-2026 UpstoxError
+  candles failed NSE_FO|48231|17-02-2026 UpstoxError
+  candles failed NSE_FO|48220|17-02-2026 UpstoxError
+  candles failed NSE_FO|48221|17-02-2026 UpstoxError
+  candles failed NSE_FO|48215|17-02-2026 UpstoxError
+  candles failed NSE_FO|48216|17-02-2026 UpstoxError
+  candles failed NSE_FO|64860|24-02-2026 UpstoxError
+
+4. NIFTY IRON FLY with REAL prices (sell ATM call+put 09:20, buy wings, exit 15:15, 1 lot, after costs)
+wings 1.5%                                     n  519 win  44% PF 0.60 total   -248,809 train    -42,079 test   -206,730 worst  -17,570 | {2024: -42100, 2025: -49700, 2026: -157100} | median credit Rs12,727, max loss Rs10,910
+  wings 1.5% expiry day only                   n  109 win  52% PF 0.93 total    -18,188 train     -9,162 test     -9,026 worst  -17,570 | {2024: -9200, 2025: 29500, 2026: -38500}
+  wings 1.5% skip expiry day                   n  410 win  41% PF 0.38 total   -230,621 train    -32,917 test   -197,704 worst   -8,644 | {2024: -32900, 2025: -79200, 2026: -118500}
+wings 2.0%                                     n  519 win  51% PF 0.67 total   -227,709 train    -34,692 test   -193,017 worst  -23,969 | {2024: -34700, 2025: -43300, 2026: -149800} | median credit Rs13,891, max loss Rs17,946
+  wings 2.0% expiry day only                   n  109 win  55% PF 0.95 total    -12,861 train     -3,938 test     -8,924 worst  -23,969 | {2024: -3900, 2025: 21200, 2026: -30100}
+  wings 2.0% skip expiry day                   n  410 win  50% PF 0.50 total   -214,848 train    -30,754 test   -184,093 worst  -10,989 | {2024: -30800, 2025: -64500, 2026: -119600}
+wings 3.0%                                     n  513 win  54% PF 0.75 total   -187,048 train    -26,152 test   -160,896 worst  -30,400 | {2024: -26200, 2025: -17800, 2026: -143100} | median credit Rs14,645, max loss Rs33,234
+  wings 3.0% expiry day only                   n  108 win  56% PF 1.03 total     +7,180 train     -1,175 test     +8,355 worst  -30,400 | {2024: -1200, 2025: 22100, 2026: -13700}
+  wings 3.0% skip expiry day                   n  405 win  54% PF 0.61 total   -194,228 train    -24,977 test   -169,250 worst  -15,284 | {2024: -25000, 2025: -39900, 2026: -129400}
