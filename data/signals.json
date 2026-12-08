@@ -13187,8 +13187,8 @@
     "or_width_atr": 0.16,
     "blocked": true,
     "block_reason": "narrow opening range: 0.16 x daily ATR (need 0.43+)",
-    "alt_result": "OPEN",
-    "alt_r": null,
+    "alt_result": "TP",
+    "alt_r": 4.0,
     "ltp": 318.45,
     "ltp_time": "10:25"
   },
@@ -13260,8 +13260,8 @@
     "or_width_atr": 0.18,
     "blocked": true,
     "block_reason": "narrow opening range: 0.18 x daily ATR (need 0.43+)",
-    "alt_result": "OPEN",
-    "alt_r": null,
+    "alt_result": "TP",
+    "alt_r": 4.0,
     "ltp": 758.8,
     "ltp_time": "10:25",
     "exit_by": "live premium"
