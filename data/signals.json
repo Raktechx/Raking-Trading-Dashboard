@@ -13337,8 +13337,8 @@
     "block_reason": "narrow opening range: 0.31 x daily ATR (need 0.43+)",
     "alt_result": "SL",
     "alt_r": -1.0,
-    "ltp": 1146.0,
-    "ltp_time": "10:37"
+    "ltp": 1127.9,
+    "ltp_time": "10:38"
   },
   "2026-12-08|INFY|09:35": {
     "id": "2026-12-08|INFY|09:35",
@@ -13372,13 +13372,13 @@
       "Opening range high 1224.0 broken, volume 2.8x (vs 20-candle avg)",
       "SL = previous candle low, target 1:3"
     ],
-    "result": "OPEN",
+    "result": "TP",
     "exit": null,
-    "exit_time": null,
-    "r": null,
-    "points": null,
-    "opt_exit": null,
-    "opt_points": null,
+    "exit_time": "10:38",
+    "r": 3.0,
+    "points": 24.6,
+    "opt_exit": 51.85,
+    "opt_points": 13.75,
     "group": "STOCK",
     "delta": 0.55,
     "opt_key": "NSE_FO|44056",
@@ -13420,8 +13420,9 @@
     "block_reason": "weak vs Nifty: -0.11% stronger than Nifty (need 1.5%+)",
     "alt_result": "OPEN",
     "alt_r": null,
-    "ltp": 50.2,
-    "ltp_time": "10:37"
+    "ltp": 51.85,
+    "ltp_time": "10:38",
+    "exit_by": "live premium"
   },
   "2026-12-08|TITAN|09:45": {
     "id": "2026-12-08|TITAN|09:45",
@@ -13503,8 +13504,8 @@
     "block_reason": "SL too tight: 0.26% away (min 0.9%)",
     "alt_result": "OPEN",
     "alt_r": null,
-    "ltp": 144.8,
-    "ltp_time": "10:37"
+    "ltp": 145.0,
+    "ltp_time": "10:38"
   },
   "2026-12-08|ULTRACEMCO|09:55": {
     "id": "2026-12-08|ULTRACEMCO|09:55",
