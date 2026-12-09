@@ -13698,7 +13698,14 @@
     "alt_r": null,
     "ltp": 13.05,
     "ltp_time": "09:56",
-    "exit_by": "live premium"
+    "exit_by": "live premium",
+    "h2_result": "SAME",
+    "h2_day": 0,
+    "h2_exit": null,
+    "h2_exit_day": "2026-12-09",
+    "h2_exit_time": "09:56",
+    "h2_opt_exit": 13.05,
+    "h2_pnl": 6992.67
   },
   "2026-12-09|MARUTI|09:35": {
     "id": "2026-12-09|MARUTI|09:35",
