@@ -1,0 +1,44 @@
+Swing -> bought CALL options, re-checked with REAL option prices (Upstox Plus expired options).
+
+Signals: the live swing rule on F&O stocks only (Nifty above its 50-day average, stock liquid, above its
+200-day average, 6-month return in the top 30%, RSI(2) < 3; buy limit 2% below the close next day;
+stock SL 6 ATR, target 2 ATR, last day 10). Each fill is also traded as a bought call.
+Option prices: the real option's daily close (15:25 bar) on the entry and exit day gives that day's
+implied volatility; the premium at the stock's fill / exit price is then worked out with that real IV
+(the stock fills and exits intraday, the 5-minute stock path is not known). A time exit uses the real close.
+Variants: strike ATM / 5% ITM / 10% ITM; expiry with >= 15 or >= 25 trading days left; option sold by
+day 3, 5 or 10 (or earlier at the stock's SL/TP); all signals or only 'quiet' stocks (20-day vol below its
+1-year median). LIVE alert = ATM, >= 15 days, day 5, all.
+Costs: 1% slippage per side + charges. Periods: A = Oct 2024 - Dec 2025, B = 2026.
+Output: data/swingoptreal_research.txt.  Run on GitHub: Actions -> backtest -> years = swingoptreal
+
+
+49 swing fills on F&O stocks priced, 2024-10-03 to 2026-12-04 (missing option candles: 244)
+
+bought  min days  exit day stocks  trades  win %    PF   A Rs   B Rs  total Rs  worst Rs  avg capital    live
+shares         0        10  quiet      29     59  1.42  80903  73025    153928    -64616       638421        
+shares         0        10    all      49     53  1.17 122799 -10350    112449    -74285       628702        
+   ATM        15        10  quiet       9     67  3.79  67279   9815     77094    -20200        24869        
+ ITM10        15         5    all       4    100   NaN  27113  31001     58114       594        76007        
+  ITM5        15        10  quiet       2    100   NaN  43028      0     43028     17863        47079        
+  ITM5        15         5  quiet       3     67 17.70  40597      0     40597     -2431        46009        
+ ITM10        15         5  quiet       1    100   NaN  27113      0     27113     27113        69490        
+ ITM10        15        10  quiet       1    100   NaN  27113      0     27113     27113        69490        
+   ATM        25        10    all       2     50 18.19  20064      0     20064     -1167        20280        
+   ATM        25        10  quiet       2     50 18.19  20064      0     20064     -1167        20280        
+ ITM10        15         3    all       3     67  1.87   7340   8319     15659    -17956        79398        
+  ITM5        15         3  quiet       2    100   NaN  13924      0     13924      6401        47079        
+   ATM        15         5  quiet       9     56  1.44  29486 -15606     13879    -21189        24869        
+ ITM10        15         3  quiet       1    100   NaN   7340      0      7340      7340        69490        
+   ATM        15         3  quiet       9     67  1.06   6659  -5745       914     -9079        24869        
+   ATM        15         5    all      16     44  0.99  12633 -13508      -875    -21189        28485 <= LIVE
+   ATM        25         3    all       2     50  0.71   -877      0      -877     -3045        20280        
+   ATM        25         3  quiet       2     50  0.71   -877      0      -877     -3045        20280        
+   ATM        25         5    all       2      0  0.00  -7760      0     -7760     -7433        20280        
+   ATM        25         5  quiet       2      0  0.00  -7760      0     -7760     -7433        20280        
+   ATM        15         3    all      16     56  0.89  -8773    985     -7788    -15432        28485        
+   ATM        15        10    all      16     44  0.90  46101 -60952    -14851    -31166        28485        
+  ITM5        15         5    all       7     29  0.74  15307 -30650    -15343    -25290        53307        
+  ITM5        15         3    all       7     43  0.48  -9451 -27391    -36842    -23374        55544        
+ ITM10        15        10    all       4     50  0.48  27113 -68609    -41496    -46536        76007        
+  ITM5        15        10    all       7     43  0.37   7358 -89670    -82312    -41364        55544        
