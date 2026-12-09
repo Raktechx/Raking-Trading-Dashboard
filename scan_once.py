@@ -9,6 +9,7 @@ Run by hand:  python scan_once.py        (python scan_once.py demo -> demo data,
 """
 import base64
 import json
+import html
 import sys
 
 import pandas as pd
@@ -40,7 +41,7 @@ def eod_text(saved: dict, today: str, everything: dict | None = None) -> str:
     day = pd.Timestamp(today).strftime("%a %d %b %Y")
     lines = ["📊 <b>MARKET CLOSE REPORT</b>", day, ""]
     if not sigs:
-        lines.append("No signal sent today - the rules never all lined up with grade A.")
+        lines.append("No signal sent today.")
     else:
         tp = sum(s.get("result") == "TP" for s in sigs)
         sl = sum(s.get("result") == "SL" for s in sigs)
@@ -55,12 +56,36 @@ def eod_text(saved: dict, today: str, everything: dict | None = None) -> str:
         ps = [lot_pnl(s) for s in sigs if lot_pnl(s) is not None]
         if rs:
             lines.append(f"Today: <b>{sum(rs):+.1f}R · ₹{sum(ps):+,.0f}</b> (1 lot, after costs)")
+    if everything:
+        blk = [s for s in store.today_signals(everything, today, include_blocked=True) if s.get("blocked")]
+        if blk:
+            bp = [lot_pnl(s) for s in blk if s.get("result") in ("TP", "SL", "TIME") and lot_pnl(s) is not None]
+            op = sum(s.get("result") not in ("TP", "SL", "TIME") for s in blk)
+            lines += ["", f"🚫 Blocked: <b>{len(blk)}</b> · 🎯 {sum(s.get('result') == 'TP' for s in blk)} · "
+                          f"🛑 {sum(s.get('result') == 'SL' for s in blk)}" + (f" · 🟡 {op} open" if op else "")
+                      + (f" · ₹{sum(bp):+,.0f} if taken" if bp else "")]
+            for s in blk:
+                why = html.escape(str(s.get("block_reason") or "filter").split(" (")[0].split(":")[0][:40])
+                lines.append(f"{icon.get(s.get('result'), '•')} {s['signal_time']} {html.escape(s['option'])} · {why}")
     done = [s for s in saved.values() if s.get("result") in ("TP", "SL", "TIME")]
     if done:
         r = pd.Series([float(s["r"]) for s in done])
         p = sum(lot_pnl(s) or 0 for s in done)
         lines += ["", f"📈 All-time: {len(done)} trades · win {(r > 0).mean() * 100:.0f}% · "
                       f"<b>{r.sum():+.1f}R · ₹{p:+,.0f}</b> (1 lot, after costs)"]
+        for name, grp in (("Index", [s for s in done if s["index"] in config.INDICES]),
+                          ("Stocks", [s for s in done if s["index"] not in config.INDICES])):
+            if grp:
+                lines.append(f"   {name}: {len(grp)} · ₹{sum(lot_pnl(s) or 0 for s in grp):+,.0f}")
+        sw = swing_open()
+        if sw:
+            lines.append(f"   Swing: {sw} open")
+    if everything:
+        bd = [s for s in everything.values() if s.get("blocked") and s.get("result") in ("TP", "SL", "TIME")]
+        if bd:
+            bp = sum(lot_pnl(s) or 0 for s in bd)
+            lines.append(f"🛡️ Filters to date: blocked {len(bd)} · ₹{bp:+,.0f}"
+                         + (f" (saved you ₹{-bp:,.0f})" if bp < 0 else " (cost you)"))
     carry = [s for s in hold2.open_carry(saved, "") if s.get("day") <= today and not s.get("blocked")]
     if carry:
         lines.append(f"🧪 2-day hold test: {len(carry)} still held overnight ({', '.join(s['index'] for s in carry)})")
@@ -68,6 +93,14 @@ def eod_text(saved: dict, today: str, everything: dict | None = None) -> str:
     if h2:
         lines.append(h2)
     return "\n".join(lines)
+
+
+def swing_open() -> int:
+    """Open swing trades (from the swing scan's state file)."""
+    try:
+        return len(json.loads((config.DATA_DIR / "pullback_signals.json").read_text(encoding="utf-8")).get("open") or [])
+    except (OSError, ValueError):
+        return 0
 
 
 def token_days_left() -> int | None:
@@ -97,7 +130,7 @@ def week_text(saved: dict, today: str) -> str:
     lines.append("")
     for day in sorted({s["day"] for s in done}):
         ds = [s for s in done if s["day"] == day]
-        lines.append(f"{pd.Timestamp(day):%a %d}: {len(ds)} trades · {sum(float(s['r']) for s in ds):+.1f}R · "
+        lines.append(f"{pd.Timestamp(day):%a %d}: {len(ds)} trade{'s' * (len(ds) != 1)} · {sum(float(s['r']) for s in ds):+.1f}R · "
                      f"₹{sum(lot_pnl(s) or 0 for s in ds):+,.0f}")
     idx = [s for s in done if s["index"] in config.INDICES]
     stk = [s for s in done if s["index"] not in config.INDICES]
