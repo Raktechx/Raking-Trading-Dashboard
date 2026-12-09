@@ -1,0 +1,169 @@
+Stock option filters re-checked with REAL option prices (Upstox Plus expired options).
+
+Every opening-range breakout on the 50-stock list (EMA20/50, VWAP, volume, SL previous candle, entries to
+10:00, 3R, exit 15:15), priced with the real ATM option (nearest listed strike, monthly expiry at least 3
+trading days away, as live). Then each live filter is switched off on its own to see what it is worth:
+SL 0.9-1.5%, 1.5%+ stronger than Nifty, prev day <= 2.7%, vs 50-day <= 10%, 20-day vol <= 55%,
+Nifty range not against. Costs: 0.5% slippage per side + charges. Output: data/stkfilter_research.txt.
+Run on GitHub: Actions -> backtest -> years = stkfilter
+
+  ADANIENT: 104 trades
+  ADANIPORTS: 79 trades
+  AXISBANK: 47 trades
+  BAJAJ-AUTO: 62 trades
+  BAJFINANCE: 55 trades
+  BEL: 98 trades
+  BHARTIARTL: 34 trades
+  BHEL: 127 trades
+  BSE: 124 trades
+  candles failed NSE_FO|76107|30-12-2025 UpstoxError
+  candles failed NSE_FO|85026|30-12-2025 UpstoxError
+  candles failed NSE_FO|85019|30-12-2025 UpstoxError
+  candles failed NSE_FO|76106|30-12-2025 UpstoxError
+  candles failed NSE_FO|76098|30-12-2025 UpstoxError
+  candles failed NSE_FO|83267|27-01-2026 UpstoxError
+  candles failed NSE_FO|76244|27-01-2026 UpstoxError
+  candles failed NSE_FO|83266|27-01-2026 UpstoxError
+  candles failed NSE_FO|76241|27-01-2026 UpstoxError
+  candles failed NSE_FO|83262|27-01-2026 UpstoxError
+  candles failed NSE_FO|83263|27-01-2026 UpstoxError
+  candles failed NSE_FO|83431|24-02-2026 UpstoxError
+  candles failed NSE_FO|83436|24-02-2026 UpstoxError
+  candles failed NSE_FO|84005|24-02-2026 UpstoxError
+  candles failed NSE_FO|84300|30-03-2026 UpstoxError
+  candles failed NSE_FO|96588|30-03-2026 UpstoxError
+  candles failed NSE_FO|92059|28-04-2026 UpstoxError
+  candles failed NSE_FO|96726|28-04-2026 UpstoxError
+  candles failed NSE_FO|92119|26-05-2026 UpstoxError
+  candles failed NSE_FO|92118|26-05-2026 UpstoxError
+  candles failed NSE_FO|92117|26-05-2026 UpstoxError
+  candles failed NSE_FO|92112|26-05-2026 UpstoxError
+  candles failed NSE_FO|99237|26-05-2026 UpstoxError
+  candles failed NSE_FO|92111|26-05-2026 UpstoxError
+  candles failed NSE_FO|81902|30-06-2026 UpstoxError
+  candles failed NSE_FO|99565|30-06-2026 UpstoxError
+  candles failed NSE_FO|99563|30-06-2026 UpstoxError
+  candles failed NSE_FO|99564|30-06-2026 UpstoxError
+  candles failed NSE_FO|81907|30-06-2026 UpstoxError
+  candles failed NSE_FO|81540|28-07-2026 UpstoxError
+  CDSL: 87 trades
+  DIXON: 113 trades
+  ETERNAL: 88 trades
+  HAL: 124 trades
+  HCLTECH: 58 trades
+  HDFCBANK: 18 trades
+  HINDALCO: 73 trades
+  HINDUNILVR: 34 trades
+  ICICIBANK: 24 trades
+  IDEA: 119 trades
+  INDIGO: 51 trades
+  INDUSINDBK: 70 trades
+  INFY: 47 trades
+  ITC: 30 trades
+  JIOFIN: 107 trades
+  KOTAKBANK: 14 trades
+  candles failed NSE_FO|131680|30-03-2026 UpstoxError
+  candles failed NSE_FO|131694|30-03-2026 UpstoxError
+  candles failed NSE_FO|131669|30-03-2026 UpstoxError
+  candles failed NSE_FO|42533|30-03-2026 UpstoxError
+  candles failed NSE_FO|131668|30-03-2026 UpstoxError
+  candles failed NSE_FO|137132|28-04-2026 UpstoxError
+  candles failed NSE_FO|137174|28-04-2026 UpstoxError
+  candles failed NSE_FO|124118|28-04-2026 UpstoxError
+  candles failed NSE_FO|124334|26-05-2026 UpstoxError
+  candles failed NSE_FO|139631|26-05-2026 UpstoxError
+  candles failed NSE_FO|115149|30-06-2026 UpstoxError
+  candles failed NSE_FO|139865|30-06-2026 UpstoxError
+  candles failed NSE_FO|115555|28-07-2026 UpstoxError
+  candles failed NSE_FO|122630|25-08-2026 UpstoxError
+  candles failed NSE_FO|122635|25-08-2026 UpstoxError
+  candles failed NSE_FO|118971|25-08-2026 UpstoxError
+  candles failed NSE_FO|90325|29-09-2026 UpstoxError
+  candles failed NSE_FO|113284|23-11-2026 UpstoxError
+  LT: 31 trades
+  candles failed NSE_FO|115231|28-11-2024 UpstoxError
+  candles failed NSE_FO|129113|28-11-2024 UpstoxError
+  candles failed NSE_FO|129116|28-11-2024 UpstoxError
+  candles failed NSE_FO|115233|28-11-2024 UpstoxError
+  candles failed NSE_FO|109869|26-12-2024 UpstoxError
+  candles failed NSE_FO|129170|26-12-2024 UpstoxError
+  candles failed NSE_FO|107895|30-01-2025 UpstoxError
+  candles failed NSE_FO|109910|30-01-2025 UpstoxError
+  candles failed NSE_FO|109912|30-01-2025 UpstoxError
+  candles failed NSE_FO|109909|30-01-2025 UpstoxError
+  candles failed NSE_FO|128681|27-02-2025 UpstoxError
+  candles failed NSE_FO|128682|27-02-2025 UpstoxError
+  M&M: 47 trades
+  MARUTI: 48 trades
+  MAZDOCK: 92 trades
+  NTPC: 42 trades
+  ONGC: 51 trades
+  PAYTM: 103 trades
+  PFC: 93 trades
+  POWERGRID: 30 trades
+  RECLTD: 102 trades
+  RELIANCE: 35 trades
+  SBIN: 58 trades
+  SHRIRAMFIN: 72 trades
+  SUNPHARMA: 34 trades
+  SUZLON: 62 trades
+  SWIGGY: 45 trades
+  TATAPOWER: 101 trades
+  candles failed NSE_FO|150343|27-02-2025 UpstoxError
+  candles failed NSE_FO|150351|27-02-2025 UpstoxError
+  candles failed NSE_FO|143314|27-02-2025 UpstoxError
+  candles failed NSE_FO|150345|27-02-2025 UpstoxError
+  candles failed NSE_FO|150354|27-02-2025 UpstoxError
+  candles failed NSE_FO|150495|27-03-2025 UpstoxError
+  candles failed NSE_FO|154519|27-03-2025 UpstoxError
+  candles failed NSE_FO|154521|27-03-2025 UpstoxError
+  candles failed NSE_FO|154529|27-03-2025 UpstoxError
+  candles failed NSE_FO|150510|27-03-2025 UpstoxError
+  candles failed NSE_FO|154533|27-03-2025 UpstoxError
+  candles failed NSE_FO|154632|24-04-2025 UpstoxError
+  candles failed NSE_FO|142974|24-04-2025 UpstoxError
+  candles failed NSE_FO|154619|24-04-2025 UpstoxError
+  candles failed NSE_FO|154618|24-04-2025 UpstoxError
+  candles failed NSE_FO|142977|24-04-2025 UpstoxError
+  candles failed NSE_FO|143053|29-05-2025 UpstoxError
+  candles failed NSE_FO|143057|29-05-2025 UpstoxError
+  candles failed NSE_FO|143061|29-05-2025 UpstoxError
+  candles failed NSE_FO|143134|26-06-2025 UpstoxError
+  candles failed NSE_FO|43297|26-06-2025 UpstoxError
+  candles failed NSE_FO|43296|26-06-2025 UpstoxError
+  candles failed NSE_FO|137944|31-07-2025 UpstoxError
+  candles failed NSE_FO|43493|28-08-2025 UpstoxError
+  candles failed NSE_FO|43494|28-08-2025 UpstoxError
+  candles failed NSE_FO|140282|28-08-2025 UpstoxError
+  candles failed NSE_FO|140281|28-08-2025 UpstoxError
+  candles failed NSE_FO|128689|30-09-2025 UpstoxError
+  candles failed NSE_FO|122937|28-10-2025 UpstoxError
+  candles failed NSE_FO|147364|25-11-2025 UpstoxError
+  candles failed NSE_FO|147363|25-11-2025 UpstoxError
+  TATASTEEL: 49 trades
+  TCS: 61 trades
+  TITAN: 44 trades
+  TMPV: 90 trades
+  TRENT: 25 trades
+  ULTRACEMCO: 35 trades
+  VEDL: 107 trades
+  WAAREEENER: 44 trades
+
+3288 stock signals priced with real options, 2024-10-31 to 2026-11-18 (missing: 1056)
+
+ALL breakouts (no filters)                     n 3288 win  31% PF 0.85 total   -770,144 train    -82,985 test   -687,159 worst  -15,053 | {2024: -83000, 2025: -470900, 2026: -216200}
+LIVE: all filters                              n  118 win  40% PF 1.11 total    +29,870 train    +28,577 test     +1,293 worst   -9,335 | {2024: 28600, 2025: -32300, 2026: 33600}
+  without 'SL 0.9-1.5%'                        n  589 win  37% PF 1.09 total    +86,460 train    +22,279 test    +64,181 worst   -9,335 | {2024: 22300, 2025: -21700, 2026: 85900}
+    only the trades it blocks                  n  471 win  36% PF 1.08 total    +56,589 train     -6,298 test    +62,887 worst   -6,972 | {2024: -6300, 2025: 10600, 2026: 52300}
+  without 'stronger than Nifty 1.5%+'          n  183 win  40% PF 1.13 total    +51,425 train    +19,284 test    +32,142 worst   -9,335 | {2024: 19300, 2025: 1900, 2026: 30300}
+    only the trades it blocks                  n   65 win  42% PF 1.17 total    +21,555 train     -9,293 test    +30,848 worst   -8,911 | {2024: -9300, 2025: 34200, 2026: -3300}
+  without 'prev day <= 2.7%'                   n  146 win  36% PF 0.98 total     -5,508 train    +18,719 test    -24,228 worst   -9,335 | {2024: 18700, 2025: -48300, 2026: 24100}
+    only the trades it blocks                  n   28 win  21% PF 0.52 total    -35,379 train     -9,857 test    -25,521 worst   -8,955 | {2024: -9900, 2025: -16000, 2026: -9500}
+  without 'vs 50-day <= 10%'                   n  135 win  39% PF 1.07 total    +21,224 train    +26,141 test     -4,917 worst   -9,335 | {2024: 26100, 2025: -37300, 2026: 32400}
+    only the trades it blocks                  n   17 win  35% PF 0.79 total     -8,647 train     -2,436 test     -6,211 worst   -8,086 | {2024: -2400, 2025: -5000, 2026: -1200}
+  without '20-day vol <= 55%'                  n  127 win  41% PF 1.19 total    +53,216 train    +28,577 test    +24,639 worst   -9,335 | {2024: 28600, 2025: -18500, 2026: 43200}
+    only the trades it blocks                  n    9 win  56% PF 5.01 total    +23,346 train         +0 test    +23,346 worst   -3,244 | {2025: 13800, 2026: 9600}
+  without 'Nifty range not against'            n  130 win  40% PF 1.08 total    +26,276 train    +28,577 test     -2,301 worst   -9,335 | {2024: 28600, 2025: -26700, 2026: 24400}
+    only the trades it blocks                  n   12 win  42% PF 0.91 total     -3,595 train         +0 test     -3,595 worst   -6,930 | {2025: 5600, 2026: -9200}
+  SL 0.5-1.5% instead of 0.9-1.5%              n  467 win  38% PF 1.09 total    +79,553 train    +33,507 test    +46,046 worst   -9,335 | {2024: 33500, 2025: -19100, 2026: 65200}
+  stronger than Nifty 0.5%+ instead of 1.5%+   n  164 win  40% PF 1.12 total    +42,093 train    +20,552 test    +21,541 worst   -9,335 | {2024: 20600, 2025: 12400, 2026: 9100}

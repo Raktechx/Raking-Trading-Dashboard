@@ -23,7 +23,7 @@ TZ = "Asia/Kolkata"
 
 # Bump this whenever a live rule changes (target, grade cut-off, time window...). Every logged
 # signal records it, so live results can be compared only between signals made under the same rules.
-RULES_VERSION = "2026-12-07d"
+RULES_VERSION = "2026-12-09a"
 
 
 def env(name: str, default: str = "") -> str:
@@ -88,7 +88,8 @@ STOCKS = {
     "max_trades_per_day": 50,       # practice mode: no real daily cap - every grade A stock signal is sent
     "last_entry": "10:00",          # 2 Dec 2026: stock backtest 2024-26 - only 9:35-10:00 entries held up in 2026
     "max_risk_pct": 1.5,            # 5 Dec 2026 sigfeat_research: stock SL 0.8-1.5% of price (wider SL = real moves)
-    "min_risk_pct": 0.9,            # 7 Dec 2026: 0.8-0.9% SL lost money in train 2022-24 AND test 2025-26 (sigfeat_research)
+    "min_risk_pct": 0.5,            # 9 Dec 2026: REAL option prices (stkfilter_research, Oct 24-Nov 26): 0.5% min
+                                    # +Rs 80k vs +Rs 30k at 0.9%, better in both periods (0.9% came from the VIX model)
     "index_max_risk_pct": 0.8,      # index chasing check stays at 0.8% (unchanged)
     "min_rel_strength": 1.5,        # 5 Dec 2026: stock must have moved 1.5%+ more than Nifty since the open, in the trade direction
     "max_range_pct": 99,            # late-move block off for stocks: big early movers were the best trades in the test

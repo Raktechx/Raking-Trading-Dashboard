@@ -1,0 +1,32 @@
+Index option filters re-checked with REAL option prices (Upstox Plus expired options, Oct 2024 on).
+
+Every index opening-range breakout (EMA20/50, SL previous candle, entries to 10:00, 4R, exit 15:15),
+priced with the real ATM option of the nearest expiry, then split by the live filters:
+  15-min trend (EMA60/150 agreeing)   and   wide opening range (09:15-09:30 range >= 0.43 x daily ATR).
+Question (8 Dec 2026): is the "narrow opening range" block still worth it with real prices?
+Costs: 0.5% slippage per side + brokerage/taxes. Output: data/idxfilter_research.txt. No orders.
+Run on GitHub: Actions -> backtest -> years = idxfilter
+
+
+389 of 444 signals priced with real options (missing candles: 108)
+
+ALL breakouts (no filters)                     n  389 win  31% PF 1.11 total    +65,631 train    +22,019 test    +43,612 worst   -6,272 | {2024: 22000, 2025: -2100, 2026: 45700}
+15-min trend only                              n  253 win  32% PF 1.36 total   +127,985 train    +57,981 test    +70,003 worst   -5,148 | {2024: 58000, 2025: -30600, 2026: 100600}
+wide range only                                n  143 win  34% PF 1.38 total    +77,086 train     +2,246 test    +74,840 worst   -5,166 | {2024: 2200, 2025: 4600, 2026: 70300}
+LIVE: trend + wide range                       n   92 win  38% PF 1.89 total   +100,909 train    +30,507 test    +70,402 worst   -3,714 | {2024: 30500, 2025: -9200, 2026: 79600}
+trend + NARROW range (blocked today)           n  161 win  29% PF 1.11 total    +27,075 train    +27,474 test       -399 worst   -5,148 | {2024: 27500, 2025: -21400, 2026: 21000}
+trend + range >= 0.30                          n  172 win  34% PF 1.49 total   +117,028 train    +55,837 test    +61,191 worst   -5,148 | {2024: 55800, 2025: -47900, 2026: 109100}
+trend + range >= 0.20                          n  247 win  32% PF 1.31 total   +106,394 train    +59,681 test    +46,713 worst   -5,148 | {2024: 59700, 2025: -36800, 2026: 83500}
+against 15-min trend                           n  136 win  27% PF 0.73 total    -62,353 train    -35,962 test    -26,391 worst   -6,272 | {2024: -36000, 2025: 28500, 2026: -54900}
+
+By range width (15-min trend on):
+  range (0.0, 0.2]                             n    6 win  50% PF 6.00 total    +21,591 train     -1,699 test    +23,290 worst   -1,699 | {2024: -1700, 2025: 6200, 2026: 17100}
+  range (0.2, 0.3]                             n   75 win  28% PF 0.90 total    -10,635 train     +3,843 test    -14,478 worst   -4,025 | {2024: 3800, 2025: 11100, 2026: -25600}
+  range (0.3, 0.43]                            n   80 win  29% PF 1.13 total    +16,119 train    +25,330 test     -9,211 worst   -5,148 | {2024: 25300, 2025: -38700, 2026: 29500}
+  range (0.43, 0.6]                            n   67 win  34% PF 1.84 total    +74,187 train    +11,957 test    +62,230 worst   -3,714 | {2024: 12000, 2025: -10300, 2026: 72600}
+  range (0.6, 10.0]                            n   25 win  48% PF 2.06 total    +26,722 train    +18,551 test     +8,172 worst   -3,709 | {2024: 18600, 2025: 1100, 2026: 7000}
+
+By index (trend + narrow range):
+  BANKNIFTY                                    n   43 win  28% PF 1.00 total       +207 train     +6,329 test     -6,122 worst   -5,148 | {2024: 6300, 2025: -16800, 2026: 10700}
+  NIFTY                                        n   59 win  25% PF 0.95 total     -4,728 train    +21,792 test    -26,520 worst   -4,025 | {2024: 21800, 2025: -20400, 2026: -6100}
+  SENSEX                                       n   59 win  34% PF 1.39 total    +31,596 train       -647 test    +32,243 worst   -3,649 | {2024: -600, 2025: 15800, 2026: 16500}

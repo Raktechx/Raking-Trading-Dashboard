@@ -36,7 +36,7 @@ def test_context_block_rules():
     assert "against" in live.context_block({"nifty_or": -1})
     assert live.context_block({"prev_day_pct": -5.0, "vs50_pct": -20.0, "nifty_or": 0}) is None
     assert live.context_block({}) is None          # missing data never blocks
-    assert config.STOCKS["min_risk_pct"] == 0.9
+    assert config.STOCKS["min_risk_pct"] == 0.5
 
 
 def test_volatility_filter():
