@@ -13781,8 +13781,8 @@
     "block_reason": "weak vs Nifty: 0.51% stronger than Nifty (need 1.5%+)",
     "alt_result": "OPEN",
     "alt_r": null,
-    "ltp": 259.25,
-    "ltp_time": "09:56"
+    "ltp": 262.2,
+    "ltp_time": "09:57"
   },
   "2026-12-09|ETERNAL|09:40": {
     "id": "2026-12-09|ETERNAL|09:40",
@@ -13865,8 +13865,8 @@
     "block_reason": "SL too tight: 0.71% away (min 0.9%)",
     "alt_result": "OPEN",
     "alt_r": null,
-    "ltp": 13.2,
-    "ltp_time": "09:56"
+    "ltp": 13.4,
+    "ltp_time": "09:57"
   },
   "2026-12-09|CDSL|09:45": {
     "id": "2026-12-09|CDSL|09:45",
@@ -14041,7 +14041,7 @@
     "block_reason": "weak vs Nifty: 0.87% stronger than Nifty (need 1.5%+)",
     "alt_result": "OPEN",
     "alt_r": null,
-    "ltp": 48.15,
-    "ltp_time": "09:56"
+    "ltp": 47.65,
+    "ltp_time": "09:57"
   }
 }
