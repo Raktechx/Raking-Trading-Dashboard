@@ -26,6 +26,8 @@ import json
 import re
 from datetime import datetime, timedelta
 
+import math
+
 import numpy as np
 import pandas as pd
 
@@ -222,8 +224,9 @@ def step(st: dict, p, d: str) -> list[str]:
             continue
         st["open"].append(t)
         msgs.append(f"✅ <b>BOUGHT</b> {html.escape(o['sym'])} {rs(px)} × {t['qty']} · SL {rs(o['sl'])} · TP {rs(o['tp'])} · "
-                    f"last day {fdate(t['exit_by'])}" + (f"\n   📈 paper call {html.escape(o['opt']['symbol'])}: exit at the "
-                    f"stock's SL/TP or {fdate(o['opt']['exit_by'])} close" if o.get("opt") else ""))
+                    f"last day {fdate(t['exit_by'])}" + (f"\n   📈 call {html.escape(o['opt']['symbol'])}"
+                    + (f" ≈ {rs(o['opt']['entry'])} · SL ≈ {rs(o['opt']['sl'])} · TP ≈ {rs(o['opt']['tp'])}" if o['opt'].get('entry') else "")
+                    + f" · exit by {fdate(o['opt']['exit_by'])} close" if o.get("opt") else ""))
     if unfilled:
         msgs.insert(0, f"⚪ <b>NOT FILLED</b> {', '.join(unfilled)} · cancel these orders")
     st["pending"] = keep
@@ -253,7 +256,7 @@ def step(st: dict, p, d: str) -> list[str]:
             if t["days"] == HOLD - 1:
                 msgs.append(f"⏰ <b>LAST DAY TOMORROW</b> {html.escape(t['sym'])} · sell near the close if SL/TP not hit")
             if t.get("opt") and t["days"] == OPT_DAYS - 1:
-                msgs.append(f"📈 <b>PAPER CALL LAST DAY TOMORROW</b> {html.escape(t['opt']['symbol'])} · sell near the close")
+                msgs.append(f"📈 <b>CALL LAST DAY TOMORROW</b> {html.escape(t['opt']['symbol'])} · sell near the close")
             still.append(t)
             continue
         ret = net(t["entry"], xp)
@@ -263,7 +266,7 @@ def step(st: dict, p, d: str) -> list[str]:
         q = t.get("qty") or qty(t["entry"])
         msgs.append(f"{icon} <b>SOLD · {SOLD_AS.get(why.split(' (')[0], why)}</b> {html.escape(t['sym'])} {rs(xp)} · day {t['days']} · "
                     f"<b>{ret * 100:+.1f}% ({inr(ret * t['entry'] * q)})</b>"
-                    + ("\n   📈 close the paper call too" if t.get("opt") and t["days"] <= OPT_DAYS else ""))
+                    + ("\n   📈 close the call too" if t.get("opt") and t["days"] <= OPT_DAYS else ""))
     st["open"] = still
     return msgs
 
@@ -308,28 +311,70 @@ def option_idea(api, sigs: list[dict], fill: str) -> None:
             o = o[o["expiry_date"] == o["expiry_date"].min()]
             r = o.iloc[int((o["strike_price"].astype(float) - x["limit"]).abs().values.argmin())]
             x["opt"] = {"symbol": str(r["trading_symbol"]), "strike": float(r["strike_price"]), "lot": int(r["lot_size"]),
-                        "expiry": f"{r['expiry_date']:%Y-%m-%d}", "exit_by": exit_after(fill, OPT_DAYS)}
+                        "expiry": f"{r['expiry_date']:%Y-%m-%d}", "exit_by": exit_after(fill, OPT_DAYS),
+                        "key": str(r["instrument_key"])}
+        keys = [x["opt"]["key"] for x in sigs if x.get("opt")]
+        q = api.quotes(keys) if keys else {}
+        for x in sigs:
+            o = x.get("opt")
+            if o and (q.get(o["key"]) or {}).get("last_price"):
+                o.update(opt_levels(x, o, float(q[o["key"]]["last_price"]), d0))
     except Exception as e:      # the option line is extra: a failure must not stop the stock alerts
         print("Option idea skipped:", safe_error(e))
+
+
+def _call(S: float, K: float, T: float, v: float) -> float:
+    """Black-Scholes call price (rate 0)."""
+    if T <= 0 or v <= 0:
+        return max(S - K, 0.0)
+    d1 = (math.log(S / K) + v * v * T / 2) / (v * math.sqrt(T))
+    nd = lambda z: 0.5 * (1 + math.erf(z / math.sqrt(2)))   # noqa: E731
+    return S * nd(d1) - K * nd(d1 - v * math.sqrt(T))
+
+
+def opt_levels(x: dict, o: dict, prem: float, d0) -> dict:
+    """Estimated call premium when the stock is at its buy limit, SL and target (IV taken from today's premium)."""
+    T = max(np.busday_count(d0, datetime.strptime(o["expiry"], "%Y-%m-%d").date()), 1) / 252
+    S, K = x["close"], o["strike"]
+    lo, hi = 0.01, 3.0
+    for _ in range(60):                       # implied volatility by bisection
+        mid = (lo + hi) / 2
+        lo, hi = (mid, hi) if _call(S, K, T, mid) < prem else (lo, mid)
+    v, T1 = (lo + hi) / 2, max(T - 1 / 252, 1 / 252)
+    at = {k: round(max(_call(x[k], K, T1, v), 0.05), 2) for k in ("limit", "sl", "tp")}
+    return {"ltp": round(prem, 2), "iv": round(v * 100, 1), "entry": at["limit"], "sl": at["sl"], "tp": at["tp"]}
 
 
 def opt_line(s: dict) -> str:
     o = s.get("opt")
     if not o:
         return ""
-    return (f"\n📈 <b>Option paper test</b> <i>(not real money)</i>\n"
-            f"Buy <b>{html.escape(o['symbol'])}</b> · 1 lot ({o['lot']})\n"
-            f"<i>Exit when the stock hits SL/TP, or {fdate(o['exit_by'])} close</i>")
+    head = (f"\n📈 <b>Option</b>\n"
+            f"<b>{html.escape(o['symbol'])}</b> · lot {o['lot']}")
+    if not o.get("entry"):
+        return head + f"\n<i>Exit when the stock hits SL/TP, or {fdate(o['exit_by'])} close</i>"
+    e, sl, tp, lot = o["entry"], o["sl"], o["tp"], o["lot"]
+    w = max(len(rs(e)), len(rs(sl)), len(rs(tp)))
+    box = (f"Entry ≈    {rs(e):<{w}}  (stock at {rs(s['limit'])})\n"
+           f"SL ≈       {rs(sl):<{w}}  {(sl / e - 1) * 100:+.0f}%  {inr((sl - e) * lot)}\n"
+           f"Target ≈   {rs(tp):<{w}}  {(tp / e - 1) * 100:+.0f}%  {inr((tp - e) * lot)}\n"
+           f"Capital    ₹{e * lot:,.0f}\n"
+           f"Exit by    {fdate(o['exit_by'])} close")
+    return head + f" · now {rs(o['ltp'])} · IV {o['iv']:.0f}%\n<pre>{box}</pre>"
 
 
 def card(i: int, s: dict) -> str:
     pct, up = ((s["limit"] - s["sl"]) / s["limit"] * 100, (s["tp"] - s["limit"]) / s["limit"] * 100)
-    w = max(len(rs(s["sl"])), len(rs(s["tp"])))
-    box = (f"Buy limit  {rs(s['limit'])} × {qty(s['limit'])}\n"
-           f"SL         {rs(s['sl']):<{w}}  -{pct:.1f}%\n"
-           f"Target     {rs(s['tp']):<{w}}  +{up:.1f}%\n"
+    q = qty(s["limit"])
+    w = max(len(rs(s["limit"])), len(rs(s["sl"])), len(rs(s["tp"])))
+    box = (f"Buy limit  {rs(s['limit']):<{w}}  (close {rs(s['close'])} -2%)\n"
+           f"SL         {rs(s['sl']):<{w}}  -{pct:.1f}%  {inr((s['sl'] - s['limit']) * q)}\n"
+           f"Target     {rs(s['tp']):<{w}}  +{up:.1f}%  {inr((s['tp'] - s['limit']) * q)}\n"
+           f"Qty        {q} · ₹{s['limit'] * q:,.0f}\n"
+           f"Valid      {fdate(s['valid'])} only\n"
            f"Last day   {fdate(exit_by(s['valid']))} close")
-    return f"<b>{i}. {html.escape(s['sym'])}</b> · stock\n<pre>{box}</pre>" + opt_line(s)
+    return (f"<b>{i}. {html.escape(s['sym'])}</b> · 🌱 swing (shares)\n"
+            f"<i>RSI2 {s['rsi2']:.1f} · 6-month {s['r6m']:+.0f}% · ATR {s['atr_pct']:.1f}%</i>\n<pre>{box}</pre>" + opt_line(s))
 
 
 def chunks(lines: list[str], head: str) -> list[str]:
