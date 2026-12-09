@@ -13696,8 +13696,8 @@
     "block_reason": "not top grade: 69/100 (stocks need 80)",
     "alt_result": "OPEN",
     "alt_r": null,
-    "ltp": 10.02,
-    "ltp_time": "09:40"
+    "ltp": 10.15,
+    "ltp_time": "09:41"
   },
   "2026-12-09|MARUTI|09:35": {
     "id": "2026-12-09|MARUTI|09:35",
@@ -13780,8 +13780,8 @@
     "block_reason": "weak vs Nifty: 0.51% stronger than Nifty (need 1.5%+)",
     "alt_result": "OPEN",
     "alt_r": null,
-    "ltp": 269.2,
-    "ltp_time": "09:40"
+    "ltp": 260.4,
+    "ltp_time": "09:41"
   },
   "2026-12-09|ETERNAL|09:40": {
     "id": "2026-12-09|ETERNAL|09:40",
@@ -13863,6 +13863,8 @@
     "blocked": true,
     "block_reason": "SL too tight: 0.71% away (min 0.9%)",
     "alt_result": "OPEN",
-    "alt_r": null
+    "alt_r": null,
+    "ltp": 11.75,
+    "ltp_time": "09:41"
   }
 }
