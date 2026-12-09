@@ -45,7 +45,7 @@ the stop or day 10, whichever comes first. Telegram sends the signal, the fill, 
 | Universe | top **50** F&O stocks by turnover (`whitelist`) |
 | Side | **calls (CE) and puts (PE)** |
 | Entry rule | same as index PE rule, entry **9:35-10:00** |
-| SL distance | **0.9%-1.5%** of price (index: max 0.8%, unchanged) |
+| SL distance | **0.5%-1.5%** of price (index: max 0.8%, unchanged) |
 | Strength vs Nifty | stock move from the open minus Nifty move, in the trade direction, at least **1.5%** |
 | Target | **3R** |
 | Grade | score **80+** only |
@@ -101,6 +101,7 @@ sold after a volatility drop (IV x 1.00) and 1.5x the bid-ask spread. Charges in
 | 5 Dec 2026 | Stock options | tested the best-known public intraday strategy (Opening Range Breakout on high relative-volume stocks) as bought options, 2022-2026: all 1,152 versions lost money | no live change; stock options stay alerts-only, puts only |
 | 5 Dec 2026 | Stock options | calls back on (CE+PE); SL 0.8-1.5% (was 0.35-0.8%); target 3R (was 4R); new filter: stock 1.5%+ stronger than Nifty; late-move block off for stocks | sigfeat research 2022-26 at fair option prices: old rule -Rs 2.8L (puts) and -Rs 17L (calls); new rule +Rs 4.9L, every year positive |
 | 7 Dec 2026 | Stock options | SL min 0.9%; skip if yesterday > +2.7%, > 10% past 50-day avg, or Nifty broke its range against the trade | sigfeat_research (chosen on 2022-24, checked on 2025-26): test avg per lot Rs 196 -> Rs 715, PF 1.10 -> 1.35, 409 -> 151 trades. No historical OI in that test; harsh option pricing still loses, so use limit orders |
+| 9 Dec 2026 | Stock options | SL min 0.9% -> 0.5% | stkfilter_research with REAL Upstox option prices (Oct 2024-Nov 2026): +Rs 80k vs +Rs 30k, better in both periods. Index filters re-checked with real prices (idxfilter_research): unchanged |
 | 7 Dec 2026 | Stock options | skip stocks with 20-day volatility > 55% | option buying 2022-26: every year positive at fair pricing, Rs 4.25L -> 4.50L with 85 fewer trades, harsh-pricing loss halved |
 | 7 Dec 2026 | Index options | trade only days whose 9:15-9:30 range is >= 0.43 x the 14-day daily ATR | run_idxfeat_research: bought ATM option 4R to 10:00 2022-26 -Rs 2.91L -> +Rs 0.17L (2025-26 -1.09L -> +0.35L). Still loses in 2022-23 and under harsh pricing: the live OI/volume/grade checks must add the rest |
 | 7 Dec 2026 | Index options | 15-min trend filter back ON for indexes | run_idxdeep_research (bar-by-bar option pricing from India VIX): with the wide-range filter -Rs 4k (280 trades) -> +Rs 50k (203), 2025-26 +54k, all 3 indexes positive, max drawdown -79k -> -52k. Exits, strikes, expiry, longer opening ranges tested: no meaningful gain |
