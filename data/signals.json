@@ -13788,8 +13788,8 @@
     "block_reason": "weak vs Nifty: 0.51% stronger than Nifty (need 1.5%+)",
     "alt_result": "OPEN",
     "alt_r": null,
-    "ltp": 269.55,
-    "ltp_time": "10:14"
+    "ltp": 267.1,
+    "ltp_time": "10:15"
   },
   "2026-12-09|ETERNAL|09:40": {
     "id": "2026-12-09|ETERNAL|09:40",
@@ -13823,13 +13823,13 @@
       "Opening range high 395.8 broken, volume 1.4x (vs 20-candle avg)",
       "SL = previous candle low, target 1:3"
     ],
-    "result": "OPEN",
+    "result": "TP",
     "exit": null,
-    "exit_time": null,
-    "r": null,
-    "points": null,
-    "opt_exit": null,
-    "opt_points": null,
+    "exit_time": "10:15",
+    "r": 3.0,
+    "points": 8.4,
+    "opt_exit": 17.05,
+    "opt_points": 5.4,
     "group": "STOCK",
     "delta": 0.53,
     "opt_key": "NSE_FO|90102",
@@ -13872,8 +13872,9 @@
     "block_reason": "SL too tight: 0.71% away (min 0.9%)",
     "alt_result": "OPEN",
     "alt_r": null,
-    "ltp": 15.5,
-    "ltp_time": "10:14"
+    "ltp": 17.05,
+    "ltp_time": "10:15",
+    "exit_by": "live premium"
   },
   "2026-12-09|CDSL|09:45": {
     "id": "2026-12-09|CDSL|09:45",
@@ -14048,7 +14049,7 @@
     "block_reason": "weak vs Nifty: 0.87% stronger than Nifty (need 1.5%+)",
     "alt_result": "OPEN",
     "alt_r": null,
-    "ltp": 45.7,
-    "ltp_time": "10:14"
+    "ltp": 45.95,
+    "ltp_time": "10:15"
   }
 }
