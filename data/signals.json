@@ -13696,8 +13696,8 @@
     "block_reason": "not top grade: 69/100 (stocks need 80)",
     "alt_result": "OPEN",
     "alt_r": null,
-    "ltp": 9.85,
-    "ltp_time": "09:38"
+    "ltp": 10.03,
+    "ltp_time": "09:39"
   },
   "2026-12-09|MARUTI|09:35": {
     "id": "2026-12-09|MARUTI|09:35",
@@ -13780,7 +13780,7 @@
     "block_reason": "weak vs Nifty: 0.51% stronger than Nifty (need 1.5%+)",
     "alt_result": "OPEN",
     "alt_r": null,
-    "ltp": 257.05,
-    "ltp_time": "09:38"
+    "ltp": 266.4,
+    "ltp_time": "09:39"
   }
 }
