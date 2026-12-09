@@ -13696,8 +13696,8 @@
     "block_reason": "not top grade: 69/100 (stocks need 80)",
     "alt_result": "OPEN",
     "alt_r": null,
-    "ltp": 12.49,
-    "ltp_time": "09:54"
+    "ltp": 12.55,
+    "ltp_time": "09:55"
   },
   "2026-12-09|MARUTI|09:35": {
     "id": "2026-12-09|MARUTI|09:35",
@@ -13780,8 +13780,8 @@
     "block_reason": "weak vs Nifty: 0.51% stronger than Nifty (need 1.5%+)",
     "alt_result": "OPEN",
     "alt_r": null,
-    "ltp": 262.3,
-    "ltp_time": "09:54"
+    "ltp": 260.0,
+    "ltp_time": "09:55"
   },
   "2026-12-09|ETERNAL|09:40": {
     "id": "2026-12-09|ETERNAL|09:40",
@@ -13864,8 +13864,8 @@
     "block_reason": "SL too tight: 0.71% away (min 0.9%)",
     "alt_result": "OPEN",
     "alt_r": null,
-    "ltp": 13.0,
-    "ltp_time": "09:54"
+    "ltp": 13.1,
+    "ltp_time": "09:55"
   },
   "2026-12-09|CDSL|09:45": {
     "id": "2026-12-09|CDSL|09:45",
@@ -13948,8 +13948,8 @@
     "block_reason": "SL too tight: 0.28% away (min 0.9%)",
     "alt_result": "SL",
     "alt_r": -1.0,
-    "ltp": 45.1,
-    "ltp_time": "09:54"
+    "ltp": 45.0,
+    "ltp_time": "09:55"
   },
   "2026-12-09|ADANIPORTS|09:50": {
     "id": "2026-12-09|ADANIPORTS|09:50",
@@ -14031,7 +14031,7 @@
     "block_reason": "weak vs Nifty: 0.87% stronger than Nifty (need 1.5%+)",
     "alt_result": "OPEN",
     "alt_r": null,
-    "ltp": 48.8,
-    "ltp_time": "09:54"
+    "ltp": 48.35,
+    "ltp_time": "09:55"
   }
 }
