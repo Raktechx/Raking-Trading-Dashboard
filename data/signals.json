@@ -13874,7 +13874,14 @@
     "alt_r": null,
     "ltp": 17.05,
     "ltp_time": "10:15",
-    "exit_by": "live premium"
+    "exit_by": "live premium",
+    "h2_result": "SAME",
+    "h2_day": 0,
+    "h2_exit": null,
+    "h2_exit_day": "2026-12-09",
+    "h2_exit_time": "10:15",
+    "h2_opt_exit": 17.05,
+    "h2_pnl": 12280.48
   },
   "2026-12-09|CDSL|09:45": {
     "id": "2026-12-09|CDSL|09:45",
