@@ -1,31 +1,39 @@
 {
- "updated": "2026-12-09 15:45",
+ "updated": "2026-12-10 09:15",
  "prices": {
   "CHOLAFIN": {
-   "ltp": 1767.7,
-   "open": 1764.0,
-   "high": 1770.1,
-   "low": 1746.4,
-   "chg_pct": 0.47
+   "ltp": 1763.5,
+   "open": 1773.4,
+   "high": 1773.4,
+   "low": 1755.2,
+   "chg_pct": -0.24
   },
   "GABRIEL": {
-   "ltp": 1495.0,
-   "open": 1518.0,
-   "high": 1543.2,
-   "low": 1482.3,
-   "chg_pct": -1.52
+   "ltp": 1506.6,
+   "open": 1491.0,
+   "high": 1508.9,
+   "low": 1486.3,
+   "chg_pct": 1.07
+  },
+  "LODHA": {
+   "ltp": 1200.6,
+   "open": 1187.5,
+   "high": 1202.4,
+   "low": 1187.5,
+   "chg_pct": 1.1
   },
   "MANORAMA": {
-   "ltp": 1791.0,
-   "open": 1790.9,
-   "high": 1822.1,
-   "low": 1773.6,
-   "chg_pct": 0.01
+   "ltp": 1796.5,
+   "open": 1792.7,
+   "high": 1797.9,
+   "low": 1787.3,
+   "chg_pct": 0.21
   }
  },
  "keys": {
   "CHOLAFIN": "NSE_EQ|INE121A01024",
   "GABRIEL": "NSE_EQ|INE524A01029",
-  "MANORAMA": "NSE_EQ|INE00VM01036"
+  "MANORAMA": "NSE_EQ|INE00VM01036",
+  "LODHA": "NSE_EQ|INE670K01029"
  }
 }

@@ -13793,8 +13793,8 @@
     "breakeven": false,
     "exit_by": "5-min candle",
     "h2_result": "OPEN",
-    "h2_day": 0,
-    "h2_last": "2026-12-09"
+    "h2_day": 1,
+    "h2_last": "2026-12-10"
   },
   "2026-12-09|ETERNAL|09:40": {
     "id": "2026-12-09|ETERNAL|09:40",
