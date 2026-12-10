@@ -1,24 +1,25 @@
 {
  "version": 1,
- "last_bar": "2026-12-09",
+ "last_bar": "2026-12-10",
  "pending": [
   {
    "sym": "LODHA",
-   "signal": "2026-12-09",
-   "valid": "2026-12-10",
-   "close": 1187.5,
-   "limit": 1163.75,
-   "sl": 861.99,
-   "tp": 1264.34,
-   "atr_pct": 4.24,
-   "rsi2": 1.8,
-   "r6m": 33.7,
+   "signal": "2026-12-10",
+   "valid": "2026-12-11",
+   "close": 1173.9,
+   "limit": 1150.42,
+   "sl": 838.72,
+   "tp": 1254.32,
+   "atr_pct": 4.43,
+   "rsi2": 0.8,
+   "r6m": 36.2,
    "opt": {
     "symbol": "LODHA 1160 CE 25 JAN 27",
     "strike": 1160.0,
     "lot": 625,
     "expiry": "2027-01-25",
-    "exit_by": "2026-12-17"
+    "exit_by": "2026-12-18",
+    "key": "NSE_FO|109766"
    }
   }
  ],
@@ -36,8 +37,8 @@
    "r6m": 35.4,
    "entry": 1415.9,
    "entry_date": "2026-12-04",
-   "days": 3,
-   "last": 1490.6
+   "days": 4,
+   "last": 1459.4
   },
   {
    "sym": "CHOLAFIN",
@@ -52,8 +53,8 @@
    "r6m": 20.7,
    "entry": 1757.25,
    "entry_date": "2026-12-04",
-   "days": 3,
-   "last": 1767.7
+   "days": 4,
+   "last": 1766.9
   },
   {
    "sym": "MANORAMA",
@@ -68,14 +69,14 @@
    "r6m": 23.4,
    "entry": 1783.98,
    "entry_date": "2026-12-07",
-   "days": 2,
-   "last": 1792.7,
+   "days": 3,
+   "last": 1775.9,
    "qty": 10,
    "exit_by": "2026-12-21"
   }
  ],
  "closed": [],
- "updated": "2026-12-09 16:30",
+ "updated": "2026-12-10 16:30",
  "rules": {
   "rsi2_below": 3,
   "sl_atr": 6.0,
@@ -147,6 +148,20 @@
    "event": "SIGNAL",
    "price": 1163.75,
    "note": "SL 861.99 \u00b7 TP 1264.34 \u00b7 buy on 2026-12-10"
+  },
+  {
+   "date": "2026-12-10",
+   "sym": "LODHA",
+   "event": "NOT FILLED",
+   "price": 1163.75,
+   "note": "low 1168.00"
+  },
+  {
+   "date": "2026-12-10",
+   "sym": "LODHA",
+   "event": "SIGNAL",
+   "price": 1150.42,
+   "note": "SL 838.72 \u00b7 TP 1254.32 \u00b7 buy on 2026-12-11"
   }
  ],
  "runs": [
@@ -239,7 +254,18 @@
    "session": "2026-12-09",
    "stocks": 991,
    "note": "nothing new (already done)"
+  },
+  {
+   "run_at": "2026-12-10 16:30",
+   "status": "OK",
+   "session": "2026-12-10",
+   "stocks": 991,
+   "signals": 1,
+   "filled": 0,
+   "exits": 0,
+   "open": 3,
+   "pending": 1
   }
  ],
- "next_due": "2026-12-10 17:30"
+ "next_due": "2026-12-11 17:30"
 }
