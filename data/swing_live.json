@@ -1,33 +1,33 @@
 {
- "updated": "2026-12-10 11:10",
+ "updated": "2026-12-10 11:15",
  "prices": {
   "CHOLAFIN": {
-   "ltp": 1753.1,
+   "ltp": 1755.2,
    "open": 1773.4,
    "high": 1773.4,
    "low": 1751.4,
-   "chg_pct": -0.83
+   "chg_pct": -0.71
   },
   "GABRIEL": {
-   "ltp": 1491.5,
+   "ltp": 1472.5,
    "open": 1491.0,
    "high": 1515.8,
-   "low": 1486.3,
-   "chg_pct": 0.06
+   "low": 1471.2,
+   "chg_pct": -1.21
   },
   "LODHA": {
-   "ltp": 1203.5,
+   "ltp": 1204.0,
    "open": 1187.5,
    "high": 1214.6,
    "low": 1187.5,
-   "chg_pct": 1.35
+   "chg_pct": 1.39
   },
   "MANORAMA": {
-   "ltp": 1793.6,
+   "ltp": 1790.0,
    "open": 1792.7,
    "high": 1804.7,
    "low": 1786.3,
-   "chg_pct": 0.05
+   "chg_pct": -0.15
   }
  },
  "keys": {
