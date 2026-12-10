@@ -14156,8 +14156,8 @@
     "block_reason": "weak vs Nifty: 0.71% stronger than Nifty (need 1.5%+)",
     "alt_result": "OPEN",
     "alt_r": null,
-    "ltp": 7.55,
-    "ltp_time": "10:02"
+    "ltp": 7.5,
+    "ltp_time": "10:03"
   },
   "2026-12-10|HAL|09:45": {
     "id": "2026-12-10|HAL|09:45",
@@ -14420,7 +14420,7 @@
     "block_reason": "weak vs Nifty: 1.19% stronger than Nifty (need 1.5%+)",
     "alt_result": "OPEN",
     "alt_r": null,
-    "ltp": 122.1,
-    "ltp_time": "10:02"
+    "ltp": 119.1,
+    "ltp_time": "10:03"
   }
 }
