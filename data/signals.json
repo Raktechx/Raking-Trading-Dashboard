@@ -13792,9 +13792,14 @@
     "ltp_time": "15:14",
     "breakeven": false,
     "exit_by": "5-min candle",
-    "h2_result": "OPEN",
+    "h2_result": "SL",
     "h2_day": 1,
-    "h2_last": "2026-12-10"
+    "h2_last": "2026-12-10",
+    "h2_exit": 13660.0,
+    "h2_exit_time": "09:20",
+    "h2_exit_day": "2026-12-10",
+    "h2_opt_exit": 217.8,
+    "h2_pnl": -2670.0
   },
   "2026-12-09|ETERNAL|09:40": {
     "id": "2026-12-09|ETERNAL|09:40",
