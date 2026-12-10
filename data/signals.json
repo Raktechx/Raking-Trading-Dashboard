@@ -14158,7 +14158,14 @@
     "alt_r": null,
     "ltp": 6.8,
     "ltp_time": "10:08",
-    "exit_by": "live premium"
+    "exit_by": "live premium",
+    "h2_result": "SAME",
+    "h2_day": 0,
+    "h2_exit": null,
+    "h2_exit_day": "2026-12-10",
+    "h2_exit_time": "10:08",
+    "h2_opt_exit": 6.8,
+    "h2_pnl": -1821.0
   },
   "2026-12-10|HAL|09:45": {
     "id": "2026-12-10|HAL|09:45",
