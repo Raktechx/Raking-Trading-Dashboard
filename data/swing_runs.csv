@@ -8,3 +8,4 @@ run_at,session,status,stocks,signals,filled,exits,open,pending,note
 2026-12-07 16:30,2026-12-07,OK,984,0,1,0,3,0,
 2026-12-08 16:30,2026-12-08,OK,986,0,0,0,3,0,
 2026-12-09 16:30,2026-12-09,OK,988,1,0,0,3,1,
+2026-12-10 10:12,2026-12-09,OK,991,,,,,,nothing new (already done)
