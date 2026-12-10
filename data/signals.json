@@ -14156,8 +14156,8 @@
     "block_reason": "weak vs Nifty: 0.71% stronger than Nifty (need 1.5%+)",
     "alt_result": "OPEN",
     "alt_r": null,
-    "ltp": 8.3,
-    "ltp_time": "09:49"
+    "ltp": 8.1,
+    "ltp_time": "09:50"
   },
   "2026-12-10|HAL|09:45": {
     "id": "2026-12-10|HAL|09:45",
@@ -14239,7 +14239,7 @@
     "block_reason": "stretched +10.3% past its 50-day average (max 10.0%)",
     "alt_result": "OPEN",
     "alt_r": null,
-    "ltp": 162.15,
-    "ltp_time": "09:49"
+    "ltp": 152.55,
+    "ltp_time": "09:50"
   }
 }
