@@ -14157,7 +14157,7 @@
     "alt_result": "OPEN",
     "alt_r": null,
     "ltp": 8.0,
-    "ltp_time": "09:45"
+    "ltp_time": "09:46"
   },
   "2026-12-10|HAL|09:45": {
     "id": "2026-12-10|HAL|09:45",
@@ -14238,6 +14238,8 @@
     "blocked": true,
     "block_reason": "stretched +10.3% past its 50-day average (max 10.0%)",
     "alt_result": "OPEN",
-    "alt_r": null
+    "alt_r": null,
+    "ltp": 165.05,
+    "ltp_time": "09:46"
   }
 }
