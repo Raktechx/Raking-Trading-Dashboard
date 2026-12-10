@@ -14157,7 +14157,7 @@
     "alt_result": "OPEN",
     "alt_r": null,
     "ltp": 7.45,
-    "ltp_time": "09:59"
+    "ltp_time": "10:00"
   },
   "2026-12-10|HAL|09:45": {
     "id": "2026-12-10|HAL|09:45",
@@ -14330,7 +14330,7 @@
     "block_reason": "weak vs Nifty: 0.63% stronger than Nifty (need 1.5%+)",
     "alt_result": "OPEN",
     "alt_r": null,
-    "ltp": 3.42,
-    "ltp_time": "09:59"
+    "ltp": 3.4,
+    "ltp_time": "10:00"
   }
 }
