@@ -14520,6 +14520,8 @@
     "blocked": true,
     "block_reason": "Nifty has broken its opening range against the trade",
     "alt_result": "OPEN",
-    "alt_r": null
+    "alt_r": null,
+    "ltp": 34.5,
+    "ltp_time": "09:56"
   }
 }
