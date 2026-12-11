@@ -1,7 +1,83 @@
 {
  "version": 1,
- "last_bar": "2026-12-10",
+ "last_bar": "2026-12-11",
  "pending": [
+  {
+   "sym": "MANINDS",
+   "signal": "2026-12-11",
+   "valid": "2026-12-14",
+   "close": 659.25,
+   "limit": 646.06,
+   "sl": 468.44,
+   "tp": 705.27,
+   "atr_pct": 4.49,
+   "rsi2": 1.5,
+   "r6m": 29.5
+  },
+  {
+   "sym": "TFCILTD",
+   "signal": "2026-12-11",
+   "valid": "2026-12-14",
+   "close": 165.64,
+   "limit": 162.33,
+   "sl": 147.09,
+   "tp": 167.41,
+   "atr_pct": 1.53,
+   "rsi2": 2.3,
+   "r6m": 124.0
+  }
+ ],
+ "open": [
+  {
+   "sym": "GABRIEL",
+   "signal": "2026-12-03",
+   "valid": "2026-12-04",
+   "close": 1430.2,
+   "limit": 1415.9,
+   "sl": 1222.76,
+   "tp": 1609.04,
+   "atr_pct": 4.5,
+   "rsi2": 3.4,
+   "r6m": 35.4,
+   "entry": 1415.9,
+   "entry_date": "2026-12-04",
+   "days": 5,
+   "last": 1460.9
+  },
+  {
+   "sym": "CHOLAFIN",
+   "signal": "2026-12-03",
+   "valid": "2026-12-04",
+   "close": 1775.0,
+   "limit": 1757.25,
+   "sl": 1622.1,
+   "tp": 1892.4,
+   "atr_pct": 2.54,
+   "rsi2": 4.3,
+   "r6m": 20.7,
+   "entry": 1757.25,
+   "entry_date": "2026-12-04",
+   "days": 5,
+   "last": 1782.7
+  },
+  {
+   "sym": "MANORAMA",
+   "signal": "2026-12-04",
+   "valid": "2026-12-07",
+   "close": 1802.0,
+   "limit": 1783.98,
+   "sl": 1612.66,
+   "tp": 1955.3,
+   "atr_pct": 3.17,
+   "rsi2": 3.6,
+   "r6m": 23.4,
+   "entry": 1783.98,
+   "entry_date": "2026-12-07",
+   "days": 4,
+   "last": 1808.0,
+   "qty": 10,
+   "exit_by": "2026-12-21"
+  },
   {
    "sym": "LODHA",
    "signal": "2026-12-10",
@@ -20,63 +96,17 @@
     "expiry": "2027-01-25",
     "exit_by": "2026-12-18",
     "key": "NSE_FO|109766"
-   }
-  }
- ],
- "open": [
-  {
-   "sym": "GABRIEL",
-   "signal": "2026-12-03",
-   "valid": "2026-12-04",
-   "close": 1430.2,
-   "limit": 1415.9,
-   "sl": 1222.76,
-   "tp": 1609.04,
-   "atr_pct": 4.5,
-   "rsi2": 3.4,
-   "r6m": 35.4,
-   "entry": 1415.9,
-   "entry_date": "2026-12-04",
-   "days": 4,
-   "last": 1459.4
-  },
-  {
-   "sym": "CHOLAFIN",
-   "signal": "2026-12-03",
-   "valid": "2026-12-04",
-   "close": 1775.0,
-   "limit": 1757.25,
-   "sl": 1622.1,
-   "tp": 1892.4,
-   "atr_pct": 2.54,
-   "rsi2": 4.3,
-   "r6m": 20.7,
-   "entry": 1757.25,
-   "entry_date": "2026-12-04",
-   "days": 4,
-   "last": 1766.9
-  },
-  {
-   "sym": "MANORAMA",
-   "signal": "2026-12-04",
-   "valid": "2026-12-07",
-   "close": 1802.0,
-   "limit": 1783.98,
-   "sl": 1612.66,
-   "tp": 1955.3,
-   "atr_pct": 3.17,
-   "rsi2": 3.6,
-   "r6m": 23.4,
-   "entry": 1783.98,
-   "entry_date": "2026-12-07",
-   "days": 3,
-   "last": 1775.9,
+   },
+   "entry": 1150.42,
+   "entry_date": "2026-12-11",
+   "days": 0,
+   "last": 1205.7,
    "qty": 10,
-   "exit_by": "2026-12-21"
+   "exit_by": "2026-12-28"
   }
  ],
  "closed": [],
- "updated": "2026-12-10 16:30",
+ "updated": "2026-12-11 16:30",
  "rules": {
   "rsi2_below": 3,
   "sl_atr": 6.0,
@@ -162,6 +192,27 @@
    "event": "SIGNAL",
    "price": 1150.42,
    "note": "SL 838.72 \u00b7 TP 1254.32 \u00b7 buy on 2026-12-11"
+  },
+  {
+   "date": "2026-12-11",
+   "sym": "LODHA",
+   "event": "BOUGHT",
+   "price": 1150.42,
+   "note": ""
+  },
+  {
+   "date": "2026-12-11",
+   "sym": "MANINDS",
+   "event": "SIGNAL",
+   "price": 646.06,
+   "note": "SL 468.44 \u00b7 TP 705.27 \u00b7 buy on 2026-12-14"
+  },
+  {
+   "date": "2026-12-11",
+   "sym": "TFCILTD",
+   "event": "SIGNAL",
+   "price": 162.33,
+   "note": "SL 147.09 \u00b7 TP 167.41 \u00b7 buy on 2026-12-14"
   }
  ],
  "runs": [
@@ -307,7 +358,18 @@
    "session": "2026-12-10",
    "stocks": 991,
    "note": "nothing new (already done)"
+  },
+  {
+   "run_at": "2026-12-11 16:30",
+   "status": "OK",
+   "session": "2026-12-11",
+   "stocks": 991,
+   "signals": 2,
+   "filled": 1,
+   "exits": 0,
+   "open": 4,
+   "pending": 2
   }
  ],
- "next_due": "2026-12-11 17:30"
+ "next_due": "2026-12-14 17:30"
 }
