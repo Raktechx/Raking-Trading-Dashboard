@@ -81,6 +81,8 @@ def simulate(p, sig, limit=0.98, sl_atr=3.0, tp_atr=2.0, hold=10, start="2022-01
                 if exit_rule == "rsi70" and R2[k, j] > 70: res = (C[k, j], "RSI70"); break
                 if exit_rule == "upclose" and C[k, j] > C[k - 1, j]: res = (C[k, j], "UP"); break
                 if exit_rule == "profit" and C[k, j] > px * 1.01: res = (C[k, j], "PROFIT"); break
+                if exit_rule == "cut5" and days >= 5 and C[k, j] < px: res = (C[k, j], "CUT"); break
+                if exit_rule == "cut3" and days >= 3 and C[k, j] < px * 0.97: res = (C[k, j], "CUT"); break
                 if days >= hold: res = (C[k, j], "TIME"); break
             if res is None:
                 continue   # still open at the end of data
