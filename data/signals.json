@@ -14523,6 +14523,13 @@
     "alt_r": null,
     "ltp": 30.3,
     "ltp_time": "11:23",
-    "exit_by": "live premium"
+    "exit_by": "live premium",
+    "h2_result": "SAME",
+    "h2_day": 0,
+    "h2_exit": null,
+    "h2_exit_day": "2026-12-11",
+    "h2_exit_time": "11:23",
+    "h2_opt_exit": 30.3,
+    "h2_pnl": -2857.74
   }
 }
