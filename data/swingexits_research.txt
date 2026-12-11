@@ -1,0 +1,10 @@
+1235 stocks + Nifty, 1520102 rows, 2021-01-01 to 2026-12-10 -> swingbars_research.csv.gz
+Live rule 2022 - today, every signal, cost 0.30%. Stop incl. gap-downs; time = 10th-day close.
+ALL    n 449 | win 64% | STOP 2 (0%, avg -22.7%) | TARGET 198 (44%, avg +9.3%) | TIME 249 (55%, avg -2.1%)
+2022   n  52 | win 56% | TARGET 20 (38%, avg +8.7%) | TIME 32 (62%, avg -4.8%)
+2023   n  55 | win 69% | TARGET 31 (56%, avg +9.7%) | TIME 24 (44%, avg -2.3%)
+2024   n 200 | win 66% | STOP 1 (0%, avg -32.0%) | TARGET 95 (48%, avg +9.9%) | TIME 104 (52%, avg -1.5%)
+2025   n  95 | win 65% | STOP 1 (1%, avg -13.4%) | TARGET 38 (40%, avg +7.9%) | TIME 56 (59%, avg -1.8%)
+2026   n  47 | win 57% | TARGET 14 (30%, avg +9.5%) | TIME 33 (70%, avg -1.4%)
+Stop detail: {'SL': 2} | avg days held by exit: {'STOP': 1.5, 'TARGET': 4.7, 'TIME': 10.0}
+Time exits that ended positive: 37%
