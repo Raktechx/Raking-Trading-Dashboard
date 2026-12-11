@@ -14432,8 +14432,13 @@
     "ltp_time": "15:14",
     "breakeven": false,
     "exit_by": "5-min candle",
-    "h2_result": "OPEN",
+    "h2_result": "TP",
     "h2_day": 1,
-    "h2_last": "2026-12-11"
+    "h2_last": "2026-12-11",
+    "h2_exit": 3984.1,
+    "h2_exit_time": "09:20",
+    "h2_exit_day": "2026-12-11",
+    "h2_opt_exit": 160.65,
+    "h2_pnl": 6454.69
   }
 }
