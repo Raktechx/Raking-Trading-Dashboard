@@ -2,7 +2,8 @@
 
 Rules (tested in run_rr_research.py on every signal, no cap, Jan 2024 - Dec 2026, 0.30% cost per round trip):
 - Stock: NSE company share, price >= 50, 20-day turnover >= 25 cr, close above its 200-day average,
-  6-month return in the top 30% of liquid stocks (a market leader), Nifty 50 above its 50-day average.
+  6-month return in the top 30% of liquid stocks (a market leader). No Nifty filter since 12 Dec 2026 (it was
+  Nifty 50 above its 50-day average): run_swingmore_research.py, 2022-26: 1,006 trades vs 449, +74% total profit, +2.2% vs +2.9% per trade.
 - Trigger: RSI(2) below 3 (a sharp 1-3 day dip inside an uptrend).
 - Entry: buy limit 2% below the signal-day close, valid the next trading day only.
 - Stop loss 6 ATR(14) below the limit price (a safety stop; 3 ATR until 7 Dec 2026), target 2 ATR above it, exit at the close of the 10th trading day
@@ -37,6 +38,7 @@ PATH = config.DATA_DIR / "pullback_signals.json"
 # SL 3 -> 6 ATR on 7 Dec 2026 (run_swingdeep_research.py, 2022-26): a tight stop sold normal dips at the low.
 # Per trade +2.74% -> +3.31% (2022-24) and +1.72% -> +1.93% (2025-26); 2022 -0.19% -> +0.41%.
 RSI_MAX, SL_ATR, TP_ATR, HOLD, LIMIT, COST, VERSION = 3, 6.0, 2.0, 10, 0.98, 0.003, 1
+NIFTY_FILTER = False   # True = only when Nifty 50 is above its 50-day average (the rule until 12 Dec 2026)
 OLD_SL_TP = ((3.0, 2.0), (3.0, 3.0))   # earlier rules: orders made under them still pass the check
 RUNS_CSV, EVENTS_CSV = config.DATA_DIR / "swing_runs.csv", config.DATA_DIR / "swing_events.csv"
 RUN_FIELDS = ["run_at", "session", "status", "stocks", "signals", "filled", "exits", "open", "pending", "note"]
@@ -130,7 +132,7 @@ def indicators(nf: pd.DataFrame, frames: dict):
     p = Panel(frames, idx)
     extras(p)
     nc = nf["close"]
-    nifty_up = (nc > nc.rolling(50).mean()).reindex(idx).fillna(False).values[:, None]
+    nifty_up = (nc > nc.rolling(50).mean()).reindex(idx).fillna(False).values[:, None] if NIFTY_FILTER else True
     sig = (p.liq25 & (p.C > p.sma200) & p.F["F1"] & nifty_up & (p.rsi < RSI_MAX)).fillna(False)
     r126 = p.C / p.C.shift(126) - 1
     return p, sig, r126
