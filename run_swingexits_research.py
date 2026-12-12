@@ -20,15 +20,16 @@ def line(t, label):
 def main() -> None:
     bars.main()
     p = deep.load()
-    t = deep.simulate(p, deep.signals(p), sl_atr=6.0)
-    t["kind"] = t.why.map({"TP": "TARGET", "TPgap": "TARGET", "SL": "STOP", "SLgap": "STOP", "SL0": "STOP", "TIME": "TIME"})
-    print("Live rule 2022 - today, every signal, cost 0.30%. Stop incl. gap-downs; time = 10th-day close.")
-    print(line(t, "ALL"))
-    for y, g in t.groupby("year"):
-        print(line(g, str(y)))
-    print("Stop detail:", t[t.kind == "STOP"].why.value_counts().to_dict(),
-          "| avg days held by exit:", t.groupby("kind").days.mean().round(1).to_dict())
-    print("Time exits that ended positive:", f"{(t[t.kind == 'TIME'].ret > 0).mean() * 100:.0f}%")
+    m = {"TP": "TARGET", "TPgap": "TARGET", "SL": "STOP", "SLgap": "STOP", "SL0": "STOP", "TIME": "TIME"}
+    print("2022 - today, every signal, 2% limit, SL 6 ATR, TP 2 ATR, 10-day exit, cost 0.30%.")
+    for nm, nifty in (("OLD rule (Nifty > 50d filter)", True), ("NEW rule (no Nifty filter)", False)):
+        t = deep.simulate(p, deep.signals(p, need_nifty=nifty), sl_atr=6.0)
+        t["kind"] = t.why.map(m)
+        print(nm)
+        print(line(t, "ALL"))
+        print("  stops:", t[t.kind == "STOP"].why.value_counts().to_dict(), "| avg days:", t.groupby("kind").days.mean().round(1).to_dict(),
+              "| time exits positive:", f"{(t[t.kind == 'TIME'].ret > 0).mean() * 100:.0f}%",
+              "| total %:", round(t.ret.sum() * 100), "| avg %:", round(t.ret.mean() * 100, 2), "| worst %:", round(t.ret.min() * 100, 1))
     bars.OUT.unlink(missing_ok=True)
 
 
