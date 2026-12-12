@@ -38,6 +38,7 @@ PATH = config.DATA_DIR / "pullback_signals.json"
 # SL 3 -> 6 ATR on 7 Dec 2026 (run_swingdeep_research.py, 2022-26): a tight stop sold normal dips at the low.
 # Per trade +2.74% -> +3.31% (2022-24) and +1.72% -> +1.93% (2025-26); 2022 -0.19% -> +0.41%.
 RSI_MAX, SL_ATR, TP_ATR, HOLD, LIMIT, COST, VERSION = 3, 6.0, 2.0, 10, 0.98, 0.003, 1
+STRONG_RSI = 2.0   # RSI(2) below this = a strong signal (run_swingmore_research.py: avg +3.3% vs +2.2% overall)
 NIFTY_FILTER = False   # True = only when Nifty 50 is above its 50-day average (the rule until 12 Dec 2026)
 OLD_SL_TP = ((3.0, 2.0), (3.0, 3.0))   # earlier rules: orders made under them still pass the check
 RUNS_CSV, EVENTS_CSV = config.DATA_DIR / "swing_runs.csv", config.DATA_DIR / "swing_events.csv"
@@ -375,7 +376,8 @@ def card(i: int, s: dict) -> str:
            f"Qty        {q} · ₹{s['limit'] * q:,.0f}\n"
            f"Valid      {fdate(s['valid'])} only\n"
            f"Last day   {fdate(exit_by(s['valid']))} close")
-    return (f"<b>{i}. {html.escape(s['sym'])}</b> · 🌱 swing (shares)\n"
+    tag = "💪 Strong" if s["rsi2"] < STRONG_RSI else "Weak"   # RSI2 < 2: +3.3%/trade, win 67%; 2-3: weaker
+    return (f"<b>{i}. {html.escape(s['sym'])}</b> · 🌱 swing (shares) · {tag}\n"
             f"<i>RSI2 {s['rsi2']:.1f} · 6-month {s['r6m']:+.0f}% · ATR {s['atr_pct']:.1f}%</i>\n<pre>{box}</pre>" + opt_line(s))
 
 
