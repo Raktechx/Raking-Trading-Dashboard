@@ -376,7 +376,7 @@ def card(i: int, s: dict) -> str:
            f"Qty        {q} · ₹{s['limit'] * q:,.0f}\n"
            f"Valid      {fdate(s['valid'])} only\n"
            f"Last day   {fdate(exit_by(s['valid']))} close")
-    tag = "🟢 Strong" if s["rsi2"] < STRONG_RSI else "🟡 Weak"   # RSI2 < 2: +3.3%/trade, win 67%; 2-3: weaker
+    tag = "⬆️ Strong" if s["rsi2"] < STRONG_RSI else "↗️ Weak"   # RSI2 < 2: +3.3%/trade, win 67%; 2-3: weaker
     return (f"<b>{i}. {html.escape(s['sym'])}</b> · 🌱 swing (shares) · {tag}\n"
             f"<i>RSI2 {s['rsi2']:.1f} · 6-month {s['r6m']:+.0f}% · ATR {s['atr_pct']:.1f}%</i>\n<pre>{box}</pre>" + opt_line(s))
 
