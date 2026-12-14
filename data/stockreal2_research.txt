@@ -1,0 +1,100 @@
+Stock option BUYING with REAL option prices: which way of buying makes money? Oct 2024 - today.
+
+Signals: the live stock opening-range rule on the 50-stock list (EMA20/50, VWAP, volume, SL previous candle, entries
+to 10:00) with the strong live filters (stronger than Nifty 1.5%+, prev day <= 2.7%, vs 50-day <= 10%, 20-day vol <= 55%,
+Nifty range not against) and a stop 0.5-1.5% away (the SL band the earlier test showed was too tight at 0.9%).
+Tested: hold 0 / 1 / 2 days, target 3R / 6R, ATM / 1 strike ITM / 2 strikes ITM, CE vs PE. Priced with the real
+option candles (Upstox Plus expired options): entry at the signal, exit at the stock's SL / target / close.
+Costs: 0.5% (fair) and 1.0% (harsh) slippage per side + charges. Train = 2024, test = 2025-26.
+Output: data/stockreal2_research.txt / .xlsx. Research only, no orders, no token printed.
+Run on GitHub: Actions -> "Raking the Trader - backtest" -> years = stockreal2
+
+  ADANIENT: 210 rows
+  ADANIPORTS: 124 rows
+  AXISBANK: 36 rows
+  BAJAJ-AUTO: 108 rows
+  BAJFINANCE: 144 rows
+  BEL: 196 rows
+  BHARTIARTL: 36 rows
+  BHEL: 393 rows
+  BSE: 323 rows
+  CDSL: 214 rows
+  DIXON: 394 rows
+  ETERNAL: 378 rows
+  HAL: 252 rows
+  HCLTECH: 174 rows
+  HDFCBANK: 18 rows
+  HINDALCO: 234 rows
+  HINDUNILVR: 72 rows
+  ICICIBANK: 35 rows
+  IDEA: 314 rows
+  INDIGO: 119 rows
+  INDUSINDBK: 234 rows
+  INFY: 144 rows
+  ITC: 24 rows
+  JIOFIN: 112 rows
+  KOTAKBANK: 30 rows
+  LT: 106 rows
+  M&M: 126 rows
+  MARUTI: 90 rows
+  MAZDOCK: 280 rows
+  NTPC: 54 rows
+  ONGC: 194 rows
+  PAYTM: 377 rows
+  candles failed NSE_FO|138149|24-04-2025 UpstoxError
+  candles failed NSE_FO|114840|24-04-2025 UpstoxError
+  candles failed NSE_FO|120804|26-06-2025 UpstoxError
+  candles failed NSE_FO|128586|26-06-2025 UpstoxError
+  candles failed NSE_FO|120802|26-06-2025 UpstoxError
+  candles failed NSE_FO|125603|27-01-2026 UpstoxError
+  candles failed NSE_FO|149035|27-01-2026 UpstoxError
+  candles failed NSE_FO|128419|27-01-2026 UpstoxError
+  candles failed NSE_FO|149504|30-03-2026 UpstoxError
+  candles failed NSE_FO|149707|30-03-2026 UpstoxError
+  PFC: 174 rows
+  POWERGRID: 36 rows
+  RECLTD: 371 rows
+  RELIANCE: 54 rows
+  SBIN: 90 rows
+  SHRIRAMFIN: 216 rows
+  SUNPHARMA: 90 rows
+  SUZLON: 90 rows
+  SWIGGY: 166 rows
+  TATAPOWER: 221 rows
+  TATASTEEL: 232 rows
+  TCS: 231 rows
+  TITAN: 108 rows
+  TMPV: 270 rows
+  TRENT: 100 rows
+  ULTRACEMCO: 36 rows
+  VEDL: 300 rows
+  WAAREEENER: 142 rows
+
+8472 priced rows, 2024-10-31 to 2026-11-18, missing candles: 2283
+
+All variants, best first (sorted by the worse half under HARSH costs):
+hold 0d 3R ITM2                    n 467 win  41% PF 1.21 fair  +214,518 harsh   +61,184 | 2024  +44,785 2025-26 +169,733 | {2024: 44800, 2025: 35500, 2026: 134300}
+hold 1d 3R ATM                     n 477 win  36% PF 1.34 fair  +328,105 harsh  +231,475 | 2024  +22,867 2025-26 +305,239 | {2024: 22900, 2025: 173800, 2026: 131400}
+hold 1d 3R ITM2                    n 460 win  37% PF 1.44 fair  +496,995 harsh  +345,623 | 2024  +26,347 2025-26 +470,647 | {2024: 26300, 2025: 224500, 2026: 246200}
+hold 1d 3R ITM1                    n 474 win  37% PF 1.38 fair  +409,886 harsh  +281,181 | 2024  +22,037 2025-26 +387,850 | {2024: 22000, 2025: 204700, 2026: 183100}
+hold 0d 6R ITM2                    n 467 win  40% PF 1.24 fair  +246,617 harsh   +93,122 | 2024  +17,917 2025-26 +228,700 | {2024: 17900, 2025: 101100, 2026: 127600}
+hold 0d 6R ITM1                    n 479 win  38% PF 1.18 fair  +175,853 harsh   +46,169 | 2024  +15,207 2025-26 +160,646 | {2024: 15200, 2025: 91400, 2026: 69200}
+hold 2d 3R ITM1                    n 472 win  36% PF 1.37 fair  +421,545 harsh  +293,319 | 2024   +7,763 2025-26 +413,782 | {2024: 7800, 2025: 211600, 2026: 202200}
+hold 2d 3R ATM                     n 476 win  35% PF 1.32 fair  +329,263 harsh  +232,607 | 2024   +5,850 2025-26 +323,413 | {2024: 5800, 2025: 186800, 2026: 136600}
+hold 2d 3R ITM2                    n 458 win  36% PF 1.42 fair  +505,771 harsh  +354,824 | 2024   +5,690 2025-26 +500,081 | {2024: 5700, 2025: 237800, 2026: 262300}
+hold 0d 3R ITM1                    n 479 win  39% PF 1.15 fair  +145,110 harsh   +15,580 | 2024  +37,462 2025-26 +107,647 | {2024: 37500, 2025: 27100, 2026: 80500}
+hold 0d 6R ATM                     n 479 win  37% PF 1.10 fair   +84,953 harsh   -11,233 | 2024  +15,585 2025-26  +69,368 | {2024: 15600, 2025: 32100, 2026: 37300}
+hold 0d 3R ATM                     n 479 win  38% PF 1.09 fair   +79,193 harsh   -16,964 | 2024  +36,293 2025-26  +42,900 | {2024: 36300, 2025: -11800, 2026: 54700}
+hold 1d 6R ATM                     n 477 win  31% PF 1.36 fair  +387,409 harsh  +290,481 | 2024  -52,165 2025-26 +439,574 | {2024: -52200, 2025: 395300, 2026: 44300}
+hold 1d 6R ITM1                    n 471 win  31% PF 1.32 fair  +375,314 harsh  +247,152 | 2024  -59,825 2025-26 +435,139 | {2024: -59800, 2025: 349100, 2026: 86000}
+hold 1d 6R ITM2                    n 459 win  31% PF 1.38 fair  +483,035 harsh  +331,893 | 2024  -66,769 2025-26 +549,804 | {2024: -66800, 2025: 418100, 2026: 131700}
+hold 2d 6R ATM                     n 476 win  25% PF 1.29 fair  +374,853 harsh  +277,671 | 2024  -91,464 2025-26 +466,317 | {2024: -91500, 2025: 443200, 2026: 23100}
+hold 2d 6R ITM2                    n 451 win  25% PF 1.23 fair  +342,221 harsh  +194,249 | 2024  -96,902 2025-26 +439,124 | {2024: -96900, 2025: 424000, 2026: 15100}
+hold 2d 6R ITM1                    n 471 win  25% PF 1.29 fair  +420,795 harsh  +291,555 | 2024 -102,870 2025-26 +523,665 | {2024: -102900, 2025: 478800, 2026: 44900}
+
+Best variant split: (0, 3.0, 'ITM2')
+  side = CE                        n 249 win  40% PF 1.15 fair   +82,052 harsh    +2,095 | 2024  +82,604 2025-26     -552 | {2024: 82600, 2025: -89300, 2026: 88800}
+  side = PE                        n 218 win  42% PF 1.29 fair  +132,466 harsh   +59,089 | 2024  -37,819 2025-26 +170,285 | {2024: -37800, 2025: 124800, 2026: 45500}
+  why = SL                         n 249 win   1% PF 0.00 fair  -964,892 harsh -1,043,232 | 2024  -71,265 2025-26 -893,627 | {2024: -71300, 2025: -385300, 2026: -508300}
+  why = TIME                       n 134 win  78% PF 7.34 fair  +316,494 harsh  +276,319 | 2024  +25,600 2025-26 +290,893 | {2024: 25600, 2025: 144000, 2026: 146900}
+  why = TP                         n  84 win 100% PF 862916.40 fair  +862,916 harsh  +828,097 | 2024  +90,450 2025-26 +772,467 | {2024: 90400, 2025: 276800, 2026: 495700}
