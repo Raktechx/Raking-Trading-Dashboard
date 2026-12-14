@@ -14614,8 +14614,8 @@
     "block_reason": "SL too tight: 0.49% away (min 0.5%)",
     "alt_result": "OPEN",
     "alt_r": null,
-    "ltp": 82.9,
-    "ltp_time": "10:17"
+    "ltp": 82.05,
+    "ltp_time": "10:18"
   },
   "2026-12-14|TITAN|09:50": {
     "id": "2026-12-14|TITAN|09:50",
@@ -14649,13 +14649,13 @@
       "Opening range low 4756.1 broken, volume 1.2x (vs 20-candle avg)",
       "SL = previous candle high, target 1:3"
     ],
-    "result": "OPEN",
+    "result": "SL",
     "exit": null,
-    "exit_time": null,
-    "r": null,
-    "points": null,
-    "opt_exit": null,
-    "opt_points": null,
+    "exit_time": "10:18",
+    "r": -1.0,
+    "points": -16.7,
+    "opt_exit": 68.6,
+    "opt_points": -9.4,
     "group": "STOCK",
     "delta": 0.45,
     "opt_key": "NSE_FO|147847",
@@ -14698,8 +14698,9 @@
     "block_reason": "SL too tight: 0.35% away (min 0.5%)",
     "alt_result": "OPEN",
     "alt_r": null,
-    "ltp": 70.4,
-    "ltp_time": "10:17"
+    "ltp": 68.6,
+    "ltp_time": "10:18",
+    "exit_by": "live premium"
   },
   "2026-12-14|BSE|09:50": {
     "id": "2026-12-14|BSE|09:50",
@@ -14783,7 +14784,7 @@
     "block_reason": "weak vs Nifty: 0.91% stronger than Nifty (need 1.5%+)",
     "alt_result": "OPEN",
     "alt_r": null,
-    "ltp": 137.3,
-    "ltp_time": "10:17"
+    "ltp": 141.55,
+    "ltp_time": "10:18"
   }
 }
