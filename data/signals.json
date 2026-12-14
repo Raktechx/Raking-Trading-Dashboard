@@ -14614,8 +14614,8 @@
     "block_reason": "SL too tight: 0.49% away (min 0.5%)",
     "alt_result": "OPEN",
     "alt_r": null,
-    "ltp": 86.2,
-    "ltp_time": "10:25"
+    "ltp": 87.45,
+    "ltp_time": "10:26"
   },
   "2026-12-14|TITAN|09:50": {
     "id": "2026-12-14|TITAN|09:50",
@@ -14791,7 +14791,7 @@
     "block_reason": "weak vs Nifty: 0.91% stronger than Nifty (need 1.5%+)",
     "alt_result": "OPEN",
     "alt_r": null,
-    "ltp": 127.5,
-    "ltp_time": "10:25"
+    "ltp": 128.3,
+    "ltp_time": "10:26"
   }
 }
