@@ -20,8 +20,7 @@ Run on GitHub: Actions -> "Raking the Trader - backtest" -> years = stockfinal
   BHARTIARTL: real 131 | model 40
   BHEL: real 1062 | model 199
   BSE: real 1074 | model 140
-  candles failed NSE_FO|82057|28-07-2026 UpstoxError
-  CDSL: real 884 | model 172
+  CDSL: real 896 | model 172
   DIXON: real 920 | model 196
   ETERNAL: real 734 | model 187
   HAL: real 764 | model 144
@@ -33,9 +32,38 @@ Run on GitHub: Actions -> "Raking the Trader - backtest" -> years = stockfinal
   IDEA: real 995 | model 131
   INDIGO: real 372 | model 100
   INDUSINDBK: real 535 | model 116
-  INFY: real 312 | model 80
-  ITC: real 36 | model 44
-  JIOFIN: real 558 | model 48
+  candles failed NSE_FO|115331|28-04-2026 UpstoxError
+  candles failed NSE_FO|126690|28-04-2026 UpstoxError
+  candles failed NSE_FO|128040|26-05-2026 UpstoxError
+  candles failed NSE_FO|127924|26-05-2026 UpstoxError
+  candles failed NSE_FO|105399|30-06-2026 UpstoxError
+  candles failed NSE_FO|52296|30-06-2026 UpstoxError
+  candles failed NSE_FO|52542|28-07-2026 UpstoxError
+  candles failed NSE_FO|52551|28-07-2026 UpstoxError
+  candles failed NSE_FO|52773|25-08-2026 UpstoxError
+  candles failed NSE_FO|52795|25-08-2026 UpstoxError
+  candles failed NSE_FO|83372|29-09-2026 UpstoxError
+  candles failed NSE_FO|115802|29-09-2026 UpstoxError
+  candles failed NSE_FO|83375|29-09-2026 UpstoxError
+  candles failed NSE_FO|83451|27-10-2026 UpstoxError
+  candles failed NSE_FO|104730|27-10-2026 UpstoxError
+  candles failed NSE_FO|129683|23-11-2026 UpstoxError
+  INFY: real 120 | model 80
+  candles failed NSE_FO|96407|27-02-2025 UpstoxError
+  candles failed NSE_FO|49909|24-02-2026 UpstoxError
+  candles failed NSE_FO|50153|30-03-2026 UpstoxError
+  candles failed NSE_FO|50141|30-03-2026 UpstoxError
+  ITC: real 0 | model 44
+  candles failed NSE_FO|97338|30-01-2025 UpstoxError
+  candles failed NSE_FO|97340|30-01-2025 UpstoxError
+  candles failed NSE_FO|97328|30-01-2025 UpstoxError
+  candles failed NSE_FO|122956|27-02-2025 UpstoxError
+  candles failed NSE_FO|122960|27-02-2025 UpstoxError
+  candles failed NSE_FO|122963|27-02-2025 UpstoxError
+  candles failed NSE_FO|97433|27-02-2025 UpstoxError
+  candles failed NSE_FO|122959|27-02-2025 UpstoxError
+  candles failed NSE_FO|122954|27-02-2025 UpstoxError
+  JIOFIN: real 468 | model 48
   KOTAKBANK: real 60 | model 28
   LT: real 222 | model 64
   M&M: real 318 | model 96
@@ -47,23 +75,131 @@ Run on GitHub: Actions -> "Raking the Trader - backtest" -> years = stockfinal
   PFC: real 646 | model 132
   POWERGRID: real 120 | model 60
   RECLTD: real 770 | model 176
-  candles failed NSE_FO|120998|28-10-2025 UpstoxError
-  candles failed NSE_FO|115531|25-11-2025 UpstoxError
-  candles failed NSE_FO|115533|25-11-2025 UpstoxError
-  candles failed NSE_FO|149263|26-05-2026 UpstoxError
-  candles failed NSE_FO|137296|28-07-2026 UpstoxError
-  candles failed NSE_FO|125989|23-11-2026 UpstoxError
-  RELIANCE: real 72 | model 28
-  candles failed NSE_FO|123383|28-11-2024 UpstoxError
-  candles failed NSE_FO|123386|28-11-2024 UpstoxError
-  candles failed NSE_FO|130619|30-01-2025 UpstoxError
-  candles failed NSE_FO|130943|27-02-2025 UpstoxError
-  candles failed NSE_FO|148171|27-02-2025 UpstoxError
-  candles failed NSE_FO|142746|27-03-2025 UpstoxError
-  candles failed NSE_FO|143038|24-04-2025 UpstoxError
-  candles failed NSE_FO|143110|24-04-2025 UpstoxError
-  candles failed NSE_FO|121947|29-05-2025 UpstoxError
-  candles failed NSE_FO|136169|29-05-2025 UpstoxError
-  SBIN: real 180 | model 44
+  RELIANCE: real 144 | model 28
+  SBIN: real 288 | model 44
   SHRIRAMFIN: real 512 | model 168
   SUNPHARMA: real 156 | model 40
+  SUZLON: real 434 | model 109
+  SWIGGY: real 428 | model 80
+  TATAPOWER: real 655 | model 124
+  TATASTEEL: real 527 | model 127
+  TCS: real 348 | model 68
+  TITAN: real 192 | model 84
+  TMPV: real 528 | model 132
+  TRENT: real 185 | model 144
+  ULTRACEMCO: real 168 | model 40
+  VEDL: real 936 | model 196
+  candles failed NSE_FO|150499|23-11-2026 UpstoxError
+  candles failed NSE_FO|150533|23-11-2026 UpstoxError
+  candles failed NSE_FO|150526|23-11-2026 UpstoxError
+  WAAREEENER: real 324 | model 96
+
+REAL-price rows 22377 (Oct 2024 - today, missing candles 8182); MODEL rows 5285
+
+B. MODEL (Black-Scholes), live filters, 2022 - today, 1 lot per signal, harsh costs:
+ITM2 same day 3R                         n 1332 win  33% PF 0.52 fair   +247,365 harsh -1,970,716 avg/trade -1,480 | {2022: -200800, 2023: -277400, 2024: -258900, 2025: -617200, 2026: -616400}
+NEW ITM2 hold1 3R                        n 1332 win  34% PF 0.60 fair   +374,278 harsh -1,834,957 avg/trade -1,378 | {2022: -266900, 2023: -290200, 2024: -216400, 2025: -565700, 2026: -495700}
+NEW ITM2 hold1 3R +BE                    n 1332 win  24% PF 0.48 fair    +45,457 harsh -2,175,869 avg/trade -1,634 | {2022: -321000, 2023: -289600, 2024: -342500, 2025: -605600, 2026: -617200}
+OLD ATM same day 3R                      n 1289 win  31% PF 0.47 fair   +448,954 harsh -1,660,616 avg/trade -1,288 | {2022: -210400, 2023: -173000, 2024: -243500, 2025: -462300, 2026: -571300}
+
+   same rules, Oct 2024 - today only (model) vs REAL prices of the same signals:
+model ITM2 same day 3R                   n  611 win  31% PF 0.43 fair    -52,335 harsh -1,315,299 avg/trade -2,153 | {2024: -81700, 2025: -617200, 2026: -616400}
+model NEW ITM2 hold1 3R                  n  611 win  35% PF 0.55 fair   +131,551 harsh -1,126,038 avg/trade -1,843 | {2024: -64600, 2025: -565700, 2026: -495700}
+model NEW ITM2 hold1 3R +BE              n  611 win  23% PF 0.42 fair    -92,495 harsh -1,357,047 avg/trade -2,221 | {2024: -134300, 2025: -605600, 2026: -617200}
+model OLD ATM same day 3R                n  588 win  29% PF 0.39 fair    +81,396 harsh -1,113,857 avg/trade -1,894 | {2024: -80200, 2025: -462300, 2026: -571300}
+
+A1. REAL prices, ITM2, live filters on - exit variants (worse of 2024 / 2025-26 first):
+hold 1d 3R BE=False                      n  455 win  36% PF 1.29 fair   +504,171 harsh   +353,726 avg/trade   +777 | {2024: 17500, 2025: 156500, 2026: 179700}
+hold 2d 2R BE=False                      n  453 win  42% PF 1.08 fair   +235,178 harsh    +85,327 avg/trade   +188 | {2024: 17400, 2025: -5900, 2026: 73700}
+hold 1d 2R BE=False                      n  455 win  42% PF 1.08 fair   +235,406 harsh    +84,900 avg/trade   +187 | {2024: 5900, 2025: -14100, 2026: 93100}
+hold 2d 3R BE=False                      n  453 win  35% PF 1.29 fair   +518,193 harsh   +368,147 avg/trade   +813 | {2024: -3400, 2025: 170300, 2026: 201200}
+hold 1d 4R BE=False                      n  453 win  32% PF 1.16 fair   +354,684 harsh   +205,485 avg/trade   +454 | {2024: -11000, 2025: 150600, 2026: 66000}
+hold 1d 3R BE=True                       n  458 win  33% PF 1.11 fair   +264,566 harsh   +113,293 avg/trade   +247 | {2024: -19300, 2025: 36700, 2026: 95900}
+hold 2d 3R BE=True                       n  459 win  32% PF 1.12 fair   +275,148 harsh   +123,463 avg/trade   +269 | {2024: -22500, 2025: 53200, 2026: 92700}
+hold 2d 2R BE=True                       n  456 win  37% PF 0.97 fair   +116,721 harsh    -33,471 avg/trade    -73 | {2024: -24000, 2025: -38600, 2026: 29100}
+hold 1d 2R BE=True                       n  456 win  38% PF 0.97 fair   +123,958 harsh    -26,270 avg/trade    -58 | {2024: -24000, 2025: -47100, 2026: 44800}
+hold 1d 4R BE=True                       n  456 win  29% PF 1.00 fair   +153,715 harsh     +3,514 avg/trade     +8 | {2024: -28200, 2025: 19400, 2026: 12300}
+hold 2d 4R BE=True                       n  456 win  27% PF 1.00 fair   +151,401 harsh     +1,232 avg/trade     +3 | {2024: -36600, 2025: 28900, 2026: 8900}
+hold 2d 4R BE=False                      n  450 win  27% PF 1.03 fair   +195,380 harsh    +47,822 avg/trade   +106 | {2024: -43800, 2025: 145400, 2026: -53800}
+
+Best variant with every year positive: (1, 3.0, False)
+LIVE filters on                          n  455 win  36% PF 1.29 fair   +504,171 harsh   +353,726 avg/trade   +777 | {2024: 17500, 2025: 156500, 2026: 179700}
+all filters off (SL 0.5-1.5% only)       n 1867 win  31% PF 0.95 fair   +375,988 harsh   -275,753 avg/trade   -148 | {2024: -130000, 2025: 130100, 2026: -275900}
+
+A2. Filters one by one (switch each OFF, others on):
+without 'stronger than Nifty 1.5%+'      n 1246 win  32% PF 1.00 fair   +378,661 harsh    -11,378 avg/trade     -9 | {2024: -64200, 2025: 102100, 2026: -49400}
+   only the trades it blocks             n  791 win  29% PF 0.81 fair   -125,511 harsh   -365,104 avg/trade   -462 | {2024: -81700, 2025: -54300, 2026: -229100}
+without 'prev day <= 2.7%'               n  524 win  36% PF 1.24 fair   +516,243 harsh   +339,432 avg/trade   +648 | {2024: -6800, 2025: 209600, 2026: 136600}
+   only the trades it blocks             n   69 win  33% PF 0.94 fair    +12,072 harsh    -14,294 avg/trade   -207 | {2024: -24300, 2025: 53100, 2026: -43100}
+without 'vs 50-day <= 10%'               n  529 win  35% PF 1.14 fair   +385,274 harsh   +205,111 avg/trade   +388 | {2024: 7500, 2025: 64500, 2026: 133100}
+   only the trades it blocks             n   74 win  23% PF 0.49 fair   -118,897 harsh   -148,615 avg/trade -2,008 | {2024: -10000, 2025: -92000, 2026: -46600}
+without '20-day vol <= 55%'              n  477 win  37% PF 1.31 fair   +554,923 harsh   +389,454 avg/trade   +816 | {2024: 12200, 2025: 160200, 2026: 217000}
+   only the trades it blocks             n   22 win  45% PF 1.76 fair    +50,751 harsh    +35,728 avg/trade +1,624 | {2024: -5300, 2025: 3700, 2026: 37300}
+without 'Nifty range not against'        n  503 win  36% PF 1.22 fair   +463,952 harsh   +296,909 avg/trade   +590 | {2024: 17500, 2025: 127000, 2026: 152400}
+   only the trades it blocks             n   48 win  29% PF 0.67 fair    -40,219 harsh    -56,817 avg/trade -1,184 | {2025: -29500, 2026: -27300}
+
+A3. Thresholds (live filters on, one changed):
+rs_nifty >= 0.0                          n 1212 win  31% PF 0.97 fair   +289,635 harsh    -88,739 avg/trade    -73 | {2024: -48400, 2025: 46400, 2026: -86700}
+rs_nifty >= 0.5                          n 1058 win  31% PF 0.97 fair   +251,349 harsh    -80,052 avg/trade    -76 | {2024: -48700, 2025: 69300, 2026: -100600}
+rs_nifty >= 1.0                          n  736 win  32% PF 1.02 fair   +279,952 harsh    +48,546 avg/trade    +66 | {2024: -8500, 2025: 114100, 2026: -57100}
+rs_nifty >= 1.5                          n  455 win  36% PF 1.29 fair   +504,171 harsh   +353,726 avg/trade   +777 | {2024: 17500, 2025: 156500, 2026: 179700}
+rs_nifty >= 2.0                          n  225 win  36% PF 1.20 fair   +207,024 harsh   +130,974 avg/trade   +582 | {2024: 4300, 2025: 99500, 2026: 27200}
+rs_nifty >= 3.0                          n   66 win  33% PF 1.14 fair    +57,595 harsh    +33,666 avg/trade   +510 | {2024: 28400, 2025: 32000, 2026: -26800}
+SL 0.3-1.5%                              n  455 win  36% PF 1.29 fair   +504,171 harsh   +353,726 avg/trade   +777 | {2024: 17500, 2025: 156500, 2026: 179700}
+SL 0.5-1.5%                              n  455 win  36% PF 1.29 fair   +504,171 harsh   +353,726 avg/trade   +777 | {2024: 17500, 2025: 156500, 2026: 179700}
+SL 0.7-1.5%                              n  264 win  37% PF 1.42 fair   +413,898 harsh   +319,426 avg/trade +1,210 | {2024: -1900, 2025: 155600, 2026: 165800}
+SL 0.9-1.5%                              n  110 win  42% PF 1.75 fair   +300,326 harsh   +260,472 avg/trade +2,368 | {2024: 25800, 2025: 108700, 2026: 126000}
+SL 0.5-1.0%                              n  387 win  35% PF 1.10 fair   +224,322 harsh    +99,400 avg/trade   +257 | {2024: -10000, 2025: 61300, 2026: 48100}
+SL 1.0-1.5%                              n   68 win  44% PF 2.16 fair   +279,850 harsh   +254,326 avg/trade +3,740 | {2024: 27600, 2025: 95200, 2026: 131600}
+entry by 09:40                           n  317 win  37% PF 1.32 fair   +363,988 harsh   +257,665 avg/trade   +813 | {2024: 20600, 2025: 111800, 2026: 125200}
+entry by 09:45                           n  379 win  37% PF 1.30 fair   +427,000 harsh   +300,960 avg/trade   +794 | {2024: 5900, 2025: 127700, 2026: 167400}
+entry by 09:50                           n  418 win  36% PF 1.29 fair   +465,907 harsh   +327,209 avg/trade   +783 | {2024: 21900, 2025: 142700, 2026: 162600}
+entry by 10:00                           n  455 win  36% PF 1.29 fair   +504,171 harsh   +353,726 avg/trade   +777 | {2024: 17500, 2025: 156500, 2026: 179700}
+
+A4. Slices of the live-filter trades (harsh):
+side = CE                                n  242 win  33% PF 1.03 fair   +100,278 harsh    +22,266 avg/trade    +92 | {2024: 64600, 2025: -122700, 2026: 80400}
+side = PE                                n  213 win  40% PF 1.61 fair   +403,893 harsh   +331,460 avg/trade +1,556 | {2024: -47000, 2025: 279200, 2026: 99300}
+weekday = 0                              n  103 win  40% PF 1.25 fair    +99,826 harsh    +66,458 avg/trade   +645 | {2024: 34400, 2025: 18300, 2026: 13800}
+weekday = 1                              n   86 win  45% PF 1.55 fair   +138,166 harsh   +107,204 avg/trade +1,247 | {2024: -1000, 2025: -7300, 2026: 115600}
+weekday = 2                              n   88 win  23% PF 0.74 fair    -44,367 harsh    -71,689 avg/trade   -815 | {2024: 16100, 2025: -58500, 2026: -29300}
+weekday = 3                              n   84 win  31% PF 1.04 fair    +38,756 harsh    +10,596 avg/trade   +126 | {2024: -27600, 2025: 7800, 2026: 30400}
+weekday = 4                              n   94 win  43% PF 2.07 fair   +271,790 harsh   +241,157 avg/trade +2,565 | {2024: -4400, 2025: 196200, 2026: 49300}
+why = SL                                 n  274 win   1% PF 0.00 fair -1,066,853 harsh -1,151,662 avg/trade -4,203 | {2024: -75700, 2025: -485000, 2026: -591000}
+why = SLgap                              n    4 win   0% PF 0.00 fair    -26,695 harsh    -27,498 avg/trade -6,874 | {2025: -10200, 2026: -17300}
+why = TIME                               n   40 win  70% PF 4.11 fair    +94,801 harsh    +82,216 avg/trade +2,055 | {2024: -3800, 2025: 27800, 2026: 58200}
+why = TP                                 n  137 win  99% PF 936.26 fair +1,502,918 harsh +1,450,670 avg/trade +10,589 | {2024: 97000, 2025: 623900, 2026: 729800}
+gap third 1 (-3.69..0.00)                n  172 win  35% PF 1.14 fair   +128,021 harsh    +67,124 avg/trade   +390 | {2024: -34800, 2025: 113700, 2026: -11800}
+gap third 2 (0.00..0.54)                 n  131 win  32% PF 1.21 fair   +117,498 harsh    +74,563 avg/trade   +569 | {2024: 2300, 2025: -26500, 2026: 98800}
+gap third 3 (0.55..8.53)                 n  152 win  41% PF 1.57 fair   +258,652 harsh   +212,039 avg/trade +1,395 | {2024: 50000, 2025: 69300, 2026: 92700}
+relvol third 1 (0.16..0.96)              n  152 win  37% PF 1.37 fair   +193,555 harsh   +142,259 avg/trade   +936 | {2024: 5400, 2025: 125800, 2026: 11100}
+relvol third 2 (0.96..1.76)              n  151 win  36% PF 1.10 fair    +89,668 harsh    +38,771 avg/trade   +257 | {2024: -4900, 2025: 12700, 2026: 31000}
+relvol third 3 (1.79..50.97)             n  152 win  37% PF 1.39 fair   +220,948 harsh   +172,696 avg/trade +1,136 | {2024: 17000, 2025: 18000, 2026: 137700}
+or_width_atr third 1 (0.21..0.59)        n  152 win  36% PF 1.36 fair   +194,763 harsh   +140,624 avg/trade   +925 | {2024: -18700, 2025: 21900, 2026: 137400}
+or_width_atr third 2 (0.60..0.87)        n  151 win  40% PF 1.61 fair   +264,203 harsh   +214,064 avg/trade +1,418 | {2024: 43200, 2025: 116800, 2026: 54100}
+or_width_atr third 3 (0.87..2.61)        n  152 win  34% PF 1.00 fair    +45,205 harsh       -962 avg/trade     -6 | {2024: -7000, 2025: 17700, 2026: -11700}
+bar_vol third 1 (1.00..1.40)             n  152 win  35% PF 1.20 fair   +129,418 harsh    +80,906 avg/trade   +532 | {2024: -23900, 2025: 99900, 2026: 4900}
+bar_vol third 2 (1.41..2.00)             n  151 win  34% PF 1.31 fair   +172,266 harsh   +121,491 avg/trade   +805 | {2024: 1400, 2025: 79400, 2026: 40700}
+bar_vol third 3 (2.00..21.77)            n  152 win  40% PF 1.37 fair   +202,487 harsh   +151,329 avg/trade   +996 | {2024: 40000, 2025: -22800, 2026: 134200}
+vwap_dist third 1 (0.23..0.72)           n  152 win  38% PF 1.25 fair   +130,994 harsh    +83,676 avg/trade   +550 | {2024: -100, 2025: 29100, 2026: 54700}
+vwap_dist third 2 (0.73..0.95)           n  151 win  40% PF 1.45 fair   +213,763 harsh   +162,902 avg/trade +1,079 | {2024: 30300, 2025: 78200, 2026: 54400}
+vwap_dist third 3 (0.95..3.02)           n  152 win  32% PF 1.21 fair   +159,415 harsh   +107,148 avg/trade   +705 | {2024: -12600, 2025: 49100, 2026: 70700}
+stock_from_open third 1 (1.04..1.97)     n  152 win  38% PF 1.32 fair   +162,255 harsh   +112,075 avg/trade   +737 | {2024: 1200, 2025: 13700, 2026: 97200}
+stock_from_open third 2 (1.97..2.47)     n  151 win  40% PF 1.53 fair   +230,202 harsh   +180,637 avg/trade +1,196 | {2024: 10100, 2025: 60200, 2026: 110400}
+stock_from_open third 3 (2.48..7.43)     n  152 win  32% PF 1.12 fair   +111,714 harsh    +61,014 avg/trade   +401 | {2024: 6300, 2025: 82600, 2026: -27800}
+ret5 third 1 (-28.22..-2.35)             n  152 win  34% PF 1.21 fair   +143,329 harsh    +88,244 avg/trade   +581 | {2024: 23600, 2025: 67700, 2026: -3000}
+ret5 third 2 (-2.28..1.57)               n  151 win  40% PF 1.54 fair   +243,421 harsh   +198,106 avg/trade +1,312 | {2024: 35400, 2025: 74700, 2026: 87900}
+ret5 third 3 (1.59..16.60)               n  152 win  36% PF 1.16 fair   +117,421 harsh    +67,376 avg/trade   +443 | {2024: -41500, 2025: 14000, 2026: 94800}
+vs20 third 1 (-22.36..-2.30)             n  152 win  39% PF 1.40 fair   +211,228 harsh   +156,034 avg/trade +1,027 | {2024: 30200, 2025: 127100, 2026: -1300}
+vs20 third 2 (-2.27..1.12)               n  151 win  34% PF 1.21 fair   +138,344 harsh    +91,290 avg/trade   +605 | {2024: 23000, 2025: -8000, 2026: 76300}
+vs20 third 3 (1.17..14.36)               n  152 win  36% PF 1.27 fair   +154,599 harsh   +106,402 avg/trade   +700 | {2024: -35700, 2025: 37400, 2026: 104700}
+rv20 third 1 (0.10..0.26)                n  152 win  36% PF 1.21 fair   +125,418 harsh    +83,023 avg/trade   +546 | {2024: 8400, 2025: 22400, 2026: 52300}
+rv20 third 2 (0.26..0.36)                n  151 win  44% PF 1.89 fair   +346,329 harsh   +299,724 avg/trade +1,985 | {2024: 10000, 2025: 159000, 2026: 130800}
+rv20 third 3 (0.36..0.55)                n  152 win  30% PF 0.94 fair    +32,424 harsh    -29,020 avg/trade   -191 | {2024: -800, 2025: -24900, 2026: -3300}
+dte third 1 (3.00..11.00)                n  181 win  34% PF 1.03 fair    +67,347 harsh    +14,290 avg/trade    +79 | {2024: -40800, 2025: -53900, 2026: 109000}
+dte third 2 (12.00..16.00)               n  131 win  46% PF 2.27 fair   +436,288 harsh   +392,297 avg/trade +2,995 | {2024: 53000, 2025: 222100, 2026: 117200}
+dte third 3 (17.00..27.00)               n  143 win  31% PF 0.86 fair       +536 harsh    -52,861 avg/trade   -370 | {2024: 5300, 2025: -11700, 2026: -46400}
+
+A5. Symbols: best 8 {'CDSL': 83700, 'RECLTD': 78400, 'TCS': 74100, 'IDEA': 68600, 'JIOFIN': 39800, 'HINDALCO': 38200, 'SHRIRAMFIN': 34800, 'ONGC': 27300} | worst 8 {'ADANIENT': -16100, 'TATAPOWER': -18500, 'SUZLON': -19700, 'BAJAJ-AUTO': -19800, 'SBIN': -20700, 'MAZDOCK': -21700, 'INDUSINDBK': -44600, 'TMPV': -71500}
+   top-5 symbols = 97% of profit; profit without them +9,086; symbols 49, losing symbols 20
+   by month: {'2024-11': 3200, '2024-12': 14300, '2025-01': 600, '2025-02': -14300, '2025-03': -5100, '2025-04': 249100, '2025-05': -30300, '2025-06': -47300, '2025-07': -23300, '2025-08': -8100, '2025-09': -4300, '2025-10': 22500, '2025-11': 6200, '2025-12': 10900, '2026-01': 21400, '2026-02': 300, '2026-03': 41300, '2026-04': -11400, '2026-05': -30900, '2026-06': 21700, '2026-07': 6800, '2026-08': 17600, '2026-09': 34000, '2026-10': 18400, '2026-11': 60600} | losing months 9 of 25
+   max drawdown (1 lot, harsh) -113,632; worst trade -11,697; longest losing streak 14
