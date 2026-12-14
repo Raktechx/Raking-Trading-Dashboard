@@ -81,6 +81,8 @@ def model_pnl(t, ed, eh, ex_px, lot, rv, n_itm, sc_slip, exp_days):
         exp = OB.next_month_expiry(exp)
     st = SO.step(t["entry"])
     k = round(t["entry"] / st) * st + (-n_itm * st if up else n_itm * st)
+    if k <= 0:
+        return None
     ta = (max(np.busday_count(t["day"], exp), 0) + hours_left(t["time"])) / 252
     tb = (max(np.busday_count(ed, exp), 0) + hours_left(eh)) / 252
     out = {}
