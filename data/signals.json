@@ -14613,6 +14613,8 @@
     "blocked": true,
     "block_reason": "SL too tight: 0.49% away (min 0.5%)",
     "alt_result": "OPEN",
-    "alt_r": null
+    "alt_r": null,
+    "ltp": 87.4,
+    "ltp_time": "09:41"
   }
 }
