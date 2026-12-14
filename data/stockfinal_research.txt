@@ -1,0 +1,69 @@
+Stock option BUYING, improved rule: accuracy + profit analysis, 2022 - today. Research only, no orders.
+
+Improved rule under test: live stock signal (all live filters) -> buy a call/put 2 strikes in-the-money -> hold until the
+close of the next day (or the stock's stop / 3R target) instead of the same-day 15:15 exit.
+
+A. REAL option prices (Upstox expired options, Oct 2024 - today): hold 1/2 days x target 2/3/4R x breakeven stop on/off,
+   ITM2 strike. Then: which live filters are worth keeping, feature slices (side, weekday, entry time, relative strength,
+   volume, gap ...), symbol concentration, months.
+B. 2022 - today with the Black-Scholes MODEL (real prices do not exist before Oct 2024): old rule (ATM, same day) vs the
+   improved rule, year by year, and the same two rules on Oct 2024 - today to show how far the model is from real prices.
+Costs: fair 0.5% / harsh 1.0% slippage per side + charges. Output: data/stockfinal_research.txt
+Run on GitHub: Actions -> "Raking the Trader - backtest" -> years = stockfinal
+
+  ADANIENT: real 748 | model 108
+  ADANIPORTS: real 391 | model 56
+  AXISBANK: real 240 | model 40
+  BAJAJ-AUTO: real 320 | model 64
+  BAJFINANCE: real 335 | model 108
+  BEL: real 634 | model 128
+  BHARTIARTL: real 131 | model 40
+  BHEL: real 1062 | model 199
+  BSE: real 1074 | model 140
+  candles failed NSE_FO|82057|28-07-2026 UpstoxError
+  CDSL: real 884 | model 172
+  DIXON: real 920 | model 196
+  ETERNAL: real 734 | model 187
+  HAL: real 764 | model 144
+  HCLTECH: real 343 | model 96
+  HDFCBANK: real 60 | model 24
+  HINDALCO: real 580 | model 144
+  HINDUNILVR: real 132 | model 88
+  ICICIBANK: real 72 | model 12
+  IDEA: real 995 | model 131
+  INDIGO: real 372 | model 100
+  INDUSINDBK: real 535 | model 116
+  INFY: real 312 | model 80
+  ITC: real 36 | model 44
+  JIOFIN: real 558 | model 48
+  KOTAKBANK: real 60 | model 28
+  LT: real 222 | model 64
+  M&M: real 318 | model 96
+  MARUTI: real 242 | model 80
+  MAZDOCK: real 707 | model 228
+  NTPC: real 178 | model 64
+  ONGC: real 360 | model 168
+  PAYTM: real 1003 | model 244
+  PFC: real 646 | model 132
+  POWERGRID: real 120 | model 60
+  RECLTD: real 770 | model 176
+  candles failed NSE_FO|120998|28-10-2025 UpstoxError
+  candles failed NSE_FO|115531|25-11-2025 UpstoxError
+  candles failed NSE_FO|115533|25-11-2025 UpstoxError
+  candles failed NSE_FO|149263|26-05-2026 UpstoxError
+  candles failed NSE_FO|137296|28-07-2026 UpstoxError
+  candles failed NSE_FO|125989|23-11-2026 UpstoxError
+  RELIANCE: real 72 | model 28
+  candles failed NSE_FO|123383|28-11-2024 UpstoxError
+  candles failed NSE_FO|123386|28-11-2024 UpstoxError
+  candles failed NSE_FO|130619|30-01-2025 UpstoxError
+  candles failed NSE_FO|130943|27-02-2025 UpstoxError
+  candles failed NSE_FO|148171|27-02-2025 UpstoxError
+  candles failed NSE_FO|142746|27-03-2025 UpstoxError
+  candles failed NSE_FO|143038|24-04-2025 UpstoxError
+  candles failed NSE_FO|143110|24-04-2025 UpstoxError
+  candles failed NSE_FO|121947|29-05-2025 UpstoxError
+  candles failed NSE_FO|136169|29-05-2025 UpstoxError
+  SBIN: real 180 | model 44
+  SHRIRAMFIN: real 512 | model 168
+  SUNPHARMA: real 156 | model 40
