@@ -1,30 +1,54 @@
 {
  "version": 1,
- "last_bar": "2026-12-11",
+ "last_bar": "2026-12-14",
  "pending": [
   {
-   "sym": "MANINDS",
-   "signal": "2026-12-11",
-   "valid": "2026-12-14",
-   "close": 659.25,
-   "limit": 646.06,
-   "sl": 468.44,
-   "tp": 705.27,
-   "atr_pct": 4.49,
-   "rsi2": 1.5,
-   "r6m": 29.5
+   "sym": "AEQUS",
+   "signal": "2026-12-14",
+   "valid": "2026-12-15",
+   "close": 218.78,
+   "limit": 214.4,
+   "sl": 160.01,
+   "tp": 232.53,
+   "atr_pct": 4.14,
+   "rsi2": 2.2,
+   "r6m": 19.9
   },
   {
-   "sym": "TFCILTD",
-   "signal": "2026-12-11",
-   "valid": "2026-12-14",
-   "close": 165.64,
-   "limit": 162.33,
-   "sl": 147.09,
-   "tp": 167.41,
-   "atr_pct": 1.53,
-   "rsi2": 2.3,
-   "r6m": 124.0
+   "sym": "WELCORP",
+   "signal": "2026-12-14",
+   "valid": "2026-12-15",
+   "close": 2159.2,
+   "limit": 2116.02,
+   "sl": 1574.99,
+   "tp": 2296.36,
+   "atr_pct": 4.18,
+   "rsi2": 2.5,
+   "r6m": 54.0
+  },
+  {
+   "sym": "ABDL",
+   "signal": "2026-12-14",
+   "valid": "2026-12-15",
+   "close": 816.2,
+   "limit": 799.88,
+   "sl": 602.97,
+   "tp": 865.52,
+   "atr_pct": 4.02,
+   "rsi2": 2.6,
+   "r6m": 26.7
+  },
+  {
+   "sym": "GRAPHITE",
+   "signal": "2026-12-14",
+   "valid": "2026-12-15",
+   "close": 796.2,
+   "limit": 780.28,
+   "sl": 650.77,
+   "tp": 823.45,
+   "atr_pct": 2.71,
+   "rsi2": 2.9,
+   "r6m": 23.5
   }
  ],
  "open": [
@@ -41,8 +65,8 @@
    "r6m": 35.4,
    "entry": 1415.9,
    "entry_date": "2026-12-04",
-   "days": 5,
-   "last": 1460.9
+   "days": 6,
+   "last": 1472.6
   },
   {
    "sym": "CHOLAFIN",
@@ -57,8 +81,8 @@
    "r6m": 20.7,
    "entry": 1757.25,
    "entry_date": "2026-12-04",
-   "days": 5,
-   "last": 1782.7
+   "days": 6,
+   "last": 1778.3
   },
   {
    "sym": "MANORAMA",
@@ -73,11 +97,49 @@
    "r6m": 23.4,
    "entry": 1783.98,
    "entry_date": "2026-12-07",
-   "days": 4,
-   "last": 1808.0,
+   "days": 5,
+   "last": 1774.1,
    "qty": 10,
    "exit_by": "2026-12-21"
   },
+  {
+   "sym": "MANINDS",
+   "signal": "2026-12-11",
+   "valid": "2026-12-14",
+   "close": 659.25,
+   "limit": 646.06,
+   "sl": 468.44,
+   "tp": 705.27,
+   "atr_pct": 4.49,
+   "rsi2": 1.5,
+   "r6m": 29.5,
+   "entry": 646.06,
+   "entry_date": "2026-12-14",
+   "days": 0,
+   "last": 632.85,
+   "qty": 10,
+   "exit_by": "2026-12-29"
+  },
+  {
+   "sym": "TFCILTD",
+   "signal": "2026-12-11",
+   "valid": "2026-12-14",
+   "close": 165.64,
+   "limit": 162.33,
+   "sl": 147.09,
+   "tp": 167.41,
+   "atr_pct": 1.53,
+   "rsi2": 2.3,
+   "r6m": 124.0,
+   "entry": 162.33,
+   "entry_date": "2026-12-14",
+   "days": 0,
+   "last": 166.2,
+   "qty": 10,
+   "exit_by": "2026-12-29"
+  }
+ ],
+ "closed": [
   {
    "sym": "LODHA",
    "signal": "2026-12-10",
@@ -99,14 +161,17 @@
    },
    "entry": 1150.42,
    "entry_date": "2026-12-11",
-   "days": 0,
+   "days": 1,
    "last": 1205.7,
    "qty": 10,
-   "exit_by": "2026-12-28"
+   "exit_by": "2026-12-28",
+   "exit": 1254.32,
+   "exit_date": "2026-12-14",
+   "why": "TARGET",
+   "ret": 0.087
   }
  ],
- "closed": [],
- "updated": "2026-12-11 16:30",
+ "updated": "2026-12-14 16:30",
  "rules": {
   "rsi2_below": 3,
   "sl_atr": 6.0,
@@ -213,6 +278,55 @@
    "event": "SIGNAL",
    "price": 162.33,
    "note": "SL 147.09 \u00b7 TP 167.41 \u00b7 buy on 2026-12-14"
+  },
+  {
+   "date": "2026-12-14",
+   "sym": "MANINDS",
+   "event": "BOUGHT",
+   "price": 646.06,
+   "note": ""
+  },
+  {
+   "date": "2026-12-14",
+   "sym": "TFCILTD",
+   "event": "BOUGHT",
+   "price": 162.33,
+   "note": ""
+  },
+  {
+   "date": "2026-12-14",
+   "sym": "LODHA",
+   "event": "TARGET",
+   "price": 1254.32,
+   "note": "+8.7% after 1 days"
+  },
+  {
+   "date": "2026-12-14",
+   "sym": "AEQUS",
+   "event": "SIGNAL",
+   "price": 214.4,
+   "note": "SL 160.01 \u00b7 TP 232.53 \u00b7 buy on 2026-12-15"
+  },
+  {
+   "date": "2026-12-14",
+   "sym": "WELCORP",
+   "event": "SIGNAL",
+   "price": 2116.02,
+   "note": "SL 1574.99 \u00b7 TP 2296.36 \u00b7 buy on 2026-12-15"
+  },
+  {
+   "date": "2026-12-14",
+   "sym": "ABDL",
+   "event": "SIGNAL",
+   "price": 799.88,
+   "note": "SL 602.97 \u00b7 TP 865.52 \u00b7 buy on 2026-12-15"
+  },
+  {
+   "date": "2026-12-14",
+   "sym": "GRAPHITE",
+   "event": "SIGNAL",
+   "price": 780.28,
+   "note": "SL 650.77 \u00b7 TP 823.45 \u00b7 buy on 2026-12-15"
   }
  ],
  "runs": [
@@ -369,7 +483,18 @@
    "exits": 0,
    "open": 4,
    "pending": 2
+  },
+  {
+   "run_at": "2026-12-14 16:30",
+   "status": "OK",
+   "session": "2026-12-14",
+   "stocks": 994,
+   "signals": 4,
+   "filled": 2,
+   "exits": 1,
+   "open": 5,
+   "pending": 4
   }
  ],
- "next_due": "2026-12-14 17:30"
+ "next_due": "2026-12-15 17:30"
 }
