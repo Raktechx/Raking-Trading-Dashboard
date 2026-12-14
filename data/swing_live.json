@@ -1,47 +1,47 @@
 {
- "updated": "2026-12-14 11:30",
+ "updated": "2026-12-14 11:35",
  "prices": {
   "CHOLAFIN": {
-   "ltp": 1782.8,
+   "ltp": 1783.5,
    "open": 1794.0,
    "high": 1811.9,
    "low": 1781.3,
-   "chg_pct": 0.01
+   "chg_pct": 0.04
   },
   "GABRIEL": {
-   "ltp": 1478.1,
+   "ltp": 1475.1,
    "open": 1470.0,
    "high": 1494.7,
    "low": 1462.4,
-   "chg_pct": 1.18
+   "chg_pct": 0.97
   },
   "LODHA": {
-   "ltp": 1240.3,
+   "ltp": 1240.5,
    "open": 1208.0,
    "high": 1245.0,
    "low": 1201.1,
-   "chg_pct": 2.87
+   "chg_pct": 2.89
   },
   "MANINDS": {
-   "ltp": 645.0,
+   "ltp": 643.45,
    "open": 660.0,
    "high": 666.8,
-   "low": 643.0,
-   "chg_pct": -2.16
+   "low": 642.9,
+   "chg_pct": -2.4
   },
   "MANORAMA": {
-   "ltp": 1766.0,
+   "ltp": 1763.2,
    "open": 1810.1,
    "high": 1810.1,
-   "low": 1761.4,
-   "chg_pct": -2.44
+   "low": 1761.2,
+   "chg_pct": -2.59
   },
   "TFCILTD": {
-   "ltp": 155.19,
+   "ltp": 155.2,
    "open": 165.64,
    "high": 166.46,
    "low": 155.0,
-   "chg_pct": -6.31
+   "chg_pct": -6.3
   }
  },
  "keys": {
