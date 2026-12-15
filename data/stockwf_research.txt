@@ -1,0 +1,141 @@
+Stock option BUYING - walk-forward check of the improved rule with REAL option prices (Oct 2024 - today). Research only.
+
+Rule: live stock opening-range signal -> option 2 strikes in-the-money -> stop / 3R target on the stock, else sold at the
+close of the next day. Real option candles (Upstox expired options). Harsh costs = 1% slippage per side + charges.
+Base = relative strength >= 1.0%, prev day / vs 50-day / Nifty-range filters on (as live), SL 0.3-1.5%.
+Then a grid of ~1,500 filter settings (SL minimum, puts only, relative strength, volatility cap, days to expiry,
+gap in the trade's favour, entry cut-off). Settings are CHOSEN on the early period and judged on the later one:
+  split 1: choose Nov 2024 - Jun 2025, test Jul 2025 - today
+  split 2: choose Nov 2024 - Dec 2025, test 2026
+Also: rank correlation between choose / test profit over all settings (is there anything to find?), profit without the
+top-3 stocks and with one trade per stock per week (concentration), stock-level caps.
+Saves data/stockwf_research.csv.gz (every priced trade). Output: data/stockwf_research.txt
+Run on GitHub: Actions -> "Raking the Trader - backtest" -> years = stockwf
+
+  ADANIENT: 29 rows
+  ADANIPORTS: 22 rows
+  AXISBANK: 8 rows
+  BAJAJ-AUTO: 17 rows
+  BAJFINANCE: 19 rows
+  BEL: 36 rows
+  BHARTIARTL: 7 rows
+  BHEL: 42 rows
+  BSE: 48 rows
+  CDSL: 37 rows
+  DIXON: 38 rows
+  ETERNAL: 35 rows
+  HAL: 39 rows
+  HCLTECH: 23 rows
+  HDFCBANK: 4 rows
+  HINDALCO: 34 rows
+  HINDUNILVR: 13 rows
+  ICICIBANK: 5 rows
+  IDEA: 32 rows
+  INDIGO: 19 rows
+  INDUSINDBK: 26 rows
+  INFY: 20 rows
+  ITC: 7 rows
+  JIOFIN: 22 rows
+  KOTAKBANK: 6 rows
+  LT: 9 rows
+  M&M: 21 rows
+  MARUTI: 17 rows
+  MAZDOCK: 36 rows
+  NTPC: 14 rows
+  ONGC: 21 rows
+  PAYTM: 31 rows
+  PFC: 29 rows
+  POWERGRID: 8 rows
+  RECLTD: 37 rows
+  RELIANCE: 10 rows
+  SBIN: 13 rows
+  SHRIRAMFIN: 23 rows
+  SUNPHARMA: 10 rows
+  SUZLON: 17 rows
+  SWIGGY: 20 rows
+  candles failed NSE_FO|140511|26-12-2024 UpstoxError
+  candles failed NSE_FO|140569|30-01-2025 UpstoxError
+  candles failed NSE_FO|140563|30-01-2025 UpstoxError
+  candles failed NSE_FO|143141|30-01-2025 UpstoxError
+  candles failed NSE_FO|150017|27-02-2025 UpstoxError
+  candles failed NSE_FO|143201|27-02-2025 UpstoxError
+  candles failed NSE_FO|143196|27-02-2025 UpstoxError
+  candles failed NSE_FO|154367|27-03-2025 UpstoxError
+  candles failed NSE_FO|154369|27-03-2025 UpstoxError
+  candles failed NSE_FO|154373|27-03-2025 UpstoxError
+  candles failed NSE_FO|154437|24-04-2025 UpstoxError
+  candles failed NSE_FO|128940|29-05-2025 UpstoxError
+  candles failed NSE_FO|128405|30-09-2025 UpstoxError
+  candles failed NSE_FO|147240|25-11-2025 UpstoxError
+  candles failed NSE_FO|147298|30-12-2025 UpstoxError
+  candles failed NSE_FO|169270|30-03-2026 UpstoxError
+  candles failed NSE_FO|169278|30-03-2026 UpstoxError
+  candles failed NSE_FO|169280|30-03-2026 UpstoxError
+  candles failed NSE_FO|161366|30-03-2026 UpstoxError
+  TATAPOWER: 13 rows
+  TATASTEEL: 30 rows
+  TCS: 25 rows
+  TITAN: 15 rows
+  TMPV: 29 rows
+  TRENT: 10 rows
+  ULTRACEMCO: 11 rows
+  VEDL: 39 rows
+  WAAREEENER: 16 rows
+
+1092 priced trades, 2024-11-04 to 2026-11-18
+
+CURRENT live filters (reference)                           n 454 win  37% PF 1.29 harsh  +351,252 avg   +774 | {2024: 17500, 2025: 168400, 2026: 165300}
+
+=== split 1: choose to Jun 2025, test Jul 2025 on: 324 settings with enough trades
+rank correlation choose-vs-test profit over all settings: -0.10 (0 = nothing carries over, +1 = perfect)
+Top 10 by CHOOSE-period profit and how they did on the TEST period:
+  SL>=0.5 PE RS>=1.0 rv<=9.0 dte 12-16 gap* by 10:00             choose n  42 PF4.69  +292,879 | TEST n  54 PF1.34   +46,759
+  SL>=0.5 both RS>=1.0 rv<=9.0 dte 12-16 gap* by 10:00           choose n  69 PF2.63  +281,402 | TEST n 156 PF1.34  +125,761
+  SL>=0.7 both RS>=1.0 rv<=9.0 dte 12-16 gap* by 10:00           choose n  42 PF4.05  +274,362 | TEST n  75 PF1.85  +150,352
+  SL>=0.5 PE RS>=1.0 rv<=9.0 dte 3-99 gap* by 10:00              choose n 117 PF1.92  +273,707 | TEST n 233 PF1.03   +19,753
+  SL>=0.5 both RS>=1.5 rv<=0.55 dte 12-16 gap* by 10:00          choose n  46 PF3.37  +260,670 | TEST n  87 PF1.64  +129,559
+  SL>=0.5 PE RS>=1.0 rv<=9.0 dte 10-99 gap* by 10:00             choose n  86 PF2.27  +259,896 | TEST n 151 PF1.07   +26,119
+  SL>=0.7 both RS>=1.0 rv<=9.0 dte 3-99 gap* by 10:00            choose n 139 PF1.64  +256,449 | TEST n 246 PF1.15  +105,147
+  SL>=0.5 PE RS>=1.5 rv<=0.45 dte 3-99 gap* by 10:00             choose n  63 PF2.66  +253,847 | TEST n 116 PF1.34  +100,340
+  SL>=0.5 both RS>=1.0 rv<=9.0 dte 3-99 gap* by 10:00            choose n 231 PF1.40  +253,633 | TEST n 536 PF0.93   -96,180
+  SL>=0.5 both RS>=1.5 rv<=9.0 dte 12-16 gap* by 10:00           choose n  50 PF3.08  +251,146 | TEST n  90 PF1.67  +139,083
+  CURRENT live filters                                           choose n 142 PF1.46  +189,776 | TEST n 312 PF1.20  +161,477
+  share of ALL settings that made money on TEST: 96% | of the top-10 chosen: 90%
+  Chosen rule (best choose-period profit): SL>=0.5 PE RS>=1.0 rv<=9.0 dte 12-16 gap* by 10:00
+
+=== split 2: choose to Dec 2025, test 2026: 429 settings with enough trades
+rank correlation choose-vs-test profit over all settings: -0.19 (0 = nothing carries over, +1 = perfect)
+Top 10 by CHOOSE-period profit and how they did on the TEST period:
+  SL>=0.7 both RS>=1.0 rv<=9.0 dte 12-16 gap* by 10:00           choose n  50 PF4.58  +335,587 | TEST n  67 PF1.51   +89,127
+  SL>=0.5 PE RS>=1.0 rv<=9.0 dte 12-16 gap* by 10:00             choose n  58 PF3.89  +330,412 | TEST n  38 PF1.09    +9,226
+  SL>=0.5 both RS>=1.0 rv<=9.0 dte 12-16 gap* by 10:00           choose n 101 PF2.33  +327,519 | TEST n 124 PF1.27   +79,644
+  SL>=0.5 PE RS>=1.0 rv<=9.0 dte 10-99 gap* by 10:00             choose n 131 PF2.07  +322,558 | TEST n 106 PF0.87   -36,544
+  SL>=0.5 PE RS>=1.0 rv<=9.0 dte 10-20 gap* by 10:00             choose n 109 PF2.27  +315,041 | TEST n  81 PF1.00      +817
+  SL>=0.7 both RS>=1.0 rv<=0.55 dte 12-16 gap* by 10:00          choose n  46 PF4.48  +299,580 | TEST n  63 PF1.52   +84,472
+  SL>=0.5 both RS>=1.0 rv<=0.55 dte 12-16 gap* by 10:00          choose n  95 PF2.29  +298,251 | TEST n 120 PF1.26   +74,990
+  SL>=0.7 both RS>=1.0 rv<=9.0 dte 3-99 gap* by 10:00            choose n 182 PF1.58  +297,708 | TEST n 203 PF1.11   +63,888
+  SL>=0.5 PE RS>=1.0 rv<=9.0 dte 3-99 gap* by 10:00              choose n 177 PF1.65  +293,185 | TEST n 173 PF1.00      +276
+  SL>=0.5 PE RS>=1.0 rv<=0.55 dte 12-16 gap* by 10:00            choose n  55 PF3.60  +289,587 | TEST n  37 PF1.14   +14,095
+  CURRENT live filters                                           choose n 205 PF1.32  +185,967 | TEST n 249 PF1.26  +165,286
+  share of ALL settings that made money on TEST: 91% | of the top-10 chosen: 90%
+  Chosen rule (best choose-period profit): SL>=0.7 both RS>=1.0 rv<=9.0 dte 12-16 gap* by 10:00
+
+=== Simple candidates over the whole period (harsh):
+current live                                               n 454 win  37% PF 1.29 harsh  +351,252 avg   +774 | {2024: 17500, 2025: 168400, 2026: 165300}
+                                                             w/o top-3 stocks  +114,974 | 1 trade/stock/week  +354,890 (n427) | max drawdown -114,654 | losing stocks 22/50
+SL>=0.9                                                    n 109 win  42% PF 1.77 harsh  +263,807 avg +2,420 | {2024: 25800, 2025: 108700, 2026: 129300}
+                                                             w/o top-3 stocks  +134,537 | 1 trade/stock/week  +271,561 (n108) | max drawdown -52,186 | losing stocks 12/33
+SL>=0.7                                                    n 262 win  37% PF 1.41 harsh  +315,418 avg +1,204 | {2024: -1900, 2025: 166300, 2026: 151100}
+                                                             w/o top-3 stocks  +108,950 | 1 trade/stock/week  +329,328 (n251) | max drawdown -89,659 | losing stocks 21/45
+puts only                                                  n 213 win  40% PF 1.62 harsh  +334,482 avg +1,570 | {2024: -47000, 2025: 287600, 2026: 93900}
+                                                             w/o top-3 stocks  +172,061 | 1 trade/stock/week  +319,802 (n206) | max drawdown -61,564 | losing stocks 19/47
+SL>=0.7 + puts                                             n 130 win  38% PF 1.65 harsh  +246,358 avg +1,895 | {2024: -50900, 2025: 216700, 2026: 80500}
+                                                             w/o top-3 stocks  +108,978 | 1 trade/stock/week  +264,027 (n126) | max drawdown -64,686 | losing stocks 18/39
+SL>=0.7 + vol<=0.36                                        n 162 win  41% PF 1.70 harsh  +292,922 avg +1,808 | {2024: -1100, 2025: 151800, 2026: 142200}
+                                                             w/o top-3 stocks  +117,831 | 1 trade/stock/week  +304,200 (n159) | max drawdown -51,925 | losing stocks 20/43
+SL>=0.7 + dte>=10                                          n 197 win  41% PF 1.68 harsh  +350,489 avg +1,779 | {2024: 31600, 2025: 184900, 2026: 134000}
+                                                             w/o top-3 stocks  +148,170 | 1 trade/stock/week  +366,269 (n190) | max drawdown -51,673 | losing stocks 21/43
+SL>=0.7 + gap in favour                                    n 188 win  36% PF 1.47 harsh  +249,776 avg +1,329 | {2024: 28500, 2025: 62700, 2026: 158600}
+                                                             w/o top-3 stocks  +101,804 | 1 trade/stock/week  +247,747 (n184) | max drawdown -78,736 | losing stocks 23/43
+SL>=0.7, RS>=2                                             n 156 win  34% PF 1.25 harsh  +126,583 avg   +811 | {2024: -800, 2025: 117300, 2026: 10100}
+                                                             w/o top-3 stocks    +4,819 | 1 trade/stock/week  +139,912 (n153) | max drawdown -170,060 | losing stocks 21/41
