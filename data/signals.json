@@ -14891,8 +14891,8 @@
     "block_reason": "weak vs Nifty: 0.76% stronger than Nifty (need 1.5%+)",
     "alt_result": "OPEN",
     "alt_r": null,
-    "ltp": 5.99,
-    "ltp_time": "09:50"
+    "ltp": 6.25,
+    "ltp_time": "09:52"
   },
   "2026-12-15|PAYTM|09:50": {
     "id": "2026-12-15|PAYTM|09:50",
@@ -14974,6 +14974,8 @@
     "blocked": true,
     "block_reason": "weak vs Nifty: 0.63% stronger than Nifty (need 1.5%+)",
     "alt_result": "OPEN",
-    "alt_r": null
+    "alt_r": null,
+    "ltp": 41.45,
+    "ltp_time": "09:52"
   }
 }
