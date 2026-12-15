@@ -494,6 +494,13 @@
    "exits": 1,
    "open": 5,
    "pending": 4
+  },
+  {
+   "run_at": "2026-12-15 13:30",
+   "status": "OK",
+   "session": "2026-12-14",
+   "stocks": 998,
+   "note": "nothing new (already done)"
   }
  ],
  "next_due": "2026-12-15 17:30"
