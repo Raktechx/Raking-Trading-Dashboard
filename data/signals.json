@@ -15027,13 +15027,13 @@
       "Opening range low 5464.0 broken, volume 1.0x (vs 20-candle avg)",
       "SL = previous candle high, target 1:3"
     ],
-    "result": "OPEN",
+    "result": "SL",
     "exit": null,
-    "exit_time": null,
-    "r": null,
-    "points": null,
-    "opt_exit": null,
-    "opt_points": null,
+    "exit_time": "11:25",
+    "r": -1.0,
+    "points": -17.0,
+    "opt_exit": 87.0,
+    "opt_points": -12.0,
     "group": "STOCK",
     "delta": 0.44,
     "opt_key": "NSE_FO|114052",
@@ -15076,8 +15076,9 @@
     "block_reason": "weak vs Nifty: 0.71% stronger than Nifty (need 1.5%+)",
     "alt_result": "SL",
     "alt_r": -1.0,
-    "ltp": 88.85,
-    "ltp_time": "11:24"
+    "ltp": 87.0,
+    "ltp_time": "11:25",
+    "exit_by": "live premium"
   },
   "2026-12-15|ADANIENT|09:55": {
     "id": "2026-12-15|ADANIENT|09:55",
