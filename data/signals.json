@@ -14986,7 +14986,14 @@
     "alt_r": -1.0,
     "ltp": 35.15,
     "ltp_time": "11:19",
-    "exit_by": "live premium"
+    "exit_by": "live premium",
+    "h2_result": "SAME",
+    "h2_day": 0,
+    "h2_exit": null,
+    "h2_exit_day": "2026-12-15",
+    "h2_exit_time": "11:19",
+    "h2_opt_exit": 35.15,
+    "h2_pnl": -4413.87
   },
   "2026-12-15|HAL|09:55": {
     "id": "2026-12-15|HAL|09:55",
