@@ -14985,7 +14985,7 @@
     "alt_result": "OPEN",
     "alt_r": null,
     "ltp": 41.0,
-    "ltp_time": "10:59"
+    "ltp_time": "11:00"
   },
   "2026-12-15|HAL|09:55": {
     "id": "2026-12-15|HAL|09:55",
@@ -15068,8 +15068,8 @@
     "block_reason": "weak vs Nifty: 0.71% stronger than Nifty (need 1.5%+)",
     "alt_result": "SL",
     "alt_r": -1.0,
-    "ltp": 93.5,
-    "ltp_time": "10:59"
+    "ltp": 92.3,
+    "ltp_time": "11:00"
   },
   "2026-12-15|ADANIENT|09:55": {
     "id": "2026-12-15|ADANIENT|09:55",
