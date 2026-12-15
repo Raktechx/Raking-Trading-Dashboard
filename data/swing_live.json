@@ -1,22 +1,22 @@
 {
- "updated": "2026-12-15 11:20",
+ "updated": "2026-12-15 11:25",
  "prices": {
   "ABDL": {
-   "ltp": 793.6,
+   "ltp": 793.0,
    "open": 825.0,
    "high": 829.4,
    "low": 790.6,
-   "chg_pct": -2.77
+   "chg_pct": -2.84
   },
   "AEQUS": {
-   "ltp": 223.24,
+   "ltp": 222.89,
    "open": 226.0,
    "high": 229.6,
    "low": 222.38,
-   "chg_pct": 2.04
+   "chg_pct": 1.88
   },
   "CHOLAFIN": {
-   "ltp": 1767.0,
+   "ltp": 1766.9,
    "open": 1782.0,
    "high": 1794.4,
    "low": 1761.6,
@@ -30,18 +30,18 @@
    "chg_pct": -0.52
   },
   "GRAPHITE": {
-   "ltp": 784.1,
+   "ltp": 784.4,
    "open": 801.9,
    "high": 803.6,
    "low": 780.1,
-   "chg_pct": -1.52
+   "chg_pct": -1.48
   },
   "MANINDS": {
-   "ltp": 629.95,
+   "ltp": 629.8,
    "open": 629.85,
    "high": 639.9,
    "low": 620.5,
-   "chg_pct": -0.46
+   "chg_pct": -0.48
   },
   "MANORAMA": {
    "ltp": 1785.1,
@@ -51,18 +51,18 @@
    "chg_pct": 0.62
   },
   "TFCILTD": {
-   "ltp": 172.53,
+   "ltp": 172.3,
    "open": 166.0,
    "high": 172.79,
    "low": 165.5,
-   "chg_pct": 3.81
+   "chg_pct": 3.67
   },
   "WELCORP": {
-   "ltp": 2232.0,
+   "ltp": 2228.0,
    "open": 2180.0,
    "high": 2247.6,
    "low": 2180.0,
-   "chg_pct": 3.37
+   "chg_pct": 3.19
   }
  },
  "keys": {
