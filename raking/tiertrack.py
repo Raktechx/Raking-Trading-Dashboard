@@ -1,0 +1,80 @@
+"""Result tracking for the tiered stock-option method (15 Dec 2026).
+
+Method: buy the option 2 strikes in-the-money (`itm_option`, premium `itm_premium`), same stock SL / 3R target,
+otherwise sell at 15:15 of the next trading day. Fields written on each STOCK signal:
+  t_result  OPEN / TP / SL / SLgap / TIME / EXPIRED     t_exit, t_exit_day, t_exit_time (stock price / day / time)
+  t_opt_exit  ITM option premium at exit (live quote when available, else estimated from the stock move)
+  t_src  "quote" or "est"     t_pnl  1 lot after costs
+Same-day stop / target exits are priced by estimate (entry premium + 0.7 x stock move) because the exact
+ITM candle for a past minute is not stored; the next-day 15:15 exit uses the live quote of the ITM option.
+"""
+from __future__ import annotations
+
+from . import analysis, config, hold2
+
+EST_DELTA = 0.7
+HOLD_DAYS = int((config.STOCKS.get("tiers") or {}).get("hold_days", 1))
+
+
+def _ok(s: dict) -> bool:
+    return bool(s.get("tier") and s.get("itm_premium") and not s.get("blocked"))
+
+
+def _est_exit(s: dict, stock_exit: float) -> float:
+    move = (float(stock_exit) - float(s["entry"])) * (1 if s["side"] == "CE" else -1)
+    return max(round(float(s["itm_premium"]) + EST_DELTA * move, 2), 0.05)
+
+
+def _close(s: dict, res: str, px, day: str, hm: str | None, opt_px=None) -> None:
+    s.update(t_result=res, t_exit=px, t_exit_day=day, t_exit_time=hm)
+    if opt_px:
+        s.update(t_opt_exit=round(float(opt_px), 2), t_src="quote")
+    elif px is not None:
+        s.update(t_opt_exit=_est_exit(s, px), t_src="est")
+    s["t_pnl"] = pnl(s)
+
+
+def start(s: dict) -> None:
+    """Called once the real same-day result is known."""
+    if s.get("t_result") or not _ok(s) or s.get("result") in (None, "OPEN"):
+        return
+    if s["result"] in ("TP", "SL"):
+        _close(s, s["result"], s.get("exit"), s["day"], s.get("exit_time"))
+    else:
+        s.update(t_result="OPEN", t_day=0, t_last=s["day"])
+
+
+def open_carry(saved: dict, tday: str) -> list[dict]:
+    return [s for s in saved.values() if s.get("t_result") == "OPEN" and s.get("day") != tday]
+
+
+def walk(s: dict, bars: list[tuple], final: bool) -> dict | None:
+    hit = hold2.walk(s, bars, final)
+    return {k.replace("h2_", "t_", 1): v for k, v in hit.items()} if hit else None
+
+
+def pnl(s: dict) -> float | None:
+    oe, ox = s.get("itm_premium"), s.get("t_opt_exit")
+    if oe is None or ox is None or not s.get("lot_size"):
+        return None
+    v = analysis.net_pnl({"lot_size": s["lot_size"], "opt_entry": oe, "opt_exit": ox,
+                          "opt_points": round(float(ox) - float(oe), 2)})
+    return round(v, 2) if v is not None else None
+
+
+def apply_hit(s: dict, hit: dict, tday: str, quote_px=None) -> None:
+    _close(s, hit["t_result"], hit["t_exit"], tday, hit["t_exit_time"], quote_px if hit["t_result"] == "TIME" else None)
+
+
+def summary(saved: dict, since: str | None = None) -> str | None:
+    done = [s for s in saved.values() if s.get("t_pnl") is not None and not s.get("blocked")
+            and (since is None or s["day"] >= since)]
+    if not done:
+        return None
+    parts = []
+    for t in ("Strong", "Average", "Weak"):
+        g = [s for s in done if s.get("tier") == t]
+        if g:
+            w = sum(1 for s in g if s["t_pnl"] > 0)
+            parts.append(f"{t} {len(g)} · {w * 100 // len(g)}% · ₹{sum(s['t_pnl'] for s in g):+,.0f}")
+    return f"📊 ITM-2 next-day method: {len(done)} trades · ₹{sum(s['t_pnl'] for s in done):+,.0f}\n" + "\n".join(parts)

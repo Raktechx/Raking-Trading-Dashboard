@@ -6,7 +6,7 @@ from datetime import datetime
 
 import pandas as pd
 
-from . import config, data, demo, hold2, holidays, notify, quality, store, tier
+from . import config, data, demo, hold2, holidays, notify, quality, store, tier, tiertrack
 from .config import STRATEGY as S
 from .strategy import fmt_strike, opt_levels, public, r05, simulate, simulate_option
 from .strategy import _asof, _t, daily_atr, day_trades, evaluate, nifty_or_side, orb_levels, stock_context
@@ -193,6 +193,9 @@ def _store_new(trades: list, saved: dict, tday: str, group: str, max_total: int,
                 if itm:
                     rec["itm_strike"], rec["itm_premium"] = itm
                     rec["itm_option"] = f"{rec['index']} {fmt_strike(itm[0])} {rec['side']}"
+                    if not demo_mode:
+                        rec["itm_key"] = api.listed_option_keys(
+                            t["index"], pd.Timestamp(rec["expiry"]).date()).get((skey(itm[0]), rec["side"]))
             except Exception as e:
                 _warn("tier", e)
         rec["rules_version"] = config.RULES_VERSION
@@ -332,6 +335,7 @@ def scan(api: Upstox | None = None, send_alerts: bool = True, demo_mode: bool = 
     stock_days, cands, top = {}, [], []
     open_stocks = [s["index"] for s in store.today_signals(saved, tday, include_blocked=True)
                    if _group(s) == "STOCK" and s.get("result") == "OPEN"]
+    open_stocks += [s["index"] for s in tiertrack.open_carry(saved, tday)]
     open_stocks += [s["index"] for s in hold2.open_carry(saved, tday)]   # 2-day hold shadow test
     if config.STOCKS["enabled"] and not demo_mode:
         try:
@@ -404,10 +408,18 @@ def scan(api: Upstox | None = None, send_alerts: bool = True, demo_mode: bool = 
                 hold2.start(s)
             except Exception as e:
                 _warn('hold2 start', e)
+            try:
+                tiertrack.start(s)
+            except Exception as e:
+                _warn('tier start', e)
     try:
         _hold2_carry(api, saved, tday, today, every)
     except Exception as e:   # the shadow test must never stop the real scan
         _warn('hold2 carry', e)
+    try:
+        _tier_carry(api, saved, tday, today, every)
+    except Exception as e:
+        _warn('tier carry', e)
     store.save(saved, spath)
     store.write_excel(saved, xpath)
     return {"signals": saved, "today": store.today_signals(saved, tday), "status": status,
@@ -440,6 +452,33 @@ def _hold2_carry(api, saved: dict, tday: str, today, every: dict) -> None:
             px = (api.quotes([s["opt_key"]]).get(s["opt_key"]) or {}).get("last_price")
         s.update(hit, h2_exit_day=tday, h2_opt_exit=r05(float(px)) if px else None)
         s["h2_pnl"] = hold2.pnl(s)
+
+
+def _tier_carry(api, saved: dict, tday: str, today, every: dict) -> None:
+    """Tiered method: signals still open from an earlier day, sold at 15:15 of the next trading day."""
+    for s in tiertrack.open_carry(saved, tday):
+        if s.get("t_last") != tday:
+            s["t_day"], s["t_last"] = int(s.get("t_day") or 0) + 1, tday
+        try:
+            expired = pd.Timestamp(s["expiry"]).date() < today
+        except (KeyError, ValueError, TypeError):
+            expired = False
+        if expired:
+            s.update(t_result="EXPIRED", t_exit_day=tday)
+            continue
+        d = every.get(s["index"])
+        if d is None:
+            continue
+        f = d.fut[d.fut["day"] == today]
+        bars = list(zip(f["bar_close"].dt.strftime("%H:%M"), f["open"], f["high"], f["low"], f["close"]))
+        hit = tiertrack.walk(s, bars, final=s["t_day"] >= tiertrack.HOLD_DAYS)
+        if not hit:
+            continue
+        px = None
+        key = s.get("itm_key")
+        if key and api is not None and hit["t_result"] == "TIME":
+            px = (api.quotes([key]).get(key) or {}).get("last_price")
+        tiertrack.apply_hit(s, hit, tday, px)
 
 
 def check_exit(s: dict, ltp: float | None, hhmm: str) -> dict | None:

@@ -14,7 +14,7 @@ import sys
 
 import pandas as pd
 
-from raking import analysis, config, hold2, live, notify, site, store
+from raking import analysis, config, hold2, live, notify, site, store, tiertrack
 
 STATE = config.DATA_DIR / "state.json"
 
@@ -92,6 +92,9 @@ def eod_text(saved: dict, today: str, everything: dict | None = None) -> str:
     h2 = hold2.summary(saved)
     if h2:
         lines.append(h2)
+    tt = tiertrack.summary(saved)
+    if tt:
+        lines += ["", tt]
     return "\n".join(lines)
 
 
@@ -142,6 +145,9 @@ def week_text(saved: dict, today: str) -> str:
     h2 = hold2.summary(saved, str(start))
     if h2:
         lines += ["", h2.replace("test:", "test this week:")]
+    tt = tiertrack.summary(saved, str(start))
+    if tt:
+        lines += ["", tt.replace("method:", "method this week:")]
     return "\n".join(lines)
 
 
