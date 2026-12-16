@@ -114,7 +114,7 @@ STOCKS = {
                                     # (expensive options). 2022-26: profit Rs 4.25L -> 4.50L on 385 vs 470 trades,
                                     # every year positive, pessimistic-pricing loss -4.0L -> -1.7L (edge_research.txt) # skip if Nifty has broken its 9:15-9:30 range AGAINST the trade
     # 15 Dec 2026 tiers + method (run_stockwf_research.py, real option prices Nov 2024 - Nov 2026, held-out PF 2.8):
-    "tiers": {"strong_min_sl_pct": 0.85, "average_min_sl_pct": 0.7, "dte_min": 12, "dte_max": 18,
+    "tiers": {"strong_min_sl_pct": 0.85, "average_min_sl_pct": 0.7, "dte_min": 10, "dte_max": 20,
               "itm_strikes": 2,         # buy the option 2 strikes in-the-money (not ATM)
               "hold_days": 1},          # sell at the next day's 15:15 close unless the stock hits SL / 3R first
     "need_nifty_trend": False,      # 3 Dec 2026: off - stock PEs against the Nifty trend were the best group (PF 1.36)

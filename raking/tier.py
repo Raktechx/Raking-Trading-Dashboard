@@ -2,9 +2,9 @@
 
 Real option prices, Nov 2024 - Nov 2026 (run_stockwf_research.py), improved method = buy the option 2 strikes
 in-the-money and hold to the next day's 15:15 close unless the stock hits its SL / 3R target first:
-  Strong   stock SL >= 0.85% away and 12-18 trading days to expiry: win 55%, profit factor 3.9 (58 trades)
-  Average  stock SL >= 0.7%  away and 12-18 trading days to expiry: win 45%, profit factor 2.4 (105 trades)
-  Weak     everything else that passed the live filters: SL < 0.7% or expiry outside 12-18 days -> skip it
+  Strong   stock SL >= 0.85% away and 10-20 trading days to expiry (12-18 backtest: win 55%, PF 3.9, 58 trades)
+  Average  stock SL >= 0.7%  away and 10-20 trading days to expiry (12-18 backtest: win 45%, PF 2.4; 10-20: 163 trades, win 42%, PF 1.9)
+  Weak     everything else that passed the live filters: SL < 0.7% or expiry outside 10-20 days -> skip it
 Held-out check (4 time blocks): win 48%, profit factor 2.8 on 69 trades. Alerts only - no orders.
 """
 from __future__ import annotations

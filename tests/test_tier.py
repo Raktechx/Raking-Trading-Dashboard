@@ -7,8 +7,8 @@ def test_classify():
     assert tier.classify(0.8, 15) == "Average"
     assert tier.classify(0.7, 18) == "Average"
     assert tier.classify(0.69, 15) == "Weak"      # stop too tight
-    assert tier.classify(1.2, 11) == "Weak"       # too close to expiry
-    assert tier.classify(1.2, 19) == "Weak"       # too far from expiry
+    assert tier.classify(1.2, 9) == "Weak"       # too close to expiry
+    assert tier.classify(1.2, 21) == "Weak"       # too far from expiry
     assert tier.classify(None, 15) == "Weak"
     assert tier.classify(1.0, None) == "Weak"
 
