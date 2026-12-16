@@ -1,18 +1,30 @@
 {
  "version": 1,
- "last_bar": "2026-12-15",
+ "last_bar": "2026-12-16",
  "pending": [
   {
-   "sym": "SHYAMMETL",
-   "signal": "2026-12-15",
-   "valid": "2026-12-16",
-   "close": 1288.0,
-   "limit": 1262.24,
-   "sl": 1019.37,
-   "tp": 1343.2,
-   "atr_pct": 3.14,
-   "rsi2": 2.8,
-   "r6m": 32.8
+   "sym": "HAPPYFORGE",
+   "signal": "2026-12-16",
+   "valid": "2026-12-17",
+   "close": 1801.1,
+   "limit": 1765.08,
+   "sl": 1358.58,
+   "tp": 1900.58,
+   "atr_pct": 3.76,
+   "rsi2": 2.1,
+   "r6m": 34.7
+  },
+  {
+   "sym": "DHAMPURSUG",
+   "signal": "2026-12-16",
+   "valid": "2026-12-17",
+   "close": 179.82,
+   "limit": 176.22,
+   "sl": 106.33,
+   "tp": 199.52,
+   "atr_pct": 6.48,
+   "rsi2": 2.7,
+   "r6m": 24.4
   }
  ],
  "open": [
@@ -29,8 +41,8 @@
    "r6m": 35.4,
    "entry": 1415.9,
    "entry_date": "2026-12-04",
-   "days": 7,
-   "last": 1469.1
+   "days": 8,
+   "last": 1478.0
   },
   {
    "sym": "CHOLAFIN",
@@ -45,8 +57,8 @@
    "r6m": 20.7,
    "entry": 1757.25,
    "entry_date": "2026-12-04",
-   "days": 7,
-   "last": 1757.0
+   "days": 8,
+   "last": 1745.7
   },
   {
    "sym": "MANORAMA",
@@ -61,8 +73,8 @@
    "r6m": 23.4,
    "entry": 1783.98,
    "entry_date": "2026-12-07",
-   "days": 6,
-   "last": 1773.2,
+   "days": 7,
+   "last": 1746.1,
    "qty": 10,
    "exit_by": "2026-12-21"
   },
@@ -79,8 +91,8 @@
    "r6m": 29.5,
    "entry": 646.06,
    "entry_date": "2026-12-14",
-   "days": 1,
-   "last": 616.0,
+   "days": 2,
+   "last": 646.95,
    "qty": 10,
    "exit_by": "2026-12-29"
   },
@@ -97,8 +109,8 @@
    "r6m": 26.7,
    "entry": 799.88,
    "entry_date": "2026-12-15",
-   "days": 0,
-   "last": 798.4,
+   "days": 1,
+   "last": 831.0,
    "qty": 10,
    "exit_by": "2026-12-30"
   },
@@ -115,8 +127,8 @@
    "r6m": 23.5,
    "entry": 780.28,
    "entry_date": "2026-12-15",
-   "days": 0,
-   "last": 776.15,
+   "days": 1,
+   "last": 775.0,
    "qty": 10,
    "exit_by": "2026-12-30"
   }
@@ -175,7 +187,7 @@
    "ret": 0.0282
   }
  ],
- "updated": "2026-12-15 15:51",
+ "updated": "2026-12-16 16:30",
  "rules": {
   "rsi2_below": 3,
   "sl_atr": 6.0,
@@ -373,6 +385,27 @@
    "event": "SIGNAL",
    "price": 1262.24,
    "note": "SL 1019.37 \u00b7 TP 1343.20 \u00b7 buy on 2026-12-16"
+  },
+  {
+   "date": "2026-12-16",
+   "sym": "SHYAMMETL",
+   "event": "NOT FILLED",
+   "price": 1262.24,
+   "note": "low 1275.50"
+  },
+  {
+   "date": "2026-12-16",
+   "sym": "HAPPYFORGE",
+   "event": "SIGNAL",
+   "price": 1765.08,
+   "note": "SL 1358.58 \u00b7 TP 1900.58 \u00b7 buy on 2026-12-17"
+  },
+  {
+   "date": "2026-12-16",
+   "sym": "DHAMPURSUG",
+   "event": "SIGNAL",
+   "price": 176.22,
+   "note": "SL 106.33 \u00b7 TP 199.52 \u00b7 buy on 2026-12-17"
   }
  ],
  "runs": [
@@ -614,7 +647,18 @@
    "session": "2026-12-15",
    "stocks": 1000,
    "note": "nothing new (already done)"
+  },
+  {
+   "run_at": "2026-12-16 16:30",
+   "status": "OK",
+   "session": "2026-12-16",
+   "stocks": 1000,
+   "signals": 2,
+   "filled": 0,
+   "exits": 0,
+   "open": 6,
+   "pending": 2
   }
  ],
- "next_due": "2026-12-16 17:30"
+ "next_due": "2026-12-17 17:30"
 }
