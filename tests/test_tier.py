@@ -42,3 +42,16 @@ def test_alert_text(monkeypatch):
     s["tier"] = "Weak"
     notify.signal_alert(s)
     assert "skip it" in sent[1]
+
+
+def test_low_vix_warning(monkeypatch):
+    from raking import notify
+    sent = []
+    monkeypatch.setattr(notify, "send", lambda m: sent.append(m) or True)
+    s = {"side": "CE", "option": "NIFTY 26000 CE", "expiry": "2026-12-22", "opt_entry": 100.0, "opt_sl": 80.0,
+         "opt_tp": 180.0, "lot_size": 65, "signal_time": "09:40", "index": "NIFTY", "low_vix": True, "vix_at": 12.1}
+    notify.signal_alert(s)
+    assert "Low volatility (VIX 12.1)" in sent[0]
+    s["low_vix"] = False
+    notify.signal_alert(s)
+    assert "Low volatility" not in sent[1]

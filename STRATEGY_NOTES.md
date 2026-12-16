@@ -12,3 +12,6 @@ Settings: `config.STOCKS["tiers"]`; code: `raking/tier.py`.
 
 ### Tier result tracking (16 Dec 2026)
 `raking/tiertrack.py` tracks every tiered stock signal with the new method (ITM-2 option, stock SL / 3R, else sell next trading day 15:15): fields `t_*` (`t_result`, `t_opt_exit`, `t_pnl`). Next-day exit uses the live ITM quote (`itm_key`); same-day SL/TP exits are estimated (entry premium + 0.7 x stock move). The Telegram day/week summary shows trades, win % and P&L per tier. Judge the paper test on Strong+Average: win ~40%+, PF > 1.3.
+
+### Index research (16 Dec 2026)
+Tested new index setups (previous-day high/low break, gap-and-go, VWAP pullback, 30-min range break) and exits (trails, break-even) on 2022-26 data, then with real option prices (Oct 2024+): none beat the live opening-range break with the wide-range filter (see data/idxnew_research.txt, idxunion_research.txt, idxvix_research.txt). Only change: index alerts get a "low volatility" warning when India VIX < 13 (75 trades, PF 0.8-0.9, negative in both exits). Not blocked. VIX >= 15 as a filter did not hold up.

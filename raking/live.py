@@ -184,6 +184,9 @@ def _store_new(trades: list, saved: dict, tday: str, group: str, max_total: int,
                 rec.pop("_pos", None)
         except Exception as e:
             _warn('live', e)
+        if group == "INDEX" and ctx.get("vix"):   # low-volatility flag (real-price test: VIX < 13 lost money, PF 0.8-0.9)
+            rec["vix_at"] = round(float(ctx["vix"]), 1)
+            rec["low_vix"] = bool(ctx["vix"] < config.STRATEGY["low_vix"])
         if group == "STOCK":   # tier (Strong / Average / Weak) and the in-the-money option to buy
             try:
                 rec["dte"] = tier.dte(tday, rec.get("expiry"))
