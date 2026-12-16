@@ -1,68 +1,54 @@
 {
- "updated": "2026-12-15 15:45",
+ "updated": "2026-12-16 11:54",
  "prices": {
   "ABDL": {
-   "ltp": 798.4,
-   "open": 825.0,
-   "high": 829.4,
-   "low": 790.6,
-   "chg_pct": -2.18
-  },
-  "AEQUS": {
-   "ltp": 222.79,
-   "open": 226.0,
-   "high": 229.6,
-   "low": 221.43,
-   "chg_pct": 1.83
+   "ltp": 803.2,
+   "open": 799.2,
+   "high": 813.2,
+   "low": 797.75,
+   "chg_pct": 0.6
   },
   "CHOLAFIN": {
-   "ltp": 1757.0,
-   "open": 1782.0,
-   "high": 1794.4,
-   "low": 1750.0,
-   "chg_pct": -1.2
+   "ltp": 1750.3,
+   "open": 1750.0,
+   "high": 1759.3,
+   "low": 1736.7,
+   "chg_pct": -0.38
   },
   "GABRIEL": {
-   "ltp": 1469.1,
-   "open": 1484.6,
-   "high": 1488.9,
-   "low": 1453.0,
-   "chg_pct": -0.24
+   "ltp": 1476.9,
+   "open": 1469.1,
+   "high": 1502.3,
+   "low": 1464.7,
+   "chg_pct": 0.53
   },
   "GRAPHITE": {
-   "ltp": 776.15,
-   "open": 801.9,
-   "high": 803.6,
-   "low": 772.55,
-   "chg_pct": -2.52
+   "ltp": 784.15,
+   "open": 776.9,
+   "high": 794.0,
+   "low": 770.7,
+   "chg_pct": 1.03
   },
   "MANINDS": {
-   "ltp": 616.0,
-   "open": 629.85,
-   "high": 639.9,
-   "low": 608.1,
-   "chg_pct": -2.66
+   "ltp": 651.2,
+   "open": 616.0,
+   "high": 655.0,
+   "low": 615.2,
+   "chg_pct": 5.71
   },
   "MANORAMA": {
-   "ltp": 1773.2,
-   "open": 1800.0,
-   "high": 1816.5,
-   "low": 1763.1,
-   "chg_pct": -0.05
+   "ltp": 1749.6,
+   "open": 1764.3,
+   "high": 1803.0,
+   "low": 1748.4,
+   "chg_pct": -1.33
   },
-  "TFCILTD": {
-   "ltp": 172.28,
-   "open": 166.0,
-   "high": 172.99,
-   "low": 165.5,
-   "chg_pct": 3.66
-  },
-  "WELCORP": {
-   "ltp": 2213.2,
-   "open": 2180.0,
-   "high": 2251.0,
-   "low": 2180.0,
-   "chg_pct": 2.5
+  "SHYAMMETL": {
+   "ltp": 1308.7,
+   "open": 1288.0,
+   "high": 1321.1,
+   "low": 1275.5,
+   "chg_pct": 1.61
   }
  },
  "keys": {
@@ -70,10 +56,8 @@
   "GABRIEL": "NSE_EQ|INE524A01029",
   "MANORAMA": "NSE_EQ|INE00VM01036",
   "MANINDS": "NSE_EQ|INE993A01026",
-  "TFCILTD": "NSE_EQ|INE305A01023",
   "ABDL": "NSE_EQ|INE552Z01027",
-  "AEQUS": "NSE_EQ|INE947N01017",
   "GRAPHITE": "NSE_EQ|INE371A01025",
-  "WELCORP": "NSE_EQ|INE191B01025"
+  "SHYAMMETL": "NSE_EQ|INE810G01011"
  }
 }
