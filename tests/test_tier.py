@@ -1,4 +1,4 @@
-from raking import config, notify, tier
+from raking import notify, tier
 
 
 def test_classify():

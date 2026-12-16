@@ -107,7 +107,7 @@ def _stock_tier_alert(s: dict) -> str:
         lines.append(f"Premium ≈ {_rs(e)} · Qty {lot:,.0f} (1 lot) · Capital ₹{e * lot:,.0f}")
     else:
         lines.append("⚠️ Premium not available - check the option price in your broker app first.")
-    lines.append(_box([(f"Stock", _rs(s.get("entry")), "entry"), ("SL", _rs(s.get("sl")), "exit if hit"),
+    lines.append(_box([("Stock", _rs(s.get("entry")), "entry"), ("SL", _rs(s.get("sl")), "exit if hit"),
                        ("Target", _rs(s.get("tp")), "exit if hit")]))
     if risk and reward:
         lines.append(f"⚖️ Stock risk {_rs(risk)} → reward {_rs(reward)} (1:{reward / risk:.0f}) · SL {s.get('sl_pct')}% away")
