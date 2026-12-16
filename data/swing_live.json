@@ -1,54 +1,54 @@
 {
- "updated": "2026-12-16 13:20",
+ "updated": "2026-12-16 13:25",
  "prices": {
   "ABDL": {
-   "ltp": 824.1,
+   "ltp": 823.8,
    "open": 799.2,
    "high": 827.15,
    "low": 797.75,
-   "chg_pct": 3.22
+   "chg_pct": 3.18
   },
   "CHOLAFIN": {
-   "ltp": 1751.8,
+   "ltp": 1749.2,
    "open": 1750.0,
    "high": 1759.3,
    "low": 1736.7,
-   "chg_pct": -0.3
+   "chg_pct": -0.44
   },
   "GABRIEL": {
-   "ltp": 1477.2,
+   "ltp": 1476.1,
    "open": 1469.1,
    "high": 1502.3,
    "low": 1464.7,
-   "chg_pct": 0.55
+   "chg_pct": 0.48
   },
   "GRAPHITE": {
-   "ltp": 787.0,
+   "ltp": 787.3,
    "open": 776.9,
    "high": 794.0,
    "low": 770.7,
-   "chg_pct": 1.4
+   "chg_pct": 1.44
   },
   "MANINDS": {
-   "ltp": 650.0,
+   "ltp": 649.0,
    "open": 616.0,
    "high": 661.0,
    "low": 615.2,
-   "chg_pct": 5.52
+   "chg_pct": 5.36
   },
   "MANORAMA": {
-   "ltp": 1751.1,
+   "ltp": 1751.6,
    "open": 1764.3,
    "high": 1803.0,
    "low": 1746.0,
-   "chg_pct": -1.25
+   "chg_pct": -1.22
   },
   "SHYAMMETL": {
-   "ltp": 1307.7,
+   "ltp": 1307.5,
    "open": 1288.0,
    "high": 1321.1,
    "low": 1275.5,
-   "chg_pct": 1.53
+   "chg_pct": 1.51
   }
  },
  "keys": {
