@@ -1,0 +1,29 @@
+Index entry window: do breakouts after 10:00 work? (live filters: trend + wide range), REAL option prices (Upstox Plus expired options, Oct 2024 on).
+
+Every index opening-range breakout (EMA20/50, SL previous candle, entries to 10:00, 4R, exit 15:15),
+priced with the real ATM option of the nearest expiry, then split by the live filters:
+  15-min trend (EMA60/150 agreeing)   and   wide opening range (09:15-09:30 range >= 0.43 x daily ATR).
+Question (8 Dec 2026): is the "narrow opening range" block still worth it with real prices?
+Costs: 0.5% slippage per side + brokerage/taxes. Output: data/idxfilter_research.txt. No orders.
+Run on GitHub: Actions -> backtest -> years = idxfilter
+
+
+532 of 614 signals priced with real options (missing candles: 156)
+
+Live filters (trend + wide range), by entry time:
+  to 10:00 (live)                              n   92 win  38% PF 1.89 total   +100,909 train    +30,507 test    +70,402 worst   -3,714 | {2024: 30500, 2025: -9200, 2026: 79600}
+  10:00-10:30                                  n   16 win  31% PF 0.93 total     -1,443 train       -756 test       -687 worst   -2,867 | {2024: -800, 2025: -2900, 2026: 2200}
+  10:30-11:00                                  n   10 win  20% PF 0.44 total     -7,076 train     -3,963 test     -3,113 worst   -2,163 | {2024: -4000, 2025: -5200, 2026: 2100}
+  11:00-12:00                                  n   19 win  26% PF 0.41 total    -19,728 train     +5,326 test    -25,054 worst   -4,251 | {2024: 5300, 2025: -17700, 2026: -7300}
+
+Trend + range >= 0.30, by entry time:
+  to 10:00 (live)                              n  172 win  34% PF 1.49 total   +117,028 train    +55,837 test    +61,191 worst   -5,148 | {2024: 55800, 2025: -47900, 2026: 109100}
+  10:00-10:30                                  n   37 win  24% PF 0.65 total    -19,419 train     +9,543 test    -28,962 worst   -4,853 | {2024: 9500, 2025: -6000, 2026: -23000}
+  10:30-11:00                                  n   18 win  17% PF 0.34 total    -19,070 train    -12,531 test     -6,539 worst   -4,066 | {2024: -12500, 2025: -9500, 2026: 3000}
+  11:00-12:00                                  n   32 win  25% PF 0.67 total    -16,590 train     +8,053 test    -24,643 worst   -4,251 | {2024: 8100, 2025: -22800, 2026: -1800}
+
+Live filters, entry window cumulative:
+  to 10:00                                     n   92 win  38% PF 1.89 total   +100,909 train    +30,507 test    +70,402 worst   -3,714 | {2024: 30500, 2025: -9200, 2026: 79600}
+  to 10:30                                     n  108 win  37% PF 1.74 total    +99,466 train    +29,751 test    +69,715 worst   -3,714 | {2024: 29800, 2025: -12100, 2026: 81800}
+  to 11:00                                     n  118 win  36% PF 1.63 total    +92,390 train    +25,788 test    +66,602 worst   -3,714 | {2024: 25800, 2025: -17300, 2026: 83900}
+  to 12:00                                     n  137 win  34% PF 1.40 total    +72,662 train    +31,114 test    +41,548 worst   -4,251 | {2024: 31100, 2025: -35000, 2026: 76500}
