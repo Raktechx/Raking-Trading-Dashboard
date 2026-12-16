@@ -72,6 +72,8 @@ def signal_alert(s: dict) -> bool:
     """Simple entry alert: option, expiry, entry/SL/target, qty + capital, risk:reward, time (no app name)."""
     up = s["side"] == "CE"
     e, sl, tp, lot = _num(s.get("opt_entry")), _num(s.get("opt_sl")), _num(s.get("opt_tp")), _num(s.get("lot_size"))
+    if s.get("tier") and s.get("itm_option"):
+        return send(_stock_tier_alert(s))
     tag = "📈 Index" if _kind(s) == "index option" else "🏢 Stock"
     lines = [f"{'🟢' if up else '🔴'} <b>BUY {html.escape(str(s['option']))}</b>",
              tag,
@@ -87,6 +89,30 @@ def signal_alert(s: dict) -> bool:
         lines.append("⚠️ Premium not available - check the option price in your broker app first.")
     lines.append(f"⏰ {s['signal_time']} · exit by {config.STRATEGY['exit_time']}")
     return send("\n".join(lines))
+
+
+def _stock_tier_alert(s: dict) -> str:
+    """Stock signal with its tier (Strong / Average / Weak): buy the option 2 strikes in-the-money, hold to the next
+    day's close unless the STOCK hits its stop / target first (tiers.py)."""
+    from . import tier
+    up = s["side"] == "CE"
+    e, lot = _num(s.get("itm_premium")), _num(s.get("lot_size"))
+    risk, reward = _num(s.get("risk_pts")), None
+    if risk is not None:
+        reward = risk * config.STOCKS["strategy"]["reward_risk"]
+    lines = [f"{'🟢' if up else '🔴'} <b>BUY {html.escape(str(s['itm_option']))}</b>",
+             f"🏢 Stock · <b>{tier.tag(s)}</b>",
+             f"Expiry {_day(s.get('expiry'))} · 2 strikes in-the-money"]
+    if e and lot:
+        lines.append(f"Premium ≈ {_rs(e)} · Qty {lot:,.0f} (1 lot) · Capital ₹{e * lot:,.0f}")
+    else:
+        lines.append("⚠️ Premium not available - check the option price in your broker app first.")
+    lines.append(_box([(f"Stock", _rs(s.get("entry")), "entry"), ("SL", _rs(s.get("sl")), "exit if hit"),
+                       ("Target", _rs(s.get("tp")), "exit if hit")]))
+    if risk and reward:
+        lines.append(f"⚖️ Stock risk {_rs(risk)} → reward {_rs(reward)} (1:{reward / risk:.0f}) · SL {s.get('sl_pct')}% away")
+    lines.append(f"⏰ {s['signal_time']} · else sell next trading day at {config.STRATEGY['exit_time']}")
+    return "\n".join(lines)
 
 
 def result_alert(s: dict) -> bool:

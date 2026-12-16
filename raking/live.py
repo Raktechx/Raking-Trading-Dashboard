@@ -6,9 +6,9 @@ from datetime import datetime
 
 import pandas as pd
 
-from . import config, data, demo, hold2, holidays, notify, quality, store
+from . import config, data, demo, hold2, holidays, notify, quality, store, tier
 from .config import STRATEGY as S
-from .strategy import opt_levels, public, r05, simulate, simulate_option
+from .strategy import fmt_strike, opt_levels, public, r05, simulate, simulate_option
 from .strategy import _asof, _t, daily_atr, day_trades, evaluate, nifty_or_side, orb_levels, stock_context
 from .upstox import Upstox, UpstoxError, chain_delta, skey
 
@@ -184,6 +184,17 @@ def _store_new(trades: list, saved: dict, tday: str, group: str, max_total: int,
                 rec.pop("_pos", None)
         except Exception as e:
             _warn('live', e)
+        if group == "STOCK":   # tier (Strong / Average / Weak) and the in-the-money option to buy
+            try:
+                rec["dte"] = tier.dte(tday, rec.get("expiry"))
+                rec["sl_pct"] = round(float(rec["risk_pts"]) / float(rec["entry"]) * 100, 2)
+                rec["tier"] = tier.classify(rec["sl_pct"], rec["dte"])
+                itm = tier.itm_strike(chain, rec["strike"], rec["side"])
+                if itm:
+                    rec["itm_strike"], rec["itm_premium"] = itm
+                    rec["itm_option"] = f"{rec['index']} {fmt_strike(itm[0])} {rec['side']}"
+            except Exception as e:
+                _warn("tier", e)
         rec["rules_version"] = config.RULES_VERSION
         rec["created_at"] = now_ist().strftime("%Y-%m-%d %H:%M:%S")
         if group == "STOCK":   # late-move check: the stock already made its move before the breakout

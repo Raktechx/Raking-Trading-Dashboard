@@ -11,3 +11,13 @@ No signal yet today.
 Signals 48 · closed 48 · win rate 50.0% · total 17.16 R · max drawdown -2.94 R · since 2026-11-16
 
 _Updated about every 5 minutes during market hours. Full page: `docs/index.html`._
+
+## Stock option tiers (15 Dec 2026)
+Every stock option alert now shows **⬆️ Strong**, **↗️ Average** or **➡️ Weak** and names the option to buy: **2 strikes in-the-money**,
+sold at the next trading day's 15:15 close unless the stock hits its stop / 3R target first.
+- Strong: stock SL >= 0.85% away and 12-18 trading days to expiry (real-price test: win 55%, profit factor 3.9, 58 trades)
+- Average: SL >= 0.7% and 12-18 days (win 45%, profit factor 2.4, 105 trades)
+- Weak: everything else that passed the live filters - skip it
+Held-out check: win 48%, PF 2.8 on 69 trades. Paper test 6-8 weeks. Result tracking in the dashboard still follows the old
+same-day ATM method; the tier and the in-the-money option are stored on each signal (`tier`, `itm_option`, `itm_premium`).
+Settings: `config.STOCKS["tiers"]`; code: `raking/tier.py`.
