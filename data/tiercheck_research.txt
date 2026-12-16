@@ -1,0 +1,7 @@
+today 2026-12-16 expiry 2026-12-29 dte 9
+RELIANCE CE atm 1270.0 itm (1250.0, 36.45) 1250 key NSE_FO|132672 quote 36.45 tier Weak
+RELIANCE PE atm 1270.0 itm (1290.0, 30.75) 1290 key NSE_FO|132707 quote 30.75 tier Weak
+HDFCBANK CE atm 870.0 itm (850.0, 32.1) 850 key NSE_FO|96366 quote 32.1 tier Weak
+HDFCBANK PE atm 870.0 itm (890.0, 21.0) 890 key NSE_FO|96372 quote 21.0 tier Weak
+TCS CE atm 2620.0 itm (2580.0, 93.9) 2580 key NSE_FO|151307 quote 93.9 tier Weak
+TCS PE atm 2620.0 itm (2660.0, 67.1) 2660 key NSE_FO|151312 quote 67.1 tier Weak
