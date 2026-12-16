@@ -1,0 +1,35 @@
+Index setups priced with REAL option candles (Upstox expired options, Oct 2024 on).
+
+Signals come from run_idxnew_research.py (data/idxnew_research.csv.gz): LIVE (opening-range break), PDHL (previous-day
+high/low break) and VWAPPB (VWAP / EMA20 pullback), all with the live wide-range filter (opening range >= 0.43 x daily ATR).
+Compared: LIVE alone, PDHL / VWAPPB alone, and UNION (first signal of the day per index from the three). Exits: 4R target,
+no target (15:15) and EMA20 trail. ATM option of the nearest expiry, 0.5% slippage each side + charges, 1 lot.
+Output: data/idxunion_research.txt. Run on GitHub: Actions -> backtest -> years = idxunion. No orders.
+
+
+=== exit fix4
+LIVE (201 sig)                                 n  183 win  33% PF 1.29 total    +66,234 train     +5,224 test    +61,010 worst   -5,166 | {2024: 5200, 2025: 100, 2026: 60900}
+PDHL (139 sig)                                 n  122 win  25% PF 0.94 total     -7,279 train    -17,993 test    +10,714 worst   -4,322 | {2024: -18000, 2025: -5700, 2026: 16500}
+VWAPPB (354 sig)                               n  304 win  25% PF 0.90 total    -25,250 train     +5,530 test    -30,780 worst   -5,137 | {2024: 5500, 2025: -42700, 2026: 11900}
+UNION (448 sig)                                n  389 win  30% PF 1.16 total    +68,097 train       +766 test    +67,331 worst   -5,166 | {2024: 800, 2025: -13900, 2026: 81300}
+UNION extra (not LIVE) (249 sig)               n  208 win  26% PF 0.99 total     -2,178 train     -4,458 test     +2,280 worst   -5,137 | {2024: -4500, 2025: -18000, 2026: 20300}
+
+=== exit none
+LIVE (201 sig)                                 n  183 win  31% PF 1.33 total    +75,687 train    -16,675 test    +92,362 worst   -5,166 | {2024: -16700, 2025: 11800, 2026: 80600}
+PDHL (139 sig)                                 n  122 win  23% PF 0.85 total    -20,109 train    -17,993 test     -2,116 worst   -4,322 | {2024: -18000, 2025: -8900, 2026: 6800}
+VWAPPB (354 sig)                               n  304 win  21% PF 1.01 total     +2,151 train     -3,065 test     +5,217 worst   -5,137 | {2024: -3100, 2025: -54500, 2026: 59700}
+UNION (448 sig)                                n  389 win  26% PF 1.16 total    +66,794 train    -26,385 test    +93,179 worst   -5,166 | {2024: -26400, 2025: -8000, 2026: 101200}
+   by setup LIVE                               n  181 win  31% PF 1.35 total    +79,729 train    -16,675 test    +96,403 worst   -5,166 | {2024: -16700, 2025: 15800, 2026: 80600}
+   by setup PDHL                               n   82 win  20% PF 0.78 total    -19,640 train     -6,647 test    -12,993 worst   -3,029 | {2024: -6600, 2025: 2000, 2026: -15000}
+   by setup VWAPPB                             n  126 win  24% PF 1.06 total     +6,705 train     -3,064 test     +9,769 worst   -5,137 | {2024: -3100, 2025: -25800, 2026: 35600}
+   side CE                                     n  171 win  29% PF 1.46 total    +84,790 train     +2,859 test    +81,931 worst   -5,006 | {2024: 2900, 2025: 31900, 2026: 50000}
+   side PE                                     n  218 win  25% PF 0.93 total    -17,996 train    -29,244 test    +11,248 worst   -5,166 | {2024: -29200, 2025: -40000, 2026: 51200}
+UNION extra (not LIVE) (249 sig)               n  208 win  22% PF 0.94 total    -12,935 train     -9,711 test     -3,224 worst   -5,137 | {2024: -9700, 2025: -23800, 2026: 20600}
+
+=== exit ematrail
+LIVE (201 sig)                                 n  183 win  33% PF 1.35 total    +65,249 train    +11,537 test    +53,712 worst   -5,166 | {2024: 11500, 2025: 1200, 2026: 52500}
+PDHL (139 sig)                                 n  122 win  30% PF 0.84 total    -16,935 train    -16,201 test       -734 worst   -3,647 | {2024: -16200, 2025: -15200, 2026: 14500}
+VWAPPB (354 sig)                               n  304 win  24% PF 1.06 total    +14,715 train     -4,834 test    +19,550 worst   -5,098 | {2024: -4800, 2025: -48200, 2026: 67700}
+UNION (448 sig)                                n  389 win  30% PF 1.17 total    +59,686 train     -1,429 test    +61,115 worst   -5,166 | {2024: -1400, 2025: -21000, 2026: 82100}
+UNION extra (not LIVE) (249 sig)               n  208 win  27% PF 0.94 total     -9,604 train    -12,966 test     +3,361 worst   -3,232 | {2024: -13000, 2025: -26200, 2026: 29600}
+missing candles: 1068
