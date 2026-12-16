@@ -1,0 +1,23 @@
+LIVE index signal (wide range) split by India VIX at entry, REAL option prices (Oct 2024 on), 4R and no-target exits.
+Output: data/idxvix_research.txt. Run on GitHub: Actions -> backtest -> years = idxvix. No orders.
+
+=== exit fix4
+all wide-range                                 n  183 win  33% PF 1.29 total    +66,234 train     +5,224 test    +61,010 worst   -5,166 | {2024: 5200, 2025: 100, 2026: 60900}
+VIX < 13                                       n   75 win  32% PF 0.92 total     -5,780 train         +0 test     -5,780 worst   -2,705 | {2025: 2400, 2026: -8200}
+VIX 13-15                                      n   50 win  42% PF 1.88 total    +49,501 train     -2,237 test    +51,738 worst   -5,006 | {2024: -2200, 2025: 3000, 2026: 48800}
+VIX < 15                                       n  125 win  36% PF 1.35 total    +43,721 train     -2,237 test    +45,959 worst   -5,006 | {2024: -2200, 2025: 5400, 2026: 40600}
+VIX >= 15                                      n   58 win  28% PF 1.23 total    +22,512 train     +7,461 test    +15,051 worst   -5,166 | {2024: 7500, 2025: -5300, 2026: 20400}
+VIX 15-20                                      n   55 win  25% PF 1.16 total    +15,265 train     +7,461 test     +7,804 worst   -5,166 | {2024: 7500, 2025: -5300, 2026: 13100}
+VIX >= 20                                      n    3 win  67% PF 3.45 total     +7,247 train         +0 test     +7,247 worst   -2,961 | {2026: 7200}
+VIX >= 15 + htf agrees                         n   41 win  29% PF 1.42 total    +26,324 train    +11,568 test    +14,756 worst   -3,714 | {2024: 11600, 2025: -20400, 2026: 35200}
+
+=== exit none
+all wide-range                                 n  183 win  31% PF 1.33 total    +75,687 train    -16,675 test    +92,362 worst   -5,166 | {2024: -16700, 2025: 11800, 2026: 80600}
+VIX < 13                                       n   75 win  29% PF 0.81 total    -13,755 train         +0 test    -13,755 worst   -2,705 | {2025: -4200, 2026: -9600}
+VIX 13-15                                      n   50 win  38% PF 1.80 total    +46,934 train     -6,262 test    +53,196 worst   -5,006 | {2024: -6300, 2025: 3800, 2026: 49400}
+VIX < 15                                       n  125 win  33% PF 1.25 total    +33,179 train     -6,262 test    +39,440 worst   -5,006 | {2024: -6300, 2025: -400, 2026: 39900}
+VIX >= 15                                      n   58 win  28% PF 1.43 total    +42,509 train    -10,413 test    +52,922 worst   -5,166 | {2024: -10400, 2025: 12200, 2026: 40700}
+VIX 15-20                                      n   55 win  25% PF 1.33 total    +31,943 train    -10,413 test    +42,356 worst   -5,166 | {2024: -10400, 2025: 12200, 2026: 30100}
+VIX >= 20                                      n    3 win  67% PF 4.57 total    +10,566 train         +0 test    +10,566 worst   -2,961 | {2026: 10600}
+VIX >= 15 + htf agrees                         n   41 win  29% PF 1.46 total    +28,808 train     -6,306 test    +35,114 worst   -3,714 | {2024: -6300, 2025: -20400, 2026: 55600}
+missing candles: 72
