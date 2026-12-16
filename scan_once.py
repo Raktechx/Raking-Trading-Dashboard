@@ -34,67 +34,66 @@ def lot_pnl(s: dict) -> float | None:
     return analysis.net_pnl(s)
 
 
+LINE = "━━━━━━━━━━━━━━━━"
+
+
 def eod_text(saved: dict, today: str, everything: dict | None = None) -> str:
     """Market-close report: today's trades, result of each, today's R and the running record."""
     icon = {"TP": "🎯", "SL": "🛑", "TIME": "⏱️", "OPEN": "🟡"}
     sigs = store.today_signals(saved, today)
-    day = pd.Timestamp(today).strftime("%a %d %b %Y")
-    lines = ["📊 <b>MARKET CLOSE REPORT</b>", day, ""]
+    lines = [f"📊 <b>MARKET CLOSE REPORT</b> · {pd.Timestamp(today):%a %d %b}", LINE]
     if not sigs:
-        lines.append("No signal sent today.")
+        lines.append("No signal today.")
     else:
         tp = sum(s.get("result") == "TP" for s in sigs)
         sl = sum(s.get("result") == "SL" for s in sigs)
-        lines.append(f"Signals: <b>{len(sigs)}</b> · 🎯 {tp} · 🛑 {sl}")
+        lines.append(f"<b>Today</b> · {len(sigs)} signal{'s' * (len(sigs) != 1)} · 🎯 {tp} · 🛑 {sl}")
         for s in sigs:
-            r = s.get("r")
-            lines.append(f"{icon.get(s.get('result'), '•')} {s['signal_time']} <b>{s['option']}</b> "
-                         f"entry {notify._rs(s.get('opt_entry'))} · SL {notify._rs(s.get('opt_sl'))} · TP {notify._rs(s.get('opt_tp'))} → exit {notify._rs(s.get('opt_exit'))}"
-                         + (f" {float(r):+.1f}R" if r is not None else "")
-                         + (f" ₹{lot_pnl(s):+,.0f}" if lot_pnl(s) is not None else ""))
+            r, p = s.get("r"), lot_pnl(s)
+            lines.append(f"{icon.get(s.get('result'), '•')} {s['signal_time']} <b>{html.escape(s['option'])}</b>")
+            lines.append(f"     {notify._rs(s.get('opt_entry'))} → {notify._rs(s.get('opt_exit'))}"
+                         + (f" · {float(r):+.1f}R" if r is not None else "")
+                         + (f" · ₹{p:+,.0f}" if p is not None else ""))
         rs = [float(s["r"]) for s in sigs if s.get("r") is not None]
         ps = [lot_pnl(s) for s in sigs if lot_pnl(s) is not None]
         if rs:
-            lines.append(f"Today: <b>{sum(rs):+.1f}R · ₹{sum(ps):+,.0f}</b> (1 lot, after costs)")
+            lines.append(f"💰 <b>{sum(rs):+.1f}R · ₹{sum(ps):+,.0f}</b> <i>(1 lot, after costs)</i>")
     if everything:
         blk = [s for s in store.today_signals(everything, today, include_blocked=True) if s.get("blocked")]
         if blk:
-            bp = [lot_pnl(s) for s in blk if s.get("result") in ("TP", "SL", "TIME") and lot_pnl(s) is not None]
-            op = sum(s.get("result") not in ("TP", "SL", "TIME") for s in blk)
-            lines += ["", f"🚫 Blocked: <b>{len(blk)}</b> · 🎯 {sum(s.get('result') == 'TP' for s in blk)} · "
-                          f"🛑 {sum(s.get('result') == 'SL' for s in blk)}" + (f" · 🟡 {op} open" if op else "")
-                      + (f" · ₹{sum(bp):+,.0f} if taken" if bp else "")]
-            for s in blk:
-                why = html.escape(str(s.get("block_reason") or "filter").split(" (")[0].split(":")[0][:40])
-                lines.append(f"{icon.get(s.get('result'), '•')} {s['signal_time']} {html.escape(s['option'])} · {why}")
+            lines += ["", f"🚫 <b>Skipped by filters</b> · {len(blk)}"]
+            for s in blk[:6]:
+                why = html.escape(str(s.get("block_reason") or "filter").split(" (")[0].split(":")[0][:38])
+                lines.append(f"{icon.get(s.get('result'), '•')} {html.escape(s['option'])} · {why}")
+            if len(blk) > 6:
+                lines.append(f"… and {len(blk) - 6} more")
     done = [s for s in saved.values() if s.get("result") in ("TP", "SL", "TIME")]
     if done:
         r = pd.Series([float(s["r"]) for s in done])
         p = sum(lot_pnl(s) or 0 for s in done)
-        lines += ["", f"📈 All-time: {len(done)} trades · win {(r > 0).mean() * 100:.0f}% · "
-                      f"<b>{r.sum():+.1f}R · ₹{p:+,.0f}</b> (1 lot, after costs)"]
+        lines += ["", LINE, f"📈 <b>All-time</b> · {len(done)} trades · win {(r > 0).mean() * 100:.0f}%",
+                  f"<b>{r.sum():+.1f}R · ₹{p:+,.0f}</b> <i>(1 lot, after costs)</i>"]
         for name, grp in (("Index", [s for s in done if s["index"] in config.INDICES]),
                           ("Stocks", [s for s in done if s["index"] not in config.INDICES])):
             if grp:
-                lines.append(f"   {name}: {len(grp)} · ₹{sum(lot_pnl(s) or 0 for s in grp):+,.0f}")
-        sw = swing_open()
-        if sw:
-            lines.append(f"   Swing: {sw} open")
-    if everything:
-        bd = [s for s in everything.values() if s.get("blocked") and s.get("result") in ("TP", "SL", "TIME")]
-        if bd:
-            bp = sum(lot_pnl(s) or 0 for s in bd)
-            lines.append(f"🛡️ Filters to date: blocked {len(bd)} · ₹{bp:+,.0f}"
-                         + (f" (saved you ₹{-bp:,.0f})" if bp < 0 else " (cost you)"))
-    carry = [s for s in hold2.open_carry(saved, "") if s.get("day") <= today and not s.get("blocked")]
-    if carry:
-        lines.append(f"🧪 2-day hold test: {len(carry)} still held overnight ({', '.join(s['index'] for s in carry)})")
-    h2 = hold2.summary(saved)
-    if h2:
-        lines.append(h2)
+                lines.append(f"• {name}: {len(grp)} · ₹{sum(lot_pnl(s) or 0 for s in grp):+,.0f}")
     tt = tiertrack.summary(saved)
     if tt:
         lines += ["", tt]
+    sw = swing_open()
+    if sw:
+        lines += ["", f"🔄 Swing: {sw} open"]
+    return "\n".join(lines)
+
+
+def start_text(today: str, saved: dict) -> str:
+    carry = [s for s in tiertrack.open_carry(saved, today) if not s.get("blocked")]
+    lines = [f"🟢 <b>SCANNER LIVE</b> · {pd.Timestamp(today):%a %d %b}", LINE,
+             "👀 Nifty · Bank Nifty · Sensex + top 50 F&O stocks",
+             "⏱️ Every 5 min · 09:15 – 15:30"]
+    if carry:
+        lines.append(f"🌙 Holding overnight: {', '.join(s['index'] for s in carry)} (exit 15:15)")
+    lines.append("You'll get a message only when a signal or result comes.")
     return "\n".join(lines)
 
 
@@ -219,8 +218,7 @@ def main() -> None:
                 notify.send(f"⚠️ {config.label(idx)}: {msg}")
                 st["errors_sent"].append(msg)
         if not st["start_sent"] and not is_demo and all(v.startswith("OK") for v in out["status"].values()):
-            notify.send(f"✅ Scanner running for {today}. "
-                        f"Watching Nifty 50, Bank Nifty, Sensex and the top 50 F&O stocks every 5 minutes.")
+            notify.send(start_text(today, store.active(store.load())))
             st["start_sent"] = True
         for s in out["today"]:
             print(f"  SIGNAL {s['option']} @ {s['signal_time']}  future entry {s['entry']} SL {s['sl']} "
