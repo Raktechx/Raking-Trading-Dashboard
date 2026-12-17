@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-17 15:36",
+ "updated": "2026-12-17 15:40",
  "prices": {
   "ABDL": {
    "ltp": 809.65,
@@ -9,11 +9,11 @@
    "chg_pct": -2.57
   },
   "CHOLAFIN": {
-   "ltp": 1738.0,
+   "ltp": 1741.9,
    "open": 1749.4,
    "high": 1755.4,
    "low": 1719.7,
-   "chg_pct": -0.44
+   "chg_pct": -0.22
   },
   "DHAMPURSUG": {
    "ltp": 178.25,
