@@ -1,0 +1,42 @@
+Nifty 50 intraday: how easily do 20-50 point moves come after a momentum candle? (index points, 5-min bars 2022-26)
+Entry = close of a momentum candle (body >= 60% of range, closes beyond the prior 6-bar extreme, price on the right side of
+VWAP and 20-EMA over 50-EMA); first 2 signals per day. Outcome: target T points before stop S points, else 15:15 close.
+Points include 2 pts of slippage/spread. Output: data/nifty_points_research.txt.
+Nifty days 1221, momentum signals 2288 (1.87 per day)
+
+Target pts x Stop pts -> win%, avg points per trade, PF (points, after 2 pts cost). Train 2022-24 | test 2025-26
+T 20 S 15  n 2288 win 43% avg -1.81 PF 0.81 train -1.78 test -1.88  breakeven win 43%
+T 20 S 20  n 2288 win 51% avg -1.66 PF 0.85 train -1.66 test -1.65  breakeven win 50%
+T 20 S 25  n 2288 win 57% avg -1.51 PF 0.87 train -1.40 test -1.69  breakeven win 56%
+T 20 S 30  n 2288 win 61% avg -1.54 PF 0.88 train -1.63 test -1.41  breakeven win 60%
+T 20 S 40  n 2288 win 66% avg -1.79 PF 0.87 train -2.59 test -0.52  breakeven win 67%
+T 30 S 15  n 2288 win 35% avg -1.09 PF 0.90 train -0.86 test -1.45  breakeven win 33%
+T 30 S 20  n 2288 win 43% avg -0.74 PF 0.94 train -0.48 test -1.15  breakeven win 40%
+T 30 S 25  n 2288 win 48% avg -0.49 PF 0.96 train -0.03 test -1.21  breakeven win 45%
+T 30 S 30  n 2288 win 52% avg -0.52 PF 0.97 train -0.07 test -1.23  breakeven win 50%
+T 30 S 40  n 2288 win 58% avg -0.75 PF 0.96 train -0.75 test -0.75  breakeven win 57%
+T 40 S 15  n 2288 win 30% avg -0.62 PF 0.95 train -0.29 test -1.16  breakeven win 27%
+T 40 S 20  n 2288 win 37% avg -0.30 PF 0.98 train +0.07 test -0.87  breakeven win 33%
+T 40 S 25  n 2288 win 42% avg +0.04 PF 1.00 train +0.34 test -0.44  breakeven win 38%
+T 40 S 30  n 2288 win 46% avg +0.08 PF 1.00 train +0.41 test -0.45  breakeven win 43%
+T 40 S 40  n 2288 win 52% avg -0.19 PF 0.99 train -0.45 test +0.21  breakeven win 50%
+T 50 S 15  n 2288 win 26% avg -0.39 PF 0.97 train -0.28 test -0.57  breakeven win 23%
+T 50 S 20  n 2288 win 32% avg +0.00 PF 1.00 train +0.15 test -0.22  breakeven win 29%
+T 50 S 25  n 2288 win 38% avg +0.23 PF 1.01 train +0.10 test +0.44  breakeven win 33%
+T 50 S 30  n 2288 win 42% avg +0.24 PF 1.01 train +0.24 test +0.25  breakeven win 38%
+T 50 S 40  n 2288 win 47% avg -0.16 PF 0.99 train -0.84 test +0.91  breakeven win 44%
+
+How far does Nifty move after the signal (max favourable / adverse excursion, points), by half-hour of entry:
+         n  fav_median  adv_median  p_fav_ge30
+slot                                          
+09:30  211        60.9        66.8        75.4
+10:00  529        61.2        65.0        75.8
+10:30  380        58.5        57.1        72.6
+11:00  307        56.6        41.8        73.9
+11:30  234        61.2        42.7        76.9
+12:00  199        48.6        43.0        72.9
+12:30  139        42.1        51.7        63.3
+13:00  114        34.2        47.7        56.1
+13:30   88        34.1        32.9        56.8
+14:00   76        30.2        26.3        50.0
+14:30   11        40.2        27.3        54.5
