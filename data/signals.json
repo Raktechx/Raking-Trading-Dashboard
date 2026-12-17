@@ -15252,8 +15252,8 @@
     "block_reason": "narrow opening range: 0.30 x daily ATR (need 0.43+)",
     "alt_result": "OPEN",
     "alt_r": null,
-    "ltp": 129.45,
-    "ltp_time": "09:40"
+    "ltp": 136.75,
+    "ltp_time": "09:41"
   },
   "2026-12-17|TMPV|09:40": {
     "id": "2026-12-17|TMPV|09:40",
@@ -15342,6 +15342,8 @@
     "blocked": true,
     "block_reason": "not top grade: 70/100 (stocks need 80)",
     "alt_result": "OPEN",
-    "alt_r": null
+    "alt_r": null,
+    "ltp": 5.55,
+    "ltp_time": "09:41"
   }
 }
