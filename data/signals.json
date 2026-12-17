@@ -15252,8 +15252,8 @@
     "block_reason": "narrow opening range: 0.30 x daily ATR (need 0.43+)",
     "alt_result": "OPEN",
     "alt_r": null,
-    "ltp": 152.25,
-    "ltp_time": "09:45"
+    "ltp": 159.55,
+    "ltp_time": "09:47"
   },
   "2026-12-17|TMPV|09:40": {
     "id": "2026-12-17|TMPV|09:40",
@@ -15343,8 +15343,8 @@
     "block_reason": "not top grade: 70/100 (stocks need 80)",
     "alt_result": "OPEN",
     "alt_r": null,
-    "ltp": 5.65,
-    "ltp_time": "09:45"
+    "ltp": 5.8,
+    "ltp_time": "09:47"
   },
   "2026-12-17|BHEL|09:45": {
     "id": "2026-12-17|BHEL|09:45",
@@ -15434,7 +15434,9 @@
     "blocked": true,
     "block_reason": "already ran +3.0% yesterday (max 2.7%)",
     "alt_result": "OPEN",
-    "alt_r": null
+    "alt_r": null,
+    "ltp": 9.5,
+    "ltp_time": "09:47"
   },
   "2026-12-17|MARUTI|09:45": {
     "id": "2026-12-17|MARUTI|09:45",
@@ -15520,7 +15522,9 @@
     "blocked": true,
     "block_reason": "weak vs Nifty: 1.22% stronger than Nifty (need 1.5%+)",
     "alt_result": "OPEN",
-    "alt_r": null
+    "alt_r": null,
+    "ltp": 255.5,
+    "ltp_time": "09:47"
   },
   "2026-12-17|BSE|09:45": {
     "id": "2026-12-17|BSE|09:45",
@@ -15606,6 +15610,8 @@
     "blocked": true,
     "block_reason": "weak vs Nifty: 1.07% stronger than Nifty (need 1.5%+)",
     "alt_result": "OPEN",
-    "alt_r": null
+    "alt_r": null,
+    "ltp": 89.65,
+    "ltp_time": "09:47"
   }
 }
