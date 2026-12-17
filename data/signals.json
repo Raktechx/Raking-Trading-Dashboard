@@ -15914,8 +15914,8 @@
     "nifty_trend": "with",
     "blocked": true,
     "block_reason": "weak vs Nifty: 0.92% stronger than Nifty (need 1.5%+)",
-    "alt_result": "OPEN",
-    "alt_r": null,
+    "alt_result": "SL",
+    "alt_r": -1.0,
     "ltp": 3.15,
     "ltp_time": "11:45"
   },
