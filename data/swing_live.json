@@ -1,61 +1,61 @@
 {
- "updated": "2026-12-17 11:20",
+ "updated": "2026-12-17 11:25",
  "prices": {
   "ABDL": {
-   "ltp": 825.0,
+   "ltp": 825.1,
    "open": 833.9,
    "high": 835.85,
    "low": 824.0,
-   "chg_pct": -0.72
+   "chg_pct": -0.71
   },
   "CHOLAFIN": {
-   "ltp": 1728.0,
+   "ltp": 1727.9,
    "open": 1749.4,
    "high": 1755.4,
    "low": 1719.7,
-   "chg_pct": -1.01
+   "chg_pct": -1.02
   },
   "DHAMPURSUG": {
-   "ltp": 180.47,
+   "ltp": 180.69,
    "open": 180.0,
    "high": 181.9,
    "low": 178.5,
-   "chg_pct": 0.36
+   "chg_pct": 0.48
   },
   "GABRIEL": {
-   "ltp": 1457.4,
+   "ltp": 1461.2,
    "open": 1477.9,
    "high": 1479.9,
    "low": 1444.0,
-   "chg_pct": -1.39
+   "chg_pct": -1.14
   },
   "GRAPHITE": {
-   "ltp": 801.9,
+   "ltp": 801.75,
    "open": 792.0,
    "high": 811.9,
    "low": 778.4,
-   "chg_pct": 3.51
+   "chg_pct": 3.49
   },
   "HAPPYFORGE": {
-   "ltp": 1790.0,
+   "ltp": 1790.1,
    "open": 1810.5,
    "high": 1819.9,
    "low": 1774.9,
    "chg_pct": -0.87
   },
   "MANINDS": {
-   "ltp": 656.3,
+   "ltp": 655.05,
    "open": 646.95,
    "high": 668.4,
    "low": 640.0,
-   "chg_pct": 1.45
+   "chg_pct": 1.25
   },
   "MANORAMA": {
-   "ltp": 1732.9,
+   "ltp": 1729.0,
    "open": 1748.0,
    "high": 1754.2,
    "low": 1723.0,
-   "chg_pct": -0.76
+   "chg_pct": -0.98
   }
  },
  "keys": {
