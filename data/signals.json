@@ -15345,7 +15345,7 @@
     "alt_result": "OPEN",
     "alt_r": null,
     "ltp": 5.95,
-    "ltp_time": "11:53"
+    "ltp_time": "11:54"
   },
   "2026-12-17|BHEL|09:45": {
     "id": "2026-12-17|BHEL|09:45",
@@ -15731,7 +15731,7 @@
     "alt_result": "OPEN",
     "alt_r": null,
     "ltp": 3.8,
-    "ltp_time": "11:53"
+    "ltp_time": "11:54"
   },
   "2026-12-17|RECLTD|09:55": {
     "id": "2026-12-17|RECLTD|09:55",
@@ -16014,7 +16014,7 @@
     "block_reason": "weak vs Nifty: 0.23% stronger than Nifty (need 1.5%+)",
     "alt_result": "OPEN",
     "alt_r": null,
-    "ltp": 16.5,
-    "ltp_time": "11:53"
+    "ltp": 16.55,
+    "ltp_time": "11:54"
   }
 }
