@@ -15252,8 +15252,8 @@
     "block_reason": "narrow opening range: 0.30 x daily ATR (need 0.43+)",
     "alt_result": "OPEN",
     "alt_r": null,
-    "ltp": 134.5,
-    "ltp_time": "10:08"
+    "ltp": 141.25,
+    "ltp_time": "10:09"
   },
   "2026-12-17|TMPV|09:40": {
     "id": "2026-12-17|TMPV|09:40",
@@ -15343,8 +15343,8 @@
     "block_reason": "not top grade: 70/100 (stocks need 80)",
     "alt_result": "OPEN",
     "alt_r": null,
-    "ltp": 5.85,
-    "ltp_time": "10:08"
+    "ltp": 5.8,
+    "ltp_time": "10:09"
   },
   "2026-12-17|BHEL|09:45": {
     "id": "2026-12-17|BHEL|09:45",
@@ -15532,8 +15532,8 @@
     "block_reason": "weak vs Nifty: 1.22% stronger than Nifty (need 1.5%+)",
     "alt_result": "TP",
     "alt_r": 4.0,
-    "ltp": 238.15,
-    "ltp_time": "10:08"
+    "ltp": 239.2,
+    "ltp_time": "10:09"
   },
   "2026-12-17|BSE|09:45": {
     "id": "2026-12-17|BSE|09:45",
@@ -15620,8 +15620,8 @@
     "block_reason": "weak vs Nifty: 1.07% stronger than Nifty (need 1.5%+)",
     "alt_result": "OPEN",
     "alt_r": null,
-    "ltp": 91.2,
-    "ltp_time": "10:08"
+    "ltp": 90.55,
+    "ltp_time": "10:09"
   },
   "2026-12-17|JIOFIN|09:50": {
     "id": "2026-12-17|JIOFIN|09:50",
@@ -15711,8 +15711,8 @@
     "block_reason": "weak vs Nifty: 1.01% stronger than Nifty (need 1.5%+)",
     "alt_result": "OPEN",
     "alt_r": null,
-    "ltp": 4.11,
-    "ltp_time": "10:08"
+    "ltp": 4.16,
+    "ltp_time": "10:09"
   },
   "2026-12-17|RECLTD|09:55": {
     "id": "2026-12-17|RECLTD|09:55",
@@ -15890,8 +15890,8 @@
     "block_reason": "weak vs Nifty: 0.92% stronger than Nifty (need 1.5%+)",
     "alt_result": "OPEN",
     "alt_r": null,
-    "ltp": 3.65,
-    "ltp_time": "10:08"
+    "ltp": 4.15,
+    "ltp_time": "10:09"
   },
   "2026-12-17|RELIANCE|09:55": {
     "id": "2026-12-17|RELIANCE|09:55",
@@ -15980,7 +15980,7 @@
     "block_reason": "weak vs Nifty: 0.23% stronger than Nifty (need 1.5%+)",
     "alt_result": "OPEN",
     "alt_r": null,
-    "ltp": 15.0,
-    "ltp_time": "10:08"
+    "ltp": 15.3,
+    "ltp_time": "10:09"
   }
 }
