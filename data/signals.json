@@ -15433,8 +15433,8 @@
     "nifty_trend": "against",
     "blocked": true,
     "block_reason": "already ran +3.0% yesterday (max 2.7%)",
-    "alt_result": "OPEN",
-    "alt_r": null,
+    "alt_result": "SL",
+    "alt_r": -1.0,
     "ltp": 8.7,
     "ltp_time": "10:00"
   },
@@ -15521,8 +15521,8 @@
     "nifty_trend": "with",
     "blocked": true,
     "block_reason": "weak vs Nifty: 1.22% stronger than Nifty (need 1.5%+)",
-    "alt_result": "OPEN",
-    "alt_r": null,
+    "alt_result": "TP",
+    "alt_r": 4.0,
     "ltp": 266.75,
     "ltp_time": "10:00"
   },
