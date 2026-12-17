@@ -15799,11 +15799,18 @@
     "nifty_trend": "with",
     "blocked": true,
     "block_reason": "weak vs Nifty: 1.34% stronger than Nifty (need 1.5%+)",
-    "alt_result": "OPEN",
-    "alt_r": null,
+    "alt_result": "SL",
+    "alt_r": -1.0,
     "ltp": 3.15,
     "ltp_time": "10:07",
-    "exit_by": "live premium"
+    "exit_by": "live premium",
+    "h2_result": "SAME",
+    "h2_day": 0,
+    "h2_exit": null,
+    "h2_exit_day": "2026-12-17",
+    "h2_exit_time": "10:07",
+    "h2_opt_exit": 3.15,
+    "h2_pnl": -871.85
   },
   "2026-12-17|ITC|09:55": {
     "id": "2026-12-17|ITC|09:55",
