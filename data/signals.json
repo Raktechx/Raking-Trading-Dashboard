@@ -15252,8 +15252,8 @@
     "block_reason": "narrow opening range: 0.30 x daily ATR (need 0.43+)",
     "alt_result": "OPEN",
     "alt_r": null,
-    "ltp": 146.95,
-    "ltp_time": "09:44"
+    "ltp": 152.25,
+    "ltp_time": "09:45"
   },
   "2026-12-17|TMPV|09:40": {
     "id": "2026-12-17|TMPV|09:40",
@@ -15344,6 +15344,6 @@
     "alt_result": "OPEN",
     "alt_r": null,
     "ltp": 5.65,
-    "ltp_time": "09:44"
+    "ltp_time": "09:45"
   }
 }
