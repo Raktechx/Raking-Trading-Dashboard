@@ -15345,7 +15345,7 @@
     "alt_result": "OPEN",
     "alt_r": null,
     "ltp": 5.95,
-    "ltp_time": "11:12"
+    "ltp_time": "11:13"
   },
   "2026-12-17|BHEL|09:45": {
     "id": "2026-12-17|BHEL|09:45",
@@ -15731,7 +15731,7 @@
     "alt_result": "OPEN",
     "alt_r": null,
     "ltp": 3.76,
-    "ltp_time": "11:12"
+    "ltp_time": "11:13"
   },
   "2026-12-17|RECLTD|09:55": {
     "id": "2026-12-17|RECLTD|09:55",
@@ -15917,7 +15917,7 @@
     "alt_result": "OPEN",
     "alt_r": null,
     "ltp": 3.9,
-    "ltp_time": "11:12"
+    "ltp_time": "11:13"
   },
   "2026-12-17|RELIANCE|09:55": {
     "id": "2026-12-17|RELIANCE|09:55",
@@ -16006,7 +16006,7 @@
     "block_reason": "weak vs Nifty: 0.23% stronger than Nifty (need 1.5%+)",
     "alt_result": "OPEN",
     "alt_r": null,
-    "ltp": 16.1,
-    "ltp_time": "11:12"
+    "ltp": 17.0,
+    "ltp_time": "11:13"
   }
 }
