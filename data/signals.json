@@ -15344,8 +15344,8 @@
     "block_reason": "not top grade: 70/100 (stocks need 80)",
     "alt_result": "OPEN",
     "alt_r": null,
-    "ltp": 6.3,
-    "ltp_time": "11:27"
+    "ltp": 6.2,
+    "ltp_time": "11:28"
   },
   "2026-12-17|BHEL|09:45": {
     "id": "2026-12-17|BHEL|09:45",
@@ -15730,8 +15730,8 @@
     "block_reason": "weak vs Nifty: 1.01% stronger than Nifty (need 1.5%+)",
     "alt_result": "OPEN",
     "alt_r": null,
-    "ltp": 4.05,
-    "ltp_time": "11:27"
+    "ltp": 3.98,
+    "ltp_time": "11:28"
   },
   "2026-12-17|RECLTD|09:55": {
     "id": "2026-12-17|RECLTD|09:55",
@@ -15916,8 +15916,8 @@
     "block_reason": "weak vs Nifty: 0.92% stronger than Nifty (need 1.5%+)",
     "alt_result": "OPEN",
     "alt_r": null,
-    "ltp": 3.85,
-    "ltp_time": "11:27"
+    "ltp": 3.9,
+    "ltp_time": "11:28"
   },
   "2026-12-17|RELIANCE|09:55": {
     "id": "2026-12-17|RELIANCE|09:55",
@@ -16006,7 +16006,7 @@
     "block_reason": "weak vs Nifty: 0.23% stronger than Nifty (need 1.5%+)",
     "alt_result": "OPEN",
     "alt_r": null,
-    "ltp": 17.75,
-    "ltp_time": "11:27"
+    "ltp": 17.3,
+    "ltp_time": "11:28"
   }
 }
