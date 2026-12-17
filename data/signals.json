@@ -15344,8 +15344,8 @@
     "block_reason": "not top grade: 70/100 (stocks need 80)",
     "alt_result": "OPEN",
     "alt_r": null,
-    "ltp": 5.75,
-    "ltp_time": "10:42"
+    "ltp": 5.85,
+    "ltp_time": "10:43"
   },
   "2026-12-17|BHEL|09:45": {
     "id": "2026-12-17|BHEL|09:45",
@@ -15731,7 +15731,7 @@
     "alt_result": "OPEN",
     "alt_r": null,
     "ltp": 3.82,
-    "ltp_time": "10:42"
+    "ltp_time": "10:43"
   },
   "2026-12-17|RECLTD|09:55": {
     "id": "2026-12-17|RECLTD|09:55",
@@ -15917,7 +15917,7 @@
     "alt_result": "OPEN",
     "alt_r": null,
     "ltp": 3.75,
-    "ltp_time": "10:42"
+    "ltp_time": "10:43"
   },
   "2026-12-17|RELIANCE|09:55": {
     "id": "2026-12-17|RELIANCE|09:55",
@@ -16007,6 +16007,6 @@
     "alt_result": "OPEN",
     "alt_r": null,
     "ltp": 16.0,
-    "ltp_time": "10:42"
+    "ltp_time": "10:43"
   }
 }
