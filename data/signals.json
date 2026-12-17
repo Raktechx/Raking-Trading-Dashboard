@@ -15252,8 +15252,8 @@
     "block_reason": "narrow opening range: 0.30 x daily ATR (need 0.43+)",
     "alt_result": "OPEN",
     "alt_r": null,
-    "ltp": 139.2,
-    "ltp_time": "10:04"
+    "ltp": 135.6,
+    "ltp_time": "10:05"
   },
   "2026-12-17|TMPV|09:40": {
     "id": "2026-12-17|TMPV|09:40",
@@ -15343,8 +15343,8 @@
     "block_reason": "not top grade: 70/100 (stocks need 80)",
     "alt_result": "OPEN",
     "alt_r": null,
-    "ltp": 6.05,
-    "ltp_time": "10:04"
+    "ltp": 5.95,
+    "ltp_time": "10:05"
   },
   "2026-12-17|BHEL|09:45": {
     "id": "2026-12-17|BHEL|09:45",
@@ -15436,7 +15436,7 @@
     "alt_result": "SL",
     "alt_r": -1.0,
     "ltp": 9.25,
-    "ltp_time": "10:04"
+    "ltp_time": "10:05"
   },
   "2026-12-17|MARUTI|09:45": {
     "id": "2026-12-17|MARUTI|09:45",
@@ -15523,8 +15523,8 @@
     "block_reason": "weak vs Nifty: 1.22% stronger than Nifty (need 1.5%+)",
     "alt_result": "TP",
     "alt_r": 4.0,
-    "ltp": 247.9,
-    "ltp_time": "10:04"
+    "ltp": 250.25,
+    "ltp_time": "10:05"
   },
   "2026-12-17|BSE|09:45": {
     "id": "2026-12-17|BSE|09:45",
@@ -15611,8 +15611,8 @@
     "block_reason": "weak vs Nifty: 1.07% stronger than Nifty (need 1.5%+)",
     "alt_result": "OPEN",
     "alt_r": null,
-    "ltp": 92.3,
-    "ltp_time": "10:04"
+    "ltp": 95.7,
+    "ltp_time": "10:05"
   },
   "2026-12-17|JIOFIN|09:50": {
     "id": "2026-12-17|JIOFIN|09:50",
@@ -15703,7 +15703,7 @@
     "alt_result": "OPEN",
     "alt_r": null,
     "ltp": 4.09,
-    "ltp_time": "10:04"
+    "ltp_time": "10:05"
   },
   "2026-12-17|RECLTD|09:55": {
     "id": "2026-12-17|RECLTD|09:55",
@@ -15793,7 +15793,7 @@
     "alt_result": "OPEN",
     "alt_r": null,
     "ltp": 3.5,
-    "ltp_time": "10:04"
+    "ltp_time": "10:05"
   },
   "2026-12-17|ITC|09:55": {
     "id": "2026-12-17|ITC|09:55",
@@ -15880,8 +15880,8 @@
     "block_reason": "weak vs Nifty: 0.92% stronger than Nifty (need 1.5%+)",
     "alt_result": "OPEN",
     "alt_r": null,
-    "ltp": 3.95,
-    "ltp_time": "10:04"
+    "ltp": 3.7,
+    "ltp_time": "10:05"
   },
   "2026-12-17|RELIANCE|09:55": {
     "id": "2026-12-17|RELIANCE|09:55",
@@ -15970,7 +15970,7 @@
     "block_reason": "weak vs Nifty: 0.23% stronger than Nifty (need 1.5%+)",
     "alt_result": "OPEN",
     "alt_r": null,
-    "ltp": 15.1,
-    "ltp_time": "10:04"
+    "ltp": 14.85,
+    "ltp_time": "10:05"
   }
 }
