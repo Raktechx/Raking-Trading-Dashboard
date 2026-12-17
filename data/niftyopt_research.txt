@@ -1,0 +1,66 @@
+Nifty weekly options BUYING for a 20-50 point intraday move, REAL option prices (Upstox expired candles, Oct 2024 on).
+Signal = momentum candle (body >= 60%, close beyond prior 6-bar extreme, right side of VWAP, EMA20/50 agree), first 2 a day,
+09:25-14:30. Exit when NIFTY moves T points for / S points against (index based), else 15:15. Strikes: ATM, 1 and 2 strikes
+in-the-money, nearest weekly expiry. 0.5% slippage each side + charges, 1 lot. Output: data/niftyopt_research.txt.
+Run on GitHub: Actions -> backtest -> years = niftyopt. No orders.
+1037 signals from 2024-09-02 to 2026-12-04; expiries known 116
+
+15200 priced rows (missing candles: 71)
+
+1. GRID: strike x target/stop (all signals). avg premium shown
+ATM T20/S15 prem 117                           n 1012 win  39% PF 0.67 total   -146,922 train    -15,867 test   -131,055 worst   -3,120 | {2024: -15900, 2025: -68700, 2026: -62300}
+ATM T30/S20 prem 117                           n 1012 win  40% PF 0.76 total   -136,173 train    -18,791 test   -117,382 worst   -3,120 | {2024: -18800, 2025: -50600, 2026: -66800}
+ATM T40/S25 prem 117                           n 1012 win  39% PF 0.79 total   -147,689 train    -18,344 test   -129,345 worst   -4,058 | {2024: -18300, 2025: -69800, 2026: -59500}
+ATM T50/S30 prem 117                           n 1012 win  38% PF 0.79 total   -172,444 train    -26,738 test   -145,706 worst   -4,058 | {2024: -26700, 2025: -80100, 2026: -65600}
+ATM T50/S25 prem 117                           n 1012 win  35% PF 0.78 total   -164,213 train    -27,077 test   -137,136 worst   -4,058 | {2024: -27100, 2025: -76600, 2026: -60500}
+
+ITM1 T20/S15 prem 144                          n 1014 win  40% PF 0.70 total   -155,044 train    -16,147 test   -138,897 worst   -3,362 | {2024: -16100, 2025: -72700, 2026: -66200}
+ITM1 T30/S20 prem 144                          n 1014 win  40% PF 0.78 total   -142,762 train    -17,879 test   -124,883 worst   -3,814 | {2024: -17900, 2025: -51600, 2026: -73200}
+ITM1 T40/S25 prem 144                          n 1014 win  40% PF 0.81 total   -148,287 train    -13,973 test   -134,314 worst   -4,398 | {2024: -14000, 2025: -70200, 2026: -64100}
+ITM1 T50/S30 prem 144                          n 1014 win  39% PF 0.82 total   -167,591 train    -21,749 test   -145,841 worst   -4,398 | {2024: -21700, 2025: -78600, 2026: -67200}
+ITM1 T50/S25 prem 144                          n 1014 win  36% PF 0.81 total   -160,659 train    -22,716 test   -137,943 worst   -4,398 | {2024: -22700, 2025: -75200, 2026: -62700}
+
+ITM2 T20/S15 prem 177                          n 1014 win  40% PF 0.70 total   -169,598 train    -17,665 test   -151,933 worst   -3,573 | {2024: -17700, 2025: -77800, 2026: -74100}
+ITM2 T30/S20 prem 177                          n 1014 win  41% PF 0.79 total   -150,012 train    -18,272 test   -131,740 worst   -4,318 | {2024: -18300, 2025: -49400, 2026: -82300}
+ITM2 T40/S25 prem 177                          n 1014 win  40% PF 0.83 total   -150,998 train    -12,682 test   -138,316 worst   -4,318 | {2024: -12700, 2025: -67000, 2026: -71300}
+ITM2 T50/S30 prem 177                          n 1014 win  39% PF 0.84 total   -166,888 train    -19,936 test   -146,951 worst   -4,318 | {2024: -19900, 2025: -76000, 2026: -71000}
+ITM2 T50/S25 prem 177                          n 1014 win  36% PF 0.83 total   -160,714 train    -20,586 test   -140,128 worst   -4,318 | {2024: -20600, 2025: -71800, 2026: -68300}
+
+2. SLICES for ITM1 T30/S20
+  all                                          n 1014 win  40% PF 0.78 total   -142,762 train    -17,879 test   -124,883 worst   -3,814 | {2024: -17900, 2025: -51600, 2026: -73200}
+  09:25-10:30                                  n  334 win  41% PF 0.78 total    -46,402 train       -783 test    -45,619 worst   -3,387 | {2024: -800, 2025: -15800, 2026: -29800}
+  10:30-12:00                                  n  425 win  41% PF 0.82 total    -48,144 train     -7,383 test    -40,760 worst   -3,814 | {2024: -7400, 2025: -14600, 2026: -26200}
+  12:00-14:30                                  n  255 win  38% PF 0.72 total    -48,217 train     -9,713 test    -38,504 worst   -3,262 | {2024: -9700, 2025: -21300, 2026: -17200}
+  wide range day >= 0.43                       n  324 win  41% PF 0.82 total    -36,799 train    +12,411 test    -49,210 worst   -3,387 | {2024: 12400, 2025: -22700, 2026: -26500}
+  narrow < 0.43                                n  690 win  40% PF 0.76 total   -105,963 train    -30,290 test    -75,673 worst   -3,814 | {2024: -30300, 2025: -28900, 2026: -46800}
+  VIX < 13                                     n  407 win  43% PF 0.99 total     -1,138 train     -2,300 test     +1,162 worst   -2,217 | {2024: -2300, 2025: 9900, 2026: -8800}
+  VIX 13-15                                    n  274 win  38% PF 0.69 total    -60,467 train    -15,012 test    -45,455 worst   -3,814 | {2024: -15000, 2025: -25500, 2026: -20000}
+  VIX >= 15                                    n  333 win  39% PF 0.66 total    -81,157 train       -567 test    -80,590 worst   -3,387 | {2024: -600, 2025: -36100, 2026: -44500}
+  CE                                           n  511 win  39% PF 0.71 total    -98,816 train    -20,296 test    -78,520 worst   -2,667 | {2024: -20300, 2025: -25800, 2026: -52700}
+  PE                                           n  503 win  42% PF 0.86 total    -43,946 train     +2,417 test    -46,363 worst   -3,814 | {2024: 2400, 2025: -25800, 2026: -20600}
+  dte 0 (expiry day)                           n  211 win  36% PF 0.65 total    -57,189 train       +176 test    -57,366 worst   -3,814 | {2024: 200, 2025: -32300, 2026: -25000}
+  dte 1-2                                      n  410 win  39% PF 0.70 total    -79,110 train    -18,050 test    -61,060 worst   -3,228 | {2024: -18100, 2025: -30500, 2026: -30600}
+  dte 3-5                                      n  393 win  45% PF 0.97 total     -6,463 train         -5 test     -6,458 worst   -3,387 | {2024: 0, 2025: 11200, 2026: -17700}
+  wide + before 11:30                          n  212 win  41% PF 0.86 total    -18,100 train    +14,105 test    -32,205 worst   -3,387 | {2024: 14100, 2025: -12700, 2026: -19500}
+  wide + VIX>=15                               n  101 win  39% PF 0.66 total    -25,815 train     +6,564 test    -32,379 worst   -3,387 | {2024: 6600, 2025: -14200, 2026: -18200}
+
+2. SLICES for ITM1 T50/S30
+  all                                          n 1014 win  39% PF 0.82 total   -167,591 train    -21,749 test   -145,841 worst   -4,398 | {2024: -21700, 2025: -78600, 2026: -67200}
+  09:25-10:30                                  n  334 win  38% PF 0.75 total    -78,856 train     -4,809 test    -74,047 worst   -4,398 | {2024: -4800, 2025: -53300, 2026: -20700}
+  10:30-12:00                                  n  425 win  42% PF 0.93 total    -27,002 train     -2,930 test    -24,072 worst   -3,814 | {2024: -2900, 2025: 3400, 2026: -27500}
+  12:00-14:30                                  n  255 win  35% PF 0.74 total    -61,733 train    -14,011 test    -47,722 worst   -3,363 | {2024: -14000, 2025: -28700, 2026: -19000}
+  wide range day >= 0.43                       n  324 win  38% PF 0.82 total    -54,151 train     +3,341 test    -57,492 worst   -3,387 | {2024: 3300, 2025: -20200, 2026: -37300}
+  narrow < 0.43                                n  690 win  40% PF 0.82 total   -113,440 train    -25,091 test    -88,349 worst   -4,398 | {2024: -25100, 2025: -58400, 2026: -29900}
+  VIX < 13                                     n  407 win  41% PF 0.94 total    -20,419 train       +399 test    -20,818 worst   -3,709 | {2024: 400, 2025: 12400, 2026: -33300}
+  VIX 13-15                                    n  274 win  35% PF 0.72 total    -74,507 train    -15,917 test    -58,590 worst   -3,814 | {2024: -15900, 2025: -42000, 2026: -16600}
+  VIX >= 15                                    n  333 win  40% PF 0.77 total    -72,664 train     -6,231 test    -66,433 worst   -4,398 | {2024: -6200, 2025: -49100, 2026: -17300}
+  CE                                           n  511 win  37% PF 0.71 total   -145,161 train    -29,522 test   -115,639 worst   -4,398 | {2024: -29500, 2025: -50700, 2026: -64900}
+  PE                                           n  503 win  41% PF 0.95 total    -22,429 train     +7,773 test    -30,202 worst   -3,814 | {2024: 7800, 2025: -27900, 2026: -2300}
+  dte 0 (expiry day)                           n  211 win  38% PF 0.81 total    -41,188 train     +9,583 test    -50,771 worst   -4,398 | {2024: 9600, 2025: -38200, 2026: -12600}
+  dte 1-2                                      n  410 win  37% PF 0.73 total    -98,607 train    -17,792 test    -80,814 worst   -3,800 | {2024: -17800, 2025: -44800, 2026: -36000}
+  dte 3-5                                      n  393 win  41% PF 0.92 total    -27,796 train    -13,540 test    -14,256 worst   -3,387 | {2024: -13500, 2025: 4400, 2026: -18700}
+  wide + before 11:30                          n  212 win  36% PF 0.80 total    -40,803 train     +7,077 test    -47,880 worst   -3,387 | {2024: 7100, 2025: -16700, 2026: -31200}
+  wide + VIX>=15                               n  101 win  34% PF 0.72 total    -30,032 train       +535 test    -30,567 worst   -3,387 | {2024: 500, 2025: -16700, 2026: -13800}
+
+3. Costs: average cost per round trip (charges + 1% slippage) vs average gross move, ITM1 T30/S20
+   avg premium 144; slippage alone = 94 rupees per lot round trip
