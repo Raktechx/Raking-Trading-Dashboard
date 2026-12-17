@@ -87,6 +87,9 @@ def signal_alert(s: dict) -> bool:
                 lines.append(f"⚖️ Risk ₹{(e - sl) * lot:,.0f} → Reward ₹{(tp - e) * lot:,.0f} (1:{(tp - e) / (e - sl):.1f})")
     else:
         lines.append("⚠️ Premium not available - check the option price in your broker app first.")
+    ow = _num(s.get("or_width_atr"))
+    if ow is not None and _kind(s) == "index option" and ow >= config.STRATEGY["strong_or_width_atr"]:
+        lines.insert(1, f"⬆️ Strong · very wide opening range ({ow:.2f} x ATR)")
     if s.get("low_vix"):
         lines.append(f"⚠️ Low volatility (VIX {s.get('vix_at')}): weaker setup - skip or take half size")
     lines.append(f"⏰ {s['signal_time']} · exit by {config.STRATEGY['exit_time']}")

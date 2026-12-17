@@ -170,6 +170,9 @@ STRATEGY = {
     "min_quality": 80,
     # India VIX below this -> index alerts carry a "weaker setup" warning (not blocked): real option prices Oct 2024+, 75 trades, PF 0.8-0.9
     "low_vix": 13.0,
+    # opening range >= this x daily ATR -> index alert marked Strong (very wide range: 50% trend days, avg day range 330 pts vs 200;
+    # real prices PF 2.1 on 25 trades - small sample, label only)
+    "strong_or_width_atr": 0.6,
     # 8. Second setup - PULLBACK: range already broken earlier, price dips back to VWAP / EMA20
     #    and the candle bounces in the trend direction with volume (OI checks the same).
     "pullback_enabled": True,      # evaluated + backtested always; this switch controls live signals

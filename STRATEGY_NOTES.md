@@ -15,3 +15,6 @@ Settings: `config.STOCKS["tiers"]`; code: `raking/tier.py`.
 
 ### Index research (16 Dec 2026)
 Tested new index setups (previous-day high/low break, gap-and-go, VWAP pullback, 30-min range break) and exits (trails, break-even) on 2022-26 data, then with real option prices (Oct 2024+): none beat the live opening-range break with the wide-range filter (see data/idxnew_research.txt, idxunion_research.txt, idxvix_research.txt). Only change: index alerts get a "low volatility" warning when India VIX < 13 (75 trades, PF 0.8-0.9, negative in both exits). Not blocked. VIX >= 15 as a filter did not hold up.
+
+### Nifty daily-move study (17 Dec 2026)
+Avg Nifty day range ~200 pts (median 186), only 37% of days trend (|open-close| >= 60% of range; avg 190 pts) vs ~29 pts net on range days. The first hour is 120 pts, the rest of the day adds ~90. Opening range >= 0.6 x ATR (6% of days): 50% trend days, day range 331 pts; real option prices PF 2.1 (25 trades), 0.43-0.6 PF 1.8 (67). VIX >= 15 days held better after a wide-range break; VIX < 13 worse. Weekday and gap size do not predict trend days. 20-50 pt momentum scalps: break-even in points, negative after option costs (data/nifty_points_research.txt, nifty_daymove_research.txt). Change: index alert marked "Strong" when opening range >= 0.6 x ATR (config `strong_or_width_atr`), label only.

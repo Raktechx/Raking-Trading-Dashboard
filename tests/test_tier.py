@@ -55,3 +55,6 @@ def test_low_vix_warning(monkeypatch):
     s["low_vix"] = False
     notify.signal_alert(s)
     assert "Low volatility" not in sent[1]
+    s.update(or_width_atr=0.7)
+    notify.signal_alert(s)
+    assert "Strong · very wide opening range (0.70" in sent[2]

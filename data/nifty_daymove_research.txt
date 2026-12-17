@@ -1,0 +1,67 @@
+Nifty daily move anatomy (5-min bars 2022-26): what does an average day look like and which days trend?
+Output: data/nifty_daymove_research.txt
+1214 trading days. Average day range 212 pts (median 186); open-to-close |move| avg 111 pts; avg 5-min ATR-day (datr) 237
+
+1. Day range in points: percentiles {0.1: 108.0, 0.25: 134.0, 0.5: 186.0, 0.75: 257.0, 0.9: 347.0}
+   Share of days with range >= 150 / 200 / 300 pts: [np.float64(0.67), np.float64(0.43), np.float64(0.16)]
+   Trend day (|open-close| >= 60% of range): 37% of days; avg trend-day move 189 pts, range-day move 29 pts
+   First 15 min range avg 83 pts; first hour 120; rest of day adds 92 pts
+
+2. By year:
+      days  range_avg  trend_days   vix
+year                                   
+2022   247      205.1        42.9  19.4
+2023   245      150.7        31.4  12.5
+2024   246      239.4        32.9  14.8
+2025   248      214.2        40.7  13.5
+2026   228      253.5        39.0  15.1
+
+3. By weekday (0=Mon ... 4=Fri; Tuesday = Nifty weekly expiry now):
+    days  range_avg  trend_days
+wd                             
+0    243      211.4        39.1
+1    240      212.7        39.6
+2    243      199.3        33.7
+3    244      218.4        37.3
+4    241      215.5        36.9
+5      2      243.9        50.0
+6      1      869.2       100.0
+
+4. Opening-range width (x daily ATR) -> what the day does
+             days  day_range  trend_pct  o2c_abs
+orw_band                                        
+(0.0, 0.2]    114      178.3       38.6     94.6
+(0.2, 0.3]    388      191.2       37.9    103.5
+(0.3, 0.43]   405      210.9       36.0    104.1
+(0.43, 0.6]   217      229.4       34.1    114.3
+(0.6, 10.0]    76      331.1       50.0    199.4
+
+5. After the first close beyond the 09:30 opening range (up to 11:00): 1105 days (91% of days)
+               n  close_beyond_pct    mfe   mae  hold_to_close  p_mfe_ge50
+orw_band                                                                  
+(0.0, 0.2]   113              55.8   59.1  54.4            8.9        55.8
+(0.2, 0.3]   366              62.3   69.7  61.1           20.2        61.2
+(0.3, 0.43]  368              51.1   66.7  81.3          -13.2        59.8
+(0.43, 0.6]  183              53.0   75.0  71.0           -2.1        61.7
+(0.6, 10.0]   61              60.7  105.9  89.4           36.6        68.9
+
+6. Same, wide range days (>=0.43) by break time and by VIX:
+               n  close_beyond_pct   mfe   mae  hold
+slot                                                
+09:30-09:45  148              56.1  81.1  81.6   2.4
+09:45-10:15   61              52.5  75.0  68.9  18.1
+10:15-11:00   35              54.3  90.8  73.8  11.2
+           n  close_beyond_pct    mfe   mae  hold
+vixb                                             
+(0, 13]   89              48.3   42.5  72.0 -22.0
+(13, 15]  62              51.6   92.9  68.1 -10.3
+(15, 20]  75              61.3  108.2  98.2  37.8
+(20, 99]  18              72.2  113.7  74.3  89.7
+
+7. Gap size vs day (does a big gap trend?)
+             days  range_avg  trend_pct
+gapb                                   
+(-1.0, 0.2]   489      202.4       38.4
+(0.2, 0.5]    466      208.0       36.3
+(0.5, 1.0]    183      223.2       36.6
+(1.0, 9.0]     75      272.6       38.7
