@@ -16123,8 +16123,8 @@
     "block_reason": "weak vs Nifty: 0.83% stronger than Nifty (need 1.5%+)",
     "alt_result": "OPEN",
     "alt_r": null,
-    "ltp": 80.65,
-    "ltp_time": "09:50"
+    "ltp": 78.3,
+    "ltp_time": "09:51"
   },
   "2026-12-18|TRENT|09:45": {
     "id": "2026-12-18|TRENT|09:45",
@@ -16213,7 +16213,7 @@
     "block_reason": "weak vs Nifty: 0.76% stronger than Nifty (need 1.5%+)",
     "alt_result": "OPEN",
     "alt_r": null,
-    "ltp": 51.6,
-    "ltp_time": "09:50"
+    "ltp": 52.3,
+    "ltp_time": "09:51"
   }
 }
