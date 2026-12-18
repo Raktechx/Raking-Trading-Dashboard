@@ -1,77 +1,21 @@
 {
  "version": 1,
- "last_bar": "2026-12-17",
+ "last_bar": "2026-12-18",
  "pending": [
   {
-   "sym": "NAZARA",
-   "signal": "2026-12-17",
-   "valid": "2026-12-18",
-   "close": 362.95,
-   "limit": 355.69,
-   "sl": 287.53,
-   "tp": 378.41,
-   "atr_pct": 3.13,
-   "rsi2": 2.3,
-   "r6m": 21.1
-  },
-  {
-   "sym": "NEOGEN",
-   "signal": "2026-12-17",
-   "valid": "2026-12-18",
-   "close": 2657.0,
-   "limit": 2603.86,
-   "sl": 1738.27,
-   "tp": 2892.39,
-   "atr_pct": 5.43,
-   "rsi2": 2.6,
-   "r6m": 37.4
-  },
-  {
    "sym": "DHAMPURSUG",
-   "signal": "2026-12-17",
-   "valid": "2026-12-18",
-   "close": 179.55,
-   "limit": 175.96,
-   "sl": 118.13,
-   "tp": 195.24,
-   "atr_pct": 5.37,
-   "rsi2": 2.6,
-   "r6m": 27.7
+   "signal": "2026-12-18",
+   "valid": "2026-12-21",
+   "close": 179.25,
+   "limit": 175.66,
+   "sl": 123.13,
+   "tp": 193.17,
+   "atr_pct": 4.88,
+   "rsi2": 2.3,
+   "r6m": 27.0
   }
  ],
  "open": [
-  {
-   "sym": "GABRIEL",
-   "signal": "2026-12-03",
-   "valid": "2026-12-04",
-   "close": 1430.2,
-   "limit": 1415.9,
-   "sl": 1222.76,
-   "tp": 1609.04,
-   "atr_pct": 4.5,
-   "rsi2": 3.4,
-   "r6m": 35.4,
-   "entry": 1415.9,
-   "entry_date": "2026-12-04",
-   "days": 9,
-   "last": 1506.7
-  },
-  {
-   "sym": "CHOLAFIN",
-   "signal": "2026-12-03",
-   "valid": "2026-12-04",
-   "close": 1775.0,
-   "limit": 1757.25,
-   "sl": 1622.1,
-   "tp": 1892.4,
-   "atr_pct": 2.54,
-   "rsi2": 4.3,
-   "r6m": 20.7,
-   "entry": 1757.25,
-   "entry_date": "2026-12-04",
-   "days": 9,
-   "last": 1741.9
-  },
   {
    "sym": "MANORAMA",
    "signal": "2026-12-04",
@@ -85,8 +29,8 @@
    "r6m": 23.4,
    "entry": 1783.98,
    "entry_date": "2026-12-07",
-   "days": 8,
-   "last": 1721.2,
+   "days": 9,
+   "last": 1723.7,
    "qty": 10,
    "exit_by": "2026-12-21"
   },
@@ -103,8 +47,8 @@
    "r6m": 29.5,
    "entry": 646.06,
    "entry_date": "2026-12-14",
-   "days": 3,
-   "last": 657.2,
+   "days": 4,
+   "last": 648.25,
    "qty": 10,
    "exit_by": "2026-12-29"
   },
@@ -121,26 +65,8 @@
    "r6m": 26.7,
    "entry": 799.88,
    "entry_date": "2026-12-15",
-   "days": 2,
-   "last": 810.25,
-   "qty": 10,
-   "exit_by": "2026-12-30"
-  },
-  {
-   "sym": "GRAPHITE",
-   "signal": "2026-12-14",
-   "valid": "2026-12-15",
-   "close": 796.2,
-   "limit": 780.28,
-   "sl": 650.77,
-   "tp": 823.45,
-   "atr_pct": 2.71,
-   "rsi2": 2.9,
-   "r6m": 23.5,
-   "entry": 780.28,
-   "entry_date": "2026-12-15",
-   "days": 2,
-   "last": 802.1,
+   "days": 3,
+   "last": 797.2,
    "qty": 10,
    "exit_by": "2026-12-30"
   }
@@ -197,9 +123,71 @@
    "exit_date": "2026-12-15",
    "why": "TARGET",
    "ret": 0.0282
+  },
+  {
+   "sym": "GABRIEL",
+   "signal": "2026-12-03",
+   "valid": "2026-12-04",
+   "close": 1430.2,
+   "limit": 1415.9,
+   "sl": 1222.76,
+   "tp": 1609.04,
+   "atr_pct": 4.5,
+   "rsi2": 3.4,
+   "r6m": 35.4,
+   "entry": 1415.9,
+   "entry_date": "2026-12-04",
+   "days": 10,
+   "last": 1506.7,
+   "exit": 1520.7,
+   "exit_date": "2026-12-18",
+   "why": "TIME (10 days)",
+   "ret": 0.0708
+  },
+  {
+   "sym": "CHOLAFIN",
+   "signal": "2026-12-03",
+   "valid": "2026-12-04",
+   "close": 1775.0,
+   "limit": 1757.25,
+   "sl": 1622.1,
+   "tp": 1892.4,
+   "atr_pct": 2.54,
+   "rsi2": 4.3,
+   "r6m": 20.7,
+   "entry": 1757.25,
+   "entry_date": "2026-12-04",
+   "days": 10,
+   "last": 1741.9,
+   "exit": 1760.6,
+   "exit_date": "2026-12-18",
+   "why": "TIME (10 days)",
+   "ret": -0.0011
+  },
+  {
+   "sym": "GRAPHITE",
+   "signal": "2026-12-14",
+   "valid": "2026-12-15",
+   "close": 796.2,
+   "limit": 780.28,
+   "sl": 650.77,
+   "tp": 823.45,
+   "atr_pct": 2.71,
+   "rsi2": 2.9,
+   "r6m": 23.5,
+   "entry": 780.28,
+   "entry_date": "2026-12-15",
+   "days": 3,
+   "last": 802.1,
+   "qty": 10,
+   "exit_by": "2026-12-30",
+   "exit": 823.45,
+   "exit_date": "2026-12-18",
+   "why": "TARGET",
+   "ret": 0.0522
   }
  ],
- "updated": "2026-12-17 16:30",
+ "updated": "2026-12-18 16:30",
  "rules": {
   "rsi2_below": 3,
   "sl_atr": 6.0,
@@ -453,6 +441,55 @@
    "event": "SIGNAL",
    "price": 175.96,
    "note": "SL 118.13 \u00b7 TP 195.24 \u00b7 buy on 2026-12-18"
+  },
+  {
+   "date": "2026-12-18",
+   "sym": "NAZARA",
+   "event": "NOT FILLED",
+   "price": 355.69,
+   "note": "low 362.80"
+  },
+  {
+   "date": "2026-12-18",
+   "sym": "NEOGEN",
+   "event": "NOT FILLED",
+   "price": 2603.86,
+   "note": "low 2625.10"
+  },
+  {
+   "date": "2026-12-18",
+   "sym": "DHAMPURSUG",
+   "event": "NOT FILLED",
+   "price": 175.96,
+   "note": "low 176.50"
+  },
+  {
+   "date": "2026-12-18",
+   "sym": "GABRIEL",
+   "event": "TIME",
+   "price": 1520.7,
+   "note": "+7.1% after 10 days"
+  },
+  {
+   "date": "2026-12-18",
+   "sym": "CHOLAFIN",
+   "event": "TIME",
+   "price": 1760.6,
+   "note": "-0.1% after 10 days"
+  },
+  {
+   "date": "2026-12-18",
+   "sym": "GRAPHITE",
+   "event": "TARGET",
+   "price": 823.45,
+   "note": "+5.2% after 3 days"
+  },
+  {
+   "date": "2026-12-18",
+   "sym": "DHAMPURSUG",
+   "event": "SIGNAL",
+   "price": 175.66,
+   "note": "SL 123.13 \u00b7 TP 193.17 \u00b7 buy on 2026-12-21"
   }
  ],
  "runs": [
@@ -716,7 +753,18 @@
    "exits": 0,
    "open": 6,
    "pending": 3
+  },
+  {
+   "run_at": "2026-12-18 16:30",
+   "status": "OK",
+   "session": "2026-12-18",
+   "stocks": 1000,
+   "signals": 1,
+   "filled": 0,
+   "exits": 3,
+   "open": 3,
+   "pending": 1
   }
  ],
- "next_due": "2026-12-18 17:30"
+ "next_due": "2026-12-21 17:30"
 }
