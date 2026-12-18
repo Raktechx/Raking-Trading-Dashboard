@@ -100,8 +100,9 @@ def market_overview() -> dict:
             if not v or not v.get("last_price"):
                 continue
             ohlc = v.get("ohlc") or {}
-            pc = float(ohlc.get("close") or 0)
             last = float(v["last_price"])
+            nc = v.get("net_change")
+            pc = last - float(nc) if nc is not None else 0.0   # previous close (ohlc.close is the live/day close)
             out[name] = {"last": last, "chg": (last / pc - 1) * 100 if pc else None,
                          "gap": (float(ohlc["open"]) / pc - 1) * 100 if pc and ohlc.get("open") else None}
         return out
