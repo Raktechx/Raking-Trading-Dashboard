@@ -18,3 +18,6 @@ Tested new index setups (previous-day high/low break, gap-and-go, VWAP pullback,
 
 ### Nifty daily-move study (17 Dec 2026)
 Avg Nifty day range ~200 pts (median 186), only 37% of days trend (|open-close| >= 60% of range; avg 190 pts) vs ~29 pts net on range days. The first hour is 120 pts, the rest of the day adds ~90. Opening range >= 0.6 x ATR (6% of days): 50% trend days, day range 331 pts; real option prices PF 2.1 (25 trades), 0.43-0.6 PF 1.8 (67). VIX >= 15 days held better after a wide-range break; VIX < 13 worse. Weekday and gap size do not predict trend days. 20-50 pt momentum scalps: break-even in points, negative after option costs (data/nifty_points_research.txt, nifty_daymove_research.txt). Change: index alert marked "Strong" when opening range >= 0.6 x ATR (config `strong_or_width_atr`), label only.
+
+### Stock filter change (18 Dec 2026)
+Removed the 20-day volatility cap (`max_rv20` = None): in the real-price one-by-one test the 22 trades it blocked had PF 1.76 (+₹36k) and removing it lifts total to +₹389k vs +₹354k. Kept the prev-day <= 2.7% cap (blocked trades PF 0.94, removing it costs ~₹14k) and the strength-vs-Nifty 1.5% rule (without it PF 1.00).

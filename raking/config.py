@@ -110,7 +110,7 @@ STOCKS = {
     "max_prev_day_pct": 2.7,        # skip if the stock already ran > 2.7% yesterday in the trade direction
     "max_vs50_pct": 10.0,           # skip if the stock is > 10% past its 50-day average in the trade direction
     "block_nifty_or_against": True,
-    "max_rv20": 0.55,               # 7 Dec 2026 option-buying filter: skip stocks with 20-day volatility > 55%/yr
+    "max_rv20": None,               # removed 18 Dec 2026: the 22 trades it blocked had PF 1.76 (real prices); was 0.55
                                     # (expensive options). 2022-26: profit Rs 4.25L -> 4.50L on 385 vs 470 trades,
                                     # every year positive, pessimistic-pricing loss -4.0L -> -1.7L (edge_research.txt) # skip if Nifty has broken its 9:15-9:30 range AGAINST the trade
     # 15 Dec 2026 tiers + method (run_stockwf_research.py, real option prices Nov 2024 - Nov 2026, held-out PF 2.8):
