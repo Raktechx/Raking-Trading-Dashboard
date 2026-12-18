@@ -1,61 +1,68 @@
 {
- "updated": "2026-12-17 15:45",
+ "updated": "2026-12-18 09:15",
  "prices": {
   "ABDL": {
-   "ltp": 809.65,
-   "open": 833.9,
-   "high": 835.85,
-   "low": 806.6,
-   "chg_pct": -2.57
+   "ltp": 808.1,
+   "open": 810.0,
+   "high": 814.4,
+   "low": 808.75,
+   "chg_pct": -0.27
   },
   "CHOLAFIN": {
-   "ltp": 1741.9,
-   "open": 1749.4,
-   "high": 1755.4,
-   "low": 1719.7,
-   "chg_pct": -0.22
+   "ltp": 1748.5,
+   "open": 1741.0,
+   "high": 1754.7,
+   "low": 1738.3,
+   "chg_pct": 0.38
   },
   "DHAMPURSUG": {
-   "ltp": 178.25,
-   "open": 180.0,
-   "high": 181.9,
-   "low": 178.25,
-   "chg_pct": -0.87
+   "ltp": 180.73,
+   "open": 179.05,
+   "high": 181.55,
+   "low": 179.05,
+   "chg_pct": 0.66
   },
   "GABRIEL": {
-   "ltp": 1509.8,
-   "open": 1477.9,
-   "high": 1510.0,
-   "low": 1444.0,
-   "chg_pct": 2.15
+   "ltp": 1505.5,
+   "open": 1515.0,
+   "high": 1515.0,
+   "low": 1503.5,
+   "chg_pct": -0.08
   },
   "GRAPHITE": {
-   "ltp": 796.75,
-   "open": 792.0,
-   "high": 811.9,
-   "low": 778.4,
-   "chg_pct": 2.85
-  },
-  "HAPPYFORGE": {
-   "ltp": 1809.7,
-   "open": 1810.5,
-   "high": 1819.9,
-   "low": 1774.9,
-   "chg_pct": 0.22
+   "ltp": 802.7,
+   "open": 806.0,
+   "high": 806.0,
+   "low": 798.3,
+   "chg_pct": 0.07
   },
   "MANINDS": {
-   "ltp": 656.9,
-   "open": 646.95,
-   "high": 668.4,
-   "low": 640.0,
-   "chg_pct": 1.54
+   "ltp": 655.3,
+   "open": 657.2,
+   "high": 659.95,
+   "low": 654.15,
+   "chg_pct": -0.29
   },
   "MANORAMA": {
-   "ltp": 1720.0,
-   "open": 1748.0,
-   "high": 1754.2,
-   "low": 1717.0,
-   "chg_pct": -1.49
+   "ltp": 1744.5,
+   "open": 1729.8,
+   "high": 1744.5,
+   "low": 1729.8,
+   "chg_pct": 1.35
+  },
+  "NAZARA": {
+   "ltp": 367.4,
+   "open": 363.0,
+   "high": 366.65,
+   "low": 363.0,
+   "chg_pct": 1.23
+  },
+  "NEOGEN": {
+   "ltp": 2683.3,
+   "open": 2665.0,
+   "high": 2690.0,
+   "low": 2664.2,
+   "chg_pct": 0.99
   }
  },
  "keys": {
@@ -66,6 +73,7 @@
   "ABDL": "NSE_EQ|INE552Z01027",
   "GRAPHITE": "NSE_EQ|INE371A01025",
   "DHAMPURSUG": "NSE_EQ|INE041A01016",
-  "HAPPYFORGE": "NSE_EQ|INE330T01021"
+  "NAZARA": "NSE_EQ|INE418L01047",
+  "NEOGEN": "NSE_EQ|INE136S01016"
  }
 }
