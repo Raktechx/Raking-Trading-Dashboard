@@ -16125,7 +16125,14 @@
     "alt_r": null,
     "ltp": 73.0,
     "ltp_time": "10:13",
-    "exit_by": "live premium"
+    "exit_by": "live premium",
+    "h2_result": "SAME",
+    "h2_day": 0,
+    "h2_exit": null,
+    "h2_exit_day": "2026-12-18",
+    "h2_exit_time": "10:13",
+    "h2_opt_exit": 73.0,
+    "h2_pnl": -3772.7
   },
   "2026-12-18|TRENT|09:45": {
     "id": "2026-12-18|TRENT|09:45",
