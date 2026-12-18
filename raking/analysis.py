@@ -120,6 +120,47 @@ def excel(saved: dict, path) -> None:
         for by, name in (("grade", "By grade"), ("instrument", "By instrument"), ("side", "By side"), ("hour", "By hour"),
                          ("weekday", "By weekday"), ("day", "By day")):
             breakdown(ds, by).to_excel(xw, sheet_name=name, index=False)
+        _style_workbook(xw.book)
+
+
+def _style_workbook(book) -> None:
+    """Premium look: navy header with gold text, frozen header row, filters, widths, green/red numbers, zebra rows."""
+    from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
+    from openpyxl.utils import get_column_letter
+    head_fill = PatternFill("solid", fgColor="0E1524")
+    zebra = PatternFill("solid", fgColor="F4F6FA")
+    line = Border(bottom=Side(style="thin", color="DDE2EC"))
+    good, bad = Font(color="0F9D6A", bold=True), Font(color="D6334A", bold=True)
+    for ws in book.worksheets:
+        ws.sheet_view.showGridLines = False
+        ws.sheet_properties.tabColor = "D9B46A"
+        if ws.max_row < 1:
+            continue
+        for c in ws[1]:
+            c.fill = head_fill
+            c.font = Font(bold=True, color="D9B46A", size=10)
+            c.alignment = Alignment(horizontal="center", vertical="center", wrap_text=True)
+        ws.row_dimensions[1].height = 26
+        ws.freeze_panes = "A2"
+        ws.auto_filter.ref = ws.dimensions
+        heads = [str(c.value or "") for c in ws[1]]
+        for i, name in enumerate(heads, start=1):
+            width = max([len(name)] + [len(str(c.value)) for c in ws[get_column_letter(i)][1:60] if c.value is not None] or [8])
+            ws.column_dimensions[get_column_letter(i)].width = min(max(width + 3, 9), 46)
+        signed = [i for i, h in enumerate(heads) if any(k in h.lower() for k in ("pnl", "p&l", " r", "profit", "total", "points"))
+                  or h.lower() in ("r", "total r", "avg r")]
+        for r, row in enumerate(ws.iter_rows(min_row=2), start=2):
+            for c in row:
+                c.border = line
+                if r % 2 == 0:
+                    c.fill = zebra
+                if c.column_letter and (c.column - 1) in signed and isinstance(c.value, (int, float)) and c.value:
+                    c.font = good if c.value > 0 else bad
+                if isinstance(c.value, float):
+                    c.number_format = "#,##0.00"
+                if isinstance(c.value, str) and c.value in ("TP", "SL", "TIME", "OPEN"):
+                    c.font = {"TP": good, "SL": bad}.get(c.value, Font(bold=True, color="3B6FD4"))
+                    c.alignment = Alignment(horizontal="center")
 
 
 # ---------------------------------------------------------------------------

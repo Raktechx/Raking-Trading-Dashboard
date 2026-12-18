@@ -3,11 +3,12 @@ View it any time on your phone: LIVE.md in the repo, or docs/index.html through 
 from __future__ import annotations
 
 import html
+import json
 from pathlib import Path
 
 import pandas as pd
 
-from . import config, store
+from . import analysis, config, store
 from .config import STRATEGY as S
 
 DOCS = config.ROOT / "docs"
@@ -27,33 +28,142 @@ def _paper_stats(saved: dict) -> dict:
     return out
 
 
-def _card(s: dict) -> str:
-    color = "#16c784" if s["side"] == "CE" else "#ea3943"
-    res = {"TP": "🎯 Target hit", "SL": "🛑 SL hit", "TIME": f"⏱️ Time exit ({s.get('r')}R)",
-           "OPEN": "🟡 Trade open"}.get(s.get("result"), s.get("result") or "")
-    prem = ""
-    if s.get("opt_entry"):
-        prem = (f"<div class='lv'>Premium entry <b>₹{s['opt_entry']}</b> · SL <b class='r'>₹{s.get('opt_sl')}</b> · "
-                f"Target <b class='g'>₹{s.get('opt_tp')}</b></div>")
-    reasons = "".join(f"<li>{html.escape(r)}</li>" for r in s.get("reasons", []))
-    return (f"<div class='card' style='border-left-color:{color}'>"
-            f"<div class='big'>BUY {html.escape(s['option'])} <span class='tag'>exp {s.get('expiry')}</span></div>"
-            f"<div class='muted'>{s['day']} {s['signal_time']} · numbers fixed · {res}"
-            f"{' · Grade ' + str(s['grade']) + ' (' + str(s.get('score')) + '/100)' if s.get('grade') else ''}</div>{prem}"
-            f"<ul>{reasons}</ul></div>")
+CSS = """
+:root{--bg:#070b14;--panel:#0e1524;--panel2:#121b2e;--line:#1f2a42;--tx:#e8edf7;--mute:#8793ab;--gold:#d9b46a;
+--g:#22c58b;--r:#f0556a;--b:#5b8def;--y:#e8b84a}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(1200px 600px at 10% -10%,#14213d 0,#070b14 55%);color:var(--tx);
+font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1180px;margin:0 auto;padding:18px 16px 40px}
+header{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:16px}
+.brand{display:flex;align-items:center;gap:12px}.logo{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-size:22px;
+background:linear-gradient(135deg,#d9b46a,#8a6a2b);color:#1a1305;box-shadow:0 6px 20px #d9b46a33}
+h1{margin:0;font-size:1.25rem;letter-spacing:.3px}.sub{color:var(--mute);font-size:.78rem;margin-top:2px}
+.pill{display:inline-flex;align-items:center;gap:7px;padding:6px 12px;border-radius:99px;background:#0e1829;border:1px solid var(--line);font-size:.8rem}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--mute)}.dot.on{background:var(--g);box-shadow:0 0 0 4px #22c58b22}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:18px}
+.kpi{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.kpi .l{color:var(--mute);font-size:.72rem;text-transform:uppercase;letter-spacing:.9px}.kpi .v{font-size:1.55rem;font-weight:700;margin-top:6px}
+.kpi .s{color:var(--mute);font-size:.74rem;margin-top:2px}
+.sec{display:flex;align-items:center;gap:10px;margin:26px 2px 10px;font-size:.78rem;text-transform:uppercase;letter-spacing:1.4px;color:var(--gold)}
+.sec:after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--line),transparent)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:14px}
+.card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.card h3{margin:0 0 4px;font-size:1rem;display:flex;justify-content:space-between;align-items:center}
+.px{font-weight:700}.mute{color:var(--mute);font-size:.78rem}.g{color:var(--g)}.r{color:var(--r)}.y{color:var(--y)}.b{color:var(--b)}
+.bar{height:6px;border-radius:9px;background:#1a2540;overflow:hidden;margin:8px 0 6px}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--b),var(--g))}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}.chip{padding:3px 9px;border-radius:99px;font-size:.7rem;border:1px solid var(--line);color:var(--mute)}
+.chip.ok{color:var(--g);border-color:#22c58b55;background:#22c58b12}
+.sig{border-left:4px solid var(--b);margin-top:10px;padding:10px 12px;background:#0a1120;border-radius:12px}
+.sig.ce{border-left-color:var(--g)}.sig.pe{border-left-color:var(--r)}
+.buy{font-weight:700;font-size:1rem}.tier{display:inline-block;padding:2px 9px;border-radius:99px;font-size:.7rem;font-weight:700;margin-left:6px}
+.tier.Strong{background:#22c58b22;color:var(--g)}.tier.Average{background:#e8b84a22;color:var(--y)}.tier.Weak{background:#8793ab22;color:var(--mute)}
+.lvls{display:flex;gap:16px;flex-wrap:wrap;margin-top:6px;font-size:.82rem}.lvls b{font-weight:600}
+.empty{color:var(--mute);font-size:.85rem;padding:10px 2px}
+table{width:100%;border-collapse:collapse;font-size:.8rem}th{color:var(--mute);font-weight:500;text-align:left;font-size:.7rem;text-transform:uppercase;letter-spacing:.8px}
+td,th{padding:9px 8px;border-bottom:1px solid #16203a}tr:last-child td{border-bottom:0}.box{overflow-x:auto;padding:6px 10px}
+.res{padding:2px 9px;border-radius:99px;font-size:.7rem;font-weight:700}.res.TP{background:#22c58b22;color:var(--g)}.res.SL{background:#f0556a22;color:var(--r)}
+.res.TIME{background:#5b8def22;color:var(--b)}.res.OPEN{background:#e8b84a22;color:var(--y)}
+footer{color:var(--mute);font-size:.72rem;margin-top:24px;line-height:1.6}
+svg text{fill:var(--mute);font-size:10px}
+"""
 
 
-def _checklist(label: str, chk: dict | None) -> str:
+def _inr(x) -> str:
+    return "—" if x is None else f"₹{x:+,.0f}"
+
+
+def _cls(x) -> str:
+    return "" if x is None else ("g" if x > 0 else "r" if x < 0 else "")
+
+
+def _pnl(s: dict):
+    try:
+        return analysis.net_pnl(s)
+    except Exception:
+        return None
+
+
+def _kpi(label: str, value: str, sub: str = "", cls: str = "") -> str:
+    return f"<div class='kpi'><div class='l'>{label}</div><div class='v {cls}'>{value}</div><div class='s'>{sub}</div></div>"
+
+
+def _curve(saved: dict) -> str:
+    done = sorted((s for s in saved.values() if s.get("result") in ("TP", "SL", "TIME") and s.get("r") is not None),
+                  key=lambda s: (s["day"], s["signal_time"]))
+    if len(done) < 2:
+        return "<div class='empty'>The equity curve appears after a few closed trades.</div>"
+    ys, c = [], 0.0
+    for s in done:
+        c += float(s["r"]); ys.append(c)
+    w, h, pad = 1000, 190, 24
+    lo, hi = min(0, min(ys)), max(0, max(ys))
+    span = (hi - lo) or 1.0
+    pts = [(pad + i * (w - 2 * pad) / (len(ys) - 1), h - pad - (y - lo) / span * (h - 2 * pad)) for i, y in enumerate(ys)]
+    z = h - pad - (0 - lo) / span * (h - 2 * pad)
+    line = " ".join(f"{x:.1f},{y:.1f}" for x, y in pts)
+    col = "#22c58b" if ys[-1] >= 0 else "#f0556a"
+    return (f"<svg viewBox='0 0 {w} {h}' width='100%' preserveAspectRatio='none' style='height:190px'>"
+            f"<defs><linearGradient id='ga' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='{col}' stop-opacity='.35'/>"
+            f"<stop offset='1' stop-color='{col}' stop-opacity='0'/></linearGradient></defs>"
+            f"<line x1='{pad}' x2='{w - pad}' y1='{z:.1f}' y2='{z:.1f}' stroke='#26324f' stroke-dasharray='4 4'/>"
+            f"<polygon points='{pad},{z:.1f} {line} {w - pad},{z:.1f}' fill='url(#ga)'/>"
+            f"<polyline points='{line}' fill='none' stroke='{col}' stroke-width='2.4' stroke-linejoin='round'/>"
+            f"<text x='{pad}' y='14'>cumulative R · {len(ys)} closed trades · now {ys[-1]:+.1f}R</text></svg>")
+
+
+def _sig(s: dict) -> str:
+    cls = "ce" if s["side"] == "CE" else "pe"
+    res = s.get("result") or ""
+    tier = f"<span class='tier {s['tier']}'>{s['tier']}</span>" if s.get("tier") else ""
+    star = "<span class='tier Strong'>Strong range</span>" if s.get("or_width_atr") and s["or_width_atr"] >= S.get("strong_or_width_atr", 9) else ""
+    warn = "<span class='tier Weak'>Low VIX</span>" if s.get("low_vix") else ""
+    main = s.get("itm_option") or s["option"]
+    prem = s.get("itm_premium") if s.get("itm_option") else s.get("opt_entry")
+    lv = f"<span>Premium <b>₹{prem}</b></span>" if prem else ""
+    if not s.get("itm_option") and s.get("opt_sl"):
+        lv += f"<span>SL <b class='r'>₹{s['opt_sl']}</b></span><span>Target <b class='g'>₹{s.get('opt_tp')}</b></span>"
+    elif s.get("sl"):
+        lv += f"<span>Stock SL <b class='r'>{s['sl']}</b></span><span>Target <b class='g'>{s['tp']}</b></span>"
+    p = _pnl(s) if res in ("TP", "SL", "TIME") else None
+    out = (f"<span class='res {res}'>{res}</span> <b class='{_cls(p)}'>{_inr(p)}</b>" if res else "")
+    return (f"<div class='sig {cls}'><div class='buy'>BUY {html.escape(main)}{tier}{star}{warn}</div>"
+            f"<div class='mute'>{s['day']} {s['signal_time']} · exp {s.get('expiry')} · {out}</div><div class='lvls'>{lv}</div></div>")
+
+
+def _checks(label: str, chk: dict | None, status: str) -> str:
     if not chk:
-        return f"<div class='card'><div class='big'>{label}</div><div class='muted'>No data yet.</div></div>"
+        return f"<div class='card'><h3>{label}</h3><div class='empty'>{html.escape(status or 'No data yet.')}</div></div>"
+    side = {}
+    for sd in ("CE", "PE"):
+        items = chk[sd]
+        side[sd] = (sum(1 for v in items.values() if v), len(items), items)
+    best = max(side, key=lambda k: side[k][0])
+    n, m, items = side[best]
+    chips = "".join(f"<span class='chip {'ok' if v else ''}'>{'✓' if v else '·'} {html.escape(k)}</span>" for k, v in items.items())
+    return (f"<div class='card'><h3>{label}<span class='px'>{chk['price']:,.1f}</span></h3>"
+            f"<div class='mute'>VWAP {chk['vwap']:,.1f} · EMA20 {chk['ema20']:,.1f} · EMA50 {chk['ema50']:,.1f} · {chk['time']}</div>"
+            f"<div class='bar'><i style='width:{n / m * 100:.0f}%'></i></div>"
+            f"<div class='mute'>Closest setup: <b>{best}</b> · {n}/{m} conditions</div><div class='chips'>{chips}</div></div>")
+
+
+def _swing() -> str:
+    try:
+        d = json.loads((config.DATA_DIR / "pullback_signals.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return "<div class='empty'>No swing data yet.</div>"
     rows = ""
-    for side in ("CE", "PE"):
-        items = " · ".join(f"<span class='{'g' if v else 'n'}'>{'●' if v else '○'} {html.escape(k)}</span>"
-                           for k, v in chk[side].items())
-        rows += f"<div><b>{side}</b> (ATM {chk.get(side + '_atm')}): {items}</div>"
-    return (f"<div class='card'><div class='big'>{label} — waiting for all conditions</div>{rows}"
-            f"<div class='muted'>{chk['time']} · price {chk['price']:.1f} · VWAP {chk['vwap']:.1f} · "
-            f"EMA20 {chk['ema20']:.1f} · EMA50 {chk['ema50']:.1f}</div></div>")
+    for t in d.get("open") or []:
+        pl = (t["last"] / t["entry"] - 1) * 100 if t.get("entry") and t.get("last") else None
+        rows += (f"<tr><td><b>{html.escape(t['sym'])}</b></td><td>{t.get('entry')}</td><td>{t.get('last', '—')}</td>"
+                 f"<td class='{_cls(pl)}'>{'' if pl is None else f'{pl:+.1f}%'}</td><td class='r'>{t['sl']}</td><td class='g'>{t['tp']}</td>"
+                 f"<td>{t.get('exit_by', '')}</td></tr>")
+    for t in d.get("pending") or []:
+        rows += (f"<tr><td><b>{html.escape(t['sym'])}</b> <span class='tier Average'>Limit</span></td><td>{t['limit']}</td><td>—</td><td></td>"
+                 f"<td class='r'>{t['sl']}</td><td class='g'>{t['tp']}</td><td>valid {t.get('valid', '')}</td></tr>")
+    if not rows:
+        return "<div class='empty'>No open swing trades.</div>"
+    return ("<div class='card box'><table><tr><th>Stock</th><th>Entry / limit</th><th>Last</th><th>P&amp;L</th><th>Stop</th><th>Target</th>"
+            f"<th>Exit by</th></tr>{rows}</table></div>")
 
 
 def build(out: dict | None, saved: dict, market_status: str) -> Path:
@@ -63,58 +173,64 @@ def build(out: dict | None, saved: dict, market_status: str) -> Path:
     upd = (out or {}).get("time")
     upd = upd.strftime("%d %b %Y, %H:%M:%S") if upd is not None else now.strftime("%d %b %Y, %H:%M:%S")
     st = _paper_stats(saved)
-    cols = ""
-    md_today = []
+    checks = (out or {}).get("checks") or {}
+    cards, md_today = "", []
     for idx, c in config.INDICES.items():
         sigs = store.today_signals(saved, today, idx)
-        inner = "".join(_card(s) for s in reversed(sigs))
-        if not any(s.get("result") == "OPEN" for s in sigs):
-            inner += _checklist("Live checklist", ((out or {}).get("checks") or {}).get(idx))
         status = ((out or {}).get("status") or {}).get(idx, "")
-        note = f"<div class='muted'>{html.escape(status)}</div>" if status and status != "OK" else ""
-        cols += f"<div class='col'><h2>{c['label']}</h2>{note}{inner}</div>"
+        body = _checks(c["label"], checks.get(idx), status)
+        if sigs:
+            body += "".join(f"<div class='card' style='margin-top:10px'>{_sig(s)}</div>" for s in reversed(sigs))
+        cards += body
         for s in sigs:
             md_today.append(f"| {s['signal_time']} | **BUY {s['option']}** | {s.get('opt_entry') or '-'} | "
                             f"{s.get('opt_sl') or '-'} | {s.get('opt_tp') or '-'} | {s.get('result')} |")
-    stock_sigs = [x for x in store.today_signals(saved, today) if x["index"] not in config.INDICES]
-    inner = "".join(_card(x) for x in reversed(stock_sigs)) or \
-        "<div class='card'><div class='muted'>No stock option signal yet today.</div></div>"
+    stock_sigs = [x for x in store.today_signals(saved, today) if x["index"] not in config.INDICES and not x.get("blocked")]
+    blocked = [x for x in store.today_signals(saved, today) if x["index"] not in config.INDICES and x.get("blocked")]
     cand = ", ".join((out or {}).get("candidates") or []) or "—"
-    cols += (f"<div class='col'><h2>Stock options</h2><div class='muted'>Being checked now: {html.escape(cand)}</div>"
-             f"{inner}</div>")
+    stock_html = "".join(_sig(x) for x in reversed(stock_sigs)) or "<div class='empty'>No stock option signal yet today.</div>"
     for s in stock_sigs:
         md_today.append(f"| {s['signal_time']} | **BUY {s['option']}** | {s.get('opt_entry') or '-'} | "
                         f"{s.get('opt_sl') or '-'} | {s.get('opt_tp') or '-'} | {s.get('result')} |")
-    recent = sorted(saved.values(), key=lambda s: (s["day"], s["signal_time"]), reverse=True)[:40]
-    rows = "".join(
-        f"<tr><td>{s['day']}</td><td>{s['signal_time']}</td><td>{html.escape(s['option'])}</td>"
-        f"<td>{s.get('opt_entry') or '-'}</td><td>{s.get('opt_sl') or '-'}</td><td>{s.get('opt_tp') or '-'}</td>"
-        f"<td>{s.get('opt_exit') or '-'}</td>"
-        f"<td>{s.get('result') or ''}</td><td>{s.get('r') if s.get('r') is not None else ''}</td></tr>" for s in recent)
+    done = [s for s in saved.values() if s.get("result") in ("TP", "SL", "TIME") and not s.get("blocked")]
+    pn = [_pnl(s) for s in done]
+    total = sum(p for p in pn if p is not None)
+    today_sigs = [s for s in store.today_signals(saved, today) if not s.get("blocked")]
+    opn = sum(1 for s in saved.values() if s.get("result") == "OPEN")
+    kpis = "".join([
+        _kpi("Signals today", str(len(today_sigs)), f"{len(blocked)} stock breakouts skipped by filters"),
+        _kpi("Open trades", str(opn), "paper, 1 lot"),
+        _kpi("Win rate", f"{st.get('win_rate', '—')}%", f"{st.get('closed', 0)} closed trades"),
+        _kpi("Total R", f"{st.get('total_r', '—')}", f"max drawdown {st.get('max_dd', '—')} R", _cls(st.get("total_r"))),
+        _kpi("Net P&L", _inr(total), "1 lot, after costs", _cls(total)),
+    ])
+    recent = sorted(saved.values(), key=lambda s: (s["day"], s["signal_time"]), reverse=True)[:25]
+    rows = ""
+    for s in recent:
+        p = _pnl(s) if s.get("result") in ("TP", "SL", "TIME") else None
+        tier = f" <span class='tier {s['tier']}'>{s['tier']}</span>" if s.get("tier") else ""
+        rows += (f"<tr><td>{s['day'][5:]} {s['signal_time']}</td><td><b>{html.escape(s['option'])}</b>{tier}</td>"
+                 f"<td>{s.get('opt_entry') or '-'}</td><td>{s.get('opt_exit') or '-'}</td>"
+                 f"<td><span class='res {s.get('result') or ''}'>{s.get('result') or ''}</span></td>"
+                 f"<td class='{_cls(s.get('r'))}'>{'' if s.get('r') is None else f'{s['r']:+.1f}R'}</td><td class='{_cls(p)}'>{_inr(p)}</td></tr>")
     stats = (f"Signals {st.get('signals', 0)} · closed {st.get('closed', 0)} · win rate {st.get('win_rate', '—')}% · "
              f"total {st.get('total_r', '—')} R · max drawdown {st.get('max_dd', '—')} R · since {st.get('since', '—')}")
+    live = "on" if "open" in market_status.lower() else ""
     page = f"""<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="refresh" content="60">
-<title>{config.APP_NAME} — Live</title>
-<style>
-body{{margin:0;background:#0b0f19;color:#e5e7eb;font-family:system-ui,Segoe UI,Roboto,sans-serif}}
-.wrap{{max-width:1100px;margin:0 auto;padding:16px}} header{{display:flex;justify-content:space-between;gap:12px}}
-h1{{margin:0;font-size:1.5rem}} h2{{font-size:1.15rem;margin:14px 0 8px}} .upd{{text-align:right;color:#9aa4b2;font-size:.85rem}}
-.grid{{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px}}
-.card{{background:#121826;border:1px solid #2a3142;border-left:6px solid #6b7280;border-radius:12px;padding:12px 14px;margin-bottom:10px}}
-.big{{font-weight:700;font-size:1.1rem}} .muted{{color:#9aa4b2;font-size:.82rem;margin-top:4px}} .lv{{margin-top:6px}}
-.tag{{background:#1f2937;border-radius:9px;padding:1px 7px;font-size:.75rem}} .g{{color:#16c784}} .r{{color:#ea3943}} .n{{color:#6b7280}}
-ul{{margin:6px 0 0 18px;padding:0;font-size:.85rem}} table{{width:100%;border-collapse:collapse;font-size:.82rem}}
-td,th{{border-bottom:1px solid #222a3a;padding:5px;text-align:left}} .box{{overflow-x:auto}}
-</style></head><body><div class="wrap">
-<header><div><h1>📈 {config.APP_NAME}</h1><div class="muted">Combined Strategy · Nifty 50 · Bank Nifty · Sensex · F&amp;O stocks · 5-min</div></div>
-<div class="upd">Last update<br><b>{upd} IST</b><br>{market_status}</div></header>
-<div class="grid">{cols}</div>
-<h2>Paper trading record</h2><div class="card">{stats}</div>
-<div class="box"><table><tr><th>Day</th><th>Time</th><th>Option</th><th>Entry</th><th>SL</th>
-<th>Target</th><th>Exit</th><th>Result</th><th>R</th></tr>{rows}</table></div>
-<p class="muted">Updated about every 5 minutes during market hours by GitHub Actions. Max {S['max_trades_per_day']} index trades
-and {config.STOCKS['max_trades_per_day']} stock trades a day, index entries until {S['last_entry']}, stock entries until {config.STOCKS['last_entry']}. Paper-trading tool — not investment advice.</p>
+<title>{config.APP_NAME}</title><style>{CSS}</style></head><body><div class="wrap">
+<header><div class="brand"><div class="logo">📈</div><div><h1>{config.APP_NAME}</h1>
+<div class="sub">Nifty · Bank Nifty · Sensex · F&amp;O stocks · swing</div></div></div>
+<div class="pill"><span class="dot {live}"></span>{market_status.replace('🟢 ', '').replace('⚪ ', '')} · {upd} IST</div></header>
+<div class="kpis">{kpis}</div>
+<div class="sec">Index options</div><div class="grid">{cards}</div>
+<div class="sec">Stock options</div>
+<div class="card"><div class="mute">Being checked now: {html.escape(cand)}</div>{stock_html}</div>
+<div class="sec">Swing trades</div>{_swing()}
+<div class="sec">Performance</div><div class="card">{_curve(saved)}</div>
+<div class="sec">Recent trades</div><div class="card box"><table><tr><th>When</th><th>Option</th><th>Entry</th><th>Exit</th><th>Result</th><th>R</th><th>P&amp;L</th></tr>{rows}</table></div>
+<footer>Updated about every 5 minutes during market hours. Max {S['max_trades_per_day']} index trades and {config.STOCKS['max_trades_per_day']} stock trades a day,
+index entries until {S['last_entry']}, stock entries until {config.STOCKS['last_entry']}. Paper trading only, not investment advice.</footer>
 </div></body></html>"""
     path = DOCS / "index.html"
     path.write_text(page, encoding="utf-8")
