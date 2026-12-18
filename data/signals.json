@@ -16123,8 +16123,8 @@
     "block_reason": "weak vs Nifty: 0.83% stronger than Nifty (need 1.5%+)",
     "alt_result": "OPEN",
     "alt_r": null,
-    "ltp": 77.5,
-    "ltp_time": "10:04"
+    "ltp": 77.05,
+    "ltp_time": "10:05"
   },
   "2026-12-18|TRENT|09:45": {
     "id": "2026-12-18|TRENT|09:45",
@@ -16256,13 +16256,13 @@
       "Opening range high 2095.0 broken, volume 1.2x (vs 20-candle avg)",
       "SL = previous candle low, target 1:3"
     ],
-    "result": "OPEN",
+    "result": "SL",
     "exit": null,
-    "exit_time": null,
-    "r": null,
-    "points": null,
-    "opt_exit": null,
-    "opt_points": null,
+    "exit_time": "10:05",
+    "r": -1.0,
+    "points": -8.1,
+    "opt_exit": 25.0,
+    "opt_points": -4.1,
     "group": "STOCK",
     "delta": 0.5,
     "opt_key": "NSE_FO|146435",
@@ -16313,7 +16313,8 @@
     "block_reason": "weak vs Nifty: 1.43% stronger than Nifty (need 1.5%+)",
     "alt_result": "OPEN",
     "alt_r": null,
-    "ltp": 30.0,
-    "ltp_time": "10:04"
+    "ltp": 25.0,
+    "ltp_time": "10:05",
+    "exit_by": "live premium"
   }
 }
