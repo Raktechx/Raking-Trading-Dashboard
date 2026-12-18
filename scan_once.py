@@ -151,10 +151,6 @@ def start_text(today: str, saved: dict, mkt: dict | None = None) -> str:
     sw = swing_open()
     if sw:
         lines.append(f"🔄 Swing trades open: {sw}")
-    lines += ["", "🎯 <b>Today's plan</b>",
-              "• Index: signals from 09:30 (needs a wide opening range), entries till 10:00",
-              "• Stocks: Strong / Average / Weak tier on every alert",
-              "• You hear from me only when a signal or result comes"]
     return "\n".join(lines)
 
 
