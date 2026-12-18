@@ -44,7 +44,7 @@ def test_volatility_filter():
     wild = [100 * (1.05 if i % 2 else 0.95) for i in range(60)]
     assert stock_context(calm, "CE")["rv20"] < 0.05
     assert stock_context(wild, "CE")["rv20"] > 0.55
-    assert live.context_block({"rv20": 0.8}).startswith("too volatile")
+    assert live.context_block({"rv20": 0.8}) is None   # volatility cap removed 18 Dec 2026 (config max_rv20 = None)
     assert live.context_block({"rv20": 0.3}) is None
 
 
