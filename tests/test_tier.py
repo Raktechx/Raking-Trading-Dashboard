@@ -58,3 +58,11 @@ def test_low_vix_warning(monkeypatch):
     s.update(or_width_atr=0.7)
     notify.signal_alert(s)
     assert "Strong · very wide opening range (0.70" in sent[2]
+
+
+def test_morning_message():
+    import scan_once
+    m = {"NIFTY": {"last": 25675.0, "chg": 0.35, "gap": 0.2}, "VIX": {"last": 12.4, "chg": -1.2, "gap": None}}
+    out = scan_once.start_text("2026-12-18", {}, m)
+    assert "GOOD MORNING" in out and "25,675" in out and "India VIX" in out and "low" in out
+    assert "GOOD MORNING" in scan_once.start_text("2026-12-18", {}, {})

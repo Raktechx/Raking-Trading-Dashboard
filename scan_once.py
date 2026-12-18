@@ -86,14 +86,74 @@ def eod_text(saved: dict, today: str, everything: dict | None = None) -> str:
     return "\n".join(lines)
 
 
-def start_text(today: str, saved: dict) -> str:
+def market_overview() -> dict:
+    """Index levels, change vs previous close, opening gap and India VIX from live quotes (empty dict if unavailable)."""
+    try:
+        from raking.quality import VIX_KEY
+        from raking.upstox import Upstox
+        api = Upstox()
+        keys = {i: config.INDICES[i]["spot_key"] for i in config.INDICES}
+        q = api.quotes(list(keys.values()) + [VIX_KEY])
+        out = {}
+        for name, k in {**keys, "VIX": VIX_KEY}.items():
+            v = q.get(k) or next((x for x in q.values() if str(x.get("symbol", "")).upper() in (k.split("|")[1].upper(),)), None)
+            if not v or not v.get("last_price"):
+                continue
+            ohlc = v.get("ohlc") or {}
+            pc = float(ohlc.get("close") or 0)
+            last = float(v["last_price"])
+            out[name] = {"last": last, "chg": (last / pc - 1) * 100 if pc else None,
+                         "gap": (float(ohlc["open"]) / pc - 1) * 100 if pc and ohlc.get("open") else None}
+        return out
+    except Exception as e:   # never block the scan for a greeting
+        print("market overview failed:", repr(e)[:120])
+        return {}
+
+
+def _arrow(x) -> str:
+    return "" if x is None else f"{'▲' if x >= 0 else '▼'} {abs(x):.2f}%"
+
+
+def start_text(today: str, saved: dict, mkt: dict | None = None) -> str:
+    """Morning message: market overview, yesterday's result, what is open, today's plan."""
+    d = pd.Timestamp(today)
+    lines = [f"🌅 <b>GOOD MORNING</b> · {d:%a %d %b}", LINE]
+    if mkt:
+        lines.append("📊 <b>Market</b>")
+        for name in config.INDICES:
+            m = mkt.get(name)
+            if m:
+                gap = f" · gap {m['gap']:+.2f}%" if m.get("gap") is not None else ""
+                lines.append(f"{config.label(name)}  <b>{m['last']:,.0f}</b>  {_arrow(m['chg'])}{gap}")
+        v = mkt.get("VIX")
+        if v:
+            mood = "low · small moves, weaker setups" if v["last"] < 13 else "normal" if v["last"] < 20 else "high · big swings"
+            lines.append(f"India VIX  <b>{v['last']:.1f}</b>  {_arrow(v['chg'])} · {mood}")
+        lines.append("")
+    prev = sorted({s["day"] for s in saved.values() if s["day"] < today and not s.get("blocked")})
+    if prev:
+        pd_ = prev[-1]
+        ys = [s for s in saved.values() if s["day"] == pd_ and not s.get("blocked") and s.get("result") in ("TP", "SL", "TIME")]
+        rs = [float(s["r"]) for s in ys if s.get("r") is not None]
+        ps = [lot_pnl(s) for s in ys if lot_pnl(s) is not None]
+        if ys:
+            lines.append(f"📋 <b>Last session</b> ({pd.Timestamp(pd_):%a %d %b}): {len(ys)} trade{'s' * (len(ys) != 1)} · "
+                         f"🎯 {sum(s['result'] == 'TP' for s in ys)} · 🛑 {sum(s['result'] == 'SL' for s in ys)}"
+                         + (f" · <b>{sum(rs):+.1f}R · ₹{sum(ps):+,.0f}</b>" if rs and ps else ""))
+    done = [s for s in saved.values() if s.get("result") in ("TP", "SL", "TIME")]
+    if done:
+        r = pd.Series([float(s["r"]) for s in done])
+        lines.append(f"📈 Record: {len(done)} trades · win {(r > 0).mean() * 100:.0f}% · ₹{sum(lot_pnl(s) or 0 for s in done):+,.0f}")
     carry = [s for s in tiertrack.open_carry(saved, today) if not s.get("blocked")]
-    lines = [f"🟢 <b>SCANNER LIVE</b> · {pd.Timestamp(today):%a %d %b}", LINE,
-             "👀 Nifty · Bank Nifty · Sensex + top 50 F&O stocks",
-             "⏱️ Every 5 min · 09:15 – 15:30"]
     if carry:
         lines.append(f"🌙 Holding overnight: {', '.join(s['index'] for s in carry)} (exit 15:15)")
-    lines.append("You'll get a message only when a signal or result comes.")
+    sw = swing_open()
+    if sw:
+        lines.append(f"🔄 Swing trades open: {sw}")
+    lines += ["", "🎯 <b>Today's plan</b>",
+              "• Index: signals from 09:30 (needs a wide opening range), entries till 10:00",
+              "• Stocks: Strong / Average / Weak tier on every alert",
+              "• You hear from me only when a signal or result comes"]
     return "\n".join(lines)
 
 
@@ -218,7 +278,7 @@ def main() -> None:
                 notify.send(f"⚠️ {config.label(idx)}: {msg}")
                 st["errors_sent"].append(msg)
         if not st["start_sent"] and not is_demo and all(v.startswith("OK") for v in out["status"].values()):
-            notify.send(start_text(today, store.active(store.load())))
+            notify.send(start_text(today, store.active(store.load()), market_overview()))
             st["start_sent"] = True
         for s in out["today"]:
             print(f"  SIGNAL {s['option']} @ {s['signal_time']}  future entry {s['entry']} SL {s['sl']} "
