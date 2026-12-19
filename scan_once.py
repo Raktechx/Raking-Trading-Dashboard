@@ -14,7 +14,7 @@ import sys
 
 import pandas as pd
 
-from raking import analysis, config, hold2, live, notify, site, store, tiertrack
+from raking import analysis, config, live, notify, site, store, tiertrack
 
 STATE = config.DATA_DIR / "state.json"
 
