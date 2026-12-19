@@ -40,8 +40,8 @@ def test_alert_text(monkeypatch):
     assert "BUY SBIN 820 PE" in t and "Strong" in t and "2 strikes in-the-money" in t and "next trading day" in t
     assert "Capital" in t and "1:3" in t
     s["tier"] = "Weak"
-    notify.signal_alert(s)
-    assert "skip it" in sent[1]
+    assert notify.signal_alert(s) is False   # Weak is not sent any more
+    assert len(sent) == 1
 
 
 def test_low_vix_warning(monkeypatch):
