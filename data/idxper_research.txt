@@ -1,0 +1,62 @@
+Live index rule (opening-range break, wide-range days) priced with REAL option candles, split per index.
+
+Same pricing as run_idxunion_research.py (ATM option, nearest expiry, 0.5% slippage each side + charges, 1 lot, Oct 2024 on).
+Split by index, side, weekday, VIX band and opening-range band, for the 4R target exit and for no target (15:15).
+Trades saved to data/idxper_research.csv.gz for offline work. Output: data/idxper_research.txt.
+Run on GitHub: Actions -> backtest -> years = idxper. No orders.
+
+
+=== exit fix4
+ALL                                            n  183 win  33% PF 1.29 total    +66,234 train     +5,224 test    +61,010 worst   -5,166 | {2024: 5200, 2025: 100, 2026: 60900}
+name=BANKNIFTY                                 n   47 win  43% PF 2.04 total    +49,652 train       -598 test    +50,249 worst   -5,006 | {2024: -600, 2025: 11800, 2026: 38500}
+name=NIFTY                                     n   66 win  29% PF 0.95 total     -4,432 train       +422 test     -4,854 worst   -5,166 | {2024: 400, 2025: -18100, 2026: 13200}
+name=SENSEX                                    n   70 win  31% PF 1.23 total    +21,014 train     +5,400 test    +15,614 worst   -3,884 | {2024: 5400, 2025: 6400, 2026: 9300}
+side=CE                                        n   81 win  38% PF 1.53 total    +51,979 train     -9,149 test    +61,127 worst   -5,006 | {2024: -9100, 2025: 23000, 2026: 38100}
+side=PE                                        n  102 win  29% PF 1.11 total    +14,255 train    +14,372 test       -117 worst   -5,166 | {2024: 14400, 2025: -23000, 2026: 22800}
+wd=0                                           n   49 win  29% PF 1.23 total    +14,336 train     +9,830 test     +4,506 worst   -5,006 | {2024: 9800, 2025: 2300, 2026: 2200}
+wd=1                                           n   41 win  22% PF 0.69 total    -18,506 train    -13,308 test     -5,198 worst   -4,327 | {2024: -13300, 2025: -15700, 2026: 10500}
+wd=2                                           n   28 win  14% PF 0.42 total    -23,019 train     -1,685 test    -21,334 worst   -3,709 | {2024: -1700, 2025: -1200, 2026: -20100}
+wd=3                                           n   29 win  28% PF 0.53 total    -22,152 train     -5,690 test    -16,461 worst   -5,166 | {2024: -5700, 2025: -21800, 2026: 5300}
+wd=4                                           n   36 win  72% PF 7.29 total   +115,574 train    +16,077 test    +99,498 worst   -3,401 | {2024: 16100, 2025: 36500, 2026: 63000}
+BANKNIFTY CE                                   n   26 win  50% PF 2.59 total    +35,352 train       +344 test    +35,008 worst   -5,006 | {2024: 300, 2025: 17300, 2026: 17700}
+BANKNIFTY PE                                   n   21 win  33% PF 1.56 total    +14,300 train       -942 test    +15,241 worst   -3,380 | {2024: -900, 2025: -5500, 2026: 20700}
+NIFTY CE                                       n   27 win  30% PF 1.11 total     +4,292 train     -6,012 test    +10,303 worst   -4,327 | {2024: -6000, 2025: -5700, 2026: 16000}
+NIFTY PE                                       n   39 win  28% PF 0.82 total     -8,724 train     +6,433 test    -15,157 worst   -5,166 | {2024: 6400, 2025: -12400, 2026: -2800}
+SENSEX CE                                      n   28 win  36% PF 1.34 total    +12,334 train     -3,481 test    +15,816 worst   -3,481 | {2024: -3500, 2025: 11500, 2026: 4400}
+SENSEX PE                                      n   42 win  29% PF 1.16 total     +8,680 train     +8,881 test       -202 worst   -3,884 | {2024: 8900, 2025: -5100, 2026: 4900}
+vb=(0, 13]                                     n   75 win  32% PF 0.92 total     -5,780 train         +0 test     -5,780 worst   -2,705 | {2025: 2400, 2026: -8200}
+vb=(13, 15]                                    n   50 win  42% PF 1.88 total    +49,501 train     -2,237 test    +51,738 worst   -5,006 | {2024: -2200, 2025: 3000, 2026: 48800}
+vb=(15, 18]                                    n   44 win  30% PF 1.57 total    +39,764 train     +7,461 test    +32,303 worst   -5,166 | {2024: 7500, 2025: 4500, 2026: 27800}
+vb=(18, 99]                                    n   14 win  21% PF 0.40 total    -17,252 train         +0 test    -17,252 worst   -3,401 | {2025: -9800, 2026: -7500}
+ob=(0.43, 0.5]                                 n   91 win  30% PF 1.14 total    +15,116 train     -7,595 test    +22,712 worst   -4,327 | {2024: -7600, 2025: -20300, 2026: 43000}
+ob=(0.5, 0.6]                                  n   46 win  35% PF 1.07 total     +4,080 train     -1,848 test     +5,928 worst   -5,166 | {2024: -1800, 2025: 4200, 2026: 1800}
+ob=(0.6, 0.8]                                  n   35 win  31% PF 1.11 total     +5,226 train     -4,826 test    +10,052 worst   -4,324 | {2024: -4800, 2025: 4800, 2026: 5200}
+ob=(0.8, 9.0]                                  n   11 win  64% PF 5.71 total    +41,811 train    +19,492 test    +22,318 worst   -3,455 | {2024: 19500, 2025: 11300, 2026: 11000}
+
+=== exit none
+ALL                                            n  183 win  31% PF 1.33 total    +75,687 train    -16,675 test    +92,362 worst   -5,166 | {2024: -16700, 2025: 11800, 2026: 80600}
+name=BANKNIFTY                                 n   47 win  40% PF 2.32 total    +64,146 train     +7,858 test    +56,288 worst   -5,006 | {2024: 7900, 2025: 8900, 2026: 47400}
+name=NIFTY                                     n   66 win  27% PF 0.94 total     -5,562 train     -8,614 test     +3,052 worst   -5,166 | {2024: -8600, 2025: -9200, 2026: 12200}
+name=SENSEX                                    n   70 win  29% PF 1.18 total    +17,103 train    -15,919 test    +33,022 worst   -3,884 | {2024: -15900, 2025: 12100, 2026: 20900}
+side=CE                                        n   81 win  37% PF 1.97 total    +95,598 train       -693 test    +96,292 worst   -5,006 | {2024: -700, 2025: 34800, 2026: 61500}
+side=PE                                        n  102 win  26% PF 0.85 total    -19,911 train    -15,981 test     -3,930 worst   -5,166 | {2024: -16000, 2025: -23000, 2026: 19000}
+wd=0                                           n   49 win  29% PF 1.28 total    +16,930 train     -8,044 test    +24,974 worst   -5,006 | {2024: -8000, 2025: 19800, 2026: 5200}
+wd=1                                           n   41 win  17% PF 0.66 total    -21,335 train    -13,308 test     -8,027 worst   -4,327 | {2024: -13300, 2025: -20400, 2026: 12300}
+wd=2                                           n   28 win  11% PF 0.24 total    -30,871 train     -1,685 test    -29,186 worst   -3,709 | {2024: -1700, 2025: -200, 2026: -29000}
+wd=3                                           n   29 win  28% PF 0.66 total    -16,199 train     -5,690 test    -10,509 worst   -5,166 | {2024: -5700, 2025: -21800, 2026: 11300}
+wd=4                                           n   36 win  69% PF 7.32 total   +127,163 train    +12,053 test   +115,110 worst   -3,401 | {2024: 12100, 2025: 34300, 2026: 80800}
+BANKNIFTY CE                                   n   26 win  50% PF 3.55 total    +56,623 train     +8,800 test    +47,824 worst   -5,006 | {2024: 8800, 2025: 14400, 2026: 33500}
+BANKNIFTY PE                                   n   21 win  29% PF 1.29 total     +7,523 train       -942 test     +8,465 worst   -3,380 | {2024: -900, 2025: -5500, 2026: 14000}
+NIFTY CE                                       n   27 win  30% PF 1.34 total    +13,289 train     -6,012 test    +19,301 worst   -4,327 | {2024: -6000, 2025: 3200, 2026: 16100}
+NIFTY PE                                       n   39 win  26% PF 0.63 total    -18,851 train     -2,602 test    -16,249 worst   -5,166 | {2024: -2600, 2025: -12400, 2026: -3900}
+SENSEX CE                                      n   28 win  32% PF 1.69 total    +25,686 train     -3,481 test    +29,168 worst   -3,481 | {2024: -3500, 2025: 17200, 2026: 11900}
+SENSEX PE                                      n   42 win  26% PF 0.84 total     -8,583 train    -12,437 test     +3,854 worst   -3,884 | {2024: -12400, 2025: -5100, 2026: 9000}
+vb=(0, 13]                                     n   75 win  29% PF 0.81 total    -13,755 train         +0 test    -13,755 worst   -2,705 | {2025: -4200, 2026: -9600}
+vb=(13, 15]                                    n   50 win  38% PF 1.80 total    +46,934 train     -6,262 test    +53,196 worst   -5,006 | {2024: -6300, 2025: 3800, 2026: 49400}
+vb=(15, 18]                                    n   44 win  30% PF 1.80 total    +56,442 train    -10,413 test    +66,855 worst   -5,166 | {2024: -10400, 2025: 22000, 2026: 44900}
+vb=(18, 99]                                    n   14 win  21% PF 0.52 total    -13,933 train         +0 test    -13,933 worst   -3,401 | {2025: -9800, 2026: -4200}
+ob=(0.43, 0.5]                                 n   91 win  27% PF 1.25 total    +28,868 train     -7,595 test    +36,463 worst   -4,327 | {2024: -7600, 2025: -24100, 2026: 60600}
+ob=(0.5, 0.6]                                  n   46 win  33% PF 1.11 total     +6,932 train     -5,872 test    +12,804 worst   -5,166 | {2024: -5900, 2025: 4400, 2026: 8400}
+ob=(0.6, 0.8]                                  n   35 win  29% PF 0.97 total     -1,562 train     -4,826 test     +3,264 worst   -4,324 | {2024: -4800, 2025: 2700, 2026: 600}
+ob=(0.8, 9.0]                                  n   11 win  64% PF 5.67 total    +41,449 train     +1,618 test    +39,831 worst   -3,455 | {2024: 1600, 2025: 28800, 2026: 11000}
+missing candles: 72
