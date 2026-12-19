@@ -2,6 +2,8 @@
 from __future__ import annotations
 
 import html
+
+import pandas as pd
 import re
 from datetime import datetime
 
@@ -68,6 +70,13 @@ def _box(rows: list[tuple[str, str, str]]) -> str:
     return "<pre>" + "\n".join(f"{k:<7} {v:<{w}}  {n}".rstrip() for k, v, n in rows) + "</pre>"
 
 
+def _is_friday(day) -> bool:
+    try:
+        return pd.Timestamp(str(day)).weekday() == 4
+    except Exception:
+        return False
+
+
 def signal_alert(s: dict) -> bool:
     """Simple entry alert: option, expiry, entry/SL/target, qty + capital, risk:reward, time (no app name)."""
     up = s["side"] == "CE"
@@ -92,6 +101,8 @@ def signal_alert(s: dict) -> bool:
     ow = _num(s.get("or_width_atr"))
     if ow is not None and _kind(s) == "index option" and ow >= config.STRATEGY["strong_or_width_atr"]:
         lines.insert(1, f"⬆️ Strong · very wide opening range ({ow:.2f} x ATR)")
+    if _kind(s) == "index option" and _is_friday(s.get("day")):
+        lines.insert(1, "⬆️ Strong · Friday (best day for this setup in the tests)")
     if s.get("low_vix"):
         lines.append(f"⚠️ Low volatility (VIX {s.get('vix_at')}): weaker setup - skip or take half size")
     lines.append(f"⏰ {s['signal_time']} · exit by {config.STRATEGY['exit_time']}")

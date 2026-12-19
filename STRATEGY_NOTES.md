@@ -36,3 +36,9 @@ Data: data/swinguniv_research.txt (run_swinguniv_research.py).
 - LIVE from 19 Dec 2026: swing turnover floor 25 cr -> 10 cr (`MIN_TURNOVER_CR`), momentum ranked inside the wider list. Shares outside the old 25 cr list carry "mid-liquidity" in the alert. Nifty filter stays off as before.
 - 19 Dec 2026: Weak stock-option signals are no longer sent to Telegram (still tracked on the dashboard).
 - 19 Dec 2026: swing Weak signals (RSI2 2-3) stopped at the user's request: RSI_MAX 3 -> 2 (only Strong, RSI2 < 2). Wider 10 cr universe stays.
+
+## 19 Dec 2026 - index options per index, real option prices (data/idxper_research.txt, run_idxper_research.py)
+Live rule, 183 trades, PF 1.29, +Rs 66k (1 lot). Bank Nifty PF 2.04 (47), Sensex 1.23 (70), Nifty 0.95 (66). BUT Bank Nifty is the weakest index on the underlying (2022-26 avg R +0.08, PF 1.12), so the option result is a small-sample effect: do not trust.
+Friday: 36 trades, win 72%, PF 7.3, +Rs 116k; without Friday the rule is about -Rs 49k. Positive 2024, 2025 and 2026, and also the best day on the underlying (235 trades, avg R +0.42, PF 1.68). Tue/Wed/Thu lose on options (PF 0.4-0.7).
+CE side PF 1.5-2.0, PE 0.85-1.1. VIX 13-18 best, < 13 and > 18 lose.
+Change: Friday index alerts get a non-blocking "Strong · Friday" label. Nothing is blocked (5 weekday cuts on 183 trades = easy to overfit); judge on live paper results.

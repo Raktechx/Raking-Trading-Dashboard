@@ -74,3 +74,14 @@ def test_weak_signal_not_sent(monkeypatch):
     monkeypatch.setattr(notify, "send", lambda t: sent.append(t) or True)
     base = {"side": "CE", "option": "X 100 CE", "signal_time": "10:00", "group": "STOCK", "itm_option": "X 90 CE"}
     assert notify.signal_alert({**base, "tier": "Weak"}) is False and not sent
+
+
+def test_friday_index_label(monkeypatch):
+    from raking import notify
+    sent = []
+    monkeypatch.setattr(notify, "send", lambda t: sent.append(t) or True)
+    s = {"side": "CE", "option": "NIFTY 25000 CE", "signal_time": "10:00", "index": "NIFTY", "day": "2026-12-18",
+         "opt_entry": 100, "opt_sl": 80, "opt_tp": 160, "lot_size": 65, "expiry": "2026-12-23"}
+    notify.signal_alert(s)
+    notify.signal_alert({**s, "day": "2026-12-17"})
+    assert "Friday" in sent[0] and "Friday" not in sent[1]
