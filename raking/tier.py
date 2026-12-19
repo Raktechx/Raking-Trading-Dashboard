@@ -15,7 +15,7 @@ from . import config
 
 TIERS = {
     "Strong": ("⬆️", "take it"),
-    "Average": ("↗️", "take it, normal size"),
+    "Average": ("↗️", "optional, half size"),
     "Weak": ("➡️", "skip it"),
 }
 

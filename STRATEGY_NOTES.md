@@ -21,3 +21,6 @@ Avg Nifty day range ~200 pts (median 186), only 37% of days trend (|open-close| 
 
 ### Stock filter change (18 Dec 2026)
 Removed the 20-day volatility cap (`max_rv20` = None): in the real-price one-by-one test the 22 trades it blocked had PF 1.76 (+₹36k) and removing it lifts total to +₹389k vs +₹354k. Kept the prev-day <= 2.7% cap (blocked trades PF 0.94, removing it costs ~₹14k) and the strength-vs-Nifty 1.5% rule (without it PF 1.00).
+
+### Tier check on real-price trades, expiry 10-20 days (19 Dec 2026)
+Strong (stop >= 0.85%): 112 trades, win 46%, PF 2.29, +Rs 380k, positive in 2025 and 2026. Average (0.7-0.85%): 116 trades, win 34%, PF 1.06, +Rs 17k = break-even, so labelled "optional, half size". Weak (<0.7%): PF 0.91, loses. Outside 10-20 days to expiry every band loses except 0-6 days (PF 1.15, marginal). All the profit is in Strong; scale size there, not by taking more signals.
