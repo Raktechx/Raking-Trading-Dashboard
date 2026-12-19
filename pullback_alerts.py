@@ -39,6 +39,7 @@ PATH = config.DATA_DIR / "pullback_signals.json"
 # Per trade +2.74% -> +3.31% (2022-24) and +1.72% -> +1.93% (2025-26); 2022 -0.19% -> +0.41%.
 RSI_MAX, SL_ATR, TP_ATR, HOLD, LIMIT, COST, VERSION = 3, 6.0, 2.0, 10, 0.98, 0.003, 1
 STRONG_RSI = 2.0   # RSI(2) below this = a strong signal (run_swingmore_research.py: avg +3.3% vs +2.2% overall)
+MIN_TURNOVER_CR = 10   # was 25 until 19 Dec 2026: ~45% more signals, similar quality (data/swinguniv_research.txt)
 NIFTY_FILTER = False   # True = only when Nifty 50 is above its 50-day average (the rule until 12 Dec 2026)
 OLD_SL_TP = ((3.0, 2.0), (3.0, 3.0))   # earlier rules: orders made under them still pass the check
 RUNS_CSV, EVENTS_CSV = config.DATA_DIR / "swing_runs.csv", config.DATA_DIR / "swing_events.csv"
@@ -134,8 +135,13 @@ def indicators(nf: pd.DataFrame, frames: dict):
     extras(p)
     nc = nf["close"]
     nifty_up = (nc > nc.rolling(50).mean()).reindex(idx).fillna(False).values[:, None] if NIFTY_FILTER else True
-    sig = (p.liq25 & (p.C > p.sma200) & p.F["F1"] & nifty_up & (p.rsi < RSI_MAX)).fillna(False)
     r126 = p.C / p.C.shift(126) - 1
+    # wider universe from 19 Dec 2026 (run_swinguniv_research.py): turnover >= Rs 10 cr instead of 25 cr, momentum ranked inside it
+    turn = (p.C * p.V).rolling(20).mean() / 1e7
+    liq = (turn >= MIN_TURNOVER_CR) & (p.C >= 50)
+    top = r126.where(liq).rank(axis=1, pct=True) >= 0.7
+    sig = (liq & (p.C > p.sma200) & top & nifty_up & (p.rsi < RSI_MAX)).fillna(False)
+    p.core = p.liq25   # shares the old Rs 25 cr rule already covered
     return p, sig, r126
 
 
@@ -287,7 +293,8 @@ def new_signals(st: dict, p, sig: pd.DataFrame, r126: pd.DataFrame, d: str, nxt:
         x = {"sym": sym, "signal": d, "valid": nxt, "close": round(c, 2), "limit": lim,
                     "sl": round(lim - SL_ATR * atr, 2), "tp": round(lim + TP_ATR * atr, 2),
                     "atr_pct": round(atr / c * 100, 2), "rsi2": round(float(p.rsi.at[d, sym]), 1),
-                    "r6m": round(float(r126.at[d, sym]) * 100, 1)}
+                    "r6m": round(float(r126.at[d, sym]) * 100, 1),
+                    "wide": not bool(p.core.at[d, sym])}
         if sane(x) is None:
             out.append(x)
     return sorted(out, key=lambda x: x["rsi2"])
@@ -378,7 +385,7 @@ def card(i: int, s: dict) -> str:
            f"Last day   {fdate(exit_by(s['valid']))} close")
     tag = "⬆️ Strong" if s["rsi2"] < STRONG_RSI else "↗️ Weak"   # RSI2 < 2: +3.3%/trade, win 67%; 2-3: weaker
     return (f"<b>{i}. {html.escape(s['sym'])}</b> · 🌱 swing (shares) · {tag}\n"
-            f"<i>RSI2 {s['rsi2']:.1f} · 6-month {s['r6m']:+.0f}% · ATR {s['atr_pct']:.1f}%</i>\n<pre>{box}</pre>" + opt_line(s))
+            f"<i>RSI2 {s['rsi2']:.1f} · 6-month {s['r6m']:+.0f}% · ATR {s['atr_pct']:.1f}%" + (" · mid-liquidity" if s.get("wide") else "") + f"</i>\n<pre>{box}</pre>" + opt_line(s))
 
 
 def chunks(lines: list[str], head: str) -> list[str]:
