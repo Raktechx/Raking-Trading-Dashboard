@@ -173,37 +173,44 @@ def token_days_left() -> int | None:
 
 
 def week_text(saved: dict, today: str) -> str:
-    """Weekly report: results and P&L for the last 7 days, day by day."""
+    """Weekly report: headline result, day by day, best / worst, by segment, side and tier."""
     start = str((pd.Timestamp(today) - pd.Timedelta(days=6)).date())
-    week = [s for s in saved.values() if start <= s["day"] <= today]
-    done = [s for s in week if s.get("result") in ("TP", "SL", "TIME")]
-    lines = ["🗓️ <b>WEEKLY REPORT</b>", f"{pd.Timestamp(start):%d %b} – {pd.Timestamp(today):%d %b %Y}", ""]
+    done = [s for s in saved.values() if start <= s["day"] <= today and s.get("result") in ("TP", "SL", "TIME")
+            and not s.get("blocked") and s.get("r") is not None]
+    lines = [f"🗓️ <b>WEEKLY REPORT</b> · {pd.Timestamp(start):%d %b} – {pd.Timestamp(today):%d %b}", LINE]
     if not done:
         lines.append("No closed trades this week.")
         return "\n".join(lines)
     r = pd.Series([float(s["r"]) for s in done])
     pnl = sum(lot_pnl(s) or 0 for s in done)
-    lines.append(f"Trades: <b>{len(done)}</b> · 🎯 {int((r > 0).sum())} · 🛑 {int((r <= 0).sum())} · "
-                 f"win {(r > 0).mean() * 100:.0f}%")
-    lines.append(f"Week: <b>{r.sum():+.1f}R · ₹{pnl:+,.0f}</b> (1 lot, after costs)")
-    lines.append("")
+    gp, gl = r[r > 0].sum(), -r[r <= 0].sum()
+    lines += [f"{'🟢' if pnl >= 0 else '🔴'} <b>₹{pnl:+,.0f} · {r.sum():+.1f}R</b> <i>(1 lot, after costs)</i>",
+              f"{len(done)} trades · 🎯 {int((r > 0).sum())} · 🛑 {int((r <= 0).sum())} · win {(r > 0).mean() * 100:.0f}%"
+              + (f" · profit factor {gp / gl:.1f}" if gl > 0 else ""), "", "<b>Day by day</b>"]
     for day in sorted({s["day"] for s in done}):
         ds = [s for s in done if s["day"] == day]
-        lines.append(f"{pd.Timestamp(day):%a %d}: {len(ds)} trade{'s' * (len(ds) != 1)} · {sum(float(s['r']) for s in ds):+.1f}R · "
-                     f"₹{sum(lot_pnl(s) or 0 for s in ds):+,.0f}")
-    idx = [s for s in done if s["index"] in config.INDICES]
-    stk = [s for s in done if s["index"] not in config.INDICES]
-    lines.append("")
-    for name, grp in (("Index", idx), ("Stocks", stk)):
+        dr = sum(float(s["r"]) for s in ds)
+        lines.append(f"{'🟩' if dr > 0 else '🟥' if dr < 0 else '⬜'} {pd.Timestamp(day):%a %d} · {len(ds)} trade{'s' * (len(ds) != 1)}"
+                     f" · {dr:+.1f}R · ₹{sum(lot_pnl(s) or 0 for s in ds):+,.0f}")
+    best = max(done, key=lambda s: lot_pnl(s) or -1e18)
+    worst = min(done, key=lambda s: lot_pnl(s) or 1e18)
+    lines += ["", f"🏆 Best: <b>{html.escape(best['option'])}</b> ₹{lot_pnl(best) or 0:+,.0f}",
+              f"⚠️ Worst: <b>{html.escape(worst['option'])}</b> ₹{lot_pnl(worst) or 0:+,.0f}", "", "<b>By segment</b>"]
+    groups = [("Index", [s for s in done if s["index"] in config.INDICES]),
+              ("Stocks", [s for s in done if s["index"] not in config.INDICES]),
+              ("Calls", [s for s in done if s["side"] == "CE"]), ("Puts", [s for s in done if s["side"] == "PE"])]
+    groups += [(f"{tr} tier", [s for s in done if s.get("tier") == tr]) for tr in ("Strong", "Average", "Weak")]
+    for name, grp in groups:
         if grp:
-            lines.append(f"{name}: {len(grp)} · {sum(float(s['r']) for s in grp):+.1f}R · "
+            w = sum(1 for s in grp if float(s["r"]) > 0)
+            lines.append(f"• {name}: {len(grp)} · win {w * 100 // len(grp)}% · {sum(float(s['r']) for s in grp):+.1f}R · "
                          f"₹{sum(lot_pnl(s) or 0 for s in grp):+,.0f}")
-    h2 = hold2.summary(saved, str(start))
-    if h2:
-        lines += ["", h2.replace("test:", "test this week:")]
     tt = tiertrack.summary(saved, str(start))
     if tt:
         lines += ["", tt.replace("method:", "method this week:")]
+    sw = swing_open()
+    if sw:
+        lines += ["", f"🔄 Swing trades open: {sw}"]
     return "\n".join(lines)
 
 

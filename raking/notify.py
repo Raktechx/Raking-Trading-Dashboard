@@ -140,8 +140,9 @@ def result_alert(s: dict) -> bool:
     r = _num(s.get("r"))
     if r is not None:
         head += f" · {r:+.1f}R"
-    lines = [head + "</b>",
-             f"<b>{html.escape(str(s.get('option', '')))}</b>",
+    tier = f" · {s['tier']} tier" if s.get("tier") else ""
+    lines = [head + "</b>", "━━━━━━━━━━━━━━━━",
+             f"<b>{html.escape(str(s.get('option', '')))}</b>{tier}",
              _box([("Bought", _rs(s.get("opt_entry")), str(s.get("signal_time") or "")),
                    ("Sold", _rs(s.get("opt_exit")), str(s.get("exit_time") or ""))])]
     return send("\n".join(lines))

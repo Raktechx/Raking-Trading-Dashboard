@@ -477,7 +477,12 @@ def run(st: dict, now: pd.Timestamp) -> None:
             rows.append(f"{t['sym']} <b>{r * 100:+.1f}%</b> ({inr(r * t['entry'] * q)}) · "
                         f"day {t['days']}/{HOLD} · exit {fdate(t.get('exit_by') or exit_by(t['entry_date']))}")
         parts.append(f"📊 <b>Open trades {len(rows)} · {inr(tot)}</b>\n" + "\n".join(rows))
-    head = (f"🌱 <b>SWING PLAN · {datetime.strptime(nxt, '%Y-%m-%d'):%a %d %b}</b>\n<i>"
+    closed = [c for c in st.get("closed", []) if c.get("entry") and c.get("exit")]
+    if closed:
+        rets = [net(c["entry"], c["exit"]) * 100 for c in closed]
+        parts.append(f"📈 <b>Swing record</b> · {len(rets)} closed · win {sum(x > 0 for x in rets) * 100 // len(rets)}% · "
+                     f"avg {sum(rets) / len(rets):+.1f}% per trade")
+    head = (f"🌱 <b>SWING PLAN · {datetime.strptime(nxt, '%Y-%m-%d'):%a %d %b}</b>\n━━━━━━━━━━━━━━━━\n<i>"
             + (f"{len(new)} new buy{'s' * (len(new) > 1)} · limit orders valid {fdate(nxt)} only · qty {QTY}"
                if new else "no new buy today") + "</i>")
     for m in chunks(parts, head):

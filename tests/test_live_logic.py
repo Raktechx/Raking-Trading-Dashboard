@@ -84,7 +84,7 @@ def test_reports_text():
     eod = scan_once.eod_text(saved, DAY)
     assert "MARKET CLOSE REPORT" in eod and "+3.0R" in eod
     week = scan_once.week_text(saved, DAY)
-    assert "WEEKLY REPORT" in week and "Trades: <b>2</b>" in week
+    assert "WEEKLY REPORT" in week and "2 trades" in week
 
 
 def test_futures_paper_pnl():
