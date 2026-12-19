@@ -24,3 +24,12 @@ Removed the 20-day volatility cap (`max_rv20` = None): in the real-price one-by-
 
 ### Tier check on real-price trades, expiry 10-20 days (19 Dec 2026)
 Strong (stop >= 0.85%): 112 trades, win 46%, PF 2.29, +Rs 380k, positive in 2025 and 2026. Average (0.7-0.85%): 116 trades, win 34%, PF 1.06, +Rs 17k = break-even, so labelled "optional, half size". Weak (<0.7%): PF 0.91, loses. Outside 10-20 days to expiry every band loses except 0-6 days (PF 1.15, marginal). All the profit is in Strong; scale size there, not by taking more signals.
+
+## 19 Dec 2026 - swing: wider stock universe (research only, live rule unchanged)
+Live = turnover >= 25 cr, top 30% momentum, RSI2 < 3: 452 trades (1.8/wk), avg +2.40%, PF 2.03, test 2025-26 +1.66%.
+- Turnover >= 10 cr: 674 trades (2.6/wk), avg +2.08%, PF 1.86, test +1.54%. Test money/yr +42%.
+- Turnover >= 5 cr: 821 trades (3.2/wk), avg +2.05%, PF 1.83, test +1.66%. Test money/yr +83%, but 2022 was -1.3% and thin shares fill worse.
+- The extra 10-25 cr shares alone: 249 trades, avg +1.57%, PF 1.60, positive 2023-26.
+- Do NOT loosen RSI (<5) or momentum (top 50%/all): signals rise but avg/trade and test results fall.
+- No Nifty filter: more trades but test +0.9% (weaker in 2025).
+Data: data/swinguniv_research.txt (run_swinguniv_research.py).
