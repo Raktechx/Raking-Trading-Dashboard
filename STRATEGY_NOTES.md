@@ -35,3 +35,4 @@ Live = turnover >= 25 cr, top 30% momentum, RSI2 < 3: 452 trades (1.8/wk), avg +
 Data: data/swinguniv_research.txt (run_swinguniv_research.py).
 - LIVE from 19 Dec 2026: swing turnover floor 25 cr -> 10 cr (`MIN_TURNOVER_CR`), momentum ranked inside the wider list. Shares outside the old 25 cr list carry "mid-liquidity" in the alert. Nifty filter stays off as before.
 - 19 Dec 2026: Weak stock-option signals are no longer sent to Telegram (still tracked on the dashboard).
+- 19 Dec 2026: swing Weak signals (RSI2 2-3) stopped at the user's request: RSI_MAX 3 -> 2 (only Strong, RSI2 < 2). Wider 10 cr universe stays.

@@ -37,7 +37,7 @@ from raking import config, notify
 PATH = config.DATA_DIR / "pullback_signals.json"
 # SL 3 -> 6 ATR on 7 Dec 2026 (run_swingdeep_research.py, 2022-26): a tight stop sold normal dips at the low.
 # Per trade +2.74% -> +3.31% (2022-24) and +1.72% -> +1.93% (2025-26); 2022 -0.19% -> +0.41%.
-RSI_MAX, SL_ATR, TP_ATR, HOLD, LIMIT, COST, VERSION = 3, 6.0, 2.0, 10, 0.98, 0.003, 1
+RSI_MAX, SL_ATR, TP_ATR, HOLD, LIMIT, COST, VERSION = 2, 6.0, 2.0, 10, 0.98, 0.003, 1
 STRONG_RSI = 2.0   # RSI(2) below this = a strong signal (run_swingmore_research.py: avg +3.3% vs +2.2% overall)
 MIN_TURNOVER_CR = 10   # was 25 until 19 Dec 2026: ~45% more signals, similar quality (data/swinguniv_research.txt)
 NIFTY_FILTER = False   # True = only when Nifty 50 is above its 50-day average (the rule until 12 Dec 2026)
