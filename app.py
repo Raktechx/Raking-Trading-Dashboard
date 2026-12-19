@@ -28,39 +28,44 @@ st.set_page_config(page_title=config.APP_NAME, page_icon="📈", layout="wide", 
 st_autorefresh(interval=60_000, key="auto")
 st.markdown("""
 <style>
-:root{--bg:#0b0f17;--panel:#111827;--panel2:#0f1623;--line:#1f2a3a;--txt:#e5e7eb;--mut:#8b97a8;--up:#16c784;--dn:#ea3943;--acc:#3b82f6;--warn:#f5c542}
-html,body,[data-testid="stAppViewContainer"]{background:var(--bg)}
+:root{--bg:#070b14;--panel:#0e1524;--panel2:#121b2e;--line:#1f2a42;--txt:#e8edf7;--mut:#8793ab;--up:#22c58b;--dn:#f0556a;--acc:#5b8def;--warn:#e8b84a;--gold:#d9b46a}
+html,body,[data-testid="stAppViewContainer"]{background:radial-gradient(1200px 600px at 10% -10%,#14213d 0,#070b14 55%) fixed}
 [data-testid="stHeader"]{background:transparent}
 [data-testid="stSidebar"], [data-testid="collapsedControl"] {display:none}
-.block-container{padding-top:.6rem;max-width:1500px}
+.block-container{padding-top:.8rem;max-width:1500px}
 *{font-variant-numeric:tabular-nums}
-h3{font-size:1.02rem!important;letter-spacing:.04em;text-transform:uppercase;color:#cbd5e1!important;border-bottom:1px solid var(--line);padding-bottom:6px;margin-top:1.2rem!important}
-.topbar{display:flex;align-items:center;justify-content:space-between;background:linear-gradient(90deg,#0f1a2e,#0b0f17);border:1px solid var(--line);border-radius:10px;padding:10px 16px;margin-bottom:10px}
-.brand{font-size:1.15rem;font-weight:800;letter-spacing:.06em;color:#fff}.brand span{color:var(--acc)}
-.pill{display:inline-block;padding:3px 10px;border-radius:999px;font-size:.75rem;font-weight:700;margin-left:6px;border:1px solid var(--line);background:var(--panel2);color:var(--mut)}
-.pill.on{color:var(--up);border-color:#14532d;background:#052e1a}.pill.off{color:var(--mut)}
-.kpis{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin-bottom:6px}
-.kpi{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
-.kpi .l{font-size:.68rem;color:var(--mut);text-transform:uppercase;letter-spacing:.08em}
-.kpi .v{font-size:1.35rem;font-weight:800;color:var(--txt);margin-top:2px;white-space:nowrap}
+html,body,[class*="css"]{font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+h3{font-size:.8rem!important;letter-spacing:.16em;text-transform:uppercase;color:var(--gold)!important;border-bottom:0;padding-bottom:6px;margin-top:1.4rem!important;display:flex;align-items:center;gap:10px}
+h3:after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--line),transparent)}
+.topbar{display:flex;align-items:center;justify-content:space-between;background:linear-gradient(135deg,#142038,#0b1120);border:1px solid var(--line);border-radius:16px;padding:12px 18px;margin-bottom:12px;box-shadow:0 8px 30px #00000040}
+.brand{font-size:1.15rem;font-weight:800;letter-spacing:.06em;color:#fff}.brand span{color:var(--gold)}
+.pill{display:inline-block;padding:4px 12px;border-radius:999px;font-size:.75rem;font-weight:700;margin-left:6px;border:1px solid var(--line);background:#0e1829;color:var(--mut)}
+.pill.on{color:var(--up);border-color:#22c58b55;background:#22c58b14}.pill.off{color:var(--mut)}
+.kpis{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px;margin-bottom:8px}
+.kpi{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:16px;padding:12px 14px}
+.kpi .l{font-size:.68rem;color:var(--mut);text-transform:uppercase;letter-spacing:.09em}
+.kpi .v{font-size:1.4rem;font-weight:800;color:var(--txt);margin-top:4px;white-space:nowrap}
 .kpi .s{font-size:.72rem;color:var(--mut)}
 .up{color:var(--up)!important}.dn{color:var(--dn)!important}
-.card{border-radius:10px;padding:12px 16px;margin-bottom:10px;border:1px solid var(--line);background:var(--panel)}
+.card{border-radius:16px;padding:14px 18px;margin-bottom:12px;border:1px solid var(--line);background:linear-gradient(180deg,var(--panel2),var(--panel))}
 .ce{border-left:4px solid var(--up)}.pe{border-left:4px solid var(--dn)}.wait{border-left:4px solid #475569}
 .big{font-size:1.05rem;font-weight:700}.muted{color:var(--mut);font-size:.82rem}
 .lv{display:inline-block;margin-right:16px;margin-top:6px}.lv b{font-size:1.05rem}
 .ok{color:var(--up)}.no{color:#64748b}.warn{color:var(--warn)}.tm{font-size:.68rem;color:var(--mut)}
-.tag{display:inline-block;padding:1px 8px;border-radius:6px;background:#1f2937;font-size:.75rem;margin-left:6px}
-.ts{display:inline-block;padding:2px 10px;border-radius:6px;background:#0f2a1f;color:var(--up);font-weight:600}
+.tag{display:inline-block;padding:2px 9px;border-radius:99px;background:#1a2540;font-size:.72rem;margin-left:6px}
+.ts{display:inline-block;padding:2px 10px;border-radius:99px;background:#22c58b18;color:var(--up);font-weight:600}
 .tops,.blot{width:100%;border-collapse:collapse;font-size:.8rem}
-.tops th,.tops td,.blot th,.blot td{padding:5px 6px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
-.tops th,.blot th{color:var(--mut);font-weight:600;font-size:.7rem;text-transform:uppercase;letter-spacing:.06em;background:var(--panel2)}
-.blot tr:hover td{background:#131c2b}
-[data-testid="stMetric"]{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 12px}
-[data-testid="stMetricLabel"]{color:var(--mut)!important;text-transform:uppercase;font-size:.7rem!important;letter-spacing:.06em}
-.stTabs [data-baseweb="tab-list"]{gap:4px;border-bottom:1px solid var(--line)}
-.stTabs [data-baseweb="tab"]{background:var(--panel2);border-radius:8px 8px 0 0;padding:6px 14px;font-weight:600}
-.stTabs [aria-selected="true"]{background:var(--panel);color:#fff}
+.tops th,.tops td,.blot th,.blot td{padding:8px 8px;border-bottom:1px solid #16203a;text-align:left;white-space:nowrap}
+.tops th,.blot th{color:var(--mut);font-weight:500;font-size:.68rem;text-transform:uppercase;letter-spacing:.09em;background:transparent}
+.blot tr:hover td{background:#121b2e}
+.tier{display:inline-block;padding:2px 9px;border-radius:99px;font-size:.7rem;font-weight:700;margin-left:6px}
+.tier.Strong{background:#22c58b22;color:var(--up)}.tier.Average{background:#e8b84a22;color:var(--warn)}.tier.Weak{background:#8793ab22;color:var(--mut)}
+[data-testid="stMetric"]{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:16px;padding:10px 14px}
+[data-testid="stMetricLabel"]{color:var(--mut)!important;text-transform:uppercase;font-size:.7rem!important;letter-spacing:.08em}
+.stTabs [data-baseweb="tab-list"]{gap:6px;border-bottom:1px solid var(--line)}
+.stTabs [data-baseweb="tab"]{background:transparent;border-radius:99px;padding:6px 16px;font-weight:600;color:var(--mut)}
+.stTabs [aria-selected="true"]{background:#d9b46a1f;color:var(--gold)}
+.stTabs [data-baseweb="tab-highlight"]{background:transparent}
 @media (max-width:900px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.topbar{flex-direction:column;align-items:flex-start;gap:6px}}
 </style>""", unsafe_allow_html=True)
 
@@ -123,12 +128,15 @@ def signal_card(s: dict) -> None:
     badge = {"TP": "🎯 Target hit", "SL": "🛑 SL hit", "TIME": f"⏱️ Closed {S['exit_time']} ({s.get('r')}R)",
              "OPEN": "🟡 Trade open"}.get(res, res)
     qline = ""
+    if s.get("tier"):
+        qline += (f"<div style='margin-top:6px'><span class='tier {s['tier']}'>{s['tier']}</span>"
+                  f"<span class='muted'> {s.get('itm_option') or ''} {('· premium ₹' + str(s['itm_premium'])) if s.get('itm_premium') else ''}</span></div>")
     if s.get("grade"):
         n = s.get("score_notes") or {}
         col = {"A": "#16c784", "B": "#f5c542", "C": "#ea3943"}.get(s["grade"], "#999")
         notes = "".join(f"<div class='muted'>➕ {x}</div>" for x in n.get("plus", [])) + \
             "".join(f"<div class='muted'>➖ {x}</div>" for x in n.get("minus", []))
-        qline = (f"<div style='margin-top:6px'><span class='ts' style='border:1px solid {col};color:{col}'>"
+        qline += (f"<div style='margin-top:6px'><span class='ts' style='border:1px solid {col};color:{col}'>"
                  f"Grade {s['grade']} · {s['score']}/100</span>{notes}</div>")
     pb_tag = "<span class='tag'>↩️ Pullback</span>" if s.get("setup") == "Pullback" else ""
     exit_txt = f" · exit ₹{s['opt_exit']} at {s.get('exit_time')}" if s.get("opt_exit") else ""
