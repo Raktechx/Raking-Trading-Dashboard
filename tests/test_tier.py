@@ -66,3 +66,11 @@ def test_morning_message():
     out = scan_once.start_text("2026-12-18", {}, m)
     assert "GOOD MORNING" in out and "25,675" in out and "India VIX" in out and "low" in out
     assert "GOOD MORNING" in scan_once.start_text("2026-12-18", {}, {})
+
+
+def test_weak_signal_not_sent(monkeypatch):
+    from raking import notify
+    sent = []
+    monkeypatch.setattr(notify, "send", lambda t: sent.append(t) or True)
+    base = {"side": "CE", "option": "X 100 CE", "signal_time": "10:00", "group": "STOCK", "itm_option": "X 90 CE"}
+    assert notify.signal_alert({**base, "tier": "Weak"}) is False and not sent

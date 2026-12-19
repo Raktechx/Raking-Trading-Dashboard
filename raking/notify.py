@@ -72,6 +72,8 @@ def signal_alert(s: dict) -> bool:
     """Simple entry alert: option, expiry, entry/SL/target, qty + capital, risk:reward, time (no app name)."""
     up = s["side"] == "CE"
     e, sl, tp, lot = _num(s.get("opt_entry")), _num(s.get("opt_sl")), _num(s.get("opt_tp")), _num(s.get("lot_size"))
+    if s.get("tier") == "Weak":
+        return False   # Weak stock signals lose money in the tests: not sent (still tracked on the dashboard)
     if s.get("tier") and s.get("itm_option"):
         return send(_stock_tier_alert(s))
     tag = "📈 Index" if _kind(s) == "index option" else "🏢 Stock"
