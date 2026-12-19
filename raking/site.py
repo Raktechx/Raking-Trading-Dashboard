@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from . import analysis, config, store
+from . import analysis, config, reports, store
 from .config import STRATEGY as S
 
 DOCS = config.ROOT / "docs"
@@ -63,6 +63,9 @@ table{width:100%;border-collapse:collapse;font-size:.8rem}th{color:var(--mute);f
 td,th{padding:9px 8px;border-bottom:1px solid #16203a}tr:last-child td{border-bottom:0}.box{overflow-x:auto;padding:6px 10px}
 .res{padding:2px 9px;border-radius:99px;font-size:.7rem;font-weight:700}.res.TP{background:#22c58b22;color:var(--g)}.res.SL{background:#f0556a22;color:var(--r)}
 .res.TIME{background:#5b8def22;color:var(--b)}.res.OPEN{background:#e8b84a22;color:var(--y)}
+
+.tbs{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap}.tb{background:#0e1829;color:var(--mute);border:1px solid var(--line);border-radius:99px;padding:7px 16px;font-weight:600;cursor:pointer;font-size:.85rem}
+.tb.on{background:#d9b46a1f;color:var(--gold);border-color:#d9b46a55}
 footer{color:var(--mute);font-size:.72rem;margin-top:24px;line-height:1.6}
 svg text{fill:var(--mute);font-size:10px}
 """
@@ -227,7 +230,7 @@ def build(out: dict | None, saved: dict, market_status: str) -> Path:
 <div class="sec">Stock options</div>
 <div class="card"><div class="mute">Being checked now: {html.escape(cand)}</div>{stock_html}</div>
 <div class="sec">Swing trades</div>{_swing()}
-<div class="sec">Performance</div><div class="card">{_curve(saved)}</div>
+<div class="sec">Reports</div>{reports.section(saved)}
 <div class="sec">Recent trades</div><div class="card box"><table><tr><th>When</th><th>Option</th><th>Entry</th><th>Exit</th><th>Result</th><th>R</th><th>P&amp;L</th></tr>{rows}</table></div>
 <footer>Updated about every 5 minutes during market hours. Max {S['max_trades_per_day']} index trades and {config.STOCKS['max_trades_per_day']} stock trades a day,
 index entries until {S['last_entry']}, stock entries until {config.STOCKS['last_entry']}. Paper trading only, not investment advice.</footer>

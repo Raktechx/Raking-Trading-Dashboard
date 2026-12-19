@@ -1,0 +1,133 @@
+"""Segment reports for the dashboard page: Index options, Stock options, Swing. Pure HTML strings, no network."""
+from __future__ import annotations
+
+import html
+import json
+
+import pandas as pd
+
+from . import analysis, config
+
+CLOSED = ("TP", "SL", "TIME")
+
+
+def _trades(saved: dict, segment: str) -> pd.DataFrame:
+    rows = []
+    for s in saved.values():
+        if s.get("blocked") or s.get("result") not in CLOSED or s.get("r") is None:
+            continue
+        is_idx = s["index"] in config.INDICES
+        if (segment == "Index options") != is_idx:
+            continue
+        try:
+            p = analysis.net_pnl(s)
+        except Exception:
+            p = None
+        rows.append(dict(day=s["day"], name=s["index"], side=s["side"], r=float(s["r"]), pnl=p, tier=s.get("tier") or "—",
+                         result=s["result"]))
+    return pd.DataFrame(rows)
+
+
+def _swing_trades() -> pd.DataFrame:
+    try:
+        d = json.loads((config.DATA_DIR / "pullback_signals.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return pd.DataFrame()
+    rows = []
+    for t in d.get("closed") or []:
+        qty, ret = t.get("qty") or 0, t.get("ret")
+        if ret is None:
+            continue
+        risk = (t["entry"] - t["sl"]) / t["entry"] if t.get("entry") and t.get("sl") else None
+        rows.append(dict(day=t.get("exit_date") or t.get("signal"), name=t["sym"], side="BUY", r=(ret / risk if risk else ret * 100),
+                         pnl=ret * t["entry"] * qty, tier="—", result={"TARGET": "TP", "STOP": "SL"}.get(t.get("why"), "TIME")))
+    return pd.DataFrame(rows)
+
+
+def _inr(x) -> str:
+    return "—" if x is None or pd.isna(x) else f"₹{x:+,.0f}"
+
+
+def _c(x) -> str:
+    return "" if x is None or pd.isna(x) or x == 0 else ("g" if x > 0 else "r")
+
+
+def _kpi(label: str, val: str, cls: str = "") -> str:
+    return f"<div class='kpi'><div class='l'>{label}</div><div class='v {cls}'>{val}</div></div>"
+
+
+def _curve(y: list[float], unit: str) -> str:
+    if len(y) < 2:
+        return "<div class='empty'>The curve appears after a few closed trades.</div>"
+    w, h, pad = 1000, 150, 22
+    lo, hi = min(0, min(y)), max(0, max(y))
+    span = (hi - lo) or 1.0
+    pts = [(pad + i * (w - 2 * pad) / (len(y) - 1), h - pad - (v - lo) / span * (h - 2 * pad)) for i, v in enumerate(y)]
+    z = h - pad - (0 - lo) / span * (h - 2 * pad)
+    line = " ".join(f"{x:.1f},{v:.1f}" for x, v in pts)
+    col = "#22c58b" if y[-1] >= 0 else "#f0556a"
+    gid = "g" + str(abs(hash(unit + str(len(y)))) % 99999)
+    return (f"<svg viewBox='0 0 {w} {h}' width='100%' preserveAspectRatio='none' style='height:150px'>"
+            f"<defs><linearGradient id='{gid}' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='{col}' stop-opacity='.33'/>"
+            f"<stop offset='1' stop-color='{col}' stop-opacity='0'/></linearGradient></defs>"
+            f"<line x1='{pad}' x2='{w - pad}' y1='{z:.1f}' y2='{z:.1f}' stroke='#26324f' stroke-dasharray='4 4'/>"
+            f"<polygon points='{pad},{z:.1f} {line} {w - pad},{z:.1f}' fill='url(#{gid})'/>"
+            f"<polyline points='{line}' fill='none' stroke='{col}' stroke-width='2.3' stroke-linejoin='round'/>"
+            f"<text x='{pad}' y='13'>cumulative {unit} · now {y[-1]:+,.1f}</text></svg>")
+
+
+def _table(df: pd.DataFrame, by: str, title: str, top: int = 8) -> str:
+    if df.empty:
+        return ""
+    g = df.groupby(by)
+    t = pd.DataFrame({"n": g.size(), "win": g.r.apply(lambda x: (x > 0).mean() * 100), "r": g.r.sum(), "pnl": g.pnl.sum()})
+    t = t.sort_values("pnl" if t.pnl.notna().any() else "r", ascending=False)
+    if len(t) > top:
+        t = pd.concat([t.head(top // 2), t.tail(top // 2)])
+    rows = "".join(f"<tr><td><b>{html.escape(str(k))}</b></td><td>{int(v.n)}</td><td>{v.win:.0f}%</td>"
+                   f"<td class='{_c(v.r)}'>{v.r:+.1f}</td><td class='{_c(v.pnl)}'>{_inr(v.pnl)}</td></tr>" for k, v in t.iterrows())
+    return (f"<div class='card box'><div class='mute' style='margin:2px 8px 4px'>{title}</div><table><tr><th>{by if by != 'name' else 'Instrument'}"
+            f"</th><th>Trades</th><th>Win</th><th>R</th><th>Net P&amp;L</th></tr>{rows}</table></div>")
+
+
+def segment(saved: dict, name: str) -> str:
+    df = _swing_trades() if name == "Swing trades" else _trades(saved, name)
+    if df.empty:
+        return f"<div class='card'><div class='empty'>No closed {name.lower()} yet.</div></div>"
+    df = df.sort_values("day").reset_index(drop=True)
+    df["month"] = df.day.str[:7]
+    r = df.r
+    pnl = df.pnl.fillna(0)
+    wins, loss = r[r > 0].sum(), -r[r <= 0].sum()
+    eq = r.cumsum()
+    dd = float((eq - eq.cummax()).min())
+    kp = "".join([
+        _kpi("Trades", str(len(df))), _kpi("Win rate", f"{(r > 0).mean() * 100:.0f}%"),
+        _kpi("Profit factor", f"{wins / loss:.2f}" if loss > 0 else "—"), _kpi("Avg R", f"{r.mean():+.2f}", _c(r.mean())),
+        _kpi("Total R", f"{r.sum():+.1f}", _c(r.sum())), _kpi("Net P&L", _inr(pnl.sum()), _c(pnl.sum())),
+        _kpi("Max drawdown", f"{dd:.1f} R", "r" if dd < 0 else ""),
+        _kpi("Best / worst", f"{r.max():+.1f}/{r.min():+.1f}")])
+    use_inr = df.pnl.notna().any()
+    curve = _curve(list(pnl.cumsum()) if use_inr else list(eq), "₹" if use_inr else "R")
+    tabs = [_table(df, "month", "By month")]
+    if name == "Index options":
+        tabs += [_table(df, "name", "By index"), _table(df, "side", "Calls vs puts")]
+    elif name == "Stock options":
+        tabs += [_table(df[df.tier != "—"], "tier", "By tier (new method)"), _table(df, "side", "Calls vs puts"),
+                 _table(df, "name", "Best and worst stocks")]
+    else:
+        tabs += [_table(df, "name", "By stock"), _table(df, "result", "By exit")]
+    return (f"<div class='kpis' style='margin-top:6px;grid-template-columns:repeat(auto-fit,minmax(125px,1fr))'>{kp}</div><div class='card'>{curve}</div>"
+            f"<div class='grid'>{''.join(t for t in tabs if t)}</div>")
+
+
+SEGMENTS = ("Index options", "Stock options", "Swing trades")
+
+
+def section(saved: dict) -> str:
+    btn = "".join(f"<button class='tb{' on' if i == 0 else ''}' onclick=\"seg({i})\">{n}</button>" for i, n in enumerate(SEGMENTS))
+    body = "".join(f"<div class='sg' style='display:{'block' if i == 0 else 'none'}'>{segment(saved, n)}</div>"
+                   for i, n in enumerate(SEGMENTS))
+    js = ("<script>function seg(i){document.querySelectorAll('.sg').forEach((e,k)=>e.style.display=k==i?'block':'none');"
+          "document.querySelectorAll('.tb').forEach((e,k)=>e.classList.toggle('on',k==i));}</script>")
+    return f"<div class='tbs'>{btn}</div>{body}{js}"
