@@ -10,6 +10,8 @@ ITM candle for a past minute is not stored; the next-day 15:15 exit uses the liv
 """
 from __future__ import annotations
 
+import pandas as pd
+
 from . import analysis, config, hold2
 
 EST_DELTA = 0.7
@@ -42,6 +44,19 @@ def start(s: dict) -> None:
         _close(s, s["result"], s.get("exit"), s["day"], s.get("exit_time"))
     else:
         s.update(t_result="OPEN", t_day=0, t_last=s["day"])
+
+
+def refine(s: dict, candles) -> bool:
+    """Replace an estimated exit premium with the real ITM option candle that closed at the exit time."""
+    if s.get("t_src") != "est" or not s.get("t_exit_time") or candles is None or len(candles) == 0:
+        return False
+    hm = candles["ts"] + pd.Timedelta(minutes=5)
+    row = candles[hm.dt.strftime("%H:%M") == s["t_exit_time"]]
+    if row.empty or not float(row["close"].iloc[-1]) > 0:
+        return False
+    s.update(t_opt_exit=round(float(row["close"].iloc[-1]), 2), t_src="candle")
+    s["t_pnl"] = pnl(s)
+    return True
 
 
 def open_carry(saved: dict, tday: str) -> list[dict]:

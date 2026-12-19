@@ -149,6 +149,30 @@ def _checks(label: str, chk: dict | None, status: str) -> str:
             f"<div class='mute'>Closest setup: <b>{best}</b> · {n}/{m} conditions</div><div class='chips'>{chips}</div></div>")
 
 
+def _why(saved: dict, today: str) -> str:
+    """Why no signal: every breakout that was skipped, with the exact filter that blocked it (latest session with any)."""
+    days = sorted({s["day"] for s in saved.values() if s.get("blocked") and s["day"] <= today})
+    if not days:
+        return "<div class='card'><div class='empty'>No skipped breakouts recorded yet.</div></div>"
+    day = days[-1]
+    bl = [s for s in saved.values() if s.get("blocked") and s["day"] == day]
+    kind = lambda r: ("Weak vs Nifty" if "vs Nifty" in r else "Stop too tight" if "too tight" in r else "Chasing / late move"
+                      if ("chasing" in r or "late move" in r) else "Quality grade" if "grade" in r else "Nifty trend / range" if
+                      ("Nifty" in r or "trend" in r) else "Narrow opening range" if "range" in r else "Other filter")
+    cnt: dict = {}
+    for s in bl:
+        cnt[kind(str(s.get("block_reason") or ""))] = cnt.get(kind(str(s.get("block_reason") or "")), 0) + 1
+    chips = "".join(f"<span class='chip ok'>{html.escape(k)} · {v}</span>" for k, v in sorted(cnt.items(), key=lambda x: -x[1]))
+    rows = "".join(f"<tr><td>{s['signal_time']}</td><td><b>{html.escape(s['option'])}</b></td>"
+                   f"<td class='mute'>{html.escape(str(s.get('block_reason') or ''))[:90]}</td></tr>"
+                   for s in sorted(bl, key=lambda x: x["signal_time"])[:14])
+    more = f"<div class='mute' style='margin:6px 8px'>… and {len(bl) - 14} more</div>" if len(bl) > 14 else ""
+    note = "" if day == today else f" <span class='mute'>(latest session with breakouts: {day})</span>"
+    return (f"<div class='card'><div class='mute'>{len(bl)} breakouts were skipped by the filters{note}</div>"
+            f"<div class='chips' style='margin-bottom:8px'>{chips}</div><div class='box'><table><tr><th>Time</th><th>Option</th>"
+            f"<th>Reason it was skipped</th></tr>{rows}</table>{more}</div></div>")
+
+
 def _swing() -> str:
     try:
         d = json.loads((config.DATA_DIR / "pullback_signals.json").read_text(encoding="utf-8"))
@@ -229,6 +253,7 @@ def build(out: dict | None, saved: dict, market_status: str) -> Path:
 <div class="sec">Index options</div><div class="grid">{cards}</div>
 <div class="sec">Stock options</div>
 <div class="card"><div class="mute">Being checked now: {html.escape(cand)}</div>{stock_html}</div>
+<div class="sec">Why no signal?</div>{_why(saved, today)}
 <div class="sec">Swing trades</div>{_swing()}
 <div class="sec">Reports</div>{reports.section(saved)}
 <div class="sec">Recent trades</div><div class="card box"><table><tr><th>When</th><th>Option</th><th>Entry</th><th>Exit</th><th>Result</th><th>R</th><th>P&amp;L</th></tr>{rows}</table></div>

@@ -413,6 +413,8 @@ def scan(api: Upstox | None = None, send_alerts: bool = True, demo_mode: bool = 
                 _warn('hold2 start', e)
             try:
                 tiertrack.start(s)
+                if s.get("t_src") == "est" and s.get("itm_key") and api is not None and not demo_mode:
+                    tiertrack.refine(s, api.intraday(s["itm_key"]))   # real option candle instead of the estimate
             except Exception as e:
                 _warn('tier start', e)
     try:

@@ -32,3 +32,13 @@ def test_skips_untiered_and_summary():
     tt.start(a)
     out = tt.summary({"a": a})
     assert "Strong 1" in out and "ITM-2" in out
+
+
+def test_refine_uses_real_candle():
+    import pandas as pd
+    s = sig(result="TP", exit=106.0, exit_time="11:00")
+    tt.start(s)
+    assert s["t_src"] == "est"
+    c = pd.DataFrame({"ts": pd.to_datetime(["2026-12-15 10:55"]).tz_localize("Asia/Kolkata"), "close": [8.7]})
+    assert tt.refine(s, c) and s["t_src"] == "candle" and s["t_opt_exit"] == 8.7 and s["t_pnl"] > 0
+    assert not tt.refine(s, c)
