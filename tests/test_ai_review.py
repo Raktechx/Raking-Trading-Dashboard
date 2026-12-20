@@ -25,23 +25,20 @@ def test_enabled_needs_key_and_listing(monkeypatch):
         monkeypatch.delenv(k, raising=False)
     monkeypatch.delenv("AI_REVIEW_MODELS", raising=False)
     assert ai_review.enabled() == []
-    monkeypatch.setenv("GROQ_API_KEY", "x")
-    monkeypatch.setenv("GEMINI_API_KEY", "y")
+    monkeypatch.setenv("GEMINI_API_KEY", "x")
     assert ai_review.enabled() == []                       # keys alone do nothing: the model must be listed
-    monkeypatch.setenv("AI_REVIEW_MODELS", "groq")
-    assert ai_review.enabled() == ["groq"]
-    monkeypatch.setenv("AI_REVIEW_MODELS", "groq, gemini")
-    assert set(ai_review.enabled()) == {"groq", "gemini"}
+    monkeypatch.setenv("AI_REVIEW_MODELS", "unknown")
+    assert ai_review.enabled() == []
+    monkeypatch.setenv("AI_REVIEW_MODELS", "gemini")
+    assert ai_review.enabled() == ["gemini"]
 
 
-def test_chair_and_render_with_stub(monkeypatch):
-    monkeypatch.setattr(ai_review, "ask", lambda n, p: f"{n} says ok")
-    res = {"groq": "No issues found.", "gemini": "_Could not run: HTTP 429_"}
-    chair, summary = ai_review.chair_summary(res)
-    assert chair == "groq" and "groq says ok" in summary          # a failed model is never the chair
-    text = ai_review.render(res, chair, summary)
-    assert "Team decision" in text and "Groq" in text and "Advisory only" in text
-    assert "No review keys" in ai_review.render({}, "", "")
+def test_gemini_review_does_not_claim_team_consensus():
+    text = ai_review.render({"gemini": "No issues found."})
+    assert "Team consensus: pending" in text
+    assert all(name in text for name in ("Grok", "ChatGPT", "Meta Muse"))
+    assert "does not approve, push, or merge" in text
+    assert "No review keys" in ai_review.render({})
 
 
 def test_plain_long_names_are_not_masked():

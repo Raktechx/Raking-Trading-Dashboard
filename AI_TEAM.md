@@ -1,63 +1,47 @@
-# AI review team (Free-tier first)
+# AI review team
 
-Several AI models review each pull request, then one chair model merges their reviews into a single decision.
-They advise only. CI tests and the repository owner decide. Strategy numbers change only with backtest evidence (data/*_research.txt).
+The project review team has four model participants. Only Gemini is called by the GitHub Actions workflow; Grok, ChatGPT, and Meta Muse review through the user's GitHub-connected mobile app and must share their findings on the pull request before consensus can be recorded.
 
-**We only use free-tier / free API models by default.**
+| Model | Review role | How it participates |
+|---|---|---|
+| **Gemini** | Architecture, data flow, and implementation consistency | Automated review using `GEMINI_API_KEY` |
+| **Grok** | Independent sanity check and strategy logic | GitHub-connected mobile app; add its review to the PR |
+| **ChatGPT** | Runtime bugs, logic, race conditions, and performance | GitHub-connected mobile app; add its review to the PR |
+| **Meta Muse** | Edge cases, trading math, state handling, and look-ahead bias | GitHub-connected mobile app; add its review to the PR |
 
-## Who does what
+> **GitHub Models note:** GitHub Models' inference API was retired on July 30, 2026. The project does not call that retired API for Grok or Gemini. The mobile app's GitHub connector is a separate, user-driven review path.
 
-| Model | Role | Secret name | Cost |
-|---|---|---|---|
-| **Gemini** | Architecture & data flow | `GEMINI_API_KEY` | Free tier |
-| **Groq** | Fast sanity + strategy logic | `GROQ_API_KEY` | Free tier |
-| **Claude** | Security + preferred chair | `ANTHROPIC_API_KEY` | Paid (optional) |
-| **Meta Muse** | Deep trading-math reasoning | `MODEL_API_KEY` | Optional |
-| **ChatGPT** | Runtime bugs & performance | `OPENAI_API_KEY` | Optional |
+## Review and approval process
 
-> Note: The free "Grok" API on GitHub is **Groq**, not xAI Grok. We do not use the paid xAI API.
+1. **Independent reviews:** Gemini's Actions review is posted to the PR. Ask Grok, ChatGPT, and Meta Muse through their GitHub connectors to review the same PR, and share their comments there.
+2. **Consensus:** A request is approved for implementation only after all four reviewers have considered the same request and agree. Missing reviews, unresolved disagreement, or any must-fix finding means consensus is still pending.
+3. **Implementation:** After consensus, the repository owner can ask any model to implement the approved request. Implementing a change does not itself approve or merge the PR.
+4. **CI and merge:** CI must pass and the repository owner retains final approval and merge authority. No AI workflow automatically approves, pushes, or merges code.
 
-## How they work together (same track)
+Strategy changes still require evidence from the relevant backtests in `data/*_research.txt`.
 
-1. **Round 1** — Every model that has a key **and** is listed in `AI_REVIEW_MODELS` reviews the **same** filtered diff with its own role.
-2. **Round 2** — The chair merges all reviews into one decision:
-   - Verdict: APPROVE or CHANGES REQUESTED
-   - Must fix / Should fix / Nice to have
-   - Resolves disagreements
-3. One comment is posted (and updated) on the pull request + shown in the Actions summary.
-
-**Chair order:** Claude (if present) → Gemini → Groq → Muse → ChatGPT
-
-## Recommended free-only setup
+## Automated Gemini review setup
 
 In **Settings → Secrets and variables → Actions**:
 
-1. Make sure these secrets exist:
-   - `GEMINI_API_KEY`
-   - `GROQ_API_KEY`
-
-2. Set the repository **variable** `AI_REVIEW_MODELS` to:
+1. Add the `GEMINI_API_KEY` repository secret.
+2. Set the repository variable `AI_REVIEW_MODELS` to:
 
 ```text
-gemini,groq
+gemini
 ```
 
-(If you also want Claude as chair, use: `anthropic,gemini,groq`)
-
-A model runs **only** if it has a key **and** is listed in that variable. Empty = nothing runs.
-
-Optional model name overrides (repository variables):
-- `GEMINI_MODEL`, `GROQ_MODEL`, `CLAUDE_MODEL`, etc.
+Gemini runs only when both the key is present and `gemini` is listed. An empty variable disables automated reviews. Grok, ChatGPT, and Meta Muse are not configured with API keys in this workflow.
 
 Start a review by:
-- Opening / pushing to a pull request, or
+- Opening or pushing to a pull request, or
 - Commenting `/review` on a PR (owner/collaborators only), or
 - Actions → "AI review team" → Run workflow
 
-## Privacy rules (built-in)
-- Only code is sent. `data/`, `docs/`, spreadsheets, `.json`, `.env`, `LIVE.md`, `STRATEGY_NOTES.md` are never sent.
-- Secret-looking text is masked.
-- Keys are never printed.
-- The script always runs from the default branch (a PR cannot change the reviewer or steal secrets).
-- Forks get nothing.
-- Opt-in only.
+## Privacy rules
+
+- Only filtered code diffs are sent to Gemini. `data/`, `docs/`, spreadsheets, `.json`, `.env`, `LIVE.md`, and `STRATEGY_NOTES.md` are excluded.
+- Secret-looking text is masked before sending.
+- API keys are never printed.
+- The workflow checks out the default branch, so a PR cannot change the reviewer code that receives secrets.
+- Fork PRs do not receive secrets or run the review workflow.
