@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from . import analysis, config, reports, store
+from . import analysis, config, reports, store, journal
 from .config import STRATEGY as S
 
 DOCS = config.ROOT / "docs"
@@ -73,7 +73,7 @@ td,th{padding:9px 8px;border-bottom:1px solid #16203a}tr:last-child td{border-bo
 .sc .row:last-child{border-bottom:0}.sc .row span:first-child{color:var(--mute)}.leg{font-size:.82rem;line-height:1.9}
 footer{color:var(--mute);font-size:.72rem;margin-top:24px;line-height:1.6}
 svg text{fill:var(--mute);font-size:10px}
-"""
+""" + journal.CSS
 
 
 def _inr(x) -> str:
@@ -266,20 +266,12 @@ def build(out: dict | None, saved: dict, market_status: str) -> Path:
         _kpi("Total R", f"{st.get('total_r', '—')}", f"max drawdown {st.get('max_dd', '—')} R", _cls(st.get("total_r"))),
         _kpi("Net P&L", _inr(total), "1 lot, after costs", _cls(total)),
     ])
-    recent = sorted(saved.values(), key=lambda s: (s["day"], s["signal_time"]), reverse=True)[:25]
-    rows = ""
-    for s in recent:
-        p = _pnl(s) if s.get("result") in ("TP", "SL", "TIME") else None
-        tier = f" <span class='tier {s['tier']}'>{s['tier']}</span>" if s.get("tier") else ""
-        rows += (f"<tr><td>{s['day'][5:]} {s['signal_time']}</td><td><b>{html.escape(s['option'])}</b>{tier}</td>"
-                 f"<td>{s.get('opt_entry') or '-'}</td><td>{s.get('opt_exit') or '-'}</td>"
-                 f"<td><span class='res {s.get('result') or ''}'>{s.get('result') or ''}</span></td>"
-                 f"<td class='{_cls(s.get('r'))}'>{'' if s.get('r') is None else f'{s['r']:+.1f}R'}</td><td class='{_cls(p)}'>{_inr(p)}</td></tr>")
     stats = (f"Signals {st.get('signals', 0)} · closed {st.get('closed', 0)} · win rate {st.get('win_rate', '—')}% · "
              f"total {st.get('total_r', '—')} R · max drawdown {st.get('max_dd', '—')} R · since {st.get('since', '—')}")
     live = "on" if "open" in market_status.lower() else ""
     nav = "".join(f"<button class='tb' data-t='{t}' onclick=\"show('{t}',1)\">{n}</button>" for t, n in
-                  (("ov", "🏠 Overview"), ("idx", "📈 Index"), ("stk", "🏢 Stocks"), ("swg", "🌱 Swing"), ("trd", "🧾 Trades")))
+                  (("ov", "🏠 Overview"), ("idx", "📈 Index"), ("stk", "🏢 Stocks"), ("swg", "🌱 Swing"), ("trd", "🧾 Trades"),
+                   ("jrn", "📓 Journal"), ("rep", "📊 Reports"), ("pbk", "📘 Playbook")))
     d_idx, d_stk, d_swg = (reports._trades(saved, "Index options"), reports._trades(saved, "Stock options"), reports._swing_trades())
     sig_idx = [x for x in today_sigs if x["index"] in config.INDICES]
     sig_stk = [x for x in today_sigs if x["index"] not in config.INDICES]
@@ -293,6 +285,11 @@ def build(out: dict | None, saved: dict, market_status: str) -> Path:
     idx_rec, stk_rec, swg_rec = (reports.segment(saved, n) for n in reports.SEGMENTS)
     swing, why = _swing(), _why(saved, today)
     legend = _legend()
+    tdf = journal.all_trades(saved)
+    trades_html, journal_html, reports_html, playbook_html = (journal.trades_page(tdf), journal.journal_page(tdf, saved),
+                                                              journal.reports_page(tdf), journal.playbook_page())
+    (DOCS / "trades.csv").write_text(journal.csv_text(tdf), encoding="utf-8")
+    extra_js = journal.JS
     cand = html.escape(cand)
     page = f"""<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="refresh" content="60">
@@ -316,15 +313,18 @@ def build(out: dict | None, saved: dict, market_status: str) -> Path:
 <div class="pn" id="p-swg"><h2>🌱 Swing trades</h2><div class="lead">Shares, not options. Leader pullbacks (RSI2 below 2), limit buy 2% under the close, 10-day hold.</div>
 <div class="sec">Open and waiting</div>{swing}
 <div class="sec">Record</div>{swg_rec}</div>
-<div class="pn" id="p-trd"><h2>🧾 Recent trades</h2><div class="lead">Last 25 option trades, newest first.</div>
-<div class="card box"><table><tr><th>When</th><th>Option</th><th>Entry</th><th>Exit</th><th>Result</th><th>R</th><th>P&amp;L</th></tr>{rows}</table></div></div>
+<div class="pn" id="p-trd"><h2>🧾 Trades</h2><div class="lead">Every alerted trade, newest first. Filter by segment, result or tier, or search a name.</div>{trades_html}</div>
+<div class="pn" id="p-jrn"><h2>📓 Trading journal</h2>{journal_html}</div>
+<div class="pn" id="p-rep"><h2>📊 Reports</h2><div class="lead">All segments together, net of costs, 1 lot, paper trades.</div>{reports_html}</div>
+<div class="pn" id="p-pbk"><h2>📘 Playbook</h2>{playbook_html}</div>
 <footer>Updated about every 5 minutes during market hours. Max {S['max_trades_per_day']} index trades and {config.STOCKS['max_trades_per_day']} stock trades a day,
 index entries until {S['last_entry']}, stock entries until {config.STOCKS['last_entry']}. Paper trading only, not investment advice.</footer>
 </div><script>
 function show(t,sc){{document.querySelectorAll('.pn').forEach(e=>e.style.display=e.id=='p-'+t?'block':'none');
 document.querySelectorAll('.nav .tb').forEach(b=>b.classList.toggle('on',b.dataset.t==t));
 try{{history.replaceState(null,'','#'+t)}}catch(e){{}}if(sc)window.scrollTo(0,0)}}
-var _t=location.hash.slice(1);show(['ov','idx','stk','swg','trd'].indexOf(_t)>=0?_t:'ov',0);
+{extra_js}
+var _t=location.hash.slice(1);show(['ov','idx','stk','swg','trd','jrn','rep','pbk'].indexOf(_t)>=0?_t:'ov',0);
 </script></body></html>"""
     path = DOCS / "index.html"
     path.write_text(page, encoding="utf-8")

@@ -137,7 +137,7 @@ def test_live_page_builds(tmp_path, monkeypatch):
     out = live.scan(demo_mode=True)
     page = site.build(out, out["signals"], "⚪ Market closed")
     text = page.read_text(encoding="utf-8")
-    assert "Raking the Trader" in text and "Recent trades" in text
+    assert "Raking the Trader" in text and "Trading journal" in text
     assert (tmp_path / "LIVE.md").exists()
 
 
