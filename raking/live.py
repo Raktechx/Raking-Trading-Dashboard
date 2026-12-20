@@ -291,22 +291,29 @@ def _store_new(trades: list, saved: dict, tday: str, group: str, max_total: int,
             rec[k] = None   # filled by the result check, never from look-ahead
         rec["result"] = "OPEN"
         if store.add_if_new(saved, rec) and send_alerts and not rec.get("blocked"):
-            rec["sent_tg"] = bool(notify.signal_alert(rec))   # False = not delivered: retried by retry_unsent
+            # True = delivered, False = failed (retried by retry_unsent), None = never sent by design (Weak tier)
+            rec["sent_tg"] = bool(notify.signal_alert(rec)) if notify.wants_signal_alert(rec) else None
 
 
-def retry_unsent(saved: dict, send_alerts: bool = True) -> int:
-    """Send again the alerts that failed (sent_tg / result_sent is False). Returns how many were delivered now."""
+RETRY_MAX = 3   # delivery attempts per alert; only today's alerts are retried (an old alert must not look new)
+
+
+def retry_unsent(saved: dict, send_alerts: bool = True, today: str | None = None) -> int:
+    """Send again today's alerts that failed (sent_tg / result_sent is False). Returns how many were delivered now."""
     if not send_alerts:
         return 0
+    today = today or str(now_ist().date())
     n = 0
     for s in saved.values():
-        if s.get("blocked"):
+        if s.get("blocked") or str(s.get("day")) != today or int(s.get("tg_tries") or 0) >= RETRY_MAX:
             continue
         try:
-            if s.get("sent_tg") is False and s.get("result") == "OPEN" and notify.wants_signal_alert(s):
+            if s.get("sent_tg") is False and s.get("result") == "OPEN":
+                s["tg_tries"] = int(s.get("tg_tries") or 0) + 1
                 s["sent_tg"] = bool(notify.signal_alert(s))
                 n += bool(s["sent_tg"])
             elif s.get("result_sent") is False and s.get("result") not in (None, "OPEN"):
+                s["tg_tries"] = int(s.get("tg_tries") or 0) + 1
                 s["result_sent"] = bool(notify.result_alert(s))
                 n += bool(s["result_sent"])
         except Exception as e:

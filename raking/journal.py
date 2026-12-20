@@ -36,10 +36,8 @@ def status_of(s: dict) -> str:
     """Sent = it reached Telegram. Not sent = Weak stock tier (hidden since 19 Dec). Blocked = a filter stopped it."""
     if s.get("blocked"):
         return "Blocked"
-    if s.get("sent_tg") is False:      # recorded delivery status (from 21 Dec): Weak tier or a failed send
-        return "Not sent"
-    if s.get("sent_tg") is True:
-        return "Sent"
+    if "sent_tg" in s:                 # recorded delivery (from 21 Dec): True sent, False failed, None Weak tier
+        return "Sent" if s["sent_tg"] is True else "Not sent"
     if s["index"] not in config.INDICES and s.get("tier") == "Weak" and s["day"] >= TG_START:
         return "Not sent"
     return "Sent"

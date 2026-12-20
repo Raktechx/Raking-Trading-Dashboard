@@ -2,6 +2,8 @@ import pytest
 
 from raking import journal, live, notify, store
 
+TODAY = "2026-12-21"
+
 
 def test_corrupt_state_fails_loudly(tmp_path):
     p = tmp_path / "s.json"
@@ -18,13 +20,13 @@ def test_missing_state_is_empty(tmp_path):
 def test_retry_sends_failed_alert_once(monkeypatch):
     sent = []
     monkeypatch.setattr(notify, "signal_alert", lambda s: sent.append(s["k"]) or True)
-    saved = {"a": {"k": "a", "sent_tg": False, "result": "OPEN", "tier": "Strong"},
-             "b": {"k": "b", "sent_tg": False, "result": "OPEN", "tier": "Weak"},
+    saved = {"a": {"k": "a", "day": TODAY, "sent_tg": False, "result": "OPEN", "tier": "Strong"},
+             "b": {"k": "b", "day": TODAY, "sent_tg": None, "result": "OPEN", "tier": "Weak"},
              "c": {"k": "c", "sent_tg": True, "result": "OPEN"},
-             "d": {"k": "d", "sent_tg": False, "result": "OPEN", "blocked": True}}
-    assert live.retry_unsent(saved) == 1
+             "d": {"k": "d", "day": TODAY, "sent_tg": False, "result": "OPEN", "blocked": True}}
+    assert live.retry_unsent(saved, today=TODAY) == 1
     assert sent == ["a"] and saved["a"]["sent_tg"] is True
-    assert live.retry_unsent(saved) == 0
+    assert live.retry_unsent(saved, today=TODAY) == 0
 
 
 def test_status_uses_recorded_delivery():
@@ -42,17 +44,34 @@ def test_non_object_state_is_corrupt(tmp_path):
 
 def test_failed_send_state_survives_restart_and_retries(tmp_path, monkeypatch):
     p = tmp_path / "s.json"
-    saved = {"a": {"k": "a", "sent_tg": False, "result": "OPEN", "tier": "Strong"},
-             "r": {"k": "r", "sent_tg": True, "result": "TP", "result_sent": False}}
+    saved = {"a": {"k": "a", "day": TODAY, "sent_tg": False, "result": "OPEN", "tier": "Strong"},
+             "r": {"k": "r", "day": TODAY, "sent_tg": True, "result": "TP", "result_sent": False}}
     store.save(saved, p)
     again = store.load(p)                      # a new process reads the file
     monkeypatch.setattr(notify, "signal_alert", lambda s: True)
     monkeypatch.setattr(notify, "result_alert", lambda s: True)
-    assert live.retry_unsent(again) == 2
+    assert live.retry_unsent(again, today=TODAY) == 2
     assert again["a"]["sent_tg"] is True and again["r"]["result_sent"] is True
 
 
 def test_failed_retry_stays_pending(monkeypatch):
     monkeypatch.setattr(notify, "signal_alert", lambda s: False)
-    saved = {"a": {"k": "a", "sent_tg": False, "result": "OPEN", "tier": "Strong"}}
-    assert live.retry_unsent(saved) == 0 and saved["a"]["sent_tg"] is False
+    saved = {"a": {"k": "a", "day": TODAY, "sent_tg": False, "result": "OPEN", "tier": "Strong"}}
+    assert live.retry_unsent(saved, today=TODAY) == 0 and saved["a"]["sent_tg"] is False
+
+
+def test_old_signal_and_attempt_cap_not_retried(monkeypatch):
+    calls = []
+    monkeypatch.setattr(notify, "signal_alert", lambda s: calls.append(1) or False)
+    saved = {"old": {"day": "2026-12-18", "sent_tg": False, "result": "OPEN"},
+             "new": {"day": TODAY, "sent_tg": False, "result": "OPEN"}}
+    for _ in range(5):
+        live.retry_unsent(saved, today=TODAY)
+    assert len(calls) == live.RETRY_MAX and saved["new"]["tg_tries"] == live.RETRY_MAX
+
+
+def test_weak_tier_is_skipped_not_failed(monkeypatch):
+    monkeypatch.setattr(notify, "signal_alert", lambda s: True)
+    s = {"index": "RELIANCE", "day": TODAY, "tier": "Weak", "sent_tg": None}
+    assert journal.status_of(s) == "Not sent"
+    assert live.retry_unsent({"w": {**s, "result": "OPEN"}}, today=TODAY) == 0
