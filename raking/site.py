@@ -255,7 +255,7 @@ def _health(out: dict | None, market_status: str, now: pd.Timestamp) -> str:
 def _open_positions(saved: dict) -> str:
     rows = ""
     for s in saved.values():
-        if s.get("result") == "OPEN" and not s.get("blocked"):
+        if s.get("result") == "OPEN" and journal.status_of(s) == "Sent":   # blocked or Weak-not-sent signals are not positions
             rows += (f"<tr><td><b>{html.escape(s['option'])}</b><div class='mute'>{'Index' if s['index'] in config.INDICES else 'Stock'} · {s['day'][5:]} "
                      f"{s['signal_time']}</div></td><td>{s.get('opt_entry') or '—'}</td><td class='r'>{s.get('opt_sl') or '—'}</td>"
                      f"<td class='g'>{s.get('opt_tp') or '—'}</td></tr>")
@@ -306,7 +306,7 @@ def build(out: dict | None, saved: dict, market_status: str) -> Path:
     pn = [_pnl(s) for s in done]
     total = sum(p for p in pn if p is not None)
     today_sigs = [s for s in store.today_signals(saved, today) if not s.get("blocked")]
-    opn = sum(1 for s in saved.values() if s.get("result") == "OPEN" and not s.get("blocked")) + _swing_open_n()
+    opn = sum(1 for s in saved.values() if s.get("result") == "OPEN" and journal.status_of(s) == "Sent") + _swing_open_n()
     kpis = "".join([
         _kpi("Signals today", str(len(today_sigs)), f"{len(blocked)} stock breakouts skipped by filters"),
         _kpi("Open / waiting", str(opn), "options and swing, paper"),
