@@ -66,6 +66,11 @@ td,th{padding:9px 8px;border-bottom:1px solid #16203a}tr:last-child td{border-bo
 
 .tbs{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap}.tb{background:#0e1829;color:var(--mute);border:1px solid var(--line);border-radius:99px;padding:7px 16px;font-weight:600;cursor:pointer;font-size:.85rem}
 .tb.on{background:#d9b46a1f;color:var(--gold);border-color:#d9b46a55}
+.nav{position:sticky;top:0;z-index:5;display:flex;gap:8px;overflow-x:auto;padding:10px 2px;margin:0 -2px 14px;background:#070b14ee;backdrop-filter:blur(8px);-webkit-overflow-scrolling:touch}
+.nav .tb{white-space:nowrap;flex:0 0 auto}
+.pn{display:none}.pn h2{margin:4px 2px 2px;font-size:1.1rem}.lead{color:var(--mute);font-size:.82rem;margin:0 2px 8px}
+.sc{cursor:pointer}.sc:hover{border-color:#d9b46a66}.sc .row{display:flex;justify-content:space-between;font-size:.82rem;padding:5px 0;border-bottom:1px solid #16203a}
+.sc .row:last-child{border-bottom:0}.sc .row span:first-child{color:var(--mute)}.leg{font-size:.82rem;line-height:1.9}
 footer{color:var(--mute);font-size:.72rem;margin-top:24px;line-height:1.6}
 svg text{fill:var(--mute);font-size:10px}
 """
@@ -193,13 +198,43 @@ def _swing() -> str:
             f"<th>Exit by</th></tr>{rows}</table></div>")
 
 
+def _segcard(tab: str, title: str, icon: str, df: pd.DataFrame, today_n: int, open_n: int, blurb: str) -> str:
+    if df.empty:
+        rec = "<div class='row'><span>Closed trades</span><span>0</span></div>"
+    else:
+        r, p = df.r, df.pnl.fillna(0)
+        rec = (f"<div class='row'><span>Closed trades</span><span>{len(df)}</span></div>"
+               f"<div class='row'><span>Win rate</span><span>{(r > 0).mean() * 100:.0f}%</span></div>"
+               f"<div class='row'><span>Total R</span><span class='{_cls(r.sum())}'>{r.sum():+.1f}</span></div>"
+               f"<div class='row'><span>Net P&amp;L (1 lot)</span><span class='{_cls(p.sum())}'>{_inr(p.sum())}</span></div>")
+    return (f"<div class='card sc' onclick=\"show('{tab}',1)\"><h3>{icon} {title}<span class='mute'>open &rsaquo;</span></h3>"
+            f"<div class='mute' style='margin-bottom:6px'>{blurb}</div>"
+            f"<div class='row'><span>Signals today</span><span><b>{today_n}</b></span></div>"
+            f"<div class='row'><span>Open now</span><span>{open_n}</span></div>{rec}</div>")
+
+
+def _legend() -> str:
+    return ("<div class='card leg'><span class='tier Strong'>Strong</span> take it, normal size (best results in the tests)<br>"
+            "<span class='tier Average'>Average</span> optional, half size at most (about break-even)<br>"
+            "<span class='tier Weak'>Weak</span> not sent as an alert, tracked here only<br>"
+            "<span class='mute'>Buy the option 2 strikes in the money; exit at the stock stop or target, else next day 15:15.</span></div>")
+
+
+def _swing_open_n() -> int:
+    try:
+        d = json.loads((config.DATA_DIR / "pullback_signals.json").read_text(encoding="utf-8"))
+        return len(d.get("open") or []) + len(d.get("pending") or [])
+    except (OSError, ValueError):
+        return 0
+
+
 def build(out: dict | None, saved: dict, market_status: str) -> Path:
     DOCS.mkdir(exist_ok=True)
     now = pd.Timestamp.now(tz=config.TZ)
     today = str(now.date())
     upd = (out or {}).get("time")
     upd = upd.strftime("%d %b %Y, %H:%M:%S") if upd is not None else now.strftime("%d %b %Y, %H:%M:%S")
-    st = _paper_stats(saved)
+    st = _paper_stats({k: v for k, v in saved.items() if not v.get("blocked")})   # skipped breakouts are not trades
     checks = (out or {}).get("checks") or {}
     cards, md_today = "", []
     for idx, c in config.INDICES.items():
@@ -243,23 +278,54 @@ def build(out: dict | None, saved: dict, market_status: str) -> Path:
     stats = (f"Signals {st.get('signals', 0)} · closed {st.get('closed', 0)} · win rate {st.get('win_rate', '—')}% · "
              f"total {st.get('total_r', '—')} R · max drawdown {st.get('max_dd', '—')} R · since {st.get('since', '—')}")
     live = "on" if "open" in market_status.lower() else ""
+    nav = "".join(f"<button class='tb' data-t='{t}' onclick=\"show('{t}',1)\">{n}</button>" for t, n in
+                  (("ov", "🏠 Overview"), ("idx", "📈 Index"), ("stk", "🏢 Stocks"), ("swg", "🌱 Swing"), ("trd", "🧾 Trades")))
+    d_idx, d_stk, d_swg = (reports._trades(saved, "Index options"), reports._trades(saved, "Stock options"), reports._swing_trades())
+    sig_idx = [x for x in today_sigs if x["index"] in config.INDICES]
+    sig_stk = [x for x in today_sigs if x["index"] not in config.INDICES]
+    open_idx = sum(1 for x in saved.values() if x.get("result") == "OPEN" and not x.get("blocked") and x["index"] in config.INDICES)
+    open_stk = sum(1 for x in saved.values() if x.get("result") == "OPEN" and not x.get("blocked") and x["index"] not in config.INDICES)
+    segcards = (_segcard("idx", "Index options", "📈", d_idx, len(sig_idx), open_idx, "Nifty · Bank Nifty · Sensex")
+                + _segcard("stk", "Stock options", "🏢", d_stk, len(sig_stk), open_stk, "F&O stocks, tiered")
+                + _segcard("swg", "Swing trades", "🌱", d_swg, 0, _swing_open_n(), "Shares, 10-day hold"))
+    today_html = "".join(_sig(x) for x in sorted(today_sigs, key=lambda z: z["signal_time"], reverse=True)) or \
+        "<div class='empty'>No signal today yet. Signals only come when every filter passes.</div>"
+    idx_rec, stk_rec, swg_rec = (reports.segment(saved, n) for n in reports.SEGMENTS)
+    swing, why = _swing(), _why(saved, today)
+    legend = _legend()
+    cand = html.escape(cand)
     page = f"""<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="refresh" content="60">
 <title>{config.APP_NAME}</title><style>{CSS}</style></head><body><div class="wrap">
 <header><div class="brand"><div class="logo">📈</div><div><h1>{config.APP_NAME}</h1>
 <div class="sub">Nifty · Bank Nifty · Sensex · F&amp;O stocks · swing</div></div></div>
 <div class="pill"><span class="dot {live}"></span>{market_status.replace('🟢 ', '').replace('⚪ ', '')} · {upd} IST</div></header>
+<div class="nav">{nav}</div>
+<div class="pn" id="p-ov"><h2>Overview</h2><div class="lead">Everything at a glance. Tap a card to open that segment.</div>
 <div class="kpis">{kpis}</div>
-<div class="sec">Index options</div><div class="grid">{cards}</div>
-<div class="sec">Stock options</div>
-<div class="card"><div class="mute">Being checked now: {html.escape(cand)}</div>{stock_html}</div>
-<div class="sec">Why no signal?</div>{_why(saved, today)}
-<div class="sec">Swing trades</div>{_swing()}
-<div class="sec">Reports</div>{reports.section(saved)}
-<div class="sec">Recent trades</div><div class="card box"><table><tr><th>When</th><th>Option</th><th>Entry</th><th>Exit</th><th>Result</th><th>R</th><th>P&amp;L</th></tr>{rows}</table></div>
+<div class="grid">{segcards}</div>
+<div class="sec">Today's signals</div><div class="card">{today_html}</div></div>
+<div class="pn" id="p-idx"><h2>📈 Index options</h2><div class="lead">Nifty, Bank Nifty, Sensex. Opening-range break on wide-range days. Buy calls or puts only.</div>
+<div class="sec">Live now</div><div class="grid">{cards}</div>
+<div class="sec">Record (paper trades)</div>{idx_rec}</div>
+<div class="pn" id="p-stk"><h2>🏢 Stock options</h2><div class="lead">F&amp;O stock breakouts, graded Strong / Average / Weak.</div>
+<div class="sec">How to read the labels</div>{legend}
+<div class="sec">Live now</div><div class="card"><div class="mute">Being checked now: {cand}</div>{stock_html}</div>
+<div class="sec">Why no signal?</div>{why}
+<div class="sec">Record (paper trades)</div>{stk_rec}</div>
+<div class="pn" id="p-swg"><h2>🌱 Swing trades</h2><div class="lead">Shares, not options. Leader pullbacks (RSI2 below 2), limit buy 2% under the close, 10-day hold.</div>
+<div class="sec">Open and waiting</div>{swing}
+<div class="sec">Record</div>{swg_rec}</div>
+<div class="pn" id="p-trd"><h2>🧾 Recent trades</h2><div class="lead">Last 25 option trades, newest first.</div>
+<div class="card box"><table><tr><th>When</th><th>Option</th><th>Entry</th><th>Exit</th><th>Result</th><th>R</th><th>P&amp;L</th></tr>{rows}</table></div></div>
 <footer>Updated about every 5 minutes during market hours. Max {S['max_trades_per_day']} index trades and {config.STOCKS['max_trades_per_day']} stock trades a day,
 index entries until {S['last_entry']}, stock entries until {config.STOCKS['last_entry']}. Paper trading only, not investment advice.</footer>
-</div></body></html>"""
+</div><script>
+function show(t,sc){{document.querySelectorAll('.pn').forEach(e=>e.style.display=e.id=='p-'+t?'block':'none');
+document.querySelectorAll('.nav .tb').forEach(b=>b.classList.toggle('on',b.dataset.t==t));
+try{{history.replaceState(null,'','#'+t)}}catch(e){{}}if(sc)window.scrollTo(0,0)}}
+var _t=location.hash.slice(1);show(['ov','idx','stk','swg','trd'].indexOf(_t)>=0?_t:'ov',0);
+</script></body></html>"""
     path = DOCS / "index.html"
     path.write_text(page, encoding="utf-8")
     md = [f"# 📈 {config.APP_NAME} — Live", "", f"**Last update:** {upd} IST · {market_status}", "",
