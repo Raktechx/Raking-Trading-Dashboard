@@ -6,7 +6,7 @@ They advise only. CI tests and the repository owner decide. Strategy numbers cha
 ## Who does what
 | Model | Role | Secret name | Cost reality (checked Dec 2026) |
 |---|---|---|---|
-| Groq (Llama) | Fast sanity: syntax, imports, typos | `GROQ_API_KEY` | free tier, no card (not the same as xAI Grok) |
+| Groq (open model gpt-oss-120b) | Fast sanity: syntax, imports, typos | `GROQ_API_KEY` | free tier, no card, about 8K tokens a minute (not the same as xAI Grok) |
 | Gemini | Architecture and data flow | `GEMINI_API_KEY` | free tier, but free-tier prompts may be used for training |
 | Meta Muse | Deep reasoning, trading-math edge cases | `MODEL_API_KEY` | US developers, about $20 starter credit, then pay as you go |
 | ChatGPT | Runtime bugs, performance | `OPENAI_API_KEY` | no free API, prepaid credits |

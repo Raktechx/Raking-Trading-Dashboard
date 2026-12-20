@@ -44,14 +44,14 @@ ROLES = {
     "muse": ("Meta Muse", "Deep reasoning: subtle edge cases, algorithm and trading-math correctness, state handling, look-ahead bias."),
     "openai": ("ChatGPT", "Runtime bugs, logic errors, race conditions, error handling, API and rendering performance."),
     "anthropic": ("Claude", "Security and privacy: secrets, input validation, injection, data leaks, unsafe defaults, maintainability."),
-    "groq": ("Groq (Llama)", "Fast sanity check: syntax, typos, imports, formatting, dead code, obvious mistakes."),
+    "groq": ("Groq", "Fast sanity check: syntax, typos, imports, formatting, dead code, obvious mistakes."),
 }
 CHAIR_ORDER = ("anthropic", "openai", "gemini", "muse", "groq")
 KEYS = {"gemini": "GEMINI_API_KEY", "muse": "MODEL_API_KEY", "openai": "OPENAI_API_KEY", "anthropic": "ANTHROPIC_API_KEY",
         "groq": "GROQ_API_KEY"}
 MODELS = {"gemini": ("GEMINI_MODEL", "gemini-flash-latest"), "muse": ("MUSE_MODEL", "muse-spark-1.3"),
           "openai": ("OPENAI_MODEL", "gpt-4o-mini"), "anthropic": ("CLAUDE_MODEL", "claude-haiku-5-5"),
-          "groq": ("GROQ_MODEL", "llama-3.3-70b-versatile")}
+          "groq": ("GROQ_MODEL", "openai/gpt-oss-120b")}
 
 
 def filter_diff(diff: str) -> str:
@@ -123,7 +123,8 @@ def enabled() -> list[str]:
 def review(diff: str, names: list[str]) -> dict[str, str]:
     def one(n: str) -> tuple[str, str]:
         try:
-            return n, ask(n, f"{PROJECT}\nYour role: {ROLES[n][1]}\n{RULES}\n\n{diff}")
+            d = diff[:12000] if n == "groq" else diff   # Groq's free tier allows only about 8K tokens a minute
+            return n, ask(n, f"{PROJECT}\nYour role: {ROLES[n][1]}\n{RULES}\n\n{d}")
         except Exception as e:   # never print the key; HTTP code or error type only
             return n, f"_Could not run: {e}_"
     with ThreadPoolExecutor(max_workers=len(names) or 1) as ex:
