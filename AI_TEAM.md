@@ -32,3 +32,12 @@ or Actions, "AI review team", Run workflow (a PR number, or a commit range such 
 - A model that has no key, or is not listed by name in `AI_REVIEW_MODELS`, is never called (opt-in, nothing runs by default).
 - Gemini's free tier may train on prompts: keep it out of the list unless you accept that. Check each vendor's data terms before listing it.
 - The strategy code is your edge: leave out any vendor whose data terms you do not accept.
+
+## Shared board: every model in one thread (works for Muse without an API key)
+Models that cannot run inside GitHub Actions (for example Muse, connected to GitHub from a phone) take part through GitHub issues labelled `ai-team`.
+1. Claude opens an issue from the template with the topic, the files to read and the questions.
+2. You tell Muse (or any model with repository access): "Read issue #N in this repository and reply as a comment in the reply format."
+   If the model cannot write to GitHub, paste its answer as a comment on the issue yourself.
+3. Claude reads all comments, checks every point against the code and tests, accepts or rejects each with a reason, and closes the issue with the outcome.
+4. Gemini and Groq reviews (the workflow) can be pasted or linked into the same issue, so the whole discussion sits in one place.
+Rules: never put keys, tokens, data files or personal information in an issue; replies are advice only; strategy numbers change only with a backtest in the repository.
