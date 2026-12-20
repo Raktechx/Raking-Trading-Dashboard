@@ -34,7 +34,7 @@ the stop or day 10, whichever comes first. Telegram sends the signal, the fill, 
 | Stop loss | previous candle low (CE) / high (PE); skipped if wider than 2 ATR |
 | Target | **4R** (4 x the risk) |
 | Grade | only grade **A** (quality score **80+**) is sent |
-| 15-min trend filter | off |
+| 15-min trend filter | **on** (EMA20/50 on 15-minute candles must agree with the trade) |
 | Exit | target, SL or 3:15 PM |
 | Min premium | Rs 3 |
 
@@ -53,7 +53,7 @@ the stop or day 10, whichever comes first. Telegram sends the signal, the fill, 
 | Late-move block | off for stocks (big early movers were the best trades) |
 | Yesterday's move | skip if the stock rose **> 2.7%** yesterday in the trade direction (`max_prev_day_pct`) |
 | 50-day average | skip if the stock is **> 10%** past its 50-day average in the trade direction (`max_vs50_pct`) |
-| Volatility | skip if 20-day realised volatility **> 55%** a year - expensive options (`max_rv20`) |
+| Volatility | no 20-day realised-volatility cap currently (`max_rv20: None`; removed 18 Dec 2026 after real option-price results showed the blocked trades had a 1.76 profit factor) |
 | Nifty opening range | skip if Nifty has broken its 9:15-9:30 range **against** the trade (`block_nifty_or_against`) |
 
 ## Latest full backtest: Jan 2022 - Dec 2026 (`run_all2022_research.py`, `data/all2022_research.txt`)
@@ -106,3 +106,4 @@ sold after a volatility drop (IV x 1.00) and 1.5x the bid-ask spread. Charges in
 | 7 Dec 2026 | Index options | trade only days whose 9:15-9:30 range is >= 0.43 x the 14-day daily ATR | run_idxfeat_research: bought ATM option 4R to 10:00 2022-26 -Rs 2.91L -> +Rs 0.17L (2025-26 -1.09L -> +0.35L). Still loses in 2022-23 and under harsh pricing: the live OI/volume/grade checks must add the rest |
 | 7 Dec 2026 | Index options | 15-min trend filter back ON for indexes | run_idxdeep_research (bar-by-bar option pricing from India VIX): with the wide-range filter -Rs 4k (280 trades) -> +Rs 50k (203), 2025-26 +54k, all 3 indexes positive, max drawdown -79k -> -52k. Exits, strikes, expiry, longer opening ranges tested: no meaningful gain |
 | 7 Dec 2026 | Swing | stop loss 3 ATR -> 6 ATR | run_swingdeep_research on 1,236 shares 2022-26 (first test incl. 2022): +2.74% -> +3.31%/trade 2022-24, +1.72% -> +1.93% 2025-26, 2022 turns positive, profit factor 2.05 -> 2.50. Entry filters, holds, targets and other exits tested: no gain in both periods |
+| 18 Dec 2026 | Stock options | removed the 20-day volatility cap | the 22 trades it blocked had a 1.76 profit factor with real option prices; the filter had been selected using an expensive-option model (`edge_research.txt`) |

@@ -40,7 +40,7 @@ def test_bull_day_gives_ce_with_rules():
     trades, _ = day_trades(DAY, {"NIFTY": build(1.0)})
     assert trades and trades[0]["side"] == "CE"
     t = trades[0]
-    assert abs((t["tp"] - t["entry"]) - S["reward_risk"] * (t["entry"] - t["sl"])) < 0.11   # 1:2
+    assert abs((t["tp"] - t["entry"]) - S["reward_risk"] * (t["entry"] - t["sl"])) < 0.11   # configured R:R
     assert t["entry"] > t["orb_high"] and t["volume_x"] > 1                                   # range break + volume
     assert "09:30" < t["signal_time"] <= S["last_entry"]
     d = build(1.0)
