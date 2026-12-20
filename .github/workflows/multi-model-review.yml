@@ -1,7 +1,7 @@
 name: AI review team
 
 # Advisory reviews of pull requests by several AI models, then one chair model merges them into a single decision.
-# Every model is optional: it runs only if its secret exists (and is listed in the repo variable AI_REVIEW_MODELS, if set).
+# Opt-in: a model runs only if its secret exists AND it is listed by name in the repo variable AI_REVIEW_MODELS (empty = nothing runs).
 # Only code is sent (see ai_review.py). Nothing here can merge, push or change code.
 on:
   pull_request:

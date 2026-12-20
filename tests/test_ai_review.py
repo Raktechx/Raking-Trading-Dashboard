@@ -27,9 +27,11 @@ def test_enabled_needs_key_and_listing(monkeypatch):
     assert ai_review.enabled() == []
     monkeypatch.setenv("GROQ_API_KEY", "x")
     monkeypatch.setenv("GEMINI_API_KEY", "y")
-    assert set(ai_review.enabled()) == {"groq", "gemini"}
+    assert ai_review.enabled() == []                       # keys alone do nothing: the model must be listed
     monkeypatch.setenv("AI_REVIEW_MODELS", "groq")
     assert ai_review.enabled() == ["groq"]
+    monkeypatch.setenv("AI_REVIEW_MODELS", "groq, gemini")
+    assert set(ai_review.enabled()) == {"groq", "gemini"}
 
 
 def test_chair_and_render_with_stub(monkeypatch):

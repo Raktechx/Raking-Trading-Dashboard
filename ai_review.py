@@ -3,7 +3,7 @@
 Round 1: every model whose key is set reviews the SAME filtered diff, each with its own role.
 Round 2: one chair model reads all round-1 reviews, merges duplicates, rules on disagreements and ranks the actions.
 Privacy: only code is sent (data/, docs/, spreadsheets, env files and generated files are dropped), secret-looking strings are
-masked, keys are never printed, and a model is used only when its secret exists and it is listed in AI_REVIEW_MODELS.
+masked, keys are never printed, and a model is used only when its secret exists AND it is listed by name in AI_REVIEW_MODELS (nothing runs by default).
 Usage: python ai_review.py pr_diff.txt review_summary.md
 """
 from __future__ import annotations
@@ -106,7 +106,7 @@ def ask(name: str, prompt: str) -> str:
 
 def enabled() -> list[str]:
     want = [x.strip().lower() for x in os.environ.get("AI_REVIEW_MODELS", "").split(",") if x.strip()]
-    return [n for n in KEYS if os.environ.get(KEYS[n]) and (not want or n in want)]
+    return [n for n in KEYS if os.environ.get(KEYS[n]) and n in want]   # opt-in: a key alone is never enough
 
 
 def review(diff: str, names: list[str]) -> dict[str, str]:

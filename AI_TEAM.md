@@ -20,8 +20,8 @@ The free chat apps (claude.ai, ChatGPT, Gemini app) do not give API access. Only
 3. One comment on the pull request (updated on every push) and the same text in the run summary.
 
 ## Turn it on (you add the keys, nobody else handles them)
-GitHub repo, Settings, Secrets and variables, Actions: add only the secrets you want. Optional repository variable `AI_REVIEW_MODELS`
-(for example `groq,anthropic`) limits which models run. Model names can be changed with variables `GEMINI_MODEL`, `MUSE_MODEL`,
+GitHub repo, Settings, Secrets and variables, Actions: add only the secrets you want. Then set the repository variable `AI_REVIEW_MODELS`
+(for example `groq,anthropic`): a model runs only if it has a key AND is listed there. With the variable empty, nothing runs. Model names can be changed with variables `GEMINI_MODEL`, `MUSE_MODEL`,
 `OPENAI_MODEL`, `CLAUDE_MODEL`, `GROQ_MODEL`. Start a review with a pull request, a comment `/review` (owner and collaborators only),
 or Actions, "AI review team", Run workflow (a PR number, or a commit range such as HEAD~5..HEAD).
 
@@ -29,5 +29,6 @@ or Actions, "AI review team", Run workflow (a PR number, or a commit range such 
 - Only code is sent. `data/`, `docs/`, spreadsheets, `.json`, `.env`, `LIVE.md` and `STRATEGY_NOTES.md` are left out.
 - Secret-looking text is masked before sending. Keys are never printed. The Gemini key goes in a header, not the URL.
 - The script always runs from the default branch, so a pull request cannot change it or read the secrets. Forks get nothing.
-- A model that has no key, or is not listed in `AI_REVIEW_MODELS`, is never called.
+- A model that has no key, or is not listed by name in `AI_REVIEW_MODELS`, is never called (opt-in, nothing runs by default).
+- Gemini's free tier may train on prompts: keep it out of the list unless you accept that. Check each vendor's data terms before listing it.
 - The strategy code is your edge: leave out any vendor whose data terms you do not accept.
