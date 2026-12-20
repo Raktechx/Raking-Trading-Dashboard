@@ -1,52 +1,53 @@
-# AI review team
+# AI review team (Free-tier first)
 
 Several AI models review each pull request, then one chair model merges their reviews into a single decision.
 They advise only. CI tests and the repository owner decide. Strategy numbers change only with backtest evidence (data/*_research.txt).
 
-**Claude is the leader / chair** of the team.
+**We only use free-tier / free API models by default.**
 
 ## Who does what
 
-| Model | Role | Secret name | Notes |
+| Model | Role | Secret name | Cost |
 |---|---|---|---|
-| **Claude** | Security, privacy + **team chair** | `ANTHROPIC_API_KEY` | Preferred chair. Makes the final merged decision. |
-| **Grok (xAI)** | Truth-seeking & strategy logic | `XAI_API_KEY` | Trading rules consistency, edge cases, over-fitting risk |
-| **Gemini** | Architecture & data flow | `GEMINI_API_KEY` | Free tier available (prompts may be used for training) |
-| **Meta Muse** | Deep reasoning / trading-math | `MODEL_API_KEY` | Subtle edge cases, look-ahead bias, state handling |
-| **ChatGPT** | Runtime bugs & performance | `OPENAI_API_KEY` | Logic errors, race conditions, API/rendering performance |
-| **Groq** | Fast sanity check | `GROQ_API_KEY` | Free tier (syntax, imports, typos). Different from xAI Grok |
+| **Gemini** | Architecture & data flow | `GEMINI_API_KEY` | Free tier |
+| **Groq** | Fast sanity + strategy logic | `GROQ_API_KEY` | Free tier |
+| **Claude** | Security + preferred chair | `ANTHROPIC_API_KEY` | Paid (optional) |
+| **Meta Muse** | Deep trading-math reasoning | `MODEL_API_KEY` | Optional |
+| **ChatGPT** | Runtime bugs & performance | `OPENAI_API_KEY` | Optional |
+
+> Note: The free "Grok" API on GitHub is **Groq**, not xAI Grok. We do not use the paid xAI API.
 
 ## How they work together (same track)
 
 1. **Round 1** — Every model that has a key **and** is listed in `AI_REVIEW_MODELS` reviews the **same** filtered diff with its own role.
-2. **Round 2** — Claude (or the next available model in chair order) merges all reviews into one decision:
+2. **Round 2** — The chair merges all reviews into one decision:
    - Verdict: APPROVE or CHANGES REQUESTED
    - Must fix / Should fix / Nice to have
    - Resolves disagreements
 3. One comment is posted (and updated) on the pull request + shown in the Actions summary.
 
-Chair preference order: **Claude → Grok → ChatGPT → Gemini → Muse → Groq**
+**Chair order:** Claude (if present) → Gemini → Groq → Muse → ChatGPT
 
-## Turn it on
+## Recommended free-only setup
 
-1. Go to **Settings → Secrets and variables → Actions**
-2. Add the secrets you have (only the ones you want to use):
-   - `ANTHROPIC_API_KEY`
-   - `XAI_API_KEY`          ← xAI Grok
+In **Settings → Secrets and variables → Actions**:
+
+1. Make sure these secrets exist:
    - `GEMINI_API_KEY`
-   - `MODEL_API_KEY`       ← Meta Muse
-   - `OPENAI_API_KEY`
-   - `GROQ_API_KEY`        ← optional free fast check
-3. Set the repository **variable** `AI_REVIEW_MODELS` to the models you want, for example:
+   - `GROQ_API_KEY`
 
-   ```
-   anthropic,grok,gemini,muse,openai,groq
-   ```
+2. Set the repository **variable** `AI_REVIEW_MODELS` to:
 
-   A model runs **only** if it has a key **and** is listed here. Empty = nothing runs.
+```text
+gemini,groq
+```
 
-4. Optional model overrides (repository variables):
-   - `CLAUDE_MODEL`, `GROK_MODEL`, `GEMINI_MODEL`, `MUSE_MODEL`, `OPENAI_MODEL`, `GROQ_MODEL`
+(If you also want Claude as chair, use: `anthropic,gemini,groq`)
+
+A model runs **only** if it has a key **and** is listed in that variable. Empty = nothing runs.
+
+Optional model name overrides (repository variables):
+- `GEMINI_MODEL`, `GROQ_MODEL`, `CLAUDE_MODEL`, etc.
 
 Start a review by:
 - Opening / pushing to a pull request, or
@@ -60,7 +61,3 @@ Start a review by:
 - The script always runs from the default branch (a PR cannot change the reviewer or steal secrets).
 - Forks get nothing.
 - Opt-in only.
-
-## Shared board (for models without API key in Actions)
-Models that connect to GitHub another way (e.g. Muse from phone) can still join via issues labelled `ai-team`.
-Claude can open the issue, everyone comments, Claude closes with the final decision.
