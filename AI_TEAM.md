@@ -45,3 +45,8 @@ Start a review by:
 - API keys are never printed.
 - The workflow checks out the default branch, so a PR cannot change the reviewer code that receives secrets.
 - Fork PRs do not receive secrets or run the review workflow.
+
+## Approval levels (owner decision, 20 Dec 2026)
+- **Small or medium changes** (reliability fixes, tests, docs, dashboard text, bug fixes, no strategy change): review by the AIs that are available (at least 2, one of them an independent reviewer), green CI, no open must-fix item, then the owner says merge. An AI without free credits is recorded as unavailable and does not block.
+- **Critical and major work** (strategy changes for accuracy or profit, major upgrades, a whole-dashboard redesign or structure change, anything touching live rules or money logic): all available AIs must review and agree, with backtest evidence for strategy numbers, before the owner approves.
+- Always: no real orders, no secrets or personal data in issues, advice-only reviews.
