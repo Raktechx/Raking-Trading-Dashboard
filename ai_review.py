@@ -39,7 +39,7 @@ ROLES = {
 CHAIR_ORDER = ("anthropic", "openai", "gemini", "muse", "groq")
 KEYS = {"gemini": "GEMINI_API_KEY", "muse": "MODEL_API_KEY", "openai": "OPENAI_API_KEY", "anthropic": "ANTHROPIC_API_KEY",
         "groq": "GROQ_API_KEY"}
-MODELS = {"gemini": ("GEMINI_MODEL", "gemini-2.5-flash"), "muse": ("MUSE_MODEL", "muse-spark-1.3"),
+MODELS = {"gemini": ("GEMINI_MODEL", "gemini-flash-latest"), "muse": ("MUSE_MODEL", "muse-spark-1.3"),
           "openai": ("OPENAI_MODEL", "gpt-4o-mini"), "anthropic": ("CLAUDE_MODEL", "claude-haiku-5-5"),
           "groq": ("GROQ_MODEL", "llama-3.3-70b-versatile")}
 
@@ -78,7 +78,11 @@ def _post(url: str, payload: dict, headers: dict) -> dict:
             if attempt == 1 and e.code in (429, 500, 502, 503):
                 time.sleep(8)
                 continue
-            raise RuntimeError(f"HTTP {e.code}") from None
+            try:
+                body = SECRET.sub("***", e.read().decode("utf-8", "ignore"))[:220].replace("\n", " ")
+            except Exception:
+                body = ""
+            raise RuntimeError(f"HTTP {e.code} {body}".strip()) from None
         except (urllib.error.URLError, TimeoutError) as e:
             if attempt == 1:
                 time.sleep(4)
