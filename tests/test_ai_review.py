@@ -42,3 +42,9 @@ def test_chair_and_render_with_stub(monkeypatch):
     text = ai_review.render(res, chair, summary)
     assert "Team decision" in text and "Groq" in text and "Advisory only" in text
     assert "No review keys" in ai_review.render({}, "", "")
+
+
+def test_plain_long_names_are_not_masked():
+    name = "def test_filter_keeps_code_masks_secrets_drops_data():"
+    assert ai_review.mask(name) == name
+    assert "***" in ai_review.mask("key = Abc123Def456Ghi789Jkl012Mno345Pqr678Stu901Vwx")
