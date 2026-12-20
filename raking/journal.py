@@ -58,7 +58,7 @@ def all_trades(saved: dict, scope: str = "taken") -> pd.DataFrame:
                          result=s.get("result") or "OPEN", r=float(s["r"]) if done and s.get("r") is not None else None,
                          pnl=_pnl(s) if done else None, note="", status=st,
                          reason=reason_kind(s.get("block_reason")) if st == "Blocked" else ("Weak tier" if st == "Not sent" else ""),
-                         detail=str(s.get("block_reason") or "")))
+                         detail=str(s.get("block_reason") or ""), rules=s.get("rules_version") or "before versioning"))
     try:
         d = json.loads((config.DATA_DIR / "pullback_signals.json").read_text(encoding="utf-8"))
     except (OSError, ValueError):
@@ -75,8 +75,8 @@ def all_trades(saved: dict, scope: str = "taken") -> pd.DataFrame:
                          side="BUY", entry=t["entry"], exit=t.get("exit") if done else None, result=res,
                          r=(ret / risk if (done and ret is not None and risk) else None),
                          pnl=(ret * t["entry"] * (t.get("qty") or 0) if (done and ret is not None) else None),
-                         note=f"{t.get('days', '')} days" if t.get("days") is not None else "", status="Sent", reason="", detail=""))
-    df = pd.DataFrame(rows, columns=["seg", "day", "time", "name", "tier", "side", "entry", "exit", "result", "r", "pnl", "note", "status", "reason", "detail"])
+                         note=f"{t.get('days', '')} days" if t.get("days") is not None else "", status="Sent", reason="", detail="", rules="-"))
+    df = pd.DataFrame(rows, columns=["seg", "day", "time", "name", "tier", "side", "entry", "exit", "result", "r", "pnl", "note", "status", "reason", "detail", "rules"])
     return df.sort_values(["day", "time"]).reset_index(drop=True)
 
 
@@ -93,7 +93,7 @@ def _num(x, nd=2) -> str:
 
 
 def csv_text(df: pd.DataFrame) -> str:
-    out = df.drop(columns=["detail"], errors="ignore").copy()
+    out = df.drop(columns=["detail", "rules"], errors="ignore").copy()
     out["pnl"] = out.pnl.round(0)
     return out.to_csv(index=False)
 
@@ -170,7 +170,7 @@ def filters_page(df: pd.DataFrame) -> str:
         cmp_rows += (f"<tr><td><b>{lab}</b></td><td>{len(x)}</td><td>{(x.pnl > 0).mean() * 100:.0f}%</td>"
                      f"<td class='{_c(x.r.mean())}'>{x.r.mean():+.2f}</td><td class='{_c(x.pnl.sum())}'>{_inr(x.pnl.sum())}</td></tr>")
     compare = ("<div class='card box'><div class='mute' style='margin:2px 8px 4px'>Did the filters pick the better trades?</div><table>"
-               "<tr><th>Group</th><th>Closed</th><th>Win</th><th>Avg R</th><th>Net P&amp;L</th></tr>" + cmp_rows + "</table></div>")
+               "<tr><th>Group</th><th>Closed</th><th>Win</th><th>Avg R</th><th>Net P&amp;L (proxy)</th></tr>" + cmp_rows + "</table></div>")
     sc_rows, notes = "", []
     d = done(bl)
     for reason, x in sorted(d.groupby("reason"), key=lambda kv: kv[1].pnl.sum()):
@@ -190,6 +190,18 @@ def filters_page(df: pd.DataFrame) -> str:
     score = ("<div class='card box'><div class='mute' style='margin:2px 8px 4px'>Filter scorecard: what each blocked signal would have earned "
              "(paper what-if, 1 lot)</div><table><tr><th>Filter</th><th>Blocked</th><th>Would win</th><th>If taken</th><th>Verdict</th></tr>"
              + (sc_rows or "<tr><td colspan='5' class='mute'>No closed blocked signals yet.</td></tr>") + "</table></div>")
+    ver_rows = ""
+    for ver, x in sorted(sg.groupby("rules"), key=lambda kv: kv[0]):
+        s_, b_ = done(x[x.status == "Sent"]), done(x[x.status == "Blocked"])
+        if s_.empty and b_.empty:
+            continue
+        thin = "<span class='y'>thin</span>" if min(len(s_) or 99, len(b_) or 99) < 30 else "<span class='g'>ok</span>"
+        cell = lambda g: (f"{len(g)} · {g.r.mean():+.2f}R · {_inr(g.pnl.sum())}" if len(g) else "<span class='mute'>none</span>")
+        ver_rows += f"<tr><td><b>{html.escape(str(ver))}</b></td><td>{cell(s_)}</td><td>{cell(b_)}</td><td>{thin}</td></tr>"
+    byver = ("<div class='card box'><div class='mute' style='margin:2px 8px 4px'>Same rules only: sent vs blocked inside each rules version "
+             "(trades · average R · proxy ₹). Compare rows of one version, not across versions. “thin” = fewer than 30 closed trades on a side."
+             "</div><table><tr><th>Rules version</th><th>Sent</th><th>Blocked (what-if)</th><th>Sample</th></tr>"
+             + (ver_rows or "<tr><td colspan='4' class='mute'>No closed trades yet.</td></tr>") + "</table></div>")
     gen = []
     if len(done(sent)) and len(d):
         a, b = done(sent).pnl.mean(), d.pnl.mean()
@@ -201,7 +213,8 @@ def filters_page(df: pd.DataFrame) -> str:
            + "<li class='mute'>Only change a filter after 30+ closed what-if trades per filter and a real option-price test. "
            "What-if results use the same stop and target but simplified option prices.</li></ul></div>")
     return (f"<div class='lead'>How many signals we find, how many the filters block, and whether blocking was right.</div>"
-            f"{funnel}<div class='sec'>Sent vs blocked</div>{compare}<div class='sec'>Filter scorecard</div>{score}"
+            f"{funnel}<div class='sec'>Sent vs blocked</div>{compare}<div class='sec'>Sent vs blocked, same rules version</div>{byver}"
+            f"<div class='sec'>Filter scorecard</div>{score}"
             f"<div class='sec'>Notes for future improvement</div>{box}")
 
 
