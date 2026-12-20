@@ -1,4 +1,4 @@
-"""Scanner watchdog: if the live scan data is stale during market hours, tell Telegram and restart the scan once.
+"""Scanner guard (not named watchdog: that name hides the library Streamlit needs): if the live scan data is stale during market hours, tell Telegram and restart the scan once.
 
 Run by .github/workflows/watchdog.yml every 10 minutes. Uses only the Telegram secrets and the workflow's own token."""
 from __future__ import annotations

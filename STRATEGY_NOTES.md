@@ -42,3 +42,4 @@ Live rule, 183 trades, PF 1.29, +Rs 66k (1 lot). Bank Nifty PF 2.04 (47), Sensex
 Friday: 36 trades, win 72%, PF 7.3, +Rs 116k; without Friday the rule is about -Rs 49k. Positive 2024, 2025 and 2026, and also the best day on the underlying (235 trades, avg R +0.42, PF 1.68). Tue/Wed/Thu lose on options (PF 0.4-0.7).
 CE side PF 1.5-2.0, PE 0.85-1.1. VIX 13-18 best, < 13 and > 18 lose.
 Change: Friday index alerts get a non-blocking "Strong · Friday" label. Nothing is blocked (5 weekday cuts on 183 trades = easy to overfit); judge on live paper results.
+- 20 Dec 2026: watchdog.py renamed scan_guard.py. A repo-root file named watchdog.py hides the 'watchdog' library that Streamlit imports, so the Streamlit app never loaded. Never name a file after a library (watchdog, json, requests...).

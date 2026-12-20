@@ -2,7 +2,7 @@ import json
 
 import pandas as pd
 
-import watchdog
+import scan_guard
 from raking import config, holidays, notify
 
 
@@ -13,8 +13,8 @@ def run(monkeypatch, tmp_path, now, updated):
     monkeypatch.setattr(holidays, "closed", lambda *a, **k: None)
     sent, ran = [], []
     monkeypatch.setattr(notify, "send", lambda m: sent.append(m) or True)
-    monkeypatch.setattr(watchdog.subprocess, "run", lambda *a, **k: ran.append(a[0]) or type("R", (), {"stdout": ""})())
-    watchdog.main()
+    monkeypatch.setattr(scan_guard.subprocess, "run", lambda *a, **k: ran.append(a[0]) or type("R", (), {"stdout": ""})())
+    scan_guard.main()
     return sent, ran
 
 
