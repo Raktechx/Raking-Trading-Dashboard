@@ -1,0 +1,86 @@
+name: AI review team
+
+# Advisory reviews of pull requests by several AI models, then one chair model merges them into a single decision.
+# Every model is optional: it runs only if its secret exists (and is listed in the repo variable AI_REVIEW_MODELS, if set).
+# Only code is sent (see ai_review.py). Nothing here can merge, push or change code.
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+  issue_comment:
+    types: [created]
+  workflow_dispatch:
+    inputs:
+      pr_number:
+        description: "Pull request number (leave empty to review a commit range instead)"
+        required: false
+      range:
+        description: "Commit range when no PR number, e.g. HEAD~5..HEAD"
+        required: false
+        default: "HEAD~5..HEAD"
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: ai-review-${{ github.event.pull_request.number || github.event.issue.number || inputs.pr_number || github.run_id }}
+  cancel-in-progress: true
+
+jobs:
+  review:
+    # PRs from this repo, "/review" comments from the owner or collaborators only (anyone else could burn the API quota), or a manual run
+    if: >
+      (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository &&
+       github.event.pull_request.draft == false) ||
+      (github.event_name == 'issue_comment' && github.event.issue.pull_request &&
+       startsWith(github.event.comment.body, '/review') &&
+       contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association)) ||
+      github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      # Always run the script from the default branch: a pull request must not be able to change the reviewer or read the secrets.
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          fetch-depth: 50
+
+      - name: Get the diff
+        id: diff
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR: ${{ github.event.pull_request.number || github.event.issue.number || inputs.pr_number }}
+          RANGE: ${{ inputs.range }}
+        run: |
+          if [ -n "$PR" ]; then
+            gh pr diff "$PR" > pr_diff.txt
+          else
+            git diff "$RANGE" > pr_diff.txt
+          fi
+          echo "pr=$PR" >> "$GITHUB_OUTPUT"
+          wc -c pr_diff.txt
+
+      - name: Run the review team
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          MODEL_API_KEY: ${{ secrets.MODEL_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          AI_REVIEW_MODELS: ${{ vars.AI_REVIEW_MODELS }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
+          MUSE_MODEL: ${{ vars.MUSE_MODEL }}
+          OPENAI_MODEL: ${{ vars.OPENAI_MODEL }}
+          CLAUDE_MODEL: ${{ vars.CLAUDE_MODEL }}
+          GROQ_MODEL: ${{ vars.GROQ_MODEL }}
+        run: python ai_review.py pr_diff.txt review_summary.md
+
+      - name: Show in the run summary
+        run: cat review_summary.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Post (or update) the PR comment
+        if: steps.diff.outputs.pr != ''
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh pr comment "${{ steps.diff.outputs.pr }}" --body-file review_summary.md --edit-last --create-if-none

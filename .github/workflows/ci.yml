@@ -21,6 +21,6 @@ jobs:
           cache-dependency-path: requirements.txt
       - run: pip install -r requirements.txt pytest pyflakes
       - name: Lint (unused imports, undefined names)
-        run: python -m pyflakes raking tests app.py scan_once.py swing_live.py pullback_alerts.py scan_guard.py
+        run: python -m pyflakes raking tests app.py scan_once.py swing_live.py pullback_alerts.py scan_guard.py ai_review.py
       - name: Unit tests
         run: python -m pytest -q
