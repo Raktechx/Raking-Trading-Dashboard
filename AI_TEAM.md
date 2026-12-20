@@ -3,41 +3,64 @@
 Several AI models review each pull request, then one chair model merges their reviews into a single decision.
 They advise only. CI tests and the repository owner decide. Strategy numbers change only with backtest evidence (data/*_research.txt).
 
+**Claude is the leader / chair** of the team.
+
 ## Who does what
-| Model | Role | Secret name | Cost reality (checked Dec 2026) |
+
+| Model | Role | Secret name | Notes |
 |---|---|---|---|
-| Groq (open model gpt-oss-120b) | Fast sanity: syntax, imports, typos | `GROQ_API_KEY` | free tier, no card, about 8K tokens a minute (not the same as xAI Grok) |
-| Gemini | Architecture and data flow | `GEMINI_API_KEY` | free tier, but free-tier prompts may be used for training |
-| Meta Muse | Deep reasoning, trading-math edge cases | `MODEL_API_KEY` | US developers, about $20 starter credit, then pay as you go |
-| ChatGPT | Runtime bugs, performance | `OPENAI_API_KEY` | no free API, prepaid credits |
-| Claude | Security and privacy, and chair of the team | `ANTHROPIC_API_KEY` | no free API, prepaid credits (small one-time trial) |
+| **Claude** | Security, privacy + **team chair** | `ANTHROPIC_API_KEY` | Preferred chair. Makes the final merged decision. |
+| **Grok (xAI)** | Truth-seeking & strategy logic | `XAI_API_KEY` | Trading rules consistency, edge cases, over-fitting risk |
+| **Gemini** | Architecture & data flow | `GEMINI_API_KEY` | Free tier available (prompts may be used for training) |
+| **Meta Muse** | Deep reasoning / trading-math | `MODEL_API_KEY` | Subtle edge cases, look-ahead bias, state handling |
+| **ChatGPT** | Runtime bugs & performance | `OPENAI_API_KEY` | Logic errors, race conditions, API/rendering performance |
+| **Groq** | Fast sanity check | `GROQ_API_KEY` | Free tier (syntax, imports, typos). Different from xAI Grok |
 
-The free chat apps (claude.ai, ChatGPT, Gemini app) do not give API access. Only keys work in GitHub.
+## How they work together (same track)
 
-## How they work together
-1. Round 1: each model with a key reviews the same filtered diff with its own role.
-2. Round 2: the chair (first available of Claude, ChatGPT, Gemini, Muse, Groq) merges duplicates, rules on disagreements, ranks Must fix / Should fix / Nice to have.
-3. One comment on the pull request (updated on every push) and the same text in the run summary.
+1. **Round 1** — Every model that has a key **and** is listed in `AI_REVIEW_MODELS` reviews the **same** filtered diff with its own role.
+2. **Round 2** — Claude (or the next available model in chair order) merges all reviews into one decision:
+   - Verdict: APPROVE or CHANGES REQUESTED
+   - Must fix / Should fix / Nice to have
+   - Resolves disagreements
+3. One comment is posted (and updated) on the pull request + shown in the Actions summary.
 
-## Turn it on (you add the keys, nobody else handles them)
-GitHub repo, Settings, Secrets and variables, Actions: add only the secrets you want. Then set the repository variable `AI_REVIEW_MODELS`
-(for example `groq,anthropic`): a model runs only if it has a key AND is listed there. With the variable empty, nothing runs. Model names can be changed with variables `GEMINI_MODEL`, `MUSE_MODEL`,
-`OPENAI_MODEL`, `CLAUDE_MODEL`, `GROQ_MODEL`. Start a review with a pull request, a comment `/review` (owner and collaborators only),
-or Actions, "AI review team", Run workflow (a PR number, or a commit range such as HEAD~5..HEAD).
+Chair preference order: **Claude → Grok → ChatGPT → Gemini → Muse → Groq**
 
-## Privacy rules built in
-- Only code is sent. `data/`, `docs/`, spreadsheets, `.json`, `.env`, `LIVE.md` and `STRATEGY_NOTES.md` are left out.
-- Secret-looking text is masked before sending. Keys are never printed. The Gemini key goes in a header, not the URL.
-- The script always runs from the default branch, so a pull request cannot change it or read the secrets. Forks get nothing.
-- A model that has no key, or is not listed by name in `AI_REVIEW_MODELS`, is never called (opt-in, nothing runs by default).
-- Gemini's free tier may train on prompts: keep it out of the list unless you accept that. Check each vendor's data terms before listing it.
-- The strategy code is your edge: leave out any vendor whose data terms you do not accept.
+## Turn it on
 
-## Shared board: every model in one thread (works for Muse without an API key)
-Models that cannot run inside GitHub Actions (for example Muse, connected to GitHub from a phone) take part through GitHub issues labelled `ai-team`.
-1. Claude opens an issue from the template with the topic, the files to read and the questions.
-2. You tell Muse (or any model with repository access): "Read issue #N in this repository and reply as a comment in the reply format."
-   If the model cannot write to GitHub, paste its answer as a comment on the issue yourself.
-3. Claude reads all comments, checks every point against the code and tests, accepts or rejects each with a reason, and closes the issue with the outcome.
-4. Gemini and Groq reviews (the workflow) can be pasted or linked into the same issue, so the whole discussion sits in one place.
-Rules: never put keys, tokens, data files or personal information in an issue; replies are advice only; strategy numbers change only with a backtest in the repository.
+1. Go to **Settings → Secrets and variables → Actions**
+2. Add the secrets you have (only the ones you want to use):
+   - `ANTHROPIC_API_KEY`
+   - `XAI_API_KEY`          ← xAI Grok
+   - `GEMINI_API_KEY`
+   - `MODEL_API_KEY`       ← Meta Muse
+   - `OPENAI_API_KEY`
+   - `GROQ_API_KEY`        ← optional free fast check
+3. Set the repository **variable** `AI_REVIEW_MODELS` to the models you want, for example:
+
+   ```
+   anthropic,grok,gemini,muse,openai,groq
+   ```
+
+   A model runs **only** if it has a key **and** is listed here. Empty = nothing runs.
+
+4. Optional model overrides (repository variables):
+   - `CLAUDE_MODEL`, `GROK_MODEL`, `GEMINI_MODEL`, `MUSE_MODEL`, `OPENAI_MODEL`, `GROQ_MODEL`
+
+Start a review by:
+- Opening / pushing to a pull request, or
+- Commenting `/review` on a PR (owner/collaborators only), or
+- Actions → "AI review team" → Run workflow
+
+## Privacy rules (built-in)
+- Only code is sent. `data/`, `docs/`, spreadsheets, `.json`, `.env`, `LIVE.md`, `STRATEGY_NOTES.md` are never sent.
+- Secret-looking text is masked.
+- Keys are never printed.
+- The script always runs from the default branch (a PR cannot change the reviewer or steal secrets).
+- Forks get nothing.
+- Opt-in only.
+
+## Shared board (for models without API key in Actions)
+Models that connect to GitHub another way (e.g. Muse from phone) can still join via issues labelled `ai-team`.
+Claude can open the issue, everyone comments, Claude closes with the final decision.
