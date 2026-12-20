@@ -5,9 +5,12 @@ name: Wake dashboard
 # wake-up button if the app is asleep. No secrets are used.
 on:
   schedule:
-    - cron: "53 2 * * 1-5"    # 08:23 IST (off the round minute: GitHub delays :00/:30 timers most)
+    - cron: "53 2 * * *"      # 08:23 IST, every day incl. weekends (off the round minute: GitHub delays :00/:30 timers most)
     - cron: "27 3 * * 1-5"    # 08:57 IST
-    - cron: "7 6 * * 1-5"     # 11:37 IST
+    - cron: "7 6 * * *"       # 11:37 IST
+    - cron: "37 10 * * *"     # 16:07 IST
+    - cron: "17 16 * * *"     # 21:47 IST
+    - cron: "47 22 * * *"     # 04:17 IST (keeps the app awake overnight so the first open of the day is fast)
   workflow_dispatch: {}
 
 permissions:
