@@ -23,7 +23,7 @@ Every scan checks the **top 50** F&O stocks (`whitelist`) that are past their 9:
 - the stop-loss is **0.5%–1.5%** from entry (9 Dec 2026: re-checked with real option prices),
 - the stock did **not** already run more than 2.7% yesterday, is **not** more than 10% past its 50-day average
   (both in the trade direction), and Nifty has **not** broken its opening range against the trade (added 7 Dec 2026),
-- the stock's 20-day volatility is at most 55% a year (options on wilder stocks are too expensive to buy),
+- no maximum 20-day volatility filter is currently active (removed 18 Dec 2026 after real option-price results showed the blocked trades had a 1.76 profit factor),
 - the stock has moved at least **1.5% more than Nifty** since the open, in the trade direction (strong stocks only),
 - entry before **10:00**. Stock strikes come from the real option list, so uneven strike gaps are handled.
 

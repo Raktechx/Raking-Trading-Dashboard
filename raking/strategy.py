@@ -1,17 +1,17 @@
-"""Raking the Trader - Combined Strategy (as per the user's document).
+"""Raking the Trader - combined index and stock options strategy.
 
-Instruments: Nifty 50, Bank Nifty index options - 5 minute candles.
+Instruments: Nifty 50, Bank Nifty and Sensex index options, plus eligible stock options - 5 minute candles.
 Price, VWAP, EMA and volume come from the near-month FUTURE (the index has no volume);
 ATM strike comes from the spot index; OI checks use the option contracts.
 
 BUY CE - all together on a closed 5-min candle:
- 1. Trend : close > VWAP  and  EMA20 > EMA50
+ 1. Trend : close > VWAP and EMA20 > EMA50; indexes also require the 15-min EMA20/50 trend
  2. OI    : ATM CALL long build-up (premium up + OI up vs 3 candles ago)
             and PUT writing at ATM + 2 strikes below (their OI up, premium down)
  3. Entry : after 9:30, close breaks the 9:15-9:30 high with volume > average of previous 20 candles
  4. SL    : previous candle low
- 5. Target: entry + 2 x risk  (1:2)
- 6. Limit : max 2 trades a day, no new entry after 3:00 PM
+ 5. Target: index entry + 4 x risk; stock target uses its own 3R setting
+ 6. Limit : index entries through 10:00, with a 15:15 exit
 BUY PE - mirror image (VWAP below, EMA20 < EMA50, ATM PUT long build-up + CALL writing at ATM + 2
 strikes above, range low breaks with volume, SL previous candle high).
 """
@@ -80,7 +80,7 @@ class IndexDay:
 def _asof(df: pd.DataFrame | None, ts, col: str):
     if df is None or df.empty:
         return None
-    i = int(np.searchsorted(df["ts"].values, pd.Timestamp(ts).to_datetime64(), side="right")) - 1
+    i = int(df["ts"].array.searchsorted(pd.Timestamp(ts), side="right")) - 1
     if i < 0:
         return None
     return float(df[col].iat[i])
