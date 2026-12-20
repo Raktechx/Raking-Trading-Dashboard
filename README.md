@@ -66,6 +66,28 @@ Other files:
 - `Run Backtest.bat` runs a 1-year backtest and opens the Excel report.
 - `Run Tests.bat` runs the code checks.
 
+## Tests and GitHub Actions
+
+Run the offline checks locally with `python -m pip install -r requirements.txt pytest pyflakes`, then:
+
+```bash
+python -m pytest -q
+python -m pyflakes raking tests app.py scan_once.py swing_live.py pullback_alerts.py scan_guard.py ai_review.py
+```
+
+GitHub Actions workflows:
+
+| Workflow | Purpose |
+|---|---|
+| **Code checks (unit tests + lint)** | Runs pytest and pyflakes for pull requests and Python/config changes. |
+| **AI review team** | Optional Gemini API review of pull requests; advisory only. Other model reviews and merge decisions remain separate. |
+| **Raking the Trader - live scan** | Scans during market hours, sends alerts, and updates the paper-trading records and live page. |
+| **Swing signals** | Runs the swing paper-trading scanner after market close. |
+| **Scanner watchdog** | Checks for stale scan data during market hours and can notify/restart the scanner. |
+| **Wake dashboard** | Opens the hosted dashboard periodically so it is ready for use. |
+| **Raking the Trader - backtest** | Manually runs historical backtests/research; requires the relevant Upstox token. |
+| **Test connection (Telegram + Upstox)** | Manually tests external service connectivity and sends a Telegram test message; requires configured secrets. |
+
 ---
 
 ## 🔑 Upstox token — use the 1-year Analytics Token

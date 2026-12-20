@@ -20,7 +20,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 SKIP = ("data/*", "docs/*", "*.csv", "*.gz", "*.xlsx", "*.json", "*.lock", ".env*", "*.env", "LIVE.md", "STRATEGY_NOTES.md",
         "*.png", "*.jpg", "*.zip", "*.pdf")
-MAX_FILE, MAX_TOTAL = 4000, 24000
+MAX_FILE, MAX_TOTAL = 3000, 12000
 SECRET = re.compile(r"(\d{8,10}:[A-Za-z0-9_-]{30,}|sk-[A-Za-z0-9_-]{16,}|gh[pousr]_[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{12,}|"
                     r"AIza[0-9A-Za-z_-]{20,}|eyJ[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_.-]{10,}|[A-Za-z0-9+/_-]{40,})")
 
@@ -58,13 +58,20 @@ def filter_diff(diff: str) -> str:
             continue
         path = m.group(2)
         if any(fnmatch.fnmatch(path, g) or fnmatch.fnmatch(os.path.basename(path), g) for g in SKIP):
-            out.append(f"diff --git a/{path} b/{path}\n[file left out: not sent to AI services]\n")
+            omitted = f"diff --git a/{path} b/{path}\n[file left out: not sent to AI services]\n"
+            if total + len(omitted) > MAX_TOTAL:
+                out.append("[remaining files left out: size cap]\n")
+                break
+            out.append(omitted)
+            total += len(omitted)
             continue
         p = mask(p)
         if len(p) > MAX_FILE:
             p = p[:MAX_FILE] + "\n[... file diff cut ...]\n"
         if total + len(p) > MAX_TOTAL:
-            out.append("[remaining files left out: size cap]\n")
+            marker = "[remaining files left out: size cap]\n"
+            if total + len(marker) <= MAX_TOTAL:
+                out.append(marker)
             break
         out.append(p)
         total += len(p)
@@ -79,15 +86,14 @@ def _post(url: str, payload: dict, headers: dict) -> dict:
             with urllib.request.urlopen(req, timeout=150) as r:
                 return json.loads(r.read().decode("utf-8"))
         except urllib.error.HTTPError as e:
-            if attempt == 1 and e.code in (429, 500, 502, 503):
-                time.sleep(8)
+            if attempt == 1 and e.code in (429, 500, 502, 503, 504):
+                time.sleep(3)
                 continue
-            try:
-                body = mask(e.read().decode("utf-8", "ignore"))[:220].replace("\n", " ")
-            except Exception:
-                body = ""
-            raise RuntimeError(f"HTTP {e.code} {body}".strip()) from None
+            raise RuntimeError(f"HTTP {e.code}") from None
         except (urllib.error.URLError, TimeoutError) as e:
+            if attempt == 1:
+                time.sleep(3)
+                continue
             raise RuntimeError(type(e).__name__) from None
     raise RuntimeError("failed")
 

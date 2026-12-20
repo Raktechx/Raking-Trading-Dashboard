@@ -1,4 +1,6 @@
 import ai_review
+import io
+import urllib.error
 
 
 DIFF = """diff --git a/raking/x.py b/raking/x.py
@@ -45,3 +47,87 @@ def test_plain_long_names_are_not_masked():
     name = "def test_filter_keeps_code_masks_secrets_drops_data():"
     assert ai_review.mask(name) == name
     assert "***" in ai_review.mask("key = Abc123Def456Ghi789Jkl012Mno345Pqr678Stu901Vwx")
+
+
+def test_filter_diff_respects_smaller_total_limit():
+    diff = "".join(
+        f"diff --git a/raking/{i}.py b/raking/{i}.py\n+++ b/raking/{i}.py\n+" + "x" * 4000 + "\n"
+        for i in range(10)
+    )
+    filtered = ai_review.filter_diff(diff)
+    assert len(filtered) <= ai_review.MAX_TOTAL
+    assert "[remaining files left out: size cap]" in filtered
+    assert "[... file diff cut ...]" in filtered
+
+
+def test_post_retries_timeout_once(monkeypatch):
+    calls = []
+
+    class Response:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *_):
+            return False
+
+        def read(self):
+            return b'{"ok": true}'
+
+    def urlopen(*args, **kwargs):
+        calls.append(1)
+        if len(calls) == 1:
+            raise TimeoutError()
+        return Response()
+
+    monkeypatch.setattr(ai_review.urllib.request, "urlopen", urlopen)
+    monkeypatch.setattr(ai_review.time, "sleep", lambda _: None)
+    assert ai_review._post("https://example.test", {}, {}) == {"ok": True}
+    assert len(calls) == 2
+
+
+def test_post_retries_transient_http_error_once_without_response_body(monkeypatch):
+    calls = []
+
+    class Response:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *_):
+            return False
+
+        def read(self):
+            return b'{"ok": true}'
+
+    def urlopen(*args, **kwargs):
+        calls.append(1)
+        if len(calls) == 1:
+            raise urllib.error.HTTPError(
+                "https://example.test", 503, "Unavailable", {}, io.BytesIO(b"private-secret-body")
+            )
+        return Response()
+
+    monkeypatch.setattr(ai_review.urllib.request, "urlopen", urlopen)
+    monkeypatch.setattr(ai_review.time, "sleep", lambda _: None)
+    assert ai_review._post("https://example.test", {}, {}) == {"ok": True}
+    assert len(calls) == 2
+
+
+def test_post_does_not_log_http_response_body(monkeypatch):
+    calls = []
+
+    def urlopen(*args, **kwargs):
+        calls.append(1)
+        raise urllib.error.HTTPError(
+            "https://example.test", 503, "Unavailable", {}, io.BytesIO(b"private-secret-body")
+        )
+
+    monkeypatch.setattr(ai_review.urllib.request, "urlopen", urlopen)
+    monkeypatch.setattr(ai_review.time, "sleep", lambda _: None)
+    try:
+        ai_review._post("https://example.test", {}, {})
+    except RuntimeError as exc:
+        assert str(exc) == "HTTP 503"
+        assert "private-secret-body" not in str(exc)
+        assert len(calls) == 2
+    else:
+        raise AssertionError("Expected HTTP failure")
