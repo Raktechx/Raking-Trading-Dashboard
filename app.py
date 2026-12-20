@@ -111,7 +111,12 @@ def load_state() -> dict:
 
 def load_signals() -> dict:
     live = fetch_json("signals.json", int(time.time() // 30))
-    return live if isinstance(live, dict) else store.load()
+    if isinstance(live, dict):
+        return live
+    try:
+        return store.load()
+    except store.StoreCorrupt:
+        return {}   # the page still opens; the scanner stops loudly on the same error
 
 
 saved = load_signals()

@@ -16,13 +16,20 @@ DEMO_STORE = config.DATA_DIR / "demo_signals.json"
 DEMO_XLSX = config.DATA_DIR / "demo_signal_log.xlsx"
 
 
+class StoreCorrupt(RuntimeError):
+    """The signal file exists but cannot be read. Never treated as empty: open trades must not vanish quietly."""
+
+
 def load(path: Path | None = None) -> dict:
     path = path or STORE
     if path.exists():
+        text = path.read_text(encoding="utf-8")
         try:
-            return json.loads(path.read_text(encoding="utf-8"))
-        except json.JSONDecodeError:
-            return {}
+            return json.loads(text)
+        except json.JSONDecodeError as e:
+            bad = path.with_suffix(".bad")
+            bad.write_text(text, encoding="utf-8")   # keep the broken file for inspection
+            raise StoreCorrupt(f"{path.name} is corrupt ({e}); copy kept as {bad.name}") from e
     return {}
 
 
