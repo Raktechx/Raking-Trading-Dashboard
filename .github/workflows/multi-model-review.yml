@@ -76,7 +76,9 @@ jobs:
         run: python ai_review.py pr_diff.txt review_summary.md
 
       - name: Show in the run summary
-        run: cat review_summary.md >> "$GITHUB_STEP_SUMMARY"
+        run: |
+          cat review_summary.md >> "$GITHUB_STEP_SUMMARY"
+          echo "=====REVIEW====="; cat review_summary.md; echo "=====END====="
 
       - uses: actions/upload-artifact@v4
         with:
