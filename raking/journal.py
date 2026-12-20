@@ -99,7 +99,70 @@ def trades_page(df: pd.DataFrame, limit: int = 400) -> str:
 
 
 # ---------------------------------------------------------------- Journal
-def journal_page(df: pd.DataFrame, saved: dict, days: int = 30) -> str:
+CHECKS = (("c1", "Took only the alerted signals"), ("c2", "Used the sizes from the Playbook"), ("c3", "No revenge or fear trades"))
+
+
+def _cal(daily: pd.Series, weeks: int = 6) -> str:
+    """Calendar heat map, Monday to Friday, newest week last. Green = profit, red = loss, grey = no closed trade."""
+    today = pd.Timestamp.now(tz=config.TZ).tz_localize(None).normalize()
+    start = today - pd.Timedelta(days=today.weekday()) - pd.Timedelta(weeks=weeks - 1)
+    mx = max(float(daily.abs().max()) if len(daily) else 1.0, 1.0)
+    head = "".join(f"<div class='ch'>{d}</div>" for d in ("Mon", "Tue", "Wed", "Thu", "Fri"))
+    cells = ""
+    for w in range(weeks):
+        for d in range(5):
+            day = start + pd.Timedelta(weeks=w, days=d)
+            k = f"{day:%Y-%m-%d}"
+            v = daily.get(k)
+            if day > today:
+                cells += "<div class='cc off'></div>"
+            elif v is None or pd.isna(v):
+                cells += f"<div class='cc' onclick=\"jgo('{k}')\"><span>{day.day}</span></div>"
+            else:
+                a = 0.18 + 0.62 * min(abs(v) / mx, 1.0)
+                col = f"rgba(34,197,139,{a:.2f})" if v > 0 else f"rgba(240,85,106,{a:.2f})" if v < 0 else "#1a2540"
+                cells += (f"<div class='cc' style='background:{col}' onclick=\"jgo('{k}')\"><span>{day.day}</span>"
+                          f"<i>{v / 1000:+.1f}k</i></div>")
+    return f"<div class='cal'>{head}{cells}</div>"
+
+
+def _summary(df: pd.DataFrame) -> str:
+    c = df[df.result.isin(CLOSED) & df.pnl.notna()]
+    if c.empty:
+        return ""
+    daily = c.groupby("day").pnl.sum()
+    d = pd.to_datetime(pd.Series(daily.index, index=daily.index))
+    wk = daily[d.dt.strftime("%G-%V") == d.max().strftime("%G-%V")].sum()
+    mo = daily[d.dt.strftime("%Y-%m") == d.max().strftime("%Y-%m")].sum()
+    gstreak = cur = 0
+    for v in daily.values:
+        cur = cur + 1 if v > 0 else 0
+        gstreak = max(gstreak, cur)
+    tiles = [("Latest week", _inr(wk), _c(wk)), ("Latest month", _inr(mo), _c(mo)), ("Trading days", str(len(daily)), ""),
+             ("Green days", f"{(daily > 0).mean() * 100:.0f}%", ""), ("Best green run", f"{gstreak} days", ""),
+             ("Discipline", "<span id='jscore'>—</span>", "")]
+    return "<div class='kpis' style='grid-template-columns:repeat(auto-fit,minmax(110px,1fr))'>" + "".join(
+        reports._kpi(l, v, k) for l, v, k in tiles) + "</div>"
+
+
+def _weeks(df: pd.DataFrame, n: int = 4) -> str:
+    c = df[df.result.isin(CLOSED) & df.pnl.notna()]
+    if c.empty:
+        return ""
+    wk = pd.to_datetime(c.day).dt.strftime("%G-W%V")
+    out = ""
+    for w in sorted(set(wk), reverse=True)[:n]:
+        x = c[wk == w]
+        day = x.groupby("day").pnl.sum()
+        wr = (x.pnl > 0).mean() * 100
+        out += (f"<div class='card jd' style='margin-top:10px'><h3>{w}<span class='{_c(x.pnl.sum())}'>{_inr(x.pnl.sum())}</span></h3>"
+                f"<div class='mute'>{len(x)} trades · {wr:.0f}% won · best day {_inr(day.max())} · worst day {_inr(day.min())}</div>"
+                f"<textarea class='jf-i wn' data-w='{w}' rows='2' placeholder='What did I learn this week? What will I change?' "
+                f"oninput='jwsave(this)'></textarea></div>")
+    return out
+
+
+def journal_page(df: pd.DataFrame, saved: dict, days: int = 40) -> str:
     skipped: dict = {}
     for s in saved.values():
         if s.get("blocked"):
@@ -107,40 +170,54 @@ def journal_page(df: pd.DataFrame, saved: dict, days: int = 30) -> str:
     all_days = sorted(set(df.day) | set(skipped), reverse=True)[:days]
     if not all_days:
         return "<div class='card'><div class='empty'>The journal fills in after the first trading day.</div></div>"
-    out = ("<div class='lead'>One card per trading day, written automatically. Use the box to add your own notes: what you saw, "
-           "what you did, what to change. Notes stay on this device only.</div>")
+    closed_all = df[df.result.isin(CLOSED) & df.pnl.notna()]
+    daily = closed_all.groupby("day").pnl.sum() if len(closed_all) else pd.Series(dtype=float)
+    out = (_summary(df) + "<div class='sec'>Calendar (last 6 weeks)</div><div class='card'>" + _cal(daily) +
+           "<div class='mute' style='margin-top:6px'>Tap a day to open its card. Green = profit, red = loss, plain = no closed trade.</div></div>"
+           "<div class='sec'>Weekly review</div>" + _weeks(df) +
+           "<div class='sec'>Day by day</div><div class='ctl'><label class='mute'><input type='checkbox' id='j-hide' checked "
+           "onchange='jhide()'> Hide days with no trade</label></div>"
+           "<div class='lead'>Written automatically. Add your own mood, checklist and notes. They stay on this device only.</div>")
+    n_open = 0
     for d in all_days:
         x = df[df.day == d]
         closed = x[x.result.isin(CLOSED)]
         sk = skipped.get(d, [])
-        wins = int(((closed.pnl.fillna(closed.r.fillna(0))) > 0).sum()) if len(closed) else 0
-        pnl = closed.pnl.sum() if len(closed) else 0.0
-        chips = [f"<span class='chip'>{len(x)} trades</span>"]
+        val = closed.pnl.fillna(closed.r.fillna(0)) if len(closed) else pd.Series(dtype=float)
+        wins, pnl = int((val > 0).sum()), (closed.pnl.sum() if len(closed) else 0.0)
+        chips = [f"<span class='chip'>{len(x)} trades</span>"] if len(x) else []
         if len(closed):
             chips.append(f"<span class='chip {'ok' if wins * 2 >= len(closed) else ''}'>{wins}/{len(closed)} won</span>")
         if (x.result == "OPEN").any():
             chips.append(f"<span class='chip'>{int((x.result == 'OPEN').sum())} open</span>")
         if sk:
-            chips.append(f"<span class='chip'>{len(sk)} skipped by filters</span>")
-        lines = ""
-        for t in x.itertuples():
-            lines += (f"<div class='jl'><span class='res {t.result}'>{t.result}</span> <b>{html.escape(t.name)}</b> "
-                      f"<span class='mute'>{t.seg}{(' · ' + t.tier) if t.tier else ''}</span>"
-                      f"<span class='{_c(t.pnl)}' style='float:right'>{_inr(t.pnl)}</span></div>")
+            chips.append(f"<span class='chip'>{len(sk)} skipped</span>")
+        lines = "".join(
+            f"<div class='jl'><span class='res {t.result}'>{t.result}</span> <b>{html.escape(t.name)}</b> "
+            f"<span class='mute'>{t.seg}{(' · ' + t.tier) if t.tier else ''} · {t.time}</span>"
+            f"<span class='{_c(t.pnl)}' style='float:right'>{_inr(t.pnl)}</span></div>" for t in x.itertuples())
         auto = ""
         if len(closed):
-            b, w = closed.loc[closed.pnl.fillna(closed.r.fillna(0)).idxmax()], closed.loc[closed.pnl.fillna(closed.r.fillna(0)).idxmin()]
+            b, w = closed.loc[val.idxmax()], closed.loc[val.idxmin()]
             auto = f"Best: {html.escape(b['name'])} ({_inr(b['pnl'])}). Worst: {html.escape(w['name'])} ({_inr(w['pnl'])})."
         if sk:
             top = max(set(sk), key=sk.count)
             auto += f" Most common skip reason: {html.escape(top[:70])}."
         if not len(x):
-            auto = "No trade was taken: every breakout was blocked by the filters (that is the filters working)."
-        out += (f"<div class='card jd'><h3>{d}<span class='{_c(pnl)}'>{_inr(pnl) if len(closed) else ''}</span></h3>"
-                f"<div class='chips' style='margin:2px 0 6px'>{''.join(chips)}</div>{lines}"
-                f"<div class='mute' style='margin:6px 0'>{auto}</div>"
-                f"<textarea class='jn' data-d='{d}' rows='2' placeholder='My notes for {d}…' oninput='jsave(this)'></textarea></div>")
-    return out + "<button class='dl' onclick='jexport()'>⬇ Export my notes (text file)</button>"
+            auto = "No trade: every breakout was blocked by the filters (the filters working)."
+        has = len(x) > 0
+        op = " open" if has and n_open < 3 else ""
+        n_open += 1 if has and op else 0
+        dow = pd.Timestamp(d).strftime("%a")
+        form = ("<div class='jf'><label>Day was <select class='jf-i' data-k='m' onchange='jsave(this)'><option value=''>—</option>"
+                "<option>Great</option><option>OK</option><option>Poor</option></select></label>" +
+                "".join(f"<label><input type='checkbox' class='jf-i' data-k='{k}' onchange='jsave(this)'> {html.escape(t)}</label>"
+                        for k, t in CHECKS) +
+                f"</div><textarea class='jf-i' data-k='n' rows='2' placeholder='My notes for {d}…' oninput='jsave(this)'></textarea>")
+        out += (f"<details class='card jd' id='d-{d}' data-d='{d}' data-has='{int(has)}'{op}><summary><b>{d}</b> <span class='mute'>{dow}</span>"
+                f" {''.join(chips)}<span class='{_c(pnl)}' style='float:right'>{_inr(pnl) if len(closed) else ''}</span></summary>"
+                f"{lines}<div class='mute' style='margin:6px 0'>{auto}</div>{form}</details>")
+    return out + "<button class='dl' onclick='jexport()'>⬇ Export my journal (text file)</button>"
 
 
 # ---------------------------------------------------------------- Reports
@@ -226,17 +303,28 @@ def playbook_page() -> str:
             + "</div>")
 
 
-JS = """
+JS = r"""
 function ftr(){var s=document.getElementById('f-seg').value,r=document.getElementById('f-res').value,
 t=document.getElementById('f-tier').value,q=document.getElementById('f-q').value.toLowerCase(),n=0,all=0;
 document.querySelectorAll('#tt tr[data-seg]').forEach(function(e){all++;var ok=(!s||e.dataset.seg==s)&&(!r||e.dataset.res==r)&&
 (!t||e.dataset.tier==t)&&(!q||e.dataset.q.indexOf(q)>=0);e.style.display=ok?'':'none';if(ok)n++});
 document.getElementById('f-n').textContent='Showing '+n+' of '+all+' trades'}
-function jsave(e){try{localStorage.setItem('rk-jn-'+e.dataset.d,e.value)}catch(x){}}
-function jexport(){var o=[];document.querySelectorAll('.jn').forEach(function(e){if(e.value.trim())o.push(e.dataset.d+'\\n'+e.value+'\\n')});
-var b=new Blob([o.join('\\n')||'No notes yet.'],{type:'text/plain'}),a=document.createElement('a');a.href=URL.createObjectURL(b);
-a.download='trading-journal-notes.txt';a.click()}
-try{document.querySelectorAll('.jn').forEach(function(e){var v=localStorage.getItem('rk-jn-'+e.dataset.d);if(v)e.value=v})}catch(x){}
+function jday(e){return e.closest('.jd')}
+function jsave(e){try{var d=jday(e),o={};d.querySelectorAll('.jf-i').forEach(function(i){o[i.dataset.k]=i.type=='checkbox'?i.checked:i.value});
+localStorage.setItem('rk-jd-'+d.dataset.d,JSON.stringify(o));jscore()}catch(x){}}
+function jwsave(e){try{localStorage.setItem('rk-jw-'+e.dataset.w,e.value)}catch(x){}}
+function jscore(){var t=0,k=0;document.querySelectorAll('.jd[data-d][data-has="1"]').forEach(function(d){var v=null;try{v=JSON.parse(localStorage.getItem('rk-jd-'+d.dataset.d))}catch(x){}
+if(v){['c1','c2','c3'].forEach(function(c){t++;if(v[c])k++})}});var s=document.getElementById('jscore');if(s)s.textContent=t?Math.round(k/t*100)+'%':'—'}
+function jhide(){var h=document.getElementById('j-hide').checked;document.querySelectorAll('.jd[data-d]').forEach(function(d){d.style.display=(h&&d.dataset.has=='0')?'none':''})}
+function jgo(k){var d=document.getElementById('d-'+k);if(!d)return;var c=document.getElementById('j-hide');if(c&&c.checked&&d.dataset.has=='0'){c.checked=false;jhide()}d.open=true;d.scrollIntoView({behavior:'smooth',block:'center'})}
+function jexport(){var o=[];document.querySelectorAll('.jd[data-d]').forEach(function(d){var v=null;try{v=JSON.parse(localStorage.getItem('rk-jd-'+d.dataset.d))}catch(x){}
+if(v&&(v.n||v.m||v.c1||v.c2||v.c3))o.push(d.dataset.d+'  mood: '+(v.m||'-')+'  checks: '+['c1','c2','c3'].filter(function(c){return v[c]}).length+'/3\n'+(v.n||'')+'\n')});
+document.querySelectorAll('.wn').forEach(function(e){if(e.value.trim())o.push('WEEK '+e.dataset.w+'\n'+e.value+'\n')});
+var b=new Blob([o.join('\n')||'No notes yet.'],{type:'text/plain'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='trading-journal.txt';a.click()}
+try{document.querySelectorAll('.jd[data-d]').forEach(function(d){var v=null;try{v=JSON.parse(localStorage.getItem('rk-jd-'+d.dataset.d))}catch(x){}
+if(v)d.querySelectorAll('.jf-i').forEach(function(i){if(i.type=='checkbox')i.checked=!!v[i.dataset.k];else if(v[i.dataset.k]!=null)i.value=v[i.dataset.k]})});
+document.querySelectorAll('.wn').forEach(function(e){var v=localStorage.getItem('rk-jw-'+e.dataset.w);if(v)e.value=v})}catch(x){}
+try{jhide();jscore()}catch(x){}
 try{ftr()}catch(x){}
 """
 
@@ -246,6 +334,11 @@ border-radius:10px;padding:9px 10px;font-size:.85rem;flex:1 1 130px;min-width:0}
 .dl{display:inline-block;margin:12px 0;padding:10px 16px;border-radius:99px;background:#d9b46a1f;color:var(--gold);border:1px solid #d9b46a55;
 font-weight:600;font-size:.85rem;text-decoration:none;cursor:pointer}
 .jd{margin-top:10px}.jl{font-size:.84rem;padding:4px 0;border-bottom:1px solid #16203a}.jl:last-of-type{border-bottom:0}
-.jn{width:100%;margin-top:4px;background:#0a1120;color:var(--tx);border:1px solid var(--line);border-radius:10px;padding:8px;font-family:inherit;font-size:.85rem}
+.jf{display:flex;flex-wrap:wrap;gap:6px 14px;margin:6px 0;font-size:.82rem;color:#cdd6e8;align-items:center}.jf select{background:#0a1120;color:var(--tx);border:1px solid var(--line);border-radius:8px;padding:5px}
+.jd summary{cursor:pointer;list-style:none;font-size:.9rem}.jd summary::-webkit-details-marker{display:none}.jd[open] summary{margin-bottom:6px}
+.cal{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.ch{color:var(--mute);font-size:.68rem;text-align:center;text-transform:uppercase}
+.cc{min-height:46px;border-radius:9px;background:#0e1829;border:1px solid var(--line);padding:4px 5px;cursor:pointer;display:flex;flex-direction:column;justify-content:space-between}
+.cc span{font-size:.72rem;color:#cdd6e8}.cc i{font-style:normal;font-size:.66rem;color:#fff;text-align:right}.cc.off{opacity:.25;cursor:default}
+.jn,.jf-i[data-k='n'],.wn{width:100%;margin-top:4px;background:#0a1120;color:var(--tx);border:1px solid var(--line);border-radius:10px;padding:8px;font-family:inherit;font-size:.85rem}
 ul.pb{margin:6px 0 0;padding-left:18px;font-size:.84rem;line-height:1.7;color:#cdd6e8}
 """
