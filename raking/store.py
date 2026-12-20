@@ -3,6 +3,7 @@ Also keeps an Excel log of every signal and its final result."""
 from __future__ import annotations
 
 import json
+from datetime import datetime
 from pathlib import Path
 
 
@@ -24,12 +25,17 @@ def load(path: Path | None = None) -> dict:
     path = path or STORE
     if path.exists():
         text = path.read_text(encoding="utf-8")
+        err = None
         try:
-            return json.loads(text)
+            data = json.loads(text)
+            if isinstance(data, dict):
+                return data
+            err = f"top level is {type(data).__name__}, expected an object"
         except json.JSONDecodeError as e:
-            bad = path.with_suffix(".bad")
-            bad.write_text(text, encoding="utf-8")   # keep the broken file for inspection
-            raise StoreCorrupt(f"{path.name} is corrupt ({e}); copy kept as {bad.name}") from e
+            err = str(e)
+        bad = path.with_suffix(f".bad-{datetime.now().strftime('%Y%m%d-%H%M%S')}")   # one copy per failure
+        bad.write_text(text, encoding="utf-8")
+        raise StoreCorrupt(f"{path.name} is corrupt ({err}); copy kept as {bad.name}")
     return {}
 
 

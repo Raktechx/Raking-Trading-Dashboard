@@ -115,8 +115,10 @@ def load_signals() -> dict:
         return live
     try:
         return store.load()
-    except store.StoreCorrupt:
-        return {}   # the page still opens; the scanner stops loudly on the same error
+    except store.StoreCorrupt as e:
+        st.error(f"DATA INTEGRITY ERROR: the saved trades file is unreadable ({e}). "
+                 "Do not trust any trade or position list until it is fixed.")
+        st.stop()   # never show an empty list as if there were no open trades
 
 
 saved = load_signals()
