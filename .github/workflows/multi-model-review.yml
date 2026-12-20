@@ -1,8 +1,8 @@
 name: AI review team
 
-# Advisory reviews of pull requests by several AI models, then one chair model merges them.
-# Free-tier first: Gemini + Groq. Claude is optional chair if key is present.
-# Opt-in: a model runs only if its secret exists AND it is listed in AI_REVIEW_MODELS.
+# Advisory Gemini API review. Grok, ChatGPT, and Meta Muse are reviewed separately
+# through GitHub connectors and are not queried by this workflow.
+# Opt-in: Gemini runs only if its key exists AND it is listed in AI_REVIEW_MODELS.
 on:
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
@@ -60,17 +60,9 @@ jobs:
 
       - name: Run the review team
         env:
-          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
-          MODEL_API_KEY: ${{ secrets.MODEL_API_KEY }}
-          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           AI_REVIEW_MODELS: ${{ vars.AI_REVIEW_MODELS }}
-          CLAUDE_MODEL: ${{ vars.CLAUDE_MODEL }}
           GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
-          GROQ_MODEL: ${{ vars.GROQ_MODEL }}
-          MUSE_MODEL: ${{ vars.MUSE_MODEL }}
-          OPENAI_MODEL: ${{ vars.OPENAI_MODEL }}
         run: python ai_review.py pr_diff.txt review_summary.md
 
       - name: Show in the run summary
