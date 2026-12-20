@@ -111,7 +111,7 @@ def load_state() -> dict:
 
 def load_signals() -> dict:
     live = fetch_json("signals.json", int(time.time() // 30))
-    if isinstance(live, dict):
+    if isinstance(live, dict) and all(isinstance(v, dict) for v in live.values()):
         return live
     try:
         return store.load()

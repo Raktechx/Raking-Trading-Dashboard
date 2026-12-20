@@ -67,7 +67,7 @@ def test_old_signal_and_attempt_cap_not_retried(monkeypatch):
              "new": {"day": TODAY, "sent_tg": False, "result": "OPEN"}}
     for _ in range(5):
         live.retry_unsent(saved, today=TODAY)
-    assert len(calls) == live.RETRY_MAX and saved["new"]["tg_tries"] == live.RETRY_MAX
+    assert len(calls) == live.RETRY_MAX and saved["new"]["sig_tries"] == live.RETRY_MAX
 
 
 def test_weak_tier_is_skipped_not_failed(monkeypatch):
@@ -75,3 +75,27 @@ def test_weak_tier_is_skipped_not_failed(monkeypatch):
     s = {"index": "RELIANCE", "day": TODAY, "tier": "Weak", "sent_tg": None}
     assert journal.status_of(s) == "Not sent"
     assert live.retry_unsent({"w": {**s, "result": "OPEN"}}, today=TODAY) == 0
+
+
+def test_signal_and_result_retries_have_separate_budgets(monkeypatch):
+    monkeypatch.setattr(notify, "signal_alert", lambda s: False)
+    monkeypatch.setattr(notify, "result_alert", lambda s: True)
+    saved = {"a": {"day": TODAY, "sent_tg": False, "result": "TP", "result_sent": False}}
+    for _ in range(live.RETRY_MAX + 1):
+        live.retry_unsent(saved, today=TODAY)
+    assert saved["a"]["sig_tries"] == live.RETRY_MAX
+    assert saved["a"]["result_sent"] is True and saved["a"]["res_tries"] == 1
+
+
+def test_unreadable_bytes_are_corrupt(tmp_path):
+    p = tmp_path / "s.json"
+    p.write_bytes(b"\xff\xfe\x00bad")
+    with pytest.raises(store.StoreCorrupt):
+        store.load(p)
+    assert list(tmp_path.glob("s.bad-*"))
+
+
+def test_scan_saves_after_retry():
+    import inspect
+    src = inspect.getsource(live.scan)
+    assert src.index("retry_unsent(saved") < src.index("store.save(saved, spath)")

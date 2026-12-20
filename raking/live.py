@@ -305,15 +305,16 @@ def retry_unsent(saved: dict, send_alerts: bool = True, today: str | None = None
     today = today or str(now_ist().date())
     n = 0
     for s in saved.values():
-        if s.get("blocked") or str(s.get("day")) != today or int(s.get("tg_tries") or 0) >= RETRY_MAX:
+        if s.get("blocked") or str(s.get("day")) != today:
             continue
-        try:
-            if s.get("sent_tg") is False and s.get("result") == "OPEN":
-                s["tg_tries"] = int(s.get("tg_tries") or 0) + 1
+        try:   # signal and result alerts have separate attempt counters
+            if s.get("sent_tg") is False and int(s.get("sig_tries") or 0) < RETRY_MAX:
+                s["sig_tries"] = int(s.get("sig_tries") or 0) + 1
                 s["sent_tg"] = bool(notify.signal_alert(s))
                 n += bool(s["sent_tg"])
-            elif s.get("result_sent") is False and s.get("result") not in (None, "OPEN"):
-                s["tg_tries"] = int(s.get("tg_tries") or 0) + 1
+            if s.get("result_sent") is False and s.get("result") not in (None, "OPEN") \
+                    and int(s.get("res_tries") or 0) < RETRY_MAX:
+                s["res_tries"] = int(s.get("res_tries") or 0) + 1
                 s["result_sent"] = bool(notify.result_alert(s))
                 n += bool(s["result_sent"])
         except Exception as e:

@@ -24,7 +24,16 @@ class StoreCorrupt(RuntimeError):
 def load(path: Path | None = None) -> dict:
     path = path or STORE
     if path.exists():
-        text = path.read_text(encoding="utf-8")
+        try:
+            raw = path.read_bytes()
+            text = raw.decode("utf-8")
+        except (OSError, UnicodeDecodeError) as e:   # unreadable file or broken text: keep the evidence, stop loudly
+            bad = path.with_suffix(f".bad-{datetime.now().strftime('%Y%m%d-%H%M%S')}")
+            try:
+                bad.write_bytes(path.read_bytes())
+            except OSError:
+                pass
+            raise StoreCorrupt(f"{path.name} cannot be read ({e})") from e
         err = None
         try:
             data = json.loads(text)
