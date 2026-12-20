@@ -99,3 +99,18 @@ def test_scan_saves_after_retry():
     import inspect
     src = inspect.getsource(live.scan)
     assert src.index("retry_unsent(saved") < src.index("store.save(saved, spath)")
+
+
+def test_retry_state_persists_across_processes(tmp_path, monkeypatch):
+    p = tmp_path / "s.json"
+    store.save({"a": {"day": TODAY, "sent_tg": False, "result": "OPEN"}}, p)
+    monkeypatch.setattr(notify, "signal_alert", lambda s: False)
+    first = store.load(p)                       # process 1: retry fails, state is saved
+    live.retry_unsent(first, today=TODAY)
+    store.save(first, p)
+    second = store.load(p)                      # process 2 sees the attempt count
+    assert second["a"]["sig_tries"] == 1 and second["a"]["sent_tg"] is False
+    monkeypatch.setattr(notify, "signal_alert", lambda s: True)
+    live.retry_unsent(second, today=TODAY)
+    store.save(second, p)
+    assert store.load(p)["a"]["sent_tg"] is True
