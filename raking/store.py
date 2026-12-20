@@ -3,6 +3,7 @@ Also keeps an Excel log of every signal and its final result."""
 from __future__ import annotations
 
 import json
+from datetime import datetime
 from pathlib import Path
 
 
@@ -16,13 +17,34 @@ DEMO_STORE = config.DATA_DIR / "demo_signals.json"
 DEMO_XLSX = config.DATA_DIR / "demo_signal_log.xlsx"
 
 
+class StoreCorrupt(RuntimeError):
+    """The signal file exists but cannot be read. Never treated as empty: open trades must not vanish quietly."""
+
+
 def load(path: Path | None = None) -> dict:
     path = path or STORE
     if path.exists():
         try:
-            return json.loads(path.read_text(encoding="utf-8"))
-        except json.JSONDecodeError:
-            return {}
+            raw = path.read_bytes()
+            text = raw.decode("utf-8")
+        except (OSError, UnicodeDecodeError) as e:   # unreadable file or broken text: keep the evidence, stop loudly
+            bad = path.with_suffix(f".bad-{datetime.now().strftime('%Y%m%d-%H%M%S')}")
+            try:
+                bad.write_bytes(path.read_bytes())
+            except OSError:
+                pass
+            raise StoreCorrupt(f"{path.name} cannot be read ({e})") from e
+        err = None
+        try:
+            data = json.loads(text)
+            if isinstance(data, dict):
+                return data
+            err = f"top level is {type(data).__name__}, expected an object"
+        except json.JSONDecodeError as e:
+            err = str(e)
+        bad = path.with_suffix(f".bad-{datetime.now().strftime('%Y%m%d-%H%M%S')}")   # one copy per failure
+        bad.write_text(text, encoding="utf-8")
+        raise StoreCorrupt(f"{path.name} is corrupt ({err}); copy kept as {bad.name}")
     return {}
 
 

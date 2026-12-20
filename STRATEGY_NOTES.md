@@ -46,3 +46,10 @@ Change: Friday index alerts get a non-blocking "Strong · Friday" label. Nothing
 - 20 Dec 2026: dashboard tabs added: Trades (filter + CSV), Journal (auto daily cards + notes kept in the browser only), Reports (day/week/month, drawdown, expectancy, weekday, hour, tier), Playbook (rules). Code: raking/journal.py. docs/trades.csv is rebuilt with the page.
 - 20 Dec 2026: journal upgraded: calendar heat map, summary tiles, weekly review notes, collapsible day cards, mood + 3-check discipline score (browser-only storage), export. Note: JS in journal.py must stay a raw string (r""").
 - 20 Dec 2026: Trades tab split Taken / Skipped (what-if results for blocked signals), new Filters tab (funnel, sent vs blocked, filter scorecard, notes), Journal shows skipped signals per day, Overview has open positions and system/Telegram card. First scorecard: sent +Rs 32k (48 trades) vs blocked what-if -Rs 105k (150); only 'Stop too tight' cost money (+Rs 5k, 29 signals).
+
+## 21 Dec 2026: reliability fixes (approved by owner on issue #18; strategy logic unchanged)
+- `RULES_VERSION` is now `2026-12-21a`, so Monday's paper data starts a clean rules period.
+- Telegram delivery is recorded: `sent_tg` on each signal and `result_sent` on each result. A failed send is retried at the next scan (`live.retry_unsent`). `journal.status_of` uses `sent_tg` when it exists and the old 19 Dec rule for earlier signals.
+- A corrupt `live_signals.json` now raises `store.StoreCorrupt` (and keeps a `.bad` copy) instead of loading as empty. The Streamlit page still opens.
+- Delivery is **at-least-once**, not exactly-once: if Telegram accepts a message but the process stops before the state is saved (or a timeout hides the acceptance), one alert can be sent twice. A durable outbox with a stable event id is the next step (issue #18, P1), not part of this PR.
+- Every new signal stores `rules_version` (`live.py`); older signals have none and show as "before versioning". The dashboard shows a red data-integrity error and stops when the state file is corrupt; the scanner raises `StoreCorrupt`. Bad files are kept as `*.bad-<timestamp>`, a non-object root counts as corrupt.

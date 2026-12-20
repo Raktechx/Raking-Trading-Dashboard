@@ -77,6 +77,11 @@ def _is_friday(day) -> bool:
         return False
 
 
+def wants_signal_alert(s: dict) -> bool:
+    """False for signals that are never sent (Weak stock tier)."""
+    return s.get("tier") != "Weak"
+
+
 def signal_alert(s: dict) -> bool:
     """Simple entry alert: option, expiry, entry/SL/target, qty + capital, risk:reward, time (no app name)."""
     up = s["side"] == "CE"

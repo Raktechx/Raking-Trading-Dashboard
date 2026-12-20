@@ -23,7 +23,7 @@ TZ = "Asia/Kolkata"
 
 # Bump this whenever a live rule changes (target, grade cut-off, time window...). Every logged
 # signal records it, so live results can be compared only between signals made under the same rules.
-RULES_VERSION = "2026-12-09a"
+RULES_VERSION = "2026-12-21a"
 
 
 def env(name: str, default: str = "") -> str:

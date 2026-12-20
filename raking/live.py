@@ -291,7 +291,35 @@ def _store_new(trades: list, saved: dict, tday: str, group: str, max_total: int,
             rec[k] = None   # filled by the result check, never from look-ahead
         rec["result"] = "OPEN"
         if store.add_if_new(saved, rec) and send_alerts and not rec.get("blocked"):
-            notify.signal_alert(rec)
+            # True = delivered, False = failed (retried by retry_unsent), None = never sent by design (Weak tier)
+            rec["sent_tg"] = bool(notify.signal_alert(rec)) if notify.wants_signal_alert(rec) else None
+
+
+RETRY_MAX = 3   # delivery attempts per alert; only today's alerts are retried (an old alert must not look new)
+
+
+def retry_unsent(saved: dict, send_alerts: bool = True, today: str | None = None) -> int:
+    """Send again today's alerts that failed (sent_tg / result_sent is False). Returns how many were delivered now."""
+    if not send_alerts:
+        return 0
+    today = today or str(now_ist().date())
+    n = 0
+    for s in saved.values():
+        if s.get("blocked") or str(s.get("day")) != today:
+            continue
+        try:   # signal and result alerts have separate attempt counters
+            if s.get("sent_tg") is False and int(s.get("sig_tries") or 0) < RETRY_MAX:
+                s["sig_tries"] = int(s.get("sig_tries") or 0) + 1
+                s["sent_tg"] = bool(notify.signal_alert(s))
+                n += bool(s["sent_tg"])
+            if s.get("result_sent") is False and s.get("result") not in (None, "OPEN") \
+                    and int(s.get("res_tries") or 0) < RETRY_MAX:
+                s["res_tries"] = int(s.get("res_tries") or 0) + 1
+                s["result_sent"] = bool(notify.result_alert(s))
+                n += bool(s["result_sent"])
+        except Exception as e:
+            _warn("retry_unsent", e)
+    return n
 
 
 def _load(api, idx, today, demo_mode, status, days):
@@ -314,6 +342,7 @@ def scan(api: Upstox | None = None, send_alerts: bool = True, demo_mode: bool = 
     if demo_mode:
         send_alerts = False
     saved = store.load(spath)
+    retry_unsent(saved, send_alerts)
     today = now_ist().date()
     tday = str(today)
     status, days = {}, {}
@@ -405,7 +434,7 @@ def scan(api: Upstox | None = None, send_alerts: bool = True, demo_mode: bool = 
                     pass
                 s.update(res)
                 if send_alerts and not s.get("blocked"):
-                    notify.result_alert(s)
+                    s["result_sent"] = bool(notify.result_alert(s))
         if _group(s) == "STOCK":
             try:
                 hold2.start(s)
@@ -534,7 +563,7 @@ def fast_exits(api: Upstox | None = None, send_alerts: bool = True) -> list[dict
             s.update(res)
             closed.append(s)
             if send_alerts and not s.get("blocked"):
-                notify.result_alert(s)
+                s["result_sent"] = bool(notify.result_alert(s))
     store.save(saved)
     if closed:
         store.write_excel(saved)

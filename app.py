@@ -111,7 +111,14 @@ def load_state() -> dict:
 
 def load_signals() -> dict:
     live = fetch_json("signals.json", int(time.time() // 30))
-    return live if isinstance(live, dict) else store.load()
+    if isinstance(live, dict) and all(isinstance(v, dict) for v in live.values()):
+        return live
+    try:
+        return store.load()
+    except store.StoreCorrupt as e:
+        st.error(f"DATA INTEGRITY ERROR: the saved trades file is unreadable ({e}). "
+                 "Do not trust any trade or position list until it is fixed.")
+        st.stop()   # never show an empty list as if there were no open trades
 
 
 saved = load_signals()
