@@ -78,6 +78,12 @@ jobs:
       - name: Show in the run summary
         run: cat review_summary.md >> "$GITHUB_STEP_SUMMARY"
 
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ai-review
+          path: review_summary.md
+          retention-days: 7
+
       - name: Post (or update) the PR comment
         if: steps.diff.outputs.pr != ''
         continue-on-error: true
