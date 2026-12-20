@@ -228,6 +228,54 @@ def _swing_open_n() -> int:
         return 0
 
 
+def _health(out: dict | None, market_status: str, now: pd.Timestamp) -> str:
+    """System status card: is the scanner alive, and what gets sent to Telegram."""
+    ts = (out or {}).get("time")
+    try:
+        age = (now - (ts if ts.tzinfo else ts.tz_localize(config.TZ))).total_seconds() / 60 if ts is not None else None
+    except Exception:
+        age = None
+    is_open = "open" in market_status.lower()
+    if age is None:
+        dot, txt = "⚪", "No scan data yet"
+    elif is_open and age > 15:
+        dot, txt = "🔴", f"Scanner looks stalled: last scan {age:.0f} min ago (the guard restarts it)"
+    elif is_open:
+        dot, txt = "🟢", f"Scanner live: last scan {age:.0f} min ago"
+    else:
+        dot, txt = "⚪", f"Market closed: last scan {ts:%d %b %H:%M} IST"
+    rows = [("Scanner", f"{dot} {txt}"),
+            ("Telegram alerts", "Index options (all) · Stock options Strong and Average · Swing Strong"),
+            ("Not sent", "Weak stock options · anything a filter blocked (kept in Trades → Skipped)"),
+            ("Mode", "Paper trading only. No real orders.")]
+    return ("<div class='card sc' style='cursor:default'>" + "".join(
+        f"<div class='row'><span>{k}</span><span style='text-align:right;max-width:70%'>{v}</span></div>" for k, v in rows) + "</div>")
+
+
+def _open_positions(saved: dict) -> str:
+    rows = ""
+    for s in saved.values():
+        if s.get("result") == "OPEN" and not s.get("blocked"):
+            rows += (f"<tr><td><b>{html.escape(s['option'])}</b><div class='mute'>{'Index' if s['index'] in config.INDICES else 'Stock'} · {s['day'][5:]} "
+                     f"{s['signal_time']}</div></td><td>{s.get('opt_entry') or '—'}</td><td class='r'>{s.get('opt_sl') or '—'}</td>"
+                     f"<td class='g'>{s.get('opt_tp') or '—'}</td></tr>")
+    try:
+        d = json.loads((config.DATA_DIR / "pullback_signals.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        d = {}
+    for t in d.get("open") or []:
+        pl = (t["last"] / t["entry"] - 1) * 100 if t.get("entry") and t.get("last") else None
+        rows += (f"<tr><td><b>{html.escape(t['sym'])}</b><div class='mute'>Swing · day {t.get('days', '')} of 10</div></td>"
+                 f"<td>{t.get('entry')}<div class='mute {_cls(pl)}'>{'' if pl is None else f'{pl:+.1f}%'}</div></td>"
+                 f"<td class='r'>{t['sl']}</td><td class='g'>{t['tp']}</td></tr>")
+    for t in d.get("pending") or []:
+        rows += (f"<tr><td><b>{html.escape(t['sym'])}</b> <span class='tier Average'>Limit</span><div class='mute'>Swing · valid {t.get('valid', '')}</div></td>"
+                 f"<td>{t['limit']}</td><td class='r'>{t['sl']}</td><td class='g'>{t['tp']}</td></tr>")
+    if not rows:
+        return "<div class='card'><div class='empty'>No open positions.</div></div>"
+    return ("<div class='card box'><table><tr><th>Position</th><th>Entry</th><th>Stop</th><th>Target</th></tr>" + rows + "</table></div>")
+
+
 def build(out: dict | None, saved: dict, market_status: str) -> Path:
     DOCS.mkdir(exist_ok=True)
     now = pd.Timestamp.now(tz=config.TZ)
@@ -258,10 +306,10 @@ def build(out: dict | None, saved: dict, market_status: str) -> Path:
     pn = [_pnl(s) for s in done]
     total = sum(p for p in pn if p is not None)
     today_sigs = [s for s in store.today_signals(saved, today) if not s.get("blocked")]
-    opn = sum(1 for s in saved.values() if s.get("result") == "OPEN")
+    opn = sum(1 for s in saved.values() if s.get("result") == "OPEN" and not s.get("blocked")) + _swing_open_n()
     kpis = "".join([
         _kpi("Signals today", str(len(today_sigs)), f"{len(blocked)} stock breakouts skipped by filters"),
-        _kpi("Open trades", str(opn), "paper, 1 lot"),
+        _kpi("Open / waiting", str(opn), "options and swing, paper"),
         _kpi("Win rate", f"{st.get('win_rate', '—')}%", f"{st.get('closed', 0)} closed trades"),
         _kpi("Total R", f"{st.get('total_r', '—')}", f"max drawdown {st.get('max_dd', '—')} R", _cls(st.get("total_r"))),
         _kpi("Net P&L", _inr(total), "1 lot, after costs", _cls(total)),
@@ -271,7 +319,7 @@ def build(out: dict | None, saved: dict, market_status: str) -> Path:
     live = "on" if "open" in market_status.lower() else ""
     nav = "".join(f"<button class='tb' data-t='{t}' onclick=\"show('{t}',1)\">{n}</button>" for t, n in
                   (("ov", "🏠 Overview"), ("idx", "📈 Index"), ("stk", "🏢 Stocks"), ("swg", "🌱 Swing"), ("trd", "🧾 Trades"),
-                   ("jrn", "📓 Journal"), ("rep", "📊 Reports"), ("pbk", "📘 Playbook")))
+                   ("jrn", "📓 Journal"), ("rep", "📊 Reports"), ("flt", "🔍 Filters"), ("pbk", "📘 Playbook")))
     d_idx, d_stk, d_swg = (reports._trades(saved, "Index options"), reports._trades(saved, "Stock options"), reports._swing_trades())
     sig_idx = [x for x in today_sigs if x["index"] in config.INDICES]
     sig_stk = [x for x in today_sigs if x["index"] not in config.INDICES]
@@ -285,10 +333,12 @@ def build(out: dict | None, saved: dict, market_status: str) -> Path:
     idx_rec, stk_rec, swg_rec = (reports.segment(saved, n) for n in reports.SEGMENTS)
     swing, why = _swing(), _why(saved, today)
     legend = _legend()
-    tdf = journal.all_trades(saved)
-    trades_html, journal_html, reports_html, playbook_html = (journal.trades_page(tdf), journal.journal_page(tdf, saved),
+    open_html, health_html = _open_positions(saved), _health(out, market_status, now)
+    tdf, tall = journal.all_trades(saved), journal.all_trades(saved, "all")
+    trades_html, journal_html, reports_html, playbook_html = (journal.trades_page(tall), journal.journal_page(tdf, saved),
                                                               journal.reports_page(tdf), journal.playbook_page())
-    (DOCS / "trades.csv").write_text(journal.csv_text(tdf), encoding="utf-8")
+    filters_html = journal.filters_page(tall)
+    (DOCS / "trades.csv").write_text(journal.csv_text(tall), encoding="utf-8")
     extra_js = journal.JS
     cand = html.escape(cand)
     page = f"""<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
@@ -301,7 +351,9 @@ def build(out: dict | None, saved: dict, market_status: str) -> Path:
 <div class="pn" id="p-ov"><h2>Overview</h2><div class="lead">Everything at a glance. Tap a card to open that segment.</div>
 <div class="kpis">{kpis}</div>
 <div class="grid">{segcards}</div>
-<div class="sec">Today's signals</div><div class="card">{today_html}</div></div>
+<div class="sec">Today's signals</div><div class="card">{today_html}</div>
+<div class="sec">Open positions</div>{open_html}
+<div class="sec">System and Telegram</div>{health_html}</div>
 <div class="pn" id="p-idx"><h2>📈 Index options</h2><div class="lead">Nifty, Bank Nifty, Sensex. Opening-range break on wide-range days. Buy calls or puts only.</div>
 <div class="sec">Live now</div><div class="grid">{cards}</div>
 <div class="sec">Record (paper trades)</div>{idx_rec}</div>
@@ -316,6 +368,7 @@ def build(out: dict | None, saved: dict, market_status: str) -> Path:
 <div class="pn" id="p-trd"><h2>🧾 Trades</h2><div class="lead">Every alerted trade, newest first. Filter by segment, result or tier, or search a name.</div>{trades_html}</div>
 <div class="pn" id="p-jrn"><h2>📓 Trading journal</h2>{journal_html}</div>
 <div class="pn" id="p-rep"><h2>📊 Reports</h2><div class="lead">All segments together, net of costs, 1 lot, paper trades.</div>{reports_html}</div>
+<div class="pn" id="p-flt"><h2>🔍 Filters</h2>{filters_html}</div>
 <div class="pn" id="p-pbk"><h2>📘 Playbook</h2>{playbook_html}</div>
 <footer>Updated about every 5 minutes during market hours. Max {S['max_trades_per_day']} index trades and {config.STOCKS['max_trades_per_day']} stock trades a day,
 index entries until {S['last_entry']}, stock entries until {config.STOCKS['last_entry']}. Paper trading only, not investment advice.</footer>
@@ -324,7 +377,7 @@ function show(t,sc){{document.querySelectorAll('.pn').forEach(e=>e.style.display
 document.querySelectorAll('.nav .tb').forEach(b=>b.classList.toggle('on',b.dataset.t==t));
 try{{history.replaceState(null,'','#'+t)}}catch(e){{}}if(sc)window.scrollTo(0,0)}}
 {extra_js}
-var _t=location.hash.slice(1);show(['ov','idx','stk','swg','trd','jrn','rep','pbk'].indexOf(_t)>=0?_t:'ov',0);
+var _t=location.hash.slice(1);show(['ov','idx','stk','swg','trd','jrn','rep','flt','pbk'].indexOf(_t)>=0?_t:'ov',0);
 </script></body></html>"""
     path = DOCS / "index.html"
     path.write_text(page, encoding="utf-8")

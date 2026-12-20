@@ -22,18 +22,41 @@ def _pnl(s: dict):
         return None
 
 
-def all_trades(saved: dict) -> pd.DataFrame:
-    """One row per alerted trade (index, stock option, swing), closed or open. Skipped breakouts are not trades."""
+TG_START = "2026-12-19"   # from this day Weak stock-option signals are no longer sent to Telegram
+
+
+def reason_kind(r: str) -> str:
+    r = str(r or "")
+    return ("Weak vs Nifty" if "vs Nifty" in r else "Stop too tight" if "too tight" in r else "Chasing / late move"
+            if ("chasing" in r or "late move" in r) else "Quality grade" if "grade" in r else "Nifty trend" if
+            ("Nifty" in r or "trend" in r) else "Narrow opening range" if "range" in r else "Other filter")
+
+
+def status_of(s: dict) -> str:
+    """Sent = it reached Telegram. Not sent = Weak stock tier (hidden since 19 Dec). Blocked = a filter stopped it."""
+    if s.get("blocked"):
+        return "Blocked"
+    if s["index"] not in config.INDICES and s.get("tier") == "Weak" and s["day"] >= TG_START:
+        return "Not sent"
+    return "Sent"
+
+
+def all_trades(saved: dict, scope: str = "taken") -> pd.DataFrame:
+    """scope 'taken': alerted trades (index, stock options, swing). scope 'all': also not-sent and blocked signals (blocked = shadow
+    results: what would have happened if the signal had been taken)."""
     rows = []
     for s in saved.values():
-        if s.get("blocked"):
+        st = status_of(s)
+        if scope == "taken" and st != "Sent":
             continue
         idx = s["index"] in config.INDICES
         done = s.get("result") in CLOSED
         rows.append(dict(seg="Index" if idx else "Stock", day=s["day"], time=s.get("signal_time", ""), name=s["option"],
                          tier=s.get("tier") or "", side=s["side"], entry=s.get("opt_entry"), exit=s.get("opt_exit") if done else None,
                          result=s.get("result") or "OPEN", r=float(s["r"]) if done and s.get("r") is not None else None,
-                         pnl=_pnl(s) if done else None, note=""))
+                         pnl=_pnl(s) if done else None, note="", status=st,
+                         reason=reason_kind(s.get("block_reason")) if st == "Blocked" else ("Weak tier" if st == "Not sent" else ""),
+                         detail=str(s.get("block_reason") or "")))
     try:
         d = json.loads((config.DATA_DIR / "pullback_signals.json").read_text(encoding="utf-8"))
     except (OSError, ValueError):
@@ -50,8 +73,8 @@ def all_trades(saved: dict) -> pd.DataFrame:
                          side="BUY", entry=t["entry"], exit=t.get("exit") if done else None, result=res,
                          r=(ret / risk if (done and ret is not None and risk) else None),
                          pnl=(ret * t["entry"] * (t.get("qty") or 0) if (done and ret is not None) else None),
-                         note=f"{t.get('days', '')} days" if t.get("days") is not None else ""))
-    df = pd.DataFrame(rows, columns=["seg", "day", "time", "name", "tier", "side", "entry", "exit", "result", "r", "pnl", "note"])
+                         note=f"{t.get('days', '')} days" if t.get("days") is not None else "", status="Sent", reason="", detail=""))
+    df = pd.DataFrame(rows, columns=["seg", "day", "time", "name", "tier", "side", "entry", "exit", "result", "r", "pnl", "note", "status", "reason", "detail"])
     return df.sort_values(["day", "time"]).reset_index(drop=True)
 
 
@@ -68,34 +91,116 @@ def _num(x, nd=2) -> str:
 
 
 def csv_text(df: pd.DataFrame) -> str:
-    out = df.copy()
+    out = df.drop(columns=["detail"], errors="ignore").copy()
     out["pnl"] = out.pnl.round(0)
     return out.to_csv(index=False)
 
 
 # ---------------------------------------------------------------- Trades
-def trades_page(df: pd.DataFrame, limit: int = 400) -> str:
+STATUS_CHIP = {"Sent": "<span class='chip ok'>📨 Sent</span>", "Not sent": "<span class='chip'>🔕 Weak, not sent</span>"}
+
+
+def trades_page(df: pd.DataFrame, limit: int = 500) -> str:
     if df.empty:
         return "<div class='card'><div class='empty'>No trades yet.</div></div>"
+    cnt = df.status.value_counts().to_dict()
+    n_sent, n_ns, n_bl = cnt.get("Sent", 0), cnt.get("Not sent", 0), cnt.get("Blocked", 0)
+    sig = n_sent - int((df.seg == "Swing").sum())
+    strip = (f"<div class='card' style='padding:10px 14px'><div class='mute'>Index and stock-option signals found: <b>{sig + n_ns + n_bl}</b> · "
+             f"📨 sent to Telegram <b class='g'>{sig}</b> · 🔕 Weak, not sent <b>{n_ns}</b> · 🚫 blocked by filters <b class='r'>{n_bl}</b>"
+             f"<br>Swing trades are listed with the sent ones.</div></div>")
+    modes = ("<div class='tbs' style='margin-top:8px'>"
+             f"<button class='tb on' data-m='taken' onclick=\"fmode('taken',this)\">✅ Taken ({n_sent})</button>"
+             f"<button class='tb' data-m='skip' onclick=\"fmode('skip',this)\">🚫 Skipped ({n_ns + n_bl})</button>"
+             "<button class='tb' data-m='all' onclick=\"fmode('all',this)\">All</button></div>"
+             "<div class='lead'><b>Taken</b> = alerts you received. <b>Skipped</b> = signals the filters blocked or we chose not to send; "
+             "their result is a <i>what-if</i> (if we had taken it), shown faded.</div>")
     ctl = ("<div class='ctl'><select id='f-seg' onchange='ftr()'><option value=''>All segments</option><option>Index</option>"
            "<option>Stock</option><option>Swing</option></select>"
            "<select id='f-res' onchange='ftr()'><option value=''>All results</option><option value='win'>Winners</option>"
            "<option value='loss'>Losers</option><option value='open'>Open</option></select>"
            "<select id='f-tier' onchange='ftr()'><option value=''>All tiers</option><option>Strong</option><option>Average</option>"
            "<option>Weak</option></select>"
-           "<input id='f-q' placeholder='Search stock / option' oninput='ftr()'></div>")
+           "<input id='f-q' placeholder='Search stock / option / reason' oninput='ftr()'></div>")
     rows = ""
     for t in df.sort_values(["day", "time"], ascending=False).head(limit).itertuples():
         kind = "open" if t.result == "OPEN" else ("win" if (t.pnl or 0) > 0 or (t.r or 0) > 0 else "loss")
         tier = f"<span class='tier {t.tier}'>{t.tier}</span>" if t.tier else ""
-        rows += (f"<tr data-seg='{t.seg}' data-res='{kind}' data-tier='{t.tier}' data-q='{html.escape(t.name.lower())}'>"
+        chip = STATUS_CHIP.get(t.status) or f"<span class='chip bl'>🚫 {html.escape(t.reason)}</span>"
+        why = f"<div class='mute rs'>{html.escape(t.detail[:110])}</div>" if t.status == "Blocked" and t.detail else ""
+        dim = " sh" if t.status != "Sent" else ""
+        grp = "taken" if t.status == "Sent" else "skip"
+        q = html.escape((t.name + " " + t.reason + " " + t.detail).lower())
+        rows += (f"<tr class='{dim.strip()}' data-grp='{grp}' data-seg='{t.seg}' data-res='{kind}' data-tier='{t.tier}' data-q='{q}'>"
                  f"<td>{t.day[5:]}<div class='mute'>{t.time}</div></td><td><b>{html.escape(t.name)}</b>{tier}"
-                 f"<div class='mute'>{t.seg} · {t.side}{(' · ' + t.note) if t.note else ''}</div></td>"
-                 f"<td>{_num(t.entry)}<div class='mute'>{_num(t.exit)}</div></td><td><span class='res {t.result}'>{t.result}</span></td>"
-                 f"<td class='{_c(t.pnl)}'>{_inr(t.pnl)}<div class='mute'>{'' if t.r is None or pd.isna(t.r) else f'{t.r:+.1f}R'}</div></td></tr>")
-    return (ctl + "<div class='card box'><table id='tt'><tr><th>When</th><th>Trade</th><th>Entry<br>Exit</th><th>Result</th>"
-            f"<th>Net P&amp;L<br>R</th></tr>{rows}</table></div><div class='mute' id='f-n' style='margin:6px 4px'></div>"
-            "<a class='dl' href='trades.csv' download>⬇ Download all trades (CSV)</a>")
+                 f"<div class='mute'>{t.seg} · {t.side}{(' · ' + t.note) if t.note else ''}</div><div style='margin-top:3px'>{chip}</div>{why}</td>"
+                 f"<td>{_num(t.entry)}<div class='mute'>{_num(t.exit)}</div></td>"
+                 f"<td class='{_c(t.pnl)}'><span class='res {t.result}'>{t.result}</span><div>{_inr(t.pnl)}</div>"
+                 f"<div class='mute'>{'' if t.r is None or pd.isna(t.r) else f'{t.r:+.1f}R'}</div></td></tr>")
+    return (strip + modes + ctl + "<div class='card box'><table id='tt'><tr><th>When</th><th>Trade</th><th>Entry<br>Exit</th>"
+            f"<th>Result<br>P&amp;L</th></tr>{rows}</table></div><div class='mute' id='f-n' style='margin:6px 4px'></div>"
+            "<a class='dl' href='trades.csv' download>⬇ Download all (CSV)</a>")
+
+
+# ---------------------------------------------------------------- Filters (what we block, and was it right)
+def _bar(label: str, n: int, top: int, cls: str = "") -> str:
+    w = 0 if top == 0 else max(3, round(n / top * 100))
+    return (f"<div class='fn'><div class='fl'>{label}</div><div class='fb'><i class='{cls}' style='width:{w}%'></i></div>"
+            f"<div class='fv'>{n}</div></div>")
+
+
+def filters_page(df: pd.DataFrame) -> str:
+    sg = df[df.seg != "Swing"]
+    if sg.empty:
+        return "<div class='card'><div class='empty'>No signals recorded yet.</div></div>"
+    sent, bl, ns = sg[sg.status == "Sent"], sg[sg.status == "Blocked"], sg[sg.status == "Not sent"]
+    done = lambda x: x[x.result.isin(CLOSED) & x.pnl.notna()]
+    won = int((done(sent).pnl > 0).sum())
+    top = len(sg)
+    funnel = ("<div class='card'><div class='mute' style='margin-bottom:6px'>From breakout to alert (index + stock options)</div>"
+              + _bar("Breakouts found", len(sg), top) + _bar("Blocked by filters", len(bl), top, "r")
+              + _bar("Weak, not sent", len(ns), top, "y") + _bar("Sent to Telegram", len(sent), top, "g")
+              + _bar("…of which winners", won, top, "g") + "</div>")
+    cmp_rows = ""
+    for lab, x in (("📨 Sent (taken)", done(sent)), ("🚫 Blocked (what-if)", done(bl)), ("🔕 Weak, not sent (what-if)", done(ns))):
+        if x.empty:
+            continue
+        cmp_rows += (f"<tr><td><b>{lab}</b></td><td>{len(x)}</td><td>{(x.pnl > 0).mean() * 100:.0f}%</td>"
+                     f"<td class='{_c(x.r.mean())}'>{x.r.mean():+.2f}</td><td class='{_c(x.pnl.sum())}'>{_inr(x.pnl.sum())}</td></tr>")
+    compare = ("<div class='card box'><div class='mute' style='margin:2px 8px 4px'>Did the filters pick the better trades?</div><table>"
+               "<tr><th>Group</th><th>Closed</th><th>Win</th><th>Avg R</th><th>Net P&amp;L</th></tr>" + cmp_rows + "</table></div>")
+    sc_rows, notes = "", []
+    d = done(bl)
+    for reason, x in sorted(d.groupby("reason"), key=lambda kv: kv[1].pnl.sum()):
+        n, p = len(x), float(x.pnl.sum())
+        allb = int((bl.reason == reason).sum())
+        if n < 10:
+            verdict = "<span class='mute'>too few to judge</span>"
+        elif p < 0:
+            verdict = f"<span class='g'>✅ saved ₹{-p:,.0f}</span>"
+            notes.append(f"<b>{reason}</b> is protecting you: the {n} signals it blocked would have lost ₹{-p:,.0f}. Keep it.")
+        else:
+            verdict = f"<span class='y'>⚠️ cost ₹{p:,.0f}</span>"
+            notes.append(f"<b>{reason}</b> blocked {n} signals that would have made ₹{p:,.0f}. Worth a closer look "
+                         "(check them by tier and days to expiry before changing anything).")
+        sc_rows += (f"<tr><td><b>{html.escape(reason)}</b></td><td>{allb}</td><td>{(x.pnl > 0).mean() * 100:.0f}%</td>"
+                    f"<td class='{_c(p)}'>{_inr(p)}</td><td>{verdict}</td></tr>")
+    score = ("<div class='card box'><div class='mute' style='margin:2px 8px 4px'>Filter scorecard: what each blocked signal would have earned "
+             "(paper what-if, 1 lot)</div><table><tr><th>Filter</th><th>Blocked</th><th>Would win</th><th>If taken</th><th>Verdict</th></tr>"
+             + (sc_rows or "<tr><td colspan='5' class='mute'>No closed blocked signals yet.</td></tr>") + "</table></div>")
+    gen = []
+    if len(done(sent)) and len(d):
+        a, b = done(sent).pnl.mean(), d.pnl.mean()
+        gen.append(f"Average sent trade: {_inr(a)}. Average blocked trade (if taken): {_inr(b)}. "
+                   + ("The filters are picking better trades." if a > b else "Blocked trades did as well or better: review the filters."))
+    if len(ns):
+        gen.append(f"{len(ns)} Weak stock signals were not sent since 19 Dec (still tracked).")
+    box = ("<div class='card'><h3>What to improve next</h3><ul class='pb'>" + "".join(f"<li>{i}</li>" for i in gen + notes)
+           + "<li class='mute'>Only change a filter after 30+ closed what-if trades per filter and a real option-price test. "
+           "What-if results use the same stop and target but simplified option prices.</li></ul></div>")
+    return (f"<div class='lead'>How many signals we find, how many the filters block, and whether blocking was right.</div>"
+            f"{funnel}<div class='sec'>Sent vs blocked</div>{compare}<div class='sec'>Filter scorecard</div>{score}"
+            f"<div class='sec'>Notes for future improvement</div>{box}")
 
 
 # ---------------------------------------------------------------- Journal
@@ -164,9 +269,12 @@ def _weeks(df: pd.DataFrame, n: int = 4) -> str:
 
 def journal_page(df: pd.DataFrame, saved: dict, days: int = 40) -> str:
     skipped: dict = {}
+    sk_rows: dict = {}
     for s in saved.values():
         if s.get("blocked"):
             skipped.setdefault(s["day"], []).append(str(s.get("block_reason") or ""))
+            sk_rows.setdefault(s["day"], []).append((s.get("signal_time", ""), s["option"], reason_kind(s.get("block_reason")),
+                                                     s.get("result") or "OPEN", _pnl(s) if s.get("result") in CLOSED else None))
     all_days = sorted(set(df.day) | set(skipped), reverse=True)[:days]
     if not all_days:
         return "<div class='card'><div class='empty'>The journal fills in after the first trading day.</div></div>"
@@ -177,7 +285,10 @@ def journal_page(df: pd.DataFrame, saved: dict, days: int = 40) -> str:
            "<div class='sec'>Weekly review</div>" + _weeks(df) +
            "<div class='sec'>Day by day</div><div class='ctl'><label class='mute'><input type='checkbox' id='j-hide' checked "
            "onchange='jhide()'> Hide days with no trade</label></div>"
-           "<div class='lead'>Written automatically. Add your own mood, checklist and notes. They stay on this device only.</div>")
+           "<div class='card leg' style='margin-bottom:8px'><b>How to read a day</b><br>"
+           "<span class='chip ok'>📨 Taken</span> trades from alerts you received (green/red = result).<br>"
+           "<span class='chip bl'>🚫 Skipped</span> breakouts the filters blocked. Faded = what would have happened if taken.<br>"
+           "<span class='mute'>Add your mood, the 3 checks and notes under each day. They stay on this device only.</span></div>")
     n_open = 0
     for d in all_days:
         x = df[df.day == d]
@@ -205,6 +316,13 @@ def journal_page(df: pd.DataFrame, saved: dict, days: int = 40) -> str:
             auto += f" Most common skip reason: {html.escape(top[:70])}."
         if not len(x):
             auto = "No trade: every breakout was blocked by the filters (the filters working)."
+        sk_html = ""
+        if sk_rows.get(d):
+            lst = sorted(sk_rows[d])
+            sk_html = ("<div class='mute' style='margin-top:6px'>🚫 Skipped by filters (what-if if taken):</div>" + "".join(
+                f"<div class='jl sh'><span class='mute'>{t}</span> {html.escape(n)} <span class='chip bl'>{html.escape(k)}</span>"
+                f"<span class='mute' style='float:right'>{r} {_inr(p) if p is not None else ''}</span></div>" for t, n, k, r, p in lst[:6])
+                + (f"<div class='mute'>…and {len(lst) - 6} more (see the Trades tab, Skipped)</div>" if len(lst) > 6 else ""))
         has = len(x) > 0
         op = " open" if has and n_open < 3 else ""
         n_open += 1 if has and op else 0
@@ -216,7 +334,7 @@ def journal_page(df: pd.DataFrame, saved: dict, days: int = 40) -> str:
                 f"</div><textarea class='jf-i' data-k='n' rows='2' placeholder='My notes for {d}…' oninput='jsave(this)'></textarea>")
         out += (f"<details class='card jd' id='d-{d}' data-d='{d}' data-has='{int(has)}'{op}><summary><b>{d}</b> <span class='mute'>{dow}</span>"
                 f" {''.join(chips)}<span class='{_c(pnl)}' style='float:right'>{_inr(pnl) if len(closed) else ''}</span></summary>"
-                f"{lines}<div class='mute' style='margin:6px 0'>{auto}</div>{form}</details>")
+                f"{lines}{sk_html}<div class='mute' style='margin:6px 0'>{auto}</div>{form}</details>")
     return out + "<button class='dl' onclick='jexport()'>⬇ Export my journal (text file)</button>"
 
 
@@ -304,11 +422,13 @@ def playbook_page() -> str:
 
 
 JS = r"""
+var jm='taken';
+function fmode(m,b){jm=m;document.querySelectorAll('[data-m]').forEach(function(x){x.classList.toggle('on',x===b)});ftr()}
 function ftr(){var s=document.getElementById('f-seg').value,r=document.getElementById('f-res').value,
 t=document.getElementById('f-tier').value,q=document.getElementById('f-q').value.toLowerCase(),n=0,all=0;
-document.querySelectorAll('#tt tr[data-seg]').forEach(function(e){all++;var ok=(!s||e.dataset.seg==s)&&(!r||e.dataset.res==r)&&
-(!t||e.dataset.tier==t)&&(!q||e.dataset.q.indexOf(q)>=0);e.style.display=ok?'':'none';if(ok)n++});
-document.getElementById('f-n').textContent='Showing '+n+' of '+all+' trades'}
+document.querySelectorAll('#tt tr[data-seg]').forEach(function(e){var g=jm=='all'||e.dataset.grp==jm;if(g)all++;
+var ok=g&&(!s||e.dataset.seg==s)&&(!r||e.dataset.res==r)&&(!t||e.dataset.tier==t)&&(!q||e.dataset.q.indexOf(q)>=0);e.style.display=ok?'':'none';if(ok)n++});
+document.getElementById('f-n').textContent='Showing '+n+' of '+all+' rows'}
 function jday(e){return e.closest('.jd')}
 function jsave(e){try{var d=jday(e),o={};d.querySelectorAll('.jf-i').forEach(function(i){o[i.dataset.k]=i.type=='checkbox'?i.checked:i.value});
 localStorage.setItem('rk-jd-'+d.dataset.d,JSON.stringify(o));jscore()}catch(x){}}
@@ -340,5 +460,8 @@ font-weight:600;font-size:.85rem;text-decoration:none;cursor:pointer}
 .cc{min-height:46px;border-radius:9px;background:#0e1829;border:1px solid var(--line);padding:4px 5px;cursor:pointer;display:flex;flex-direction:column;justify-content:space-between}
 .cc span{font-size:.72rem;color:#cdd6e8}.cc i{font-style:normal;font-size:.66rem;color:#fff;text-align:right}.cc.off{opacity:.25;cursor:default}
 .jn,.jf-i[data-k='n'],.wn{width:100%;margin-top:4px;background:#0a1120;color:var(--tx);border:1px solid var(--line);border-radius:10px;padding:8px;font-family:inherit;font-size:.85rem}
+.chip.bl{color:var(--r);border-color:#f0556a55;background:#f0556a12}tr.sh td{opacity:.62}#tt td,#tt th{padding:8px 5px}#tt{font-size:.76rem}#tt .chip{padding:2px 7px;font-size:.66rem}.rs{font-size:.7rem;line-height:1.35;margin-top:2px}
+.fn{display:flex;align-items:center;gap:8px;margin:7px 0;font-size:.82rem}.fl{flex:0 0 130px;color:#cdd6e8}.fb{flex:1;height:10px;border-radius:9px;background:#1a2540;overflow:hidden}
+.fb i{display:block;height:100%;background:var(--b)}.fb i.g{background:var(--g)}.fb i.r{background:var(--r)}.fb i.y{background:var(--y)}.fv{flex:0 0 34px;text-align:right;font-weight:600}
 ul.pb{margin:6px 0 0;padding-left:18px;font-size:.84rem;line-height:1.7;color:#cdd6e8}
 """
