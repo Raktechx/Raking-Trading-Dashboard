@@ -237,3 +237,4 @@ def test_delivery_problems_are_shown_separately_from_weak():
     page = journal.trades_page(df)
     assert "Telegram not delivered" in page and "Weak, not sent" in page
     assert "Telegram not delivered" in journal.filters_page(df)
+    assert "Skipped (5)" in page          # 3 failed + 2 Weak: the button count matches the rows shown

@@ -120,9 +120,9 @@ def trades_page(df: pd.DataFrame, limit: int = 500) -> str:
              + "<br>Swing trades are listed with the sent ones.</div></div>")
     modes = ("<div class='tbs' style='margin-top:8px'>"
              f"<button class='tb on' data-m='taken' onclick=\"fmode('taken',this)\">✅ Taken ({n_sent})</button>"
-             f"<button class='tb' data-m='skip' onclick=\"fmode('skip',this)\">🚫 Skipped ({n_ns + n_bl})</button>"
+             f"<button class='tb' data-m='skip' onclick=\"fmode('skip',this)\">🚫 Skipped ({n_ns + n_bl + n_dp})</button>"
              "<button class='tb' data-m='all' onclick=\"fmode('all',this)\">All</button></div>"
-             "<div class='lead'><b>Taken</b> = alerts you received. <b>Skipped</b> = signals the filters blocked or we chose not to send; "
+             "<div class='lead'><b>Taken</b> = alerts you received. <b>Skipped</b> = signals the filters blocked, Weak ones we chose not to send, and any alert Telegram did not deliver (marked ⚠️); "
              "their result is a <i>what-if</i> (if we had taken it), shown faded.</div>")
     ctl = ("<div class='ctl'><select id='f-seg' onchange='ftr()'><option value=''>All segments</option><option>Index</option>"
            "<option>Stock</option><option>Swing</option></select>"
