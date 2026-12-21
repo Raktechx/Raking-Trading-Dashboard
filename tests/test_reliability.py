@@ -33,7 +33,9 @@ def test_retry_sends_failed_alert_once(monkeypatch, tmp_path):
 def test_status_uses_recorded_delivery():
     base = {"index": "RELIANCE", "day": "2026-12-22", "tier": "Strong"}
     assert journal.status_of({**base, "sent_tg": True}) == "Sent"
-    assert journal.status_of({**base, "sent_tg": False}) == "Not sent"
+    assert journal.status_of({**base, "sent_tg": False, "tg_state": "failed"}) == "Failed"
+    assert journal.status_of({**base, "sent_tg": False, "tg_state": "unconfirmed"}) == "Unconfirmed"
+    assert journal.status_of({**base, "tier": "Weak", "sent_tg": None}) == "Not sent"
 
 
 def test_non_object_state_is_corrupt(tmp_path):
@@ -227,3 +229,11 @@ def test_evidence_label_needs_100_per_side_over_30_days():
     assert ">evidence<" not in journal.filters_page(few) and "building" in journal.filters_page(few)
     many = pd.DataFrame(_rows(30, 4, "Sent", 1.0, "v1") + _rows(30, 4, "Blocked", -1.0, "v1"))      # 120 per side, 30 days
     assert ">evidence<" in journal.filters_page(many)
+
+
+def test_delivery_problems_are_shown_separately_from_weak():
+    import pandas as pd
+    df = pd.DataFrame(_rows(3, 1, "Failed", 1.0, "v1") + _rows(2, 1, "Not sent", -1.0, "v1") + _rows(2, 1, "Sent", 1.0, "v1"))
+    page = journal.trades_page(df)
+    assert "Telegram not delivered" in page and "Weak, not sent" in page
+    assert "Telegram not delivered" in journal.filters_page(df)
