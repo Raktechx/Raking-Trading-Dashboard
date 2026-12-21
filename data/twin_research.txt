@@ -1,22 +1,26 @@
 RESULTS AND OVERVIEW (Muse, 21 Dec 2026; research only, paper only)
 =====================================================================
 Question: how much of the stored paper edge survives honest fills?
-Cohort: 48 sent closed trades (198 closed incl. 150 blocked), 23 days.
+Cohort: 48 sent closed trades on n_days=11 (198 closed incl. 150 blocked).
 Variants tried: 10 (5 slippage, 4 entry-worsen proxy, 1 STT baseline).
+avgR is premium R: net P&L / ((opt_entry-opt_sl)*lot). Perplexity
+fact-check applied; earlier underlying-risk avgR was wrong unit.
 
-Headline: at 1%/side slippage + corrected STT, PF 1.61, avgR +0.083,
-total Rs31,522, but day-block bootstrap 95% CI includes zero -> edge
-NOT proven on this sample. At 2%/side slippage avgR turns negative
-(-0.053). Entry worsened by 2% (next-bar proxy) also turns avgR
-negative (-0.052): entry fill quality is the main lever. STT
-correction alone: -Rs531 on this cohort.
+Headline: avgR +0.337 / +0.182 / +0.026 at 0/1/2% slippage per side
+(STT corrected); PF 2.23 / 1.61 / 1.18 and Rs totals unchanged
+(Rs52,189 / Rs31,522 / Rs10,856). At 1% slippage day-block bootstrap
+95% CI includes zero -> edge NOT proven. 2% slippage does not turn
+avgR negative (+0.026); entry +2% proxy avgR +0.029, entry +5% -0.201.
+STT correction alone: -Rs531.
 
-Copilot must-fix applied: empty cohort PF is now n/a (was inf),
-with empty-input test. No live rule changed.
+Concentration: top-3 trades Rs21,205 = 67% of Rs31,522 at 1% slippage;
+ex-top-3 total Rs10,317. Split at 1%: index n=8, PF 4.17, avgR +1.026,
+Rs18,757; stock n=40, PF 1.28, avgR +0.013, Rs12,766. Thin sample.
 
+Copilot empty-cohort PF fix retained. No live rule changed.
 Next: true next-bar / ATM-vs-ITM / debit-spread twins need option
-candles via backtest.yml (Upstox) or forward shadow logging; Claude
-and ChatGPT review pending; owner merge decision after market close.
+candles via backtest.yml (Upstox) or forward shadow logging; owner
+merge decision after market close.
 
 Raw script output follows.
 ---------------------------------------------------------------------
@@ -25,20 +29,25 @@ Closed stored trades: 198 (sent 48, blocked 150), days 23
 Variants tried: 5 slippage x STT corrected, 4 entry-worsen proxy, 1 uncorrected-STT baseline = 10. No other variants.
 
 -- Sent trades, paired slippage (STT corrected) --
-slip 0.0%/side n=48 win=50% avgR=+0.220 PF=2.23 total=Rs52,189 maxDD=Rs-9,998 mean/day-block95%=[48,2,491]
-slip 0.3%/side n=48 win=50% avgR=+0.179 PF=2.02 total=Rs45,989 maxDD=Rs-11,261 mean/day-block95%=[-74,2,382]
-slip 0.5%/side n=48 win=50% avgR=+0.152 PF=1.89 total=Rs41,855 maxDD=Rs-12,102 mean/day-block95%=[-154,2,304]
-slip 1.0%/side n=48 win=48% avgR=+0.083 PF=1.61 total=Rs31,522 maxDD=Rs-14,205 mean/day-block95%=[-364,2,093]
-slip 2.0%/side n=48 win=48% avgR=-0.053 PF=1.18 total=Rs10,856 maxDD=Rs-24,355 mean/day-block95%=[-799,1,722]
+slip 0.0%/side n=48 win=50% avgR=+0.337 PF=2.23 total=Rs52,189 maxDD=Rs-9,998 mean/day-block95%=[48,2,491]
+slip 0.3%/side n=48 win=50% avgR=+0.291 PF=2.02 total=Rs45,989 maxDD=Rs-11,261 mean/day-block95%=[-74,2,382]
+slip 0.5%/side n=48 win=50% avgR=+0.260 PF=1.89 total=Rs41,855 maxDD=Rs-12,102 mean/day-block95%=[-154,2,304]
+slip 1.0%/side n=48 win=48% avgR=+0.182 PF=1.61 total=Rs31,522 maxDD=Rs-14,205 mean/day-block95%=[-364,2,093]
+slip 2.0%/side n=48 win=48% avgR=+0.026 PF=1.18 total=Rs10,856 maxDD=Rs-24,355 mean/day-block95%=[-799,1,722]
 
 STT correction at 1% slippage: total Rs32,053 -> Rs31,522 (delta Rs-531)
 
 -- Sent trades, entry-worsen proxy (1% slippage, STT corrected) --
 PROXY ONLY: exit unchanged; true next-bar needs option candles.
-entry +0% n=48 win=48% avgR=+0.083 PF=1.61 total=Rs31,522
-entry +1% n=48 win=48% avgR=+0.016 PF=1.37 total=Rs21,369
-entry +2% n=48 win=48% avgR=-0.052 PF=1.18 total=Rs11,215
-entry +5% n=48 win=42% avgR=-0.254 PF=0.76 total=Rs-19,245
+entry +0% n=48 win=48% avgR=+0.182 PF=1.61 total=Rs31,522
+entry +1% n=48 win=48% avgR=+0.105 PF=1.37 total=Rs21,369
+entry +2% n=48 win=48% avgR=+0.029 PF=1.18 total=Rs11,215
+entry +5% n=48 win=42% avgR=-0.201 PF=0.76 total=Rs-19,245
+
+Sent cohort: n_days=11
+At 1% slippage: top-3 trades Rs21,205 (67% of total); ex-top-3 total Rs10,317
+index split (1% slip): n=8 win=75% avgR=+1.026 PF=4.17 total=Rs18,757
+stock split (1% slip): n=40 win=42% avgR=+0.013 PF=1.28 total=Rs12,766
 
 Data gaps (not fabricated): no next-bar option candle, no bid/ask,
 no ITM strike prices in stored signals. True next-bar / ATM-vs-ITM /

@@ -1,7 +1,7 @@
 from run_twin_research import day_block_ci, fmt_pf, metrics, net_pnl, stt_pct
 
 S = {"day": "2026-05-01", "opt_entry": 100.0, "opt_exit": 110.0,
-     "lot_size": 50, "risk_pts": 10.0, "result": "TP"}
+     "lot_size": 50, "risk_pts": 10.0, "opt_sl": 90.0, "result": "TP"}
 
 
 def test_stt_step():
@@ -21,6 +21,7 @@ def test_metrics_and_ci():
     rows = [S, {**S, "day": "2026-05-02"}]
     m = metrics(rows, [100.0, -50.0])
     assert m["n"] == 2 and m["pf"] == 2.0 and m["dd"] == -50.0
+    assert abs(m["avg_r"] - 0.05) < 1e-9  # premium R: (100-90)*50
     lo, hi = day_block_ci(rows, [100.0, -50.0], reps=200)
     assert lo <= 25.0 <= hi
 

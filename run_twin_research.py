@@ -13,8 +13,8 @@ H3: A delayed/worse entry (proxy: entry premium worsened by 1/2/5%, exit
     next-bar and ATM-vs-ITM twins need option candles via backtest.yml
     (Upstox, Actions only) and are NOT fabricated here.
 
-Metrics per variant: n, win%, avg R (net P&L / (risk_pts*lot) where risk
-exists, else excluded from R), PF (rupees), max drawdown (rupees, day
+Metrics per variant: n, win%, avg R (premium R: net P&L / ((opt_entry-opt_sl)*lot)
+where premium risk exists, else excluded from R), PF (rupees), max drawdown (rupees, day
 order), day-block bootstrap 95% CI for mean net P&L (resample days).
 Variants tried: listed in output. Data: data/signals.json closed trades.
 Run: python run_twin_research.py  (or Actions backtest years=twin)
@@ -61,8 +61,11 @@ def metrics(rows: list[dict], pnls: list[float]) -> dict:
         eq += p
         peak = max(peak, eq)
         dd = min(dd, eq - peak)
-    rs = [p / (float(r["risk_pts"]) * float(r["lot_size"]))
-          for r, p in zip(rows, pnls) if r.get("risk_pts")]
+    rs = [p / ((float(r["opt_entry"]) - float(r["opt_sl"]))
+               * float(r["lot_size"]))
+          for r, p in zip(rows, pnls)
+          if r.get("opt_entry") and r.get("opt_sl")
+          and float(r["opt_entry"]) > float(r["opt_sl"])]
     return {"n": n, "win": 100 * len(wins) / n if n else 0,
             "avg_r": sum(rs) / len(rs) if rs else float("nan"),
             "pf": (None if n == 0 else sum(wins) / losses if losses else float("inf")),
@@ -122,6 +125,20 @@ def main() -> None:
         m = metrics(sent, pnls)
         print(f"entry +{w:.0f}% n={m['n']} win={m['win']:.0f}% "
               f"avgR={m['avg_r']:+.3f} PF={fmt_pf(m['pf'])} total=Rs{m['total']:,.0f}")
+    print(f"\nSent cohort: n_days={len({r['day'] for r in sent})}")
+    top3 = sorted(corr, reverse=True)[:3]
+    print(f"At 1% slippage: top-3 trades Rs{sum(top3):,.0f} "
+          f"({100 * sum(top3) / sum(corr):.0f}% of total); "
+          f"ex-top-3 total Rs{sum(corr) - sum(top3):,.0f}")
+    for label, subset in (("index", [r for r in sent if r.get("index") in
+                                     ("NIFTY", "BANKNIFTY", "SENSEX")]),
+                          ("stock", [r for r in sent if r.get("index") not in
+                                     ("NIFTY", "BANKNIFTY", "SENSEX")])):
+        pnls = [net_pnl(r, 1.0, 0.0, True) for r in subset]
+        m = metrics(subset, pnls)
+        print(f"{label} split (1% slip): n={m['n']} win={m['win']:.0f}% "
+              f"avgR={m['avg_r']:+.3f} PF={fmt_pf(m['pf'])} "
+              f"total=Rs{m['total']:,.0f}")
     print("\nData gaps (not fabricated): no next-bar option candle, no bid/ask,")
     print("no ITM strike prices in stored signals. True next-bar / ATM-vs-ITM /")
     print("debit-spread twins require a backtest.yml run with Upstox option")
