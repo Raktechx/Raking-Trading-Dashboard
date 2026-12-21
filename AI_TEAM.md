@@ -24,7 +24,7 @@ Five members. Claude leads and monitors; ChatGPT, Muse (Meta), Copilot and Perpl
 ## Privacy rules
 - Paper trading and alerts only. No real orders.
 - No keys, tokens, passwords, personal data or data files in issues, comments or code.
-- Reviews are advice only; code changes go through pull requests. Nobody pushes to `main` except Claude for approved changes.
-- **No direct merge to `main` (owner rule, 21 Dec 2026):** every change goes through a pull request. Perplexity never pushes or merges to `main`; it only opens PRs from `ai/perplexity/<topic>` branches.
+- Reviews are advice only; code changes go through pull requests.
+- **No direct push or merge to `main` (owner rule, 21 Dec 2026):** nobody, Claude included, pushes to `main`. Every change goes through a pull request from an `ai/<name>/<topic>` branch, and a PR is merged only when the owner says so.
 - **Major changes need approval from all AIs:** a PR with a major change (strategy, live rules, backtests, money logic, dashboard redesign) is merged only after every member (Claude, ChatGPT, Muse, Copilot, Perplexity) has posted an approval comment on the PR (`Approve: <name>`) and the owner says merge. A missing or timed-out member is not an approval.
 - Strategy numbers change only with evidence: real option prices where possible, out-of-sample periods, number of trades, profit factor and what could be wrong.
