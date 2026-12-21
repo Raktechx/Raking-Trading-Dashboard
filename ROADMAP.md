@@ -11,16 +11,18 @@ A dashboard whose every number can be trusted: honest fills and costs, confidenc
 3. Any live-rule change: unanimous approval, then shadow mode 20+ trading days, then owner merge word.
 4. Branches `ai/<name>/<topic>`, PR to main, nobody pushes to main. Freeze Mon-Fri 09:00-15:45 IST except live faults.
 5. No secrets in code, logs or Pages. No new AI API keys.
+6. **Decision gate per WP:** the research note posted on the issue must list acceptance tests, failure modes, data limitations and unresolved decisions. The five approvals must be on the same frozen scope/version; any scope change resets approval.
+7. **Cross-WP data contract (WP1 and WP2 define it, WP3-WP6 consume it):** every result and signal carries run ID, code SHA, rules/config hash, instrument, expiry, lot size, event timestamp and fill source, so results are reproducible.
 
 ## Work packages
 | WP | Name | Lead | Support | Build output |
 |---|---|---|---|---|
 | 1 | Truth engine: date-aware costs and lot sizes, honest fills (next-bar, bid/ask, slippage) | Muse | Copilot, Perplexity | `raking/costs.py`, `raking/fills.py`, all research scripts switched, honest re-runs of index, stock, swing |
-| 2 | Data integrity: option-data coverage audit, run registry (code SHA, data range, variants tried), git-as-database race (#23) | ChatGPT | Copilot | coverage report, `data/research_registry`, race-safe state writes |
+| 2 | Data integrity: option-data coverage audit, append-only run registry (code SHA, data range, variants tried), git-as-database race (#23). Acceptance: atomic file replace alone is NOT enough to stop lost updates; require a single writer/lock or serialized read-merge-write, unique temp files, deterministic concurrent-writer tests, fail-closed corruption recovery; registry separate from mutable live state | ChatGPT | Copilot | coverage report, `data/research_registry`, race-safe state writes |
 | 3 | Index options edge: weekday/DTE by expiry era, Friday test, ATM vs 1-ITM, exit study, shadow twins logged live | Muse | Perplexity | pre-registered results, shadow-twin log in signals |
 | 4 | Stock options edge: 1-day vs 2-day exit, liquidity gate (spread/OI at signal time), grade calibration, concentration | Copilot | Muse | study plus signal-time liquidity fields |
 | 5 | Swing: frozen rule, prospective holdout (100+ paper trades, 30+ weeks), capital-based sizing, multiple-testing adjustment | ChatGPT | Perplexity | frozen config, forward tracker |
-| 6 | Portfolio and risk engine (paper): capital budget, concurrency replay, open-risk panel, loss autopsy tags | ChatGPT | Copilot, Muse | `raking/portfolio.py`, risk panel, loss tags |
+| 6 | Portfolio and risk engine (paper): needs owner-configured paper capital and risk limits first (no model invents them); premium-at-risk kept distinct from stop-equivalent R; existing fixed-quantity rules stay until separately approved. Concurrency replay, open-risk panel, loss autopsy tags | ChatGPT | Copilot, Muse | `raking/portfolio.py`, risk panel, loss tags |
 | 7 | Dashboard v2 (#46): one layout and one shared data layer for Streamlit and GitHub page, mobile-first, freshness, trust badges (CI, rules version, shadow status) | Claude | all | new shared render layer, migrated in small PRs |
 | 8 | Reliability and ops: Sensex lot/expiry fix (before 31 Dec), watchdog, isolated failure drills, daily health message | Copilot | ChatGPT | fixes, drills, health check |
 | 9 | Independent verification: rules/costs/calendar fact-checks, statistics review of every WP, red-team | Perplexity | all | review note per WP |
