@@ -1,6 +1,6 @@
 ---
 name: AI team review request
-about: A question for the AI team (Muse, Gemini, Groq, Claude). Replies go in the comments of this issue.
+about: A question for the AI team (ChatGPT, Muse, Copilot, Claude). Replies go in the comments of this issue.
 labels: ai-team
 ---
 
