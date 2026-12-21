@@ -15348,9 +15348,14 @@
     "ltp_time": "15:14",
     "breakeven": false,
     "exit_by": "5-min candle",
-    "h2_result": "OPEN",
+    "h2_result": "TP",
     "h2_day": 2,
-    "h2_last": "2026-12-21"
+    "h2_last": "2026-12-21",
+    "h2_exit": 251.1,
+    "h2_exit_time": "10:45",
+    "h2_exit_day": "2026-12-21",
+    "h2_opt_exit": 6.9,
+    "h2_pnl": 2136.46
   },
   "2026-12-17|BHEL|09:45": {
     "id": "2026-12-17|BHEL|09:45",
