@@ -1,33 +1,33 @@
 {
- "updated": "2026-12-21 10:55",
+ "updated": "2026-12-21 11:00",
  "prices": {
   "ABDL": {
-   "ltp": 785.8,
+   "ltp": 786.65,
    "open": 797.2,
    "high": 797.2,
    "low": 777.05,
-   "chg_pct": -1.43
+   "chg_pct": -1.32
   },
   "DHAMPURSUG": {
-   "ltp": 177.45,
+   "ltp": 177.09,
    "open": 179.2,
    "high": 179.63,
    "low": 174.42,
-   "chg_pct": -1.0
+   "chg_pct": -1.21
   },
   "MANINDS": {
-   "ltp": 647.4,
+   "ltp": 649.25,
    "open": 648.5,
    "high": 659.8,
    "low": 644.0,
-   "chg_pct": -0.13
+   "chg_pct": 0.15
   },
   "MANORAMA": {
-   "ltp": 1706.7,
+   "ltp": 1713.4,
    "open": 1710.0,
-   "high": 1715.0,
+   "high": 1718.2,
    "low": 1677.3,
-   "chg_pct": -0.99
+   "chg_pct": -0.6
   }
  },
  "keys": {
