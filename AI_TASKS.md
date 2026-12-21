@@ -6,7 +6,7 @@ Names: `for-claude`, `for-chatgpt`, `for-muse`, `for-copilot`, `for-perplexity`.
 
 ## How to deliver
 1. Work on a branch named `ai/<your-name>/<topic>` and open a pull request to `main`. Never push or merge to `main` directly. Keep it to one topic. A major-change PR needs an `Approve: <name>` comment from all five AIs before the owner merges it.
-2. Before opening the PR run `python -m pytest -q` and `python -m pyflakes raking tests app.py scan_once.py swing_live.py pullback_alerts.py scan_guard.py ai_review.py`.
+2. Before opening the PR run `python -m pytest -q` and `python -m pyflakes raking tests app.py scan_once.py swing_live.py pullback_alerts.py scan_guard.py`.
 3. If you cannot write to GitHub, put the proposal or patch as a comment in your task issue under `Reviewer: <your name>`.
 4. When done, comment in your issue: what changed, how you tested it, what is still open.
 5. Claude reviews: verdict (accept / changes needed / reject), score 1 to 5 for correctness, evidence and risk, and what to improve next. Other AIs may add their own comment.
