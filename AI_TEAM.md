@@ -1,6 +1,6 @@
 # AI team
 
-Four members. Claude leads and monitors; ChatGPT, Muse (Meta) and Copilot do the assigned tasks and independent reviews. Nobody calls an AI through an API key: ChatGPT, Muse and Copilot work through their own GitHub connections, and the owner says "Check your tasks". Gemini and Grok were removed on 21 Dec 2026 (Gemini has no GitHub connection, Grok's free limit is too low). No AI API keys are used by this repository.
+Five members. Claude leads and monitors; ChatGPT, Muse (Meta), Copilot and Perplexity do the assigned tasks and independent reviews. Perplexity (Perplexity Computer) joined on 21 Dec 2026. Nobody calls an AI through an API key: ChatGPT, Muse, Copilot and Perplexity work through their own GitHub connections, and the owner says "Check your tasks". Gemini and Grok were removed on 21 Dec 2026 (Gemini has no GitHub connection, Grok's free limit is too low). No AI API keys are used by this repository.
 
 | Member | Role |
 |---|---|
@@ -8,6 +8,7 @@ Four members. Claude leads and monitors; ChatGPT, Muse (Meta) and Copilot do the
 | **ChatGPT** | Runtime bugs, state and race conditions, performance, tests. |
 | **Muse (Meta)** | Trading math, look-ahead bias, edge and strategy research, edge cases. |
 | **Copilot** | Workflows and CI, tests, documentation, code hygiene. |
+| **Perplexity** | Independent research and analysis: market-structure and cost facts checked against current sources (NSE, SEBI, Upstox), statistical validity of backtests, cross-checks of other members' results, code review. |
 
 ## How work flows
 1. Claude writes tasks as GitHub issues labelled `ai-task` and `for-<name>` (see `AI_TASKS.md`).
@@ -18,7 +19,7 @@ Four members. Claude leads and monitors; ChatGPT, Muse (Meta) and Copilot do the
 
 ## Approval levels (owner decisions)
 - **Small and medium changes** (reliability, tests, docs, bug fixes, no strategy change): reviewed by the available AIs (at least two), green CI, then the owner says merge. An AI without free credits is recorded as unavailable and does not block.
-- **Strategy accuracy, backtests, profit improvements and every other major improvement** (major upgrades, dashboard redesign, live rules, money logic): **always all four, Claude, ChatGPT, Muse and Copilot, brainstorm together and agree** before anything is built, with backtest evidence in `data/*_research.txt`. The owner then approves.
+- **Strategy accuracy, backtests, profit improvements and every other major improvement** (major upgrades, dashboard redesign, live rules, money logic): **always all five, Claude, ChatGPT, Muse, Copilot and Perplexity, brainstorm together and agree** before anything is built, with backtest evidence in `data/*_research.txt`. The owner then approves.
 
 ## Privacy rules
 - Paper trading and alerts only. No real orders.
