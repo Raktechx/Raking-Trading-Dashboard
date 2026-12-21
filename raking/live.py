@@ -294,7 +294,7 @@ def _store_new(trades: list, saved: dict, tday: str, group: str, max_total: int,
             _deliver(saved, rec, "signal")
 
 
-RETRY_MAX = 3   # delivery attempts per alert; only today's alerts are retried (an old alert must not look new)
+RETRY_MAX = 3   # RETRIES per alert after the first send, so at most 4 sends in total; only today's alerts are retried (an old alert must not look new)
 _KEYS = {"signal": ("sent_tg", "tg_state", "sig_tries"), "result": ("result_sent", "result_state", "res_tries")}
 
 

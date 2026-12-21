@@ -36,6 +36,8 @@ def status_of(s: dict) -> str:
     """Sent = it reached Telegram. Not sent = Weak stock tier (hidden since 19 Dec). Blocked = a filter stopped it."""
     if s.get("blocked"):
         return "Blocked"
+    if s.get("tg_state") == "pending":  # the process died mid-send (or a retry did): we do not know whether it arrived
+        return "Unconfirmed"
     if "sent_tg" in s:                 # recorded delivery (from 21 Dec): True sent, False failed, None Weak tier
         if s["sent_tg"] is True:
             return "Sent"

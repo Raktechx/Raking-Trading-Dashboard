@@ -36,6 +36,8 @@ def test_status_uses_recorded_delivery():
     assert journal.status_of({**base, "sent_tg": False, "tg_state": "failed"}) == "Failed"
     assert journal.status_of({**base, "sent_tg": False, "tg_state": "unconfirmed"}) == "Unconfirmed"
     assert journal.status_of({**base, "tier": "Weak", "sent_tg": None}) == "Not sent"
+    assert journal.status_of({**base, "tg_state": "pending"}) == "Unconfirmed"                   # first send crashed: never "Sent"
+    assert journal.status_of({**base, "sent_tg": False, "tg_state": "pending"}) == "Unconfirmed"  # a retry crashed
 
 
 def test_non_object_state_is_corrupt(tmp_path):
@@ -238,3 +240,23 @@ def test_delivery_problems_are_shown_separately_from_weak():
     assert "Telegram not delivered" in page and "Weak, not sent" in page
     assert "Telegram not delivered" in journal.filters_page(df)
     assert "Skipped (5)" in page          # 3 failed + 2 Weak: the button count matches the rows shown
+
+
+def test_total_sends_are_one_plus_retry_max(tmp_path, monkeypatch):
+    monkeypatch.setattr(store, "STORE", tmp_path / "s.json")
+    calls = []
+    monkeypatch.setattr(notify, "signal_alert", lambda s: calls.append(1) or False)
+    monkeypatch.setattr(notify, "result_alert", lambda s: calls.append(2) or False)
+    sig = {"day": TODAY, "tier": "Strong", "result": "OPEN"}
+    saved = {"a": sig}
+    live._deliver(saved, sig, "signal")                    # the first send
+    for _ in range(live.RETRY_MAX + 3):                    # restarts between attempts: reload from disk each time
+        saved = store.load(tmp_path / "s.json") if (tmp_path / "s.json").exists() else saved
+        live.retry_unsent(saved, today=TODAY)
+        store.save(saved, tmp_path / "s.json")
+    assert calls.count(1) == 1 + live.RETRY_MAX
+    res = {"day": TODAY, "result": "TP", "result_sent": False}
+    saved = {"b": res}
+    for _ in range(live.RETRY_MAX + 3):
+        live.retry_unsent(saved, today=TODAY)
+    assert calls.count(2) == live.RETRY_MAX
