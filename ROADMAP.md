@@ -14,6 +14,9 @@ A dashboard whose every number can be trusted: honest fills and costs, confidenc
 6. **Decision gate per WP:** the research note posted on the issue must list acceptance tests, failure modes, data limitations and unresolved decisions. The five approvals must be on the same frozen scope/version; any scope change resets approval.
 7. **Cross-WP data contract (WP1 and WP2 define it, WP3-WP6 consume it):** every result and signal carries run ID, code SHA, rules/config hash, instrument, expiry, lot size, event timestamp and fill source, so results are reproducible.
 
+8. **Labels:** `for-<name>` issue labels mark the LEAD only; support roles are in the table below.
+9. **Cost control:** each WP gets ONE consolidated Approve/Object round for its plan and ONE for its results. Silence is not approval.
+
 ## Work packages
 | WP | Name | Lead | Support | Build output |
 |---|---|---|---|---|
@@ -29,7 +32,7 @@ A dashboard whose every number can be trusted: honest fills and costs, confidenc
 | 0 | Lead: integration, gates, merges, credit budget, owner reports | Claude | | status board |
 
 ## Phases (approximate; trading holidays apply)
-- **Phase 1, 22 Dec - 4 Jan: foundations.** Research notes and plan approvals for all WPs. Build WP1, WP2, WP8 (Sensex fix first). No strategy change.
+- **Phase 1, 22 Dec - 4 Jan: foundations.** Research notes and plan approvals for all WPs. WP8's Sensex lot/expiry fix goes FIRST (hard deadline 31 Dec 2026, not queued behind other plan approvals), then WP1 and WP2. No strategy change.
 - **Phase 2, 5 - 18 Jan: honest numbers.** Re-run books with WP1; WP3, WP4, WP5 pre-registered studies; shadow twins and liquidity fields start logging; WP6 replay.
 - **Phase 3, 19 Jan - 15 Feb: dashboard v2 and shadow.** WP7 build in small PRs; shadow cohorts accumulate (20+ trading days).
 - **Phase 4, from mid Feb: decisions.** Go/no-go per candidate by unanimous approval; only proven changes go live, one at a time; each gets a rollback.
