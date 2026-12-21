@@ -16369,13 +16369,13 @@
       "Opening range low 2063.8 broken, volume 1.1x (vs 20-candle avg)",
       "SL = previous candle high, target 1:3"
     ],
-    "result": "OPEN",
+    "result": "TP",
     "exit": null,
-    "exit_time": null,
-    "r": null,
-    "points": null,
-    "opt_exit": null,
-    "opt_points": null,
+    "exit_time": "14:13",
+    "r": 3.0,
+    "points": 60.0,
+    "opt_exit": 95.0,
+    "opt_points": 35.0,
     "group": "STOCK",
     "delta": 0.52,
     "opt_key": "NSE_FO|153434",
@@ -16424,7 +16424,8 @@
     "block_reason": "already ran +8.3% yesterday (max 2.7%)",
     "alt_result": "OPEN",
     "alt_r": null,
-    "ltp": 91.45,
-    "ltp_time": "14:12"
+    "ltp": 95.0,
+    "ltp_time": "14:13",
+    "exit_by": "live premium"
   }
 }
