@@ -65,8 +65,12 @@ def metrics(rows: list[dict], pnls: list[float]) -> dict:
           for r, p in zip(rows, pnls) if r.get("risk_pts")]
     return {"n": n, "win": 100 * len(wins) / n if n else 0,
             "avg_r": sum(rs) / len(rs) if rs else float("nan"),
-            "pf": sum(wins) / losses if losses else float("inf"),
+            "pf": (None if n == 0 else sum(wins) / losses if losses else float("inf")),
             "total": sum(pnls), "dd": dd}
+
+
+def fmt_pf(pf) -> str:
+    return "n/a" if pf is None else f"{pf:.2f}"
 
 
 def day_block_ci(rows: list[dict], pnls: list[float], seed: int = 7,
@@ -104,7 +108,7 @@ def main() -> None:
         m = metrics(sent, pnls)
         lo, hi = day_block_ci(sent, pnls)
         print(f"slip {slip:.1f}%/side n={m['n']} win={m['win']:.0f}% "
-              f"avgR={m['avg_r']:+.3f} PF={m['pf']:.2f} "
+              f"avgR={m['avg_r']:+.3f} PF={fmt_pf(m['pf'])} "
               f"total=Rs{m['total']:,.0f} maxDD=Rs{m['dd']:,.0f} "
               f"mean/day-block95%=[{lo:,.0f},{hi:,.0f}]")
     base = [net_pnl(r, 1.0, 0.0, False) for r in sent]
@@ -117,7 +121,7 @@ def main() -> None:
         pnls = [net_pnl(r, 1.0, w, True) for r in sent]
         m = metrics(sent, pnls)
         print(f"entry +{w:.0f}% n={m['n']} win={m['win']:.0f}% "
-              f"avgR={m['avg_r']:+.3f} PF={m['pf']:.2f} total=Rs{m['total']:,.0f}")
+              f"avgR={m['avg_r']:+.3f} PF={fmt_pf(m['pf'])} total=Rs{m['total']:,.0f}")
     print("\nData gaps (not fabricated): no next-bar option candle, no bid/ask,")
     print("no ITM strike prices in stored signals. True next-bar / ATM-vs-ITM /")
     print("debit-spread twins require a backtest.yml run with Upstox option")

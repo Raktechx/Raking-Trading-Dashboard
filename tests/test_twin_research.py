@@ -1,4 +1,4 @@
-from run_twin_research import day_block_ci, metrics, net_pnl, stt_pct
+from run_twin_research import day_block_ci, fmt_pf, metrics, net_pnl, stt_pct
 
 S = {"day": "2026-05-01", "opt_entry": 100.0, "opt_exit": 110.0,
      "lot_size": 50, "risk_pts": 10.0, "result": "TP"}
@@ -23,3 +23,10 @@ def test_metrics_and_ci():
     assert m["n"] == 2 and m["pf"] == 2.0 and m["dd"] == -50.0
     lo, hi = day_block_ci(rows, [100.0, -50.0], reps=200)
     assert lo <= 25.0 <= hi
+
+
+def test_empty_cohort_pf_is_none():
+    m = metrics([], [])
+    assert m["n"] == 0 and m["pf"] is None
+    assert fmt_pf(m["pf"]) == "n/a"
+    assert fmt_pf(float("inf")) == "inf"

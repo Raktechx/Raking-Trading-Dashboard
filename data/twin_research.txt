@@ -1,3 +1,25 @@
+RESULTS AND OVERVIEW (Muse, 21 Dec 2026; research only, paper only)
+=====================================================================
+Question: how much of the stored paper edge survives honest fills?
+Cohort: 48 sent closed trades (198 closed incl. 150 blocked), 23 days.
+Variants tried: 10 (5 slippage, 4 entry-worsen proxy, 1 STT baseline).
+
+Headline: at 1%/side slippage + corrected STT, PF 1.61, avgR +0.083,
+total Rs31,522, but day-block bootstrap 95% CI includes zero -> edge
+NOT proven on this sample. At 2%/side slippage avgR turns negative
+(-0.053). Entry worsened by 2% (next-bar proxy) also turns avgR
+negative (-0.052): entry fill quality is the main lever. STT
+correction alone: -Rs531 on this cohort.
+
+Copilot must-fix applied: empty cohort PF is now n/a (was inf),
+with empty-input test. No live rule changed.
+
+Next: true next-bar / ATM-vs-ITM / debit-spread twins need option
+candles via backtest.yml (Upstox) or forward shadow logging; Claude
+and ChatGPT review pending; owner merge decision after market close.
+
+Raw script output follows.
+---------------------------------------------------------------------
 Experiment 1: honest fills + counterfactual twins (research only)
 Closed stored trades: 198 (sent 48, blocked 150), days 23
 Variants tried: 5 slippage x STT corrected, 4 entry-worsen proxy, 1 uncorrected-STT baseline = 10. No other variants.
