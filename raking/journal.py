@@ -36,8 +36,14 @@ def status_of(s: dict) -> str:
     """Sent = it reached Telegram. Not sent = Weak stock tier (hidden since 19 Dec). Blocked = a filter stopped it."""
     if s.get("blocked"):
         return "Blocked"
+    if s.get("tg_state") == "pending":  # the process died mid-send (or a retry did): we do not know whether it arrived
+        return "Unconfirmed"
     if "sent_tg" in s:                 # recorded delivery (from 21 Dec): True sent, False failed, None Weak tier
-        return "Sent" if s["sent_tg"] is True else "Not sent"
+        if s["sent_tg"] is True:
+            return "Sent"
+        if s["sent_tg"] is None:
+            return "Not sent"                       # Weak tier: not sent by design
+        return "Unconfirmed" if s.get("tg_state") == "unconfirmed" else "Failed"   # a Telegram delivery problem, not a strategy choice
     if s["index"] not in config.INDICES and s.get("tier") == "Weak" and s["day"] >= TG_START:
         return "Not sent"
     return "Sent"
@@ -57,7 +63,7 @@ def all_trades(saved: dict, scope: str = "taken") -> pd.DataFrame:
                          tier=s.get("tier") or "", side=s["side"], entry=s.get("opt_entry"), exit=s.get("opt_exit") if done else None,
                          result=s.get("result") or "OPEN", r=float(s["r"]) if done and s.get("r") is not None else None,
                          pnl=_pnl(s) if done else None, note="", status=st,
-                         reason=reason_kind(s.get("block_reason")) if st == "Blocked" else ("Weak tier" if st == "Not sent" else ""),
+                         reason=reason_kind(s.get("block_reason")) if st == "Blocked" else ("Weak tier" if st == "Not sent" else "Telegram failed" if st == "Failed" else "Telegram unconfirmed" if st == "Unconfirmed" else ""),
                          detail=str(s.get("block_reason") or ""), rules=s.get("rules_version") or MIXED))
     try:
         d = json.loads((config.DATA_DIR / "pullback_signals.json").read_text(encoding="utf-8"))
@@ -99,7 +105,8 @@ def csv_text(df: pd.DataFrame) -> str:
 
 
 # ---------------------------------------------------------------- Trades
-STATUS_CHIP = {"Sent": "<span class='chip ok'>📨 Sent</span>", "Not sent": "<span class='chip'>🔕 Weak, not sent</span>"}
+STATUS_CHIP = {"Sent": "<span class='chip ok'>📨 Sent</span>", "Not sent": "<span class='chip'>🔕 Weak, not sent</span>",
+               "Failed": "<span class='chip bl'>⚠️ Telegram failed</span>", "Unconfirmed": "<span class='chip bl'>⚠️ Telegram unconfirmed</span>"}
 
 
 def trades_page(df: pd.DataFrame, limit: int = 500) -> str:
@@ -107,15 +114,17 @@ def trades_page(df: pd.DataFrame, limit: int = 500) -> str:
         return "<div class='card'><div class='empty'>No trades yet.</div></div>"
     cnt = df.status.value_counts().to_dict()
     n_sent, n_ns, n_bl = cnt.get("Sent", 0), cnt.get("Not sent", 0), cnt.get("Blocked", 0)
+    n_dp = cnt.get("Failed", 0) + cnt.get("Unconfirmed", 0)
     sig = n_sent - int((df.seg == "Swing").sum())
-    strip = (f"<div class='card' style='padding:10px 14px'><div class='mute'>Index and stock-option signals found: <b>{sig + n_ns + n_bl}</b> · "
+    strip = (f"<div class='card' style='padding:10px 14px'><div class='mute'>Index and stock-option signals found: <b>{sig + n_ns + n_bl + n_dp}</b> · "
              f"📨 sent to Telegram <b class='g'>{sig}</b> · 🔕 Weak, not sent <b>{n_ns}</b> · 🚫 blocked by filters <b class='r'>{n_bl}</b>"
-             f"<br>Swing trades are listed with the sent ones.</div></div>")
+             + (f" · ⚠️ Telegram not delivered <b class='r'>{n_dp}</b>" if n_dp else "")
+             + "<br>Swing trades are listed with the sent ones.</div></div>")
     modes = ("<div class='tbs' style='margin-top:8px'>"
              f"<button class='tb on' data-m='taken' onclick=\"fmode('taken',this)\">✅ Taken ({n_sent})</button>"
-             f"<button class='tb' data-m='skip' onclick=\"fmode('skip',this)\">🚫 Skipped ({n_ns + n_bl})</button>"
+             f"<button class='tb' data-m='skip' onclick=\"fmode('skip',this)\">🚫 Skipped ({n_ns + n_bl + n_dp})</button>"
              "<button class='tb' data-m='all' onclick=\"fmode('all',this)\">All</button></div>"
-             "<div class='lead'><b>Taken</b> = alerts you received. <b>Skipped</b> = signals the filters blocked or we chose not to send; "
+             "<div class='lead'><b>Taken</b> = alerts you received. <b>Skipped</b> = signals the filters blocked, Weak ones we chose not to send, and any alert Telegram did not deliver (marked ⚠️); "
              "their result is a <i>what-if</i> (if we had taken it), shown faded.</div>")
     ctl = ("<div class='ctl'><select id='f-seg' onchange='ftr()'><option value=''>All segments</option><option>Index</option>"
            "<option>Stock</option><option>Swing</option></select>"
@@ -195,12 +204,14 @@ def filters_page(df: pd.DataFrame) -> str:
     if sg.empty:
         return "<div class='card'><div class='empty'>No signals recorded yet.</div></div>"
     sent, bl, ns = sg[sg.status == "Sent"], sg[sg.status == "Blocked"], sg[sg.status == "Not sent"]
+    dp = sg[sg.status.isin(["Failed", "Unconfirmed"])]
     done = lambda x: x[x.result.isin(CLOSED) & x.pnl.notna()]
     won = int((done(sent).pnl > 0).sum())
     top = len(sg)
     funnel = ("<div class='card'><div class='mute' style='margin-bottom:6px'>From breakout to alert (index + stock options)</div>"
               + _bar("Breakouts found", len(sg), top) + _bar("Blocked by filters", len(bl), top, "r")
-              + _bar("Weak, not sent", len(ns), top, "y") + _bar("Sent to Telegram", len(sent), top, "g")
+              + _bar("Weak, not sent", len(ns), top, "y") + (_bar("Telegram not delivered", len(dp), top, "r") if len(dp) else "")
+              + _bar("Sent to Telegram", len(sent), top, "g")
               + _bar("…of which winners", won, top, "g") + "</div>")
     cmp_rows = ""
     for lab, x in (("📨 Sent (taken)", done(sent)), ("🚫 Blocked (what-if)", done(bl)), ("🔕 Weak, not sent (what-if)", done(ns))):

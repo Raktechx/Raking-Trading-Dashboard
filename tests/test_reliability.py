@@ -33,7 +33,11 @@ def test_retry_sends_failed_alert_once(monkeypatch, tmp_path):
 def test_status_uses_recorded_delivery():
     base = {"index": "RELIANCE", "day": "2026-12-22", "tier": "Strong"}
     assert journal.status_of({**base, "sent_tg": True}) == "Sent"
-    assert journal.status_of({**base, "sent_tg": False}) == "Not sent"
+    assert journal.status_of({**base, "sent_tg": False, "tg_state": "failed"}) == "Failed"
+    assert journal.status_of({**base, "sent_tg": False, "tg_state": "unconfirmed"}) == "Unconfirmed"
+    assert journal.status_of({**base, "tier": "Weak", "sent_tg": None}) == "Not sent"
+    assert journal.status_of({**base, "tg_state": "pending"}) == "Unconfirmed"                   # first send crashed: never "Sent"
+    assert journal.status_of({**base, "sent_tg": False, "tg_state": "pending"}) == "Unconfirmed"  # a retry crashed
 
 
 def test_non_object_state_is_corrupt(tmp_path):
@@ -227,3 +231,32 @@ def test_evidence_label_needs_100_per_side_over_30_days():
     assert ">evidence<" not in journal.filters_page(few) and "building" in journal.filters_page(few)
     many = pd.DataFrame(_rows(30, 4, "Sent", 1.0, "v1") + _rows(30, 4, "Blocked", -1.0, "v1"))      # 120 per side, 30 days
     assert ">evidence<" in journal.filters_page(many)
+
+
+def test_delivery_problems_are_shown_separately_from_weak():
+    import pandas as pd
+    df = pd.DataFrame(_rows(3, 1, "Failed", 1.0, "v1") + _rows(2, 1, "Not sent", -1.0, "v1") + _rows(2, 1, "Sent", 1.0, "v1"))
+    page = journal.trades_page(df)
+    assert "Telegram not delivered" in page and "Weak, not sent" in page
+    assert "Telegram not delivered" in journal.filters_page(df)
+    assert "Skipped (5)" in page          # 3 failed + 2 Weak: the button count matches the rows shown
+
+
+def test_total_sends_are_one_plus_retry_max(tmp_path, monkeypatch):
+    monkeypatch.setattr(store, "STORE", tmp_path / "s.json")
+    calls = []
+    monkeypatch.setattr(notify, "signal_alert", lambda s: calls.append(1) or False)
+    monkeypatch.setattr(notify, "result_alert", lambda s: calls.append(2) or False)
+    sig = {"day": TODAY, "tier": "Strong", "result": "OPEN"}
+    saved = {"a": sig}
+    live._deliver(saved, sig, "signal")                    # the first send
+    for _ in range(live.RETRY_MAX + 3):                    # restarts between attempts: reload from disk each time
+        saved = store.load(tmp_path / "s.json") if (tmp_path / "s.json").exists() else saved
+        live.retry_unsent(saved, today=TODAY)
+        store.save(saved, tmp_path / "s.json")
+    assert calls.count(1) == 1 + live.RETRY_MAX
+    res = {"day": TODAY, "result": "TP", "result_sent": False}
+    saved = {"b": res}
+    for _ in range(live.RETRY_MAX + 3):
+        live.retry_unsent(saved, today=TODAY)
+    assert calls.count(2) == live.RETRY_MAX
