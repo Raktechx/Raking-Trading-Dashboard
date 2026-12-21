@@ -191,3 +191,14 @@ def test_filters_page_splits_by_rules_version():
                              reason="Quality grade" if status == "Blocked" else "", detail="", rules=ver))
     page = journal.filters_page(pd.DataFrame(rows))
     assert "same rules version" in page and "v2" in page and "before versioning" in page and "thin" in page
+
+
+def test_empty_side_is_thin_not_ok():
+    import pandas as pd
+    rows = [dict(seg="Index", day="2026-12-%02d" % (i % 28 + 1), time="", name="n", tier="", side="CE", entry=1, exit=1,
+                 result="SL", r=-1.0, pnl=-50.0, note="", status="Blocked", reason="Quality grade", detail="", rules="v9")
+            for i in range(50)]                       # 50 blocked, 0 sent
+    page = journal.filters_page(pd.DataFrame(rows))
+    row = page[page.index("<b>v9</b>"):]
+    row = row[:row.index("</tr>")]
+    assert "thin" in row and ">ok<" not in row

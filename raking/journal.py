@@ -195,7 +195,7 @@ def filters_page(df: pd.DataFrame) -> str:
         s_, b_ = done(x[x.status == "Sent"]), done(x[x.status == "Blocked"])
         if s_.empty and b_.empty:
             continue
-        thin = "<span class='y'>thin</span>" if min(len(s_) or 99, len(b_) or 99) < 30 else "<span class='g'>ok</span>"
+        thin = "<span class='y'>thin</span>" if min(len(s_), len(b_)) < 30 else "<span class='g'>ok</span>"
         cell = lambda g: (f"{len(g)} · {g.r.mean():+.2f}R · {_inr(g.pnl.sum())}" if len(g) else "<span class='mute'>none</span>")
         ver_rows += f"<tr><td><b>{html.escape(str(ver))}</b></td><td>{cell(s_)}</td><td>{cell(b_)}</td><td>{thin}</td></tr>"
     byver = ("<div class='card box'><div class='mute' style='margin:2px 8px 4px'>Same rules only: sent vs blocked inside each rules version "
