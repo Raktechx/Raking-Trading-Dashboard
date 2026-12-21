@@ -17,7 +17,8 @@ def test_missing_state_is_empty(tmp_path):
     assert store.load(tmp_path / "none.json") == {}
 
 
-def test_retry_sends_failed_alert_once(monkeypatch):
+def test_retry_sends_failed_alert_once(monkeypatch, tmp_path):
+    monkeypatch.setattr(store, "STORE", tmp_path / "s.json")
     sent = []
     monkeypatch.setattr(notify, "signal_alert", lambda s: sent.append(s["k"]) or True)
     saved = {"a": {"k": "a", "day": TODAY, "sent_tg": False, "result": "OPEN", "tier": "Strong"},
@@ -43,6 +44,7 @@ def test_non_object_state_is_corrupt(tmp_path):
 
 
 def test_failed_send_state_survives_restart_and_retries(tmp_path, monkeypatch):
+    monkeypatch.setattr(store, "STORE", tmp_path / "live.json")
     p = tmp_path / "s.json"
     saved = {"a": {"k": "a", "day": TODAY, "sent_tg": False, "result": "OPEN", "tier": "Strong"},
              "r": {"k": "r", "day": TODAY, "sent_tg": True, "result": "TP", "result_sent": False}}
@@ -54,13 +56,15 @@ def test_failed_send_state_survives_restart_and_retries(tmp_path, monkeypatch):
     assert again["a"]["sent_tg"] is True and again["r"]["result_sent"] is True
 
 
-def test_failed_retry_stays_pending(monkeypatch):
+def test_failed_retry_stays_pending(monkeypatch, tmp_path):
+    monkeypatch.setattr(store, "STORE", tmp_path / "s.json")
     monkeypatch.setattr(notify, "signal_alert", lambda s: False)
     saved = {"a": {"k": "a", "day": TODAY, "sent_tg": False, "result": "OPEN", "tier": "Strong"}}
     assert live.retry_unsent(saved, today=TODAY) == 0 and saved["a"]["sent_tg"] is False
 
 
-def test_old_signal_and_attempt_cap_not_retried(monkeypatch):
+def test_old_signal_and_attempt_cap_not_retried(monkeypatch, tmp_path):
+    monkeypatch.setattr(store, "STORE", tmp_path / "s.json")
     calls = []
     monkeypatch.setattr(notify, "signal_alert", lambda s: calls.append(1) or False)
     saved = {"old": {"day": "2026-12-18", "sent_tg": False, "result": "OPEN"},
@@ -70,20 +74,24 @@ def test_old_signal_and_attempt_cap_not_retried(monkeypatch):
     assert len(calls) == live.RETRY_MAX and saved["new"]["sig_tries"] == live.RETRY_MAX
 
 
-def test_weak_tier_is_skipped_not_failed(monkeypatch):
+def test_weak_tier_is_skipped_not_failed(monkeypatch, tmp_path):
+    monkeypatch.setattr(store, "STORE", tmp_path / "s.json")
     monkeypatch.setattr(notify, "signal_alert", lambda s: True)
     s = {"index": "RELIANCE", "day": TODAY, "tier": "Weak", "sent_tg": None}
     assert journal.status_of(s) == "Not sent"
     assert live.retry_unsent({"w": {**s, "result": "OPEN"}}, today=TODAY) == 0
 
 
-def test_signal_and_result_retries_have_separate_budgets(monkeypatch):
+def test_signal_and_result_retries_have_separate_budgets(monkeypatch, tmp_path):
+    monkeypatch.setattr(store, "STORE", tmp_path / "s.json")
     monkeypatch.setattr(notify, "signal_alert", lambda s: False)
     monkeypatch.setattr(notify, "result_alert", lambda s: True)
-    saved = {"a": {"day": TODAY, "sent_tg": False, "result": "TP", "result_sent": False}}
+    saved = {"a": {"day": TODAY, "sent_tg": False, "result": "OPEN"}}
     for _ in range(live.RETRY_MAX + 1):
         live.retry_unsent(saved, today=TODAY)
     assert saved["a"]["sig_tries"] == live.RETRY_MAX
+    saved["a"].update(result="TP", result_sent=False)     # the trade closes: the result alert has its own budget
+    live.retry_unsent(saved, today=TODAY)
     assert saved["a"]["result_sent"] is True and saved["a"]["res_tries"] == 1
 
 
@@ -102,6 +110,7 @@ def test_scan_saves_after_retry():
 
 
 def test_retry_state_persists_across_processes(tmp_path, monkeypatch):
+    monkeypatch.setattr(store, "STORE", tmp_path / "other.json")
     p = tmp_path / "s.json"
     store.save({"a": {"day": TODAY, "sent_tg": False, "result": "OPEN"}}, p)
     monkeypatch.setattr(notify, "signal_alert", lambda s: False)
@@ -114,3 +123,107 @@ def test_retry_state_persists_across_processes(tmp_path, monkeypatch):
     live.retry_unsent(second, today=TODAY)
     store.save(second, p)
     assert store.load(p)["a"]["sent_tg"] is True
+
+
+def test_write_ahead_pending_is_on_disk_before_send(tmp_path, monkeypatch):
+    path = tmp_path / "s.json"
+    monkeypatch.setattr(store, "STORE", path)
+    seen = {}
+
+    def fake(s):
+        seen["on_disk"] = store.load(path)["a"]["tg_state"]    # what a crash right now would leave behind
+        return True
+    monkeypatch.setattr(notify, "signal_alert", fake)
+    rec = {"day": TODAY, "tier": "Strong", "result": "OPEN"}
+    assert live._deliver({"a": rec}, rec, "signal") is True
+    assert seen["on_disk"] == "pending" and rec["tg_state"] == "sent" and rec["sent_tg"] is True
+
+
+def test_outcome_states_and_repeat_marker(tmp_path, monkeypatch):
+    monkeypatch.setattr(store, "STORE", tmp_path / "s.json")
+    texts = []
+    monkeypatch.setattr(notify, "_creds", lambda: ("tok", "1"))
+
+    class R:
+        ok = True
+        status_code = 200
+    monkeypatch.setattr(notify.requests, "post", lambda url, json=None, timeout=0: texts.append(json["text"]) or R())
+    notify.send("hello")
+    assert notify.OUTCOME["last"] == "ok" and texts[-1] == "hello"
+    with notify.repeating():
+        notify.send("hello")
+    assert texts[-1].startswith("\U0001f501") and notify.OUTCOME["last"] == "ok"
+
+    def boom(*a, **k):
+        raise notify.requests.RequestException("timeout")
+    monkeypatch.setattr(notify.requests, "post", boom)
+    assert notify.send("x") is False and notify.OUTCOME["last"] == "unknown"
+
+
+def test_crash_left_pending_is_retried_as_repeat(tmp_path, monkeypatch):
+    monkeypatch.setattr(store, "STORE", tmp_path / "s.json")
+    marks = []
+    def fake(s):
+        marks.append(notify._REPEAT["on"])
+        return True
+    monkeypatch.setattr(notify, "signal_alert", fake)
+    saved = {"a": {"day": TODAY, "tier": "Strong", "result": "OPEN", "tg_state": "pending"}}   # process died mid-send
+    assert live.retry_unsent(saved, today=TODAY) == 1
+    assert marks == [True] and saved["a"]["tg_state"] == "sent"
+
+
+def test_rejected_send_is_retried_without_repeat_marker(tmp_path, monkeypatch):
+    monkeypatch.setattr(store, "STORE", tmp_path / "s.json")
+    marks = []
+    monkeypatch.setattr(notify, "signal_alert", lambda s: marks.append(notify._REPEAT["on"]) or True)
+    saved = {"a": {"day": TODAY, "tier": "Strong", "result": "OPEN", "sent_tg": False, "tg_state": "failed"}}
+    live.retry_unsent(saved, today=TODAY)
+    assert marks == [False]
+
+
+def test_filters_page_splits_by_rules_version():
+    import pandas as pd
+    rows = []
+    for i in range(3):
+        for status, ver, pnl in (("Sent", "v2", 100.0), ("Blocked", "v2", -50.0), ("Blocked", "before versioning", -80.0)):
+            rows.append(dict(seg="Index", day="2026-12-2%d" % i, time="", name="n", tier="", side="CE", entry=1, exit=1,
+                             result="TP" if pnl > 0 else "SL", r=1.0 if pnl > 0 else -1.0, pnl=pnl, note="", status=status,
+                             reason="Quality grade" if status == "Blocked" else "", detail="", rules=ver))
+    page = journal.filters_page(pd.DataFrame(rows))
+    assert "same rules version" in page and "v2" in page and "before versioning" in page and "thin" in page
+
+
+def test_empty_side_is_thin_not_ok():
+    import pandas as pd
+    rows = [dict(seg="Index", day="2026-12-%02d" % (i % 28 + 1), time="", name="n", tier="", side="CE", entry=1, exit=1,
+                 result="SL", r=-1.0, pnl=-50.0, note="", status="Blocked", reason="Quality grade", detail="", rules="v9")
+            for i in range(50)]                       # 50 blocked, 0 sent
+    page = journal.filters_page(pd.DataFrame(rows))
+    row = page[page.index("<b>v9</b>"):]
+    row = row[:row.index("</tr>")]
+    assert "thin" in row and ">ok<" not in row
+
+
+def _rows(n_days, per_day, status, r, ver):
+    return [dict(seg="Index", day="2026-11-%02d" % (d + 1), time="", name="n", tier="", side="CE", entry=1, exit=1,
+                 result="TP" if r > 0 else "SL", r=r, pnl=r * 100.0, note="", status=status,
+                 reason="Quality grade" if status == "Blocked" else "", detail="", rules=ver)
+            for d in range(n_days) for _ in range(per_day)]
+
+
+def test_mixed_rules_label_and_bootstrap_range():
+    import pandas as pd
+    rows = _rows(20, 3, "Sent", 1.0, "before versioning") + _rows(20, 3, "Blocked", -1.0, "before versioning")
+    page = journal.filters_page(pd.DataFrame(rows))
+    assert "mixed rules, not comparable" in page and "mixed rules</span>" in page
+    assert "+2.00R [" in page                       # difference with its range
+    ci = journal._boot_diff(pd.DataFrame(_rows(20, 3, "Sent", 1.0, "v")), pd.DataFrame(_rows(20, 3, "Blocked", -1.0, "v")))
+    assert ci is not None and ci[0] > 0
+
+
+def test_evidence_label_needs_100_per_side_over_30_days():
+    import pandas as pd
+    few = pd.DataFrame(_rows(20, 6, "Sent", 1.0, "v1") + _rows(20, 6, "Blocked", -1.0, "v1"))      # 120 per side, 20 days
+    assert ">evidence<" not in journal.filters_page(few) and "building" in journal.filters_page(few)
+    many = pd.DataFrame(_rows(30, 4, "Sent", 1.0, "v1") + _rows(30, 4, "Blocked", -1.0, "v1"))      # 120 per side, 30 days
+    assert ">evidence<" in journal.filters_page(many)

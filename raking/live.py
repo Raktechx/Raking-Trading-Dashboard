@@ -291,15 +291,43 @@ def _store_new(trades: list, saved: dict, tday: str, group: str, max_total: int,
             rec[k] = None   # filled by the result check, never from look-ahead
         rec["result"] = "OPEN"
         if store.add_if_new(saved, rec) and send_alerts and not rec.get("blocked"):
-            # True = delivered, False = failed (retried by retry_unsent), None = never sent by design (Weak tier)
-            rec["sent_tg"] = bool(notify.signal_alert(rec)) if notify.wants_signal_alert(rec) else None
+            _deliver(saved, rec, "signal")
 
 
 RETRY_MAX = 3   # delivery attempts per alert; only today's alerts are retried (an old alert must not look new)
+_KEYS = {"signal": ("sent_tg", "tg_state", "sig_tries"), "result": ("result_sent", "result_state", "res_tries")}
+
+
+def _deliver(saved: dict, s: dict, kind: str, repeat: bool = False) -> bool:
+    """Send one Telegram alert with a write-ahead record.
+
+    The record is marked `pending` and saved BEFORE the send, so a crash between send and save is visible afterwards.
+    State after the send: sent (delivered), failed (Telegram refused or no credentials: nothing arrived),
+    unconfirmed (timeout or network error: it may have arrived). `pending` left behind means the process died mid-send.
+    Pending and unconfirmed alerts are retried with a Repeat line, failed ones as normal messages."""
+    sent_key, state_key, _ = _KEYS[kind]
+    if kind == "signal" and not notify.wants_signal_alert(s):
+        s[sent_key] = None              # never sent by design (Weak tier)
+        return False
+    s[state_key] = "pending"
+    store.save(saved)
+    with notify.repeating(repeat):
+        ok = bool(notify.signal_alert(s) if kind == "signal" else notify.result_alert(s))
+    s[sent_key] = ok
+    out = notify.OUTCOME["last"]
+    s[state_key] = "sent" if ok else ("unconfirmed" if out == "unknown" else "failed")
+    return ok
+
+
+def _needs_retry(s: dict, kind: str) -> bool:
+    sent_key, state_key, tries_key = _KEYS[kind]
+    if int(s.get(tries_key) or 0) >= RETRY_MAX or s.get(sent_key) is True or s.get(sent_key, "x") is None:
+        return False
+    return s.get(sent_key) is False or s.get(state_key) == "pending"
 
 
 def retry_unsent(saved: dict, send_alerts: bool = True, today: str | None = None) -> int:
-    """Send again today's alerts that failed (sent_tg / result_sent is False). Returns how many were delivered now."""
+    """Send again today's alerts that failed, were unconfirmed or were left pending. Returns how many were delivered now."""
     if not send_alerts:
         return 0
     today = today or str(now_ist().date())
@@ -308,15 +336,12 @@ def retry_unsent(saved: dict, send_alerts: bool = True, today: str | None = None
         if s.get("blocked") or str(s.get("day")) != today:
             continue
         try:   # signal and result alerts have separate attempt counters
-            if s.get("sent_tg") is False and int(s.get("sig_tries") or 0) < RETRY_MAX:
+            if s.get("result") == "OPEN" and _needs_retry(s, "signal"):
                 s["sig_tries"] = int(s.get("sig_tries") or 0) + 1
-                s["sent_tg"] = bool(notify.signal_alert(s))
-                n += bool(s["sent_tg"])
-            if s.get("result_sent") is False and s.get("result") not in (None, "OPEN") \
-                    and int(s.get("res_tries") or 0) < RETRY_MAX:
+                n += _deliver(saved, s, "signal", repeat=s.get("tg_state") in ("pending", "unconfirmed"))
+            if s.get("result") not in (None, "OPEN") and _needs_retry(s, "result"):
                 s["res_tries"] = int(s.get("res_tries") or 0) + 1
-                s["result_sent"] = bool(notify.result_alert(s))
-                n += bool(s["result_sent"])
+                n += _deliver(saved, s, "result", repeat=s.get("result_state") in ("pending", "unconfirmed"))
         except Exception as e:
             _warn("retry_unsent", e)
     return n
@@ -434,7 +459,7 @@ def scan(api: Upstox | None = None, send_alerts: bool = True, demo_mode: bool = 
                     pass
                 s.update(res)
                 if send_alerts and not s.get("blocked"):
-                    s["result_sent"] = bool(notify.result_alert(s))
+                    _deliver(saved, s, "result")
         if _group(s) == "STOCK":
             try:
                 hold2.start(s)
@@ -563,7 +588,7 @@ def fast_exits(api: Upstox | None = None, send_alerts: bool = True) -> list[dict
             s.update(res)
             closed.append(s)
             if send_alerts and not s.get("blocked"):
-                s["result_sent"] = bool(notify.result_alert(s))
+                _deliver(saved, s, "result")
     store.save(saved)
     if closed:
         store.write_excel(saved)

@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import html
+from contextlib import contextmanager
 
 import pandas as pd
 import re
@@ -20,10 +21,29 @@ def _creds() -> tuple[str, str]:
     return (m.group(0) if m else raw), chat
 
 
+OUTCOME = {"last": "skipped"}   # last send: ok | rejected (Telegram said no) | unknown (timeout/network: may have arrived) | skipped
+_REPEAT = {"on": False}
+
+
+@contextmanager
+def repeating(on: bool = True):
+    """While active, every message starts with a 'Repeat' line so a possible duplicate is clearly marked."""
+    old = _REPEAT["on"]
+    _REPEAT["on"] = on
+    try:
+        yield
+    finally:
+        _REPEAT["on"] = old
+
+
 def send(text: str) -> bool:
+    OUTCOME["last"] = "skipped"
     tok, chat = _creds()
     if not tok or not chat:
         return False
+    if _REPEAT["on"]:
+        text = "🔁 <b>Repeat</b> (the first send was not confirmed)\n" + text
+    OUTCOME["last"] = "unknown"
     try:
         url = f"https://api.telegram.org/bot{tok}/sendMessage"
         r = requests.post(url, json={"chat_id": chat, "text": text, "parse_mode": "HTML",
@@ -35,9 +55,10 @@ def send(text: str) -> bool:
                                          "disable_web_page_preview": True}, timeout=15)
         if not r.ok:
             print("Telegram send failed:", r.status_code)
+        OUTCOME["last"] = "ok" if r.ok else "rejected"
         return r.ok
     except requests.RequestException:
-        return False
+        return False   # outcome stays "unknown": the message may have arrived
 
 
 def _num(x) -> float | None:
