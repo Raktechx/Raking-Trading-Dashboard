@@ -1,39 +1,74 @@
 {
  "version": 1,
- "last_bar": "2026-12-18",
+ "last_bar": "2026-12-21",
  "pending": [
   {
-   "sym": "DHAMPURSUG",
-   "signal": "2026-12-18",
-   "valid": "2026-12-21",
-   "close": 179.25,
-   "limit": 175.66,
-   "sl": 123.13,
-   "tp": 193.17,
-   "atr_pct": 4.88,
-   "rsi2": 2.3,
-   "r6m": 27.0
+   "sym": "RPEL",
+   "signal": "2026-12-21",
+   "valid": "2026-12-22",
+   "close": 1846.6,
+   "limit": 1809.67,
+   "sl": 1280.0,
+   "tp": 1986.23,
+   "atr_pct": 4.78,
+   "rsi2": 1.0,
+   "r6m": 54.1,
+   "wide": true
+  },
+  {
+   "sym": "VARROC",
+   "signal": "2026-12-21",
+   "valid": "2026-12-22",
+   "close": 770.0,
+   "limit": 754.6,
+   "sl": 565.9,
+   "tp": 817.5,
+   "atr_pct": 4.08,
+   "rsi2": 1.1,
+   "r6m": 25.2,
+   "wide": true
+  },
+  {
+   "sym": "DELTACORP",
+   "signal": "2026-12-21",
+   "valid": "2026-12-22",
+   "close": 74.2,
+   "limit": 72.72,
+   "sl": 47.43,
+   "tp": 81.15,
+   "atr_pct": 5.68,
+   "rsi2": 1.4,
+   "r6m": 12.5,
+   "wide": false
+  },
+  {
+   "sym": "GLAXO",
+   "signal": "2026-12-21",
+   "valid": "2026-12-22",
+   "close": 2771.7,
+   "limit": 2716.27,
+   "sl": 2254.83,
+   "tp": 2870.08,
+   "atr_pct": 2.77,
+   "rsi2": 1.4,
+   "r6m": 18.9,
+   "wide": false
+  },
+  {
+   "sym": "KROSS",
+   "signal": "2026-12-21",
+   "valid": "2026-12-22",
+   "close": 241.5,
+   "limit": 236.67,
+   "sl": 167.63,
+   "tp": 259.68,
+   "atr_pct": 4.76,
+   "rsi2": 1.8,
+   "r6m": 28.1,
+   "wide": true
   }
  ],
  "open": [
-  {
-   "sym": "MANORAMA",
-   "signal": "2026-12-04",
-   "valid": "2026-12-07",
-   "close": 1802.0,
-   "limit": 1783.98,
-   "sl": 1612.66,
-   "tp": 1955.3,
-   "atr_pct": 3.17,
-   "rsi2": 3.6,
-   "r6m": 23.4,
-   "entry": 1783.98,
-   "entry_date": "2026-12-07",
-   "days": 9,
-   "last": 1723.7,
-   "qty": 10,
-   "exit_by": "2026-12-21"
-  },
   {
    "sym": "MANINDS",
    "signal": "2026-12-11",
@@ -47,8 +82,8 @@
    "r6m": 29.5,
    "entry": 646.06,
    "entry_date": "2026-12-14",
-   "days": 4,
-   "last": 648.25,
+   "days": 5,
+   "last": 644.85,
    "qty": 10,
    "exit_by": "2026-12-29"
   },
@@ -65,10 +100,28 @@
    "r6m": 26.7,
    "entry": 799.88,
    "entry_date": "2026-12-15",
-   "days": 3,
-   "last": 797.2,
+   "days": 4,
+   "last": 783.2,
    "qty": 10,
    "exit_by": "2026-12-30"
+  },
+  {
+   "sym": "DHAMPURSUG",
+   "signal": "2026-12-18",
+   "valid": "2026-12-21",
+   "close": 179.25,
+   "limit": 175.66,
+   "sl": 123.13,
+   "tp": 193.17,
+   "atr_pct": 4.88,
+   "rsi2": 2.3,
+   "r6m": 27.0,
+   "entry": 175.66,
+   "entry_date": "2026-12-21",
+   "days": 0,
+   "last": 173.77,
+   "qty": 10,
+   "exit_by": "2027-01-05"
   }
  ],
  "closed": [
@@ -185,11 +238,33 @@
    "exit_date": "2026-12-18",
    "why": "TARGET",
    "ret": 0.0522
+  },
+  {
+   "sym": "MANORAMA",
+   "signal": "2026-12-04",
+   "valid": "2026-12-07",
+   "close": 1802.0,
+   "limit": 1783.98,
+   "sl": 1612.66,
+   "tp": 1955.3,
+   "atr_pct": 3.17,
+   "rsi2": 3.6,
+   "r6m": 23.4,
+   "entry": 1783.98,
+   "entry_date": "2026-12-07",
+   "days": 10,
+   "last": 1723.7,
+   "qty": 10,
+   "exit_by": "2026-12-21",
+   "exit": 1716.6,
+   "exit_date": "2026-12-21",
+   "why": "TIME (10 days)",
+   "ret": -0.0407
   }
  ],
- "updated": "2026-12-18 16:30",
+ "updated": "2026-12-21 16:30",
  "rules": {
-  "rsi2_below": 3,
+  "rsi2_below": 2,
   "sl_atr": 6.0,
   "tp_atr": 2.0,
   "max_days": 10,
@@ -490,6 +565,55 @@
    "event": "SIGNAL",
    "price": 175.66,
    "note": "SL 123.13 \u00b7 TP 193.17 \u00b7 buy on 2026-12-21"
+  },
+  {
+   "date": "2026-12-21",
+   "sym": "DHAMPURSUG",
+   "event": "BOUGHT",
+   "price": 175.66,
+   "note": ""
+  },
+  {
+   "date": "2026-12-21",
+   "sym": "MANORAMA",
+   "event": "TIME",
+   "price": 1716.6,
+   "note": "-4.1% after 10 days"
+  },
+  {
+   "date": "2026-12-21",
+   "sym": "RPEL",
+   "event": "SIGNAL",
+   "price": 1809.67,
+   "note": "SL 1280.00 \u00b7 TP 1986.23 \u00b7 buy on 2026-12-22"
+  },
+  {
+   "date": "2026-12-21",
+   "sym": "VARROC",
+   "event": "SIGNAL",
+   "price": 754.6,
+   "note": "SL 565.90 \u00b7 TP 817.50 \u00b7 buy on 2026-12-22"
+  },
+  {
+   "date": "2026-12-21",
+   "sym": "DELTACORP",
+   "event": "SIGNAL",
+   "price": 72.72,
+   "note": "SL 47.43 \u00b7 TP 81.15 \u00b7 buy on 2026-12-22"
+  },
+  {
+   "date": "2026-12-21",
+   "sym": "GLAXO",
+   "event": "SIGNAL",
+   "price": 2716.27,
+   "note": "SL 2254.83 \u00b7 TP 2870.08 \u00b7 buy on 2026-12-22"
+  },
+  {
+   "date": "2026-12-21",
+   "sym": "KROSS",
+   "event": "SIGNAL",
+   "price": 236.67,
+   "note": "SL 167.63 \u00b7 TP 259.68 \u00b7 buy on 2026-12-22"
   }
  ],
  "runs": [
@@ -764,7 +888,18 @@
    "exits": 3,
    "open": 3,
    "pending": 1
+  },
+  {
+   "run_at": "2026-12-21 16:30",
+   "status": "OK",
+   "session": "2026-12-21",
+   "stocks": 1000,
+   "signals": 5,
+   "filled": 1,
+   "exits": 1,
+   "open": 3,
+   "pending": 5
   }
  ],
- "next_due": "2026-12-21 17:30"
+ "next_due": "2026-12-22 17:30"
 }
