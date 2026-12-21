@@ -202,3 +202,28 @@ def test_empty_side_is_thin_not_ok():
     row = page[page.index("<b>v9</b>"):]
     row = row[:row.index("</tr>")]
     assert "thin" in row and ">ok<" not in row
+
+
+def _rows(n_days, per_day, status, r, ver):
+    return [dict(seg="Index", day="2026-11-%02d" % (d + 1), time="", name="n", tier="", side="CE", entry=1, exit=1,
+                 result="TP" if r > 0 else "SL", r=r, pnl=r * 100.0, note="", status=status,
+                 reason="Quality grade" if status == "Blocked" else "", detail="", rules=ver)
+            for d in range(n_days) for _ in range(per_day)]
+
+
+def test_mixed_rules_label_and_bootstrap_range():
+    import pandas as pd
+    rows = _rows(20, 3, "Sent", 1.0, "before versioning") + _rows(20, 3, "Blocked", -1.0, "before versioning")
+    page = journal.filters_page(pd.DataFrame(rows))
+    assert "mixed rules, not comparable" in page and "mixed rules</span>" in page
+    assert "+2.00R [" in page                       # difference with its range
+    ci = journal._boot_diff(pd.DataFrame(_rows(20, 3, "Sent", 1.0, "v")), pd.DataFrame(_rows(20, 3, "Blocked", -1.0, "v")))
+    assert ci is not None and ci[0] > 0
+
+
+def test_evidence_label_needs_100_per_side_over_30_days():
+    import pandas as pd
+    few = pd.DataFrame(_rows(20, 6, "Sent", 1.0, "v1") + _rows(20, 6, "Blocked", -1.0, "v1"))      # 120 per side, 20 days
+    assert ">evidence<" not in journal.filters_page(few) and "building" in journal.filters_page(few)
+    many = pd.DataFrame(_rows(30, 4, "Sent", 1.0, "v1") + _rows(30, 4, "Blocked", -1.0, "v1"))      # 120 per side, 30 days
+    assert ">evidence<" in journal.filters_page(many)

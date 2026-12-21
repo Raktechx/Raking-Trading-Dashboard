@@ -58,7 +58,7 @@ def all_trades(saved: dict, scope: str = "taken") -> pd.DataFrame:
                          result=s.get("result") or "OPEN", r=float(s["r"]) if done and s.get("r") is not None else None,
                          pnl=_pnl(s) if done else None, note="", status=st,
                          reason=reason_kind(s.get("block_reason")) if st == "Blocked" else ("Weak tier" if st == "Not sent" else ""),
-                         detail=str(s.get("block_reason") or ""), rules=s.get("rules_version") or "before versioning"))
+                         detail=str(s.get("block_reason") or ""), rules=s.get("rules_version") or MIXED))
     try:
         d = json.loads((config.DATA_DIR / "pullback_signals.json").read_text(encoding="utf-8"))
     except (OSError, ValueError):
@@ -151,6 +151,45 @@ def _bar(label: str, n: int, top: int, cls: str = "") -> str:
             f"<div class='fv'>{n}</div></div>")
 
 
+MIXED = "before versioning"   # signals saved before rules versions were recorded: several regimes pooled
+
+
+def _rcell(g: pd.DataFrame) -> str:
+    r = g.r.dropna()
+    if r.empty:
+        return "<span class='mute'>none</span>"
+    gain, loss = float(r[r > 0].sum()), float(-r[r < 0].sum())
+    pf = "∞" if loss == 0 and gain > 0 else f"{gain / loss:.2f}" if loss else "-"
+    return f"{len(r)} · {r.mean():+.2f}R · med {r.median():+.2f} · PF {pf}"
+
+
+def _boot_diff(s_: pd.DataFrame, b_: pd.DataFrame, n: int = 600):
+    """95% range of (mean R sent - mean R blocked), resampling whole trading days because same-day signals are correlated."""
+    import numpy as np
+    s_, b_ = s_.dropna(subset=["r"]), b_.dropna(subset=["r"])
+    days = sorted(set(s_.day) | set(b_.day))
+    if len(s_) < 2 or len(b_) < 2 or len(days) < 3:
+        return None
+    pos = {d: i for i, d in enumerate(days)}
+
+    def agg(g):
+        sm, ct = np.zeros(len(days)), np.zeros(len(days))
+        for d, r in zip(g.day, g.r):
+            sm[pos[d]] += float(r)
+            ct[pos[d]] += 1
+        return sm, ct
+    (ss, sc), (bs, bc), rng, out = agg(s_), agg(b_), np.random.default_rng(7), []
+    for _ in range(n):
+        w = np.bincount(rng.integers(0, len(days), len(days)), minlength=len(days))
+        sn, bn = (w * sc).sum(), (w * bc).sum()
+        if sn and bn:
+            out.append((w * ss).sum() / sn - (w * bs).sum() / bn)
+    if len(out) < 50:
+        return None
+    lo, hi = np.percentile(out, [2.5, 97.5])
+    return float(lo), float(hi)
+
+
 def filters_page(df: pd.DataFrame) -> str:
     sg = df[df.seg != "Swing"]
     if sg.empty:
@@ -191,17 +230,27 @@ def filters_page(df: pd.DataFrame) -> str:
              "(paper what-if, 1 lot)</div><table><tr><th>Filter</th><th>Blocked</th><th>Would win</th><th>If taken</th><th>Verdict</th></tr>"
              + (sc_rows or "<tr><td colspan='5' class='mute'>No closed blocked signals yet.</td></tr>") + "</table></div>")
     ver_rows = ""
-    for ver, x in sorted(sg.groupby("rules"), key=lambda kv: kv[0]):
+    for ver, x in sorted(sg.groupby("rules"), key=lambda kv: (kv[0] != MIXED, kv[0])):
         s_, b_ = done(x[x.status == "Sent"]), done(x[x.status == "Blocked"])
         if s_.empty and b_.empty:
             continue
-        thin = "<span class='y'>thin</span>" if min(len(s_), len(b_)) < 30 else "<span class='g'>ok</span>"
-        cell = lambda g: (f"{len(g)} · {g.r.mean():+.2f}R · {_inr(g.pnl.sum())}" if len(g) else "<span class='mute'>none</span>")
-        ver_rows += f"<tr><td><b>{html.escape(str(ver))}</b></td><td>{cell(s_)}</td><td>{cell(b_)}</td><td>{thin}</td></tr>"
+        mixed = ver == MIXED
+        n_min, days = min(len(s_), len(b_)), x.day.nunique()
+        sample = ("<span class='y'>mixed rules</span>" if mixed else "<span class='y'>thin</span>" if n_min < 30
+                  else "<span class='g'>evidence</span>" if (n_min >= 100 and days >= 30) else "<span class='y'>building</span>")
+        ci = _boot_diff(s_, b_)
+        diff = ("<span class='mute'>not enough data</span>" if ci is None else
+                f"{s_.r.mean() - b_.r.mean():+.2f}R [{ci[0]:+.2f}, {ci[1]:+.2f}]"
+                + (" <span class='y'>includes zero</span>" if ci[0] <= 0 <= ci[1] else ""))
+        name = html.escape(str(ver)) + (" <span class='mute'>(mixed rules, not comparable)</span>" if mixed else "")
+        ver_rows += f"<tr><td><b>{name}</b></td><td>{_rcell(s_)}</td><td>{_rcell(b_)}</td><td>{diff}</td><td>{sample}</td></tr>"
     byver = ("<div class='card box'><div class='mute' style='margin:2px 8px 4px'>Same rules only: sent vs blocked inside each rules version "
-             "(trades · average R · proxy ₹). Compare rows of one version, not across versions. “thin” = fewer than 30 closed trades on a side."
-             "</div><table><tr><th>Rules version</th><th>Sent</th><th>Blocked (what-if)</th><th>Sample</th></tr>"
-             + (ver_rows or "<tr><td colspan='4' class='mute'>No closed trades yet.</td></tr>") + "</table></div>")
+             "(trades · mean R · median R · profit factor R). Difference = sent minus blocked, with a 95% range from resampling whole trading days. "
+             "thin = under 30 closed trades on a side; evidence = 100+ per side over 30+ days. Compare rows of one version, not across versions."
+             "</div><table><tr><th>Rules version</th><th>Sent</th><th>Blocked (what-if)</th><th>Difference</th><th>Sample</th></tr>"
+             + (ver_rows or "<tr><td colspan='5' class='mute'>No closed trades yet.</td></tr>") + "</table>"
+             "<div class='mute' style='margin:4px 8px'>Caution: blocked signals are capped per day, signals skipped while a trade was open are in neither group, "
+             "filters may use data from just after the signal, and one reason hides overlapping filters. Treat this as a guide, not proof.</div></div>")
     gen = []
     if len(done(sent)) and len(d):
         a, b = done(sent).pnl.mean(), d.pnl.mean()
