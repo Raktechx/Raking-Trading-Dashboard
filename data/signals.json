@@ -16509,8 +16509,8 @@
     "alt_r": null,
     "tg_state": "sent",
     "sent_tg": true,
-    "ltp": 155.3,
-    "ltp_time": "09:44"
+    "ltp": 150.0,
+    "ltp_time": "09:45"
   },
   "2026-12-22|BANKNIFTY|09:40": {
     "id": "2026-12-22|BANKNIFTY|09:40",
@@ -16586,8 +16586,8 @@
     "alt_r": null,
     "tg_state": "sent",
     "sent_tg": true,
-    "ltp": 506.15,
-    "ltp_time": "09:44"
+    "ltp": 487.0,
+    "ltp_time": "09:45"
   },
   "2026-12-22|SENSEX|09:40": {
     "id": "2026-12-22|SENSEX|09:40",
@@ -16661,7 +16661,7 @@
     "alt_r": null,
     "tg_state": "sent",
     "sent_tg": true,
-    "ltp": 355.1,
-    "ltp_time": "09:44"
+    "ltp": 338.75,
+    "ltp_time": "09:45"
   }
 }
