@@ -86,12 +86,6 @@ def _table(df: pd.DataFrame, by: str, title: str, top: int = 8) -> str:
         t = pd.concat([t.head(top // 2), t.tail(top // 2)])
     rows = "".join(
         f"<tr><td><b>{html.escape(str(k))}</b></td><td>{int(v.n)}</td>"
-        f"<td>{v.win:.0f}%</td>" if pd.notna(v.win) else
-        f"<tr><td><b>{html.escape(str(k))}</b></td><td>{int(v.n)}</td><td>—</td>"
-        for k, v in []
-    )
-    rows = "".join(
-        f"<tr><td><b>{html.escape(str(k))}</b></td><td>{int(v.n)}</td>"
         f"<td>{f'{v.win:.0f}%' if pd.notna(v.win) else '—'}</td>"
         f"<td class='{_c(v.r)}'>{f'{v.r:+.1f}' if pd.notna(v.r) else '—'}</td>"
         f"<td class='{_c(v.pnl)}'>{_inr(v.pnl)}</td></tr>"
