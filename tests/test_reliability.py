@@ -298,3 +298,44 @@ def test_failed_atomic_save_keeps_previous_state(tmp_path):
         store.save({"bad": object()}, path)
     assert store.load(path) == {"version": 1}
     assert not list(tmp_path.glob(".*.tmp"))
+
+
+
+def test_fast_exits_uses_bounded_state_lock(monkeypatch, capsys):
+    from contextlib import contextmanager
+
+    @contextmanager
+    def busy_lock(path=None, timeout=None):
+        assert timeout == 0.25
+        raise TimeoutError("busy")
+        yield
+
+    monkeypatch.setattr(store, "locked", busy_lock)
+    assert live.fast_exits() == []
+    assert "fast_exits skipped: state lock busy" in capsys.readouterr().err
+
+
+def test_locked_timeout_is_bounded(tmp_path):
+    import threading
+    import time
+
+    entered = threading.Event()
+    release = threading.Event()
+
+    def holder():
+        with store.locked(tmp_path / "bounded.json"):
+            entered.set()
+            release.wait(2)
+
+    worker = threading.Thread(target=holder)
+    worker.start()
+    assert entered.wait(1)
+    started = time.monotonic()
+    try:
+        with pytest.raises(TimeoutError):
+            with store.locked(tmp_path / "bounded.json", timeout=0.05):
+                pass
+        assert time.monotonic() - started < 0.5
+    finally:
+        release.set()
+        worker.join(timeout=1)
