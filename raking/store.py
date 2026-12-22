@@ -44,11 +44,12 @@ def locked(path: Path | None = None):
         finally:
             thread_lock.release()
         return
-    lock_dir = Path(tempfile.gettempdir()) / "raking-state-locks"
-    lock_path = lock_dir / f"{hashlib.sha256(key.encode('utf-8')).hexdigest()}.lock"
-    lock_path.parent.mkdir(parents=True, exist_ok=True)
-    fd = os.open(lock_path, os.O_CREAT | os.O_RDWR, 0o600)
+    fd = None
     try:
+        lock_dir = Path(tempfile.gettempdir()) / "raking-state-locks"
+        lock_path = lock_dir / f"{hashlib.sha256(key.encode('utf-8')).hexdigest()}.lock"
+        lock_path.parent.mkdir(parents=True, exist_ok=True)
+        fd = os.open(lock_path, os.O_CREAT | os.O_RDWR, 0o600)
         if fcntl is not None:
             fcntl.flock(fd, fcntl.LOCK_EX)
         held.add(key)
@@ -61,7 +62,8 @@ def locked(path: Path | None = None):
             if fcntl is not None:
                 fcntl.flock(fd, fcntl.LOCK_UN)
     finally:
-        os.close(fd)
+        if fd is not None:
+            os.close(fd)
         thread_lock.release()
 
 
