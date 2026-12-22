@@ -126,7 +126,7 @@ def test_partial_line_fails_closed(tmp_path):
 def test_valid_json_without_final_newline_fails_closed_before_append(tmp_path):
     path = tmp_path / "observations.jsonl"
     append_observation(path, sample())
-    complete_record_without_delimiter = path.read_bytes().rstrip(b"\\n")
+    complete_record_without_delimiter = path.read_bytes().rstrip(b"\n")
     path.write_bytes(complete_record_without_delimiter)
 
     next_record = sample(
