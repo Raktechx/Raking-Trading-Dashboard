@@ -93,19 +93,19 @@ def _table(df: pd.DataFrame, by: str, title: str, top: int = 8) -> str:
     if df.empty:
         return ""
     g = df.groupby(by)
-    t = pd.DataFrame({"n": g.size(), "win": g.r.apply(lambda x: (x.dropna() > 0).mean() * 100), "r": g.r.sum(min_count=1), "pnl": g.pnl.apply(lambda x: x.sum() if x.notna().all() else float("nan"))})
+    t = pd.DataFrame({"n": g.size(), "r_n": g.r.count(), "win": g.r.apply(lambda x: (x.dropna() > 0).mean() * 100), "r": g.r.sum(min_count=1), "pnl": g.pnl.apply(lambda x: x.sum() if x.notna().all() else float("nan"))})
     t = t.sort_values("pnl" if t.pnl.notna().any() else "r", ascending=False)
     if len(t) > top:
         t = pd.concat([t.head(top // 2), t.tail(top // 2)])
     rows = "".join(
-        f"<tr><td><b>{html.escape(str(k))}</b></td><td>{int(v.n)}</td>"
+        f"<tr><td><b>{html.escape(str(k))}</b></td><td>{int(v.n)}</td><td>{int(v.r_n)}/{int(v.n)}</td>"
         f"<td>{f'{v.win:.0f}%' if pd.notna(v.win) else '—'}</td>"
         f"<td class='{_c(v.r)}'>{f'{v.r:+.1f}' if pd.notna(v.r) else '—'}</td>"
         f"<td class='{_c(v.pnl)}'>{_inr(v.pnl)}</td></tr>"
         for k, v in t.iterrows()
     )
     return (f"<div class='card box'><div class='mute' style='margin:2px 8px 4px'>{title}</div><table><tr><th>{by if by != 'name' else 'Instrument'}"
-            f"</th><th>Trades</th><th>Win</th><th>R</th><th>Net P&amp;L</th></tr>{rows}</table></div>")
+            f"</th><th>Trades</th><th>R coverage</th><th>Win (R-valid)</th><th>R (R-valid)</th><th>Modelled net P&amp;L</th></tr>{rows}</table></div>")
 
 
 def segment(saved: dict, name: str) -> str:
@@ -132,7 +132,7 @@ def segment(saved: dict, name: str) -> str:
     kp = "".join([
         _kpi("Trades", str(len(df))), _kpi("Win rate", win),
         _kpi("Profit factor", f"{wins / loss:.2f}" if loss > 0 else "—"), _kpi("Avg R", avg, _c(r.mean())),
-        _kpi("Total R", total, _c(r.sum())), _kpi("Net P&L", net, _c(pnl.sum()) if complete_pnl else ""),
+        _kpi("Total R", total, _c(r.sum())), _kpi("Modelled net P&L", net, _c(pnl.sum()) if complete_pnl else ""),
         _kpi("Max drawdown", f"{dd:.1f} R" if dd is not None else "—", "r" if dd is not None and dd < 0 else ""),
         _kpi("Best / worst", best)])
     use_inr = bool(complete_pnl)
@@ -147,8 +147,8 @@ def segment(saved: dict, name: str) -> str:
         tabs += [_table(df, "name", "By stock"), _table(df, "result", "By exit")]
     return (f"<div class='mute'>Paper report · R-based win rate and profit factor · "
             f"{int(valid_r.size)}/{len(df)} trades with R · "
-            f"{int(pnl.notna().sum())}/{len(df)} with net P&amp;L. "
-            f"{'Swing costs are not verified; net P&amp;L is unavailable.' if name == 'Swing trades' else 'Option figures are paper estimates, not confirmed fills.'}</div>"
+            f"{int(pnl.notna().sum())}/{len(df)} with modelled net P&amp;L. "
+            f"{'Swing costs are not verified; net P&amp;L is unavailable.' if name == 'Swing trades' else 'Option P&amp;L uses legacy analysis.COSTS assumptions (including fixed charges and slippage), not date-aware verified costs; estimates are not confirmed fills.'}</div>"
             f"<div class='kpis' style='margin-top:6px;grid-template-columns:repeat(auto-fit,minmax(125px,1fr))'>{kp}</div><div class='card'>{curve}</div>"
             f"<div class='grid'>{''.join(t for t in tabs if t)}</div>")
 
