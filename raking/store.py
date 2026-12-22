@@ -2,8 +2,10 @@
 Also keeps an Excel log of every signal and its final result."""
 from __future__ import annotations
 
+import hashlib
 import json
 import os
+import tempfile
 import threading
 import uuid
 from contextlib import contextmanager
@@ -42,7 +44,8 @@ def locked(path: Path | None = None):
         finally:
             thread_lock.release()
         return
-    lock_path = path.with_name(path.name + ".lock")
+    lock_dir = Path(tempfile.gettempdir()) / "raking-state-locks"
+    lock_path = lock_dir / f"{hashlib.sha256(key.encode('utf-8')).hexdigest()}.lock"
     lock_path.parent.mkdir(parents=True, exist_ok=True)
     fd = os.open(lock_path, os.O_CREAT | os.O_RDWR, 0o600)
     try:
