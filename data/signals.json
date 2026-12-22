@@ -16509,8 +16509,8 @@
     "alt_r": null,
     "tg_state": "sent",
     "sent_tg": true,
-    "ltp": 146.95,
-    "ltp_time": "09:52"
+    "ltp": 155.4,
+    "ltp_time": "09:53"
   },
   "2026-12-22|BANKNIFTY|09:40": {
     "id": "2026-12-22|BANKNIFTY|09:40",
@@ -16586,8 +16586,8 @@
     "alt_r": null,
     "tg_state": "sent",
     "sent_tg": true,
-    "ltp": 461.7,
-    "ltp_time": "09:52"
+    "ltp": 484.85,
+    "ltp_time": "09:53"
   },
   "2026-12-22|SENSEX|09:40": {
     "id": "2026-12-22|SENSEX|09:40",
@@ -16661,8 +16661,8 @@
     "alt_r": null,
     "tg_state": "sent",
     "sent_tg": true,
-    "ltp": 335.65,
-    "ltp_time": "09:52"
+    "ltp": 356.75,
+    "ltp_time": "09:53"
   },
   "2026-12-22|HDFCBANK|09:45": {
     "id": "2026-12-22|HDFCBANK|09:45",
@@ -16752,7 +16752,7 @@
     "block_reason": "weak vs Nifty: 0.24% stronger than Nifty (need 1.5%+)",
     "alt_result": "OPEN",
     "alt_r": null,
-    "ltp": 7.05,
-    "ltp_time": "09:52"
+    "ltp": 6.95,
+    "ltp_time": "09:53"
   }
 }
