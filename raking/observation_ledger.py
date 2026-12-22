@@ -147,7 +147,7 @@ def read_observations(path: Path) -> list[dict]:
     seen: dict[str, dict] = {}
     try:
         raw = path.read_bytes()
-        if raw and not raw.endswith(b"\\n"):
+        if raw and not raw.endswith(b"\n"):
             raise ObservationCorrupt("observation ledger is missing its final newline")
         lines = raw.decode("utf-8").splitlines()
     except (OSError, UnicodeDecodeError) as exc:
