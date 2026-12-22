@@ -16467,13 +16467,13 @@
       "Opening range low 25510.1 broken, volume 1.2x (vs 20-candle avg)",
       "SL = previous candle high, target 1:4"
     ],
-    "result": "OPEN",
+    "result": "TP",
     "exit": null,
-    "exit_time": null,
-    "r": null,
-    "points": null,
-    "opt_exit": null,
-    "opt_points": null,
+    "exit_time": "12:31",
+    "r": 4.0,
+    "points": 153.0,
+    "opt_exit": 214.9,
+    "opt_points": 71.0,
     "group": "INDEX",
     "delta": 0.44,
     "opt_key": "NSE_FO|64036",
@@ -16509,8 +16509,11 @@
     "alt_r": -1.0,
     "tg_state": "sent",
     "sent_tg": true,
-    "ltp": 211.6,
-    "ltp_time": "12:30"
+    "ltp": 214.9,
+    "ltp_time": "12:31",
+    "exit_by": "live premium",
+    "result_state": "sent",
+    "result_sent": true
   },
   "2026-12-22|BANKNIFTY|09:40": {
     "id": "2026-12-22|BANKNIFTY|09:40",
