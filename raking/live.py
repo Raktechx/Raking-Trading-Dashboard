@@ -361,6 +361,12 @@ def _load(api, idx, today, demo_mode, status, days):
         status[idx] = f"Error: {e}"
 
 
+def _scan_state_path(args, kwargs):
+    demo_mode = kwargs.get("demo_mode", args[2] if len(args) > 2 else False)
+    return store.DEMO_STORE if demo_mode else store.STORE
+
+
+@store.serialized(_scan_state_path)
 def scan(api: Upstox | None = None, send_alerts: bool = True, demo_mode: bool = False) -> dict:
     api = api or (None if demo_mode else Upstox())
     spath, xpath = (store.DEMO_STORE, store.DEMO_XLSX) if demo_mode else (None, None)
@@ -556,6 +562,7 @@ def check_exit(s: dict, ltp: float | None, hhmm: str) -> dict | None:
             "opt_exit": r05(ltp), "opt_points": round(ltp - s["opt_entry"], 2), "exit_by": "live premium"}
 
 
+@store.serialized()
 def fast_exits(api: Upstox | None = None, send_alerts: bool = True) -> list[dict]:
     """Every-minute check between the 5-minute scans: has an open trade hit its option target / SL?"""
     now = now_ist()
