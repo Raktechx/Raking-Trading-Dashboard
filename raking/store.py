@@ -7,6 +7,8 @@ import json
 import os
 import tempfile
 import threading
+import time
+import sys
 import uuid
 from contextlib import contextmanager
 from datetime import datetime
@@ -30,13 +32,16 @@ _LOCAL = threading.local()
 
 
 @contextmanager
-def locked(path: Path | None = None):
-    """Serialize a complete read/modify/write cycle across threads and local processes."""
+def locked(path: Path | None = None, timeout: float | None = None):
+    """Serialize a complete read/modify/write cycle; optionally bound lock acquisition."""
     path = path or STORE
     key = str(path.resolve())
     with _LOCKS_GUARD:
         thread_lock = _LOCKS.setdefault(key, threading.RLock())
-    thread_lock.acquire()
+    acquired = thread_lock.acquire() if timeout is None else thread_lock.acquire(timeout=max(0.0, timeout))
+    if not acquired:
+        raise TimeoutError(f"timed out waiting for state lock: {path.name}")
+    deadline = None if timeout is None else time.monotonic() + timeout
     held = getattr(_LOCAL, "held", set())
     if key in held:  # save/load may be called inside a serialized scan
         try:
@@ -51,7 +56,18 @@ def locked(path: Path | None = None):
         lock_path.parent.mkdir(parents=True, exist_ok=True)
         fd = os.open(lock_path, os.O_CREAT | os.O_RDWR, 0o600)
         if fcntl is not None:
-            fcntl.flock(fd, fcntl.LOCK_EX)
+            if deadline is None:
+                fcntl.flock(fd, fcntl.LOCK_EX)
+            else:
+                while True:
+                    try:
+                        fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                        break
+                    except BlockingIOError:
+                        remaining = deadline - time.monotonic()
+                        if remaining <= 0:
+                            raise TimeoutError(f"timed out waiting for process state lock: {path.name}")
+                        time.sleep(min(0.01, remaining))
         held.add(key)
         _LOCAL.held = held
         try:
@@ -67,14 +83,21 @@ def locked(path: Path | None = None):
         thread_lock.release()
 
 
-def serialized(path_resolver=None):
-    """Decorate a state-mutating entry point so its load/work/save is one transaction."""
+def serialized(path_resolver=None, timeout: float | None = None, on_timeout=None):
+    """Decorate a state transaction; optionally fail fast with a safe fallback."""
     def decorate(fn):
         @wraps(fn)
         def wrapped(*args, **kwargs):
             path = path_resolver(args, kwargs) if path_resolver else STORE
-            with locked(path):
-                return fn(*args, **kwargs)
+            try:
+                with locked(path, timeout=timeout):
+                    return fn(*args, **kwargs)
+            except TimeoutError:
+                if on_timeout is None:
+                    raise
+                print(f"  WARN {fn.__name__} skipped: state lock busy after {timeout:.2f}s",
+                      file=sys.stderr)
+                return on_timeout() if callable(on_timeout) else on_timeout
         return wrapped
     return decorate
 
