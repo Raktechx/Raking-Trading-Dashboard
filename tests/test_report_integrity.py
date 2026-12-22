@@ -1,0 +1,42 @@
+"""Report integrity regression tests; no live data or network."""
+import unittest
+from unittest.mock import patch
+
+import pandas as pd
+
+from raking import reports
+
+
+class ReportIntegrityTests(unittest.TestCase):
+    def frame(self, r, pnl):
+        return pd.DataFrame({
+            "day": ["2026-01-%02d" % (i + 1) for i in range(len(r))],
+            "name": ["TEST"] * len(r), "side": ["BUY"] * len(r),
+            "tier": ["Strong"] * len(r), "result": ["SL"] * len(r),
+            "r": r, "pnl": pnl,
+        })
+
+    def test_first_loss_counts_from_zero(self):
+        with patch.object(reports, "_trades", return_value=self.frame([-2., 1.], [-100., 50.])):
+            page = reports.segment({}, "Index options")
+        self.assertIn("-2.0 R", page)
+
+    def test_partial_pnl_not_reported_as_complete(self):
+        with patch.object(reports, "_trades", return_value=self.frame([1., -1.], [100., None])):
+            page = reports.segment({}, "Index options")
+        self.assertIn("1/2 with net P&amp;L", page)
+        self.assertIn("Net P&amp;L</div><div class='v '>—", page)
+
+    def test_missing_r_not_a_loss_or_zero(self):
+        with patch.object(reports, "_trades", return_value=self.frame([None], [None])):
+            page = reports.segment({}, "Index options")
+        self.assertIn("0/1 trades with R", page)
+        self.assertIn("Max drawdown</div><div class='v '>—", page)
+
+    def test_empty(self):
+        with patch.object(reports, "_trades", return_value=pd.DataFrame()):
+            self.assertIn("No closed", reports.segment({}, "Index options"))
+
+
+if __name__ == "__main__":
+    unittest.main()
