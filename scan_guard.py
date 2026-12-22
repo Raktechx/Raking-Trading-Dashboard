@@ -25,7 +25,12 @@ def main() -> int:
     upd, age = None, 999.0
     try:
         upd = json.loads((config.DATA_DIR / "live_state.json").read_text(encoding="utf-8")).get("updated")
-        age = (now - pd.Timestamp(upd).tz_localize(config.TZ)).total_seconds() / 60
+        stamp = pd.Timestamp(upd)
+        if stamp.tzinfo is None:
+            stamp = stamp.tz_localize(config.TZ)
+        else:
+            stamp = stamp.tz_convert(config.TZ)
+        age = max(0.0, (now - stamp).total_seconds() / 60)
     except (OSError, ValueError, TypeError):
         pass
     print(f"{hm} IST: scan data is {age:.0f} min old")
@@ -36,10 +41,15 @@ def main() -> int:
                 + ("Restarting it now." if first else "Still not updating - please check GitHub Actions."))
     if first:
         env = {**os.environ}
-        for rid in subprocess.run(["gh", "run", "list", "--workflow", "scan.yml", "--status", "in_progress", "--json", "databaseId",
-                                   "-q", ".[].databaseId"], env=env, capture_output=True, text=True).stdout.split():
-            subprocess.run(["gh", "run", "cancel", rid], env=env, check=False)
-        subprocess.run(["gh", "workflow", "run", "scan.yml", "--ref", "main"], env=env, check=False)
+        dispatch = subprocess.run(
+            ["gh", "workflow", "run", "scan.yml", "--ref", "main"],
+            env=env,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        if getattr(dispatch, "returncode", 0) != 0:
+            notify.send("⚠️ <b>SCANNER RESTART FAILED</b>\nThe stale scanner recovery run could not be dispatched.")
     return 0
 
 
