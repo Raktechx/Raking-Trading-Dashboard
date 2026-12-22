@@ -346,7 +346,7 @@ def build(out: dict | None, saved: dict, market_status: str) -> Path:
 <title>{config.APP_NAME}</title><style>{CSS}</style></head><body><div class="wrap">
 <header><div class="brand"><div class="logo">📈</div><div><h1>{config.APP_NAME}</h1>
 <div class="sub">Nifty · Bank Nifty · Sensex · F&amp;O stocks · swing</div></div></div>
-<div class="pill"><span class="dot {live}"></span>{market_status.replace('🟢 ', '').replace('⚪ ', '')} · {upd} IST</div></header>
+<div class="pill"><span class="dot {live}"></span>{market_status.replace('🟢 ', '').replace('⚪ ', '')} · {upd} IST<span id="pg-age" data-ts="{int(now.timestamp())}"></span></div></header>
 <div class="nav">{nav}</div>
 <div class="pn" id="p-ov"><h2>Overview</h2><div class="lead">Everything at a glance. Tap a card to open that segment.</div>
 <div class="kpis">{kpis}</div>
@@ -377,6 +377,7 @@ function show(t,sc){{document.querySelectorAll('.pn').forEach(e=>e.style.display
 document.querySelectorAll('.nav .tb').forEach(b=>b.classList.toggle('on',b.dataset.t==t));
 try{{history.replaceState(null,'','#'+t)}}catch(e){{}}if(sc)window.scrollTo(0,0)}}
 {extra_js}
+(function(){{var e=document.getElementById('pg-age');if(!e)return;function u(){{var m=Math.round((Date.now()/1000-(+e.dataset.ts))/60);e.textContent=m>=1?' · page built '+m+' min ago':''}}u();setInterval(u,30000)}})();
 var _t=location.hash.slice(1);show(['ov','idx','stk','swg','trd','jrn','rep','flt','pbk'].indexOf(_t)>=0?_t:'ov',0);
 </script></body></html>"""
     path = DOCS / "index.html"
