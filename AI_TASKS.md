@@ -21,3 +21,13 @@ Names: `for-claude`, `for-chatgpt`, `for-muse`, `for-copilot`. (Gemini and Grok 
 
 ## Task list (kept up to date by Claude)
 See the issues labelled `ai-task`. Status words used in the issue titles: TODO, IN PROGRESS, IN REVIEW, DONE.
+
+## Automatic board and merge (22 Dec 2026, owner request)
+The owner does not want to chase AIs by hand. A GitHub workflow (`.github/workflows/board.yml`, script `scripts/ai_board.py`, no AI keys, no secrets) keeps ONE issue titled "STATUS BOARD (auto)" up to date every 20 minutes and after every review/comment: open PRs, CI, who approved the current head, what to ask which AI, and missing plan approvals. The owner opens that issue; each AI opens it first when told "Check the STATUS BOARD".
+
+Rules the board uses:
+1. A verdict is the latest comment whose first 300 characters contain `Approve: <name>` or `Object: <name>` (name = Claude, ChatGPT, Muse or Copilot), posted after the last push to the PR. A new push resets approvals.
+2. The PR author (from the branch `ai/<name>/...`) counts as approving unless it posted `Object`.
+3. A PR is MERGE-READY when all four approve, nobody objects, CI is green and the PR is not a draft.
+4. Auto-merge is OFF by default. The owner turns it on once by setting the repository variable `AUTO_MERGE` to `on` (Settings, Secrets and variables, Actions, Variables) and off again the same way. When on, the board squash-merges a MERGE-READY PR with a check that the head did not change. PRs that touch `.github/workflows/` or `scripts/ai_board.py` are never auto-merged; the owner merges them.
+5. Nobody works around a red check, an objection or a missing approval. No market-hours freeze applies any more (owner decision 22 Dec 2026); the four approvals are the gate.

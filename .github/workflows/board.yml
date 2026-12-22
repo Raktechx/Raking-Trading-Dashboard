@@ -1,0 +1,28 @@
+name: AI status board
+on:
+  schedule:
+    - cron: "*/20 3-16 * * 1-5"     # every 20 min, 08:30-22:00 IST on weekdays
+  workflow_dispatch:
+  pull_request_review: {}
+  issue_comment:
+    types: [created]
+concurrency:
+  group: ai-board
+  cancel-in-progress: false
+permissions:
+  contents: write        # needed only to squash-merge when AUTO_MERGE is on
+  pull-requests: write
+  issues: write
+  checks: read
+jobs:
+  board:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: main}
+      - name: Update board (and merge if auto-merge is on)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          AUTO_MERGE: ${{ vars.AUTO_MERGE }}
+        run: python scripts/ai_board.py
