@@ -34,7 +34,9 @@ jobs:
         run: if [ "${{ github.event.inputs.years }}" = "stocks" ]; then python run_stock_research.py | tee data/stock_research.txt; elif [ "${{ github.event.inputs.years }}" = "swing" ]; then python run_swing_research.py | tee data/swing_research.txt; elif [ -f "run_${{ github.event.inputs.years }}_research.py" ]; then python "run_${{ github.event.inputs.years }}_research.py" | tee "data/${{ github.event.inputs.years }}_research.txt"; elif [ "${{ github.event.inputs.years }}" = "research" ]; then python run_research_2024.py | tee data/research_2024_summary.txt; elif [ "${{ github.event.inputs.years }}" = "2024" ]; then python run_backtest_2024.py | tee data/backtest_2024_summary.txt; else python run_backtest.py "${{ github.event.inputs.years }}"; fi
 
       - name: Create research run manifest
+        id: registry_manifest
         if: always()
+        continue-on-error: true
         env:
           STUDY_NAME: ${{ github.event.inputs.years }}
           GITHUB_RUN_ID: ${{ github.run_id }}
@@ -69,6 +71,9 @@ jobs:
             --started-at "$started_at" \
             --finished-at "$finished_at"
           sha256sum "$RUNNER_TEMP/raking-run-registry/runs.jsonl" > "$RUNNER_TEMP/raking-run-registry/runs.jsonl.sha256"
+      - name: Warn if research registry manifest failed
+        if: steps.registry_manifest.outcome == 'failure'
+        run: echo "::warning::Run registry metadata could not be created; research report save will continue."
       - name: Archive immutable research run registry (90-day retention)
         if: always()
         uses: actions/upload-artifact@v4
