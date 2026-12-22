@@ -25,6 +25,7 @@ import run_sigfeat_research as SF
 import run_stockopt_research as SO
 import run_wideuni_research as W
 from raking import config
+from raking.research import passes_optional_upper_bound
 from run_stkfilter_research import StockLegs
 
 pd.set_option("display.width", 250)
@@ -191,7 +192,7 @@ def main() -> None:
                     buy, sell = b * (1 + sl), x * (1 - sl)
                     row[sc] = (sell - buy) * lot - SO.opt_charges(buy, sell, lot, t["day"])
                 row["strong"] = bool((f.rs_nifty >= C["min_rel_strength"]) and not (f.prev_day > C["max_prev_day_pct"])
-                                     and not (f.vs50 > C["max_vs50_pct"]) and not (f.rv20 > C["max_rv20"]) and f.nifty_or != -1)
+                                     and not (f.vs50 > C["max_vs50_pct"]) and passes_optional_upper_bound(f.rv20, C["max_rv20"]) and f.nifty_or != -1)
                 real.append(row)
         print(f"  {sym}: real {sum(x['sym'] == sym for x in real)} | model {sum(x['sym'] == sym for x in model)}")
     R, M = pd.DataFrame(real), pd.DataFrame(model)
@@ -224,7 +225,10 @@ def main() -> None:
     print(line(G, "all filters off (SL 0.5-1.5% only)"))
     print("\nA2. Filters one by one (switch each OFF, others on):")
     cond = {"stronger than Nifty 1.5%+": G.rs_nifty >= C["min_rel_strength"], "prev day <= 2.7%": ~(G.prev_day > C["max_prev_day_pct"]),
-            "vs 50-day <= 10%": ~(G.vs50 > C["max_vs50_pct"]), "20-day vol <= 55%": ~(G.rv20 > C["max_rv20"]), "Nifty range not against": G.nifty_or != -1}
+            "vs 50-day <= 10%": ~(G.vs50 > C["max_vs50_pct"]), "Nifty range not against": G.nifty_or != -1}
+    if C["max_rv20"] is not None:
+        label = f"20-day vol <= {C['max_rv20']:.0%}"
+        cond[label] = G.rv20.map(lambda value: passes_optional_upper_bound(value, C["max_rv20"]))
     for k in cond:
         rest = pd.Series(True, index=G.index)
         for k2, m in cond.items():
