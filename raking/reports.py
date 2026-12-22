@@ -35,7 +35,7 @@ def _swing_trades() -> pd.DataFrame:
         return pd.DataFrame()
     rows = []
     for t in d.get("closed") or []:
-        qty, ret = t.get("qty") or 0, t.get("ret")
+        ret = t.get("ret")
         if ret is None:
             continue
         risk = (t["entry"] - t["sl"]) / t["entry"] if t.get("entry") and t.get("sl") else None
@@ -80,7 +80,7 @@ def _table(df: pd.DataFrame, by: str, title: str, top: int = 8) -> str:
     if df.empty:
         return ""
     g = df.groupby(by)
-    t = pd.DataFrame({"n": g.size(), "win": g.r.apply(lambda x: (x > 0).mean() * 100), "r": g.r.sum(), "pnl": g.pnl.sum(min_count=1)})
+    t = pd.DataFrame({"n": g.size(), "win": g.r.apply(lambda x: (x.dropna() > 0).mean() * 100), "r": g.r.sum(min_count=1), "pnl": g.pnl.apply(lambda x: x.sum() if x.notna().all() else float("nan"))})
     t = t.sort_values("pnl" if t.pnl.notna().any() else "r", ascending=False)
     if len(t) > top:
         t = pd.concat([t.head(top // 2), t.tail(top // 2)])
@@ -130,7 +130,7 @@ def segment(saved: dict, name: str) -> str:
     return (f"<div class='mute'>Paper report · R-based win rate and profit factor · "
             f"{int(valid_r.size)}/{len(df)} trades with R · "
             f"{int(pnl.notna().sum())}/{len(df)} with net P&amp;L. "
-            f"Swing costs are not verified; net P&amp;L is unavailable.</div>"
+            f"{'Swing costs are not verified; net P&amp;L is unavailable.' if name == 'Swing trades' else 'Option figures are paper estimates, not confirmed fills.'}</div>"
             f"<div class='kpis' style='margin-top:6px;grid-template-columns:repeat(auto-fit,minmax(125px,1fr))'>{kp}</div><div class='card'>{curve}</div>"
             f"<div class='grid'>{''.join(t for t in tabs if t)}</div>")
 
