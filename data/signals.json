@@ -16509,8 +16509,8 @@
     "alt_r": null,
     "tg_state": "sent",
     "sent_tg": true,
-    "ltp": 156.95,
-    "ltp_time": "10:05"
+    "ltp": 154.3,
+    "ltp_time": "10:07"
   },
   "2026-12-22|BANKNIFTY|09:40": {
     "id": "2026-12-22|BANKNIFTY|09:40",
@@ -16586,8 +16586,8 @@
     "alt_r": null,
     "tg_state": "sent",
     "sent_tg": true,
-    "ltp": 465.0,
-    "ltp_time": "10:05"
+    "ltp": 472.0,
+    "ltp_time": "10:07"
   },
   "2026-12-22|SENSEX|09:40": {
     "id": "2026-12-22|SENSEX|09:40",
@@ -16661,8 +16661,8 @@
     "alt_r": null,
     "tg_state": "sent",
     "sent_tg": true,
-    "ltp": 356.55,
-    "ltp_time": "10:05"
+    "ltp": 349.3,
+    "ltp_time": "10:07"
   },
   "2026-12-22|HDFCBANK|09:45": {
     "id": "2026-12-22|HDFCBANK|09:45",
@@ -16696,13 +16696,13 @@
       "Opening range low 865.4 broken, volume 1.1x (vs 20-candle avg)",
       "SL = previous candle high, target 1:3"
     ],
-    "result": "OPEN",
+    "result": "SL",
     "exit": null,
-    "exit_time": null,
-    "r": null,
-    "points": null,
-    "opt_exit": null,
-    "opt_points": null,
+    "exit_time": "10:07",
+    "r": -1.0,
+    "points": -3.45,
+    "opt_exit": 6.0,
+    "opt_points": -1.45,
     "group": "STOCK",
     "delta": 0.43,
     "opt_key": "NSE_FO|117145",
@@ -16752,7 +16752,8 @@
     "block_reason": "weak vs Nifty: 0.24% stronger than Nifty (need 1.5%+)",
     "alt_result": "SL",
     "alt_r": -1.0,
-    "ltp": 6.35,
-    "ltp_time": "10:05"
+    "ltp": 6.0,
+    "ltp_time": "10:07",
+    "exit_by": "live premium"
   }
 }
