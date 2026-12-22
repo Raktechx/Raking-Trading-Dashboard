@@ -263,6 +263,99 @@ def test_total_sends_are_one_plus_retry_max(tmp_path, monkeypatch):
 
 
 
+def _increment_state_in_process(path: str, count: int):
+    from pathlib import Path
+    from raking import store
+    target = Path(path)
+    for _ in range(count):
+        with store.locked(target):
+            data = store.load(target)
+            data["count"] = data.get("count", 0) + 1
+            store.save(data, target)
+
+
+def test_state_read_modify_write_is_process_serialized(tmp_path):
+    import multiprocessing
+
+    path = tmp_path / "shared.json"
+    store.save({"count": 0}, path)
+    workers = [multiprocessing.Process(target=_increment_state_in_process, args=(str(path), 30))
+               for _ in range(2)]
+    for worker in workers:
+        worker.start()
+    for worker in workers:
+        worker.join(timeout=15)
+        assert not worker.is_alive()
+        assert worker.exitcode == 0
+    assert store.load(path)["count"] == 60
+    assert not list(tmp_path.glob(".*.tmp"))
+
+
+def test_failed_atomic_save_keeps_previous_state(tmp_path):
+    path = tmp_path / "safe.json"
+    store.save({"version": 1}, path)
+    with pytest.raises(TypeError):
+        store.save({"bad": object()}, path)
+    assert store.load(path) == {"version": 1}
+    assert not list(tmp_path.glob(".*.tmp"))
+
+
+
+def test_fast_exits_uses_bounded_state_lock(monkeypatch, capsys):
+    from contextlib import contextmanager
+
+    @contextmanager
+    def busy_lock(path=None, timeout=None):
+        assert timeout == 0.25
+        raise store.LockTimeout("busy")
+        yield
+
+    monkeypatch.setattr(store, "locked", busy_lock)
+    assert live.fast_exits() == []
+    assert "fast_exits skipped: state lock busy" in capsys.readouterr().err
+
+
+def test_locked_timeout_is_bounded(tmp_path):
+    import threading
+    import time
+
+    entered = threading.Event()
+    release = threading.Event()
+
+    def holder():
+        with store.locked(tmp_path / "bounded.json"):
+            entered.set()
+            release.wait(2)
+
+    worker = threading.Thread(target=holder)
+    worker.start()
+    assert entered.wait(1)
+    started = time.monotonic()
+    try:
+        with pytest.raises(TimeoutError):
+            with store.locked(tmp_path / "bounded.json", timeout=0.05):
+                pass
+        assert time.monotonic() - started < 0.5
+    finally:
+        release.set()
+        worker.join(timeout=1)
+
+
+def test_serialized_does_not_swallow_body_timeout(tmp_path):
+    @store.serialized(path_resolver=lambda args, kwargs: tmp_path / "body.json",
+                      timeout=0.25, on_timeout=lambda: [])
+    def provider_call():
+        raise TimeoutError("provider I/O")
+
+    with pytest.raises(TimeoutError, match="provider I/O"):
+        provider_call()
+
+
+def test_state_lock_requires_fcntl(tmp_path, monkeypatch):
+    monkeypatch.setattr(store, "fcntl", None)
+    with pytest.raises(RuntimeError, match="fcntl is required"):
+        store.save({"count": 1}, tmp_path / "unsupported.json")
+    assert not (tmp_path / "unsupported.json").exists()
 def test_result_alert_delivery_status_is_separate_and_legacy_safe():
     base = {"result": "TP", "result_sent": False}
     assert journal.result_delivery_status({**base, "result_state": "sent"}) == "sent"
