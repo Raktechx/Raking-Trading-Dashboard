@@ -349,3 +349,10 @@ def test_serialized_does_not_swallow_body_timeout(tmp_path):
 
     with pytest.raises(TimeoutError, match="provider I/O"):
         provider_call()
+
+
+def test_state_lock_requires_fcntl(tmp_path, monkeypatch):
+    monkeypatch.setattr(store, "fcntl", None)
+    with pytest.raises(RuntimeError, match="fcntl is required"):
+        store.save({"count": 1}, tmp_path / "unsupported.json")
+    assert not (tmp_path / "unsupported.json").exists()
