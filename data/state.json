@@ -1,7 +1,7 @@
 {
   "day": "2026-12-22",
   "start_sent": true,
-  "eod_sent": false,
+  "eod_sent": true,
   "errors_sent": [
     "Error: NIFTY lot history source WP1 is unavailable for expiry 2026-12-29",
     "Error: BANKNIFTY lot history source WP1 is unavailable for expiry 2026-12-29",
