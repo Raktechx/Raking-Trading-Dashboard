@@ -562,7 +562,7 @@ def check_exit(s: dict, ltp: float | None, hhmm: str) -> dict | None:
             "opt_exit": r05(ltp), "opt_points": round(ltp - s["opt_entry"], 2), "exit_by": "live premium"}
 
 
-@store.serialized()
+@store.serialized(timeout=0.25, on_timeout=list)
 def fast_exits(api: Upstox | None = None, send_alerts: bool = True) -> list[dict]:
     """Every-minute check between the 5-minute scans: has an open trade hit its option target / SL?"""
     now = now_ist()
