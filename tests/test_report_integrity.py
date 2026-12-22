@@ -1,5 +1,8 @@
 """Report integrity regression tests; no live data or network."""
+import json
+import tempfile
 import unittest
+from pathlib import Path
 from unittest.mock import patch
 
 import pandas as pd
@@ -48,6 +51,25 @@ class ReportIntegrityTests(unittest.TestCase):
         self.assertTrue(trades.r.isna().all())
         self.assertIn("0/3 trades with R", page)
         self.assertIn("Trades</div><div class='v '>3", page)
+
+    def test_closed_swing_trades_with_missing_or_invalid_return_remain_counted(self):
+        records = {
+            "closed": [
+                {"ret": None, "entry": 100, "sl": 90, "sym": "AAA", "signal": "2026-01-01", "why": "STOP"},
+                {"ret": float("nan"), "entry": 100, "sl": 90, "sym": "BBB", "signal": "2026-01-02", "why": "TARGET"},
+                {"ret": "invalid", "entry": 100, "sl": 90, "sym": "CCC", "signal": "2026-01-03", "why": "TIME"},
+            ]
+        }
+        with tempfile.TemporaryDirectory() as tmp:
+            Path(tmp, "pullback_signals.json").write_text(json.dumps(records), encoding="utf-8")
+            with patch.object(reports.config, "DATA_DIR", Path(tmp)):
+                trades = reports._swing_trades()
+                page = reports.segment({}, "Swing trades")
+        self.assertEqual(len(trades), 3)
+        self.assertTrue(trades.r.isna().all())
+        self.assertIn("0/3 trades with R", page)
+        self.assertIn("Trades</div><div class='v '>3", page)
+        self.assertIn("Swing costs are not verified", page)
 
     def test_empty(self):
         with patch.object(reports, "_trades", return_value=pd.DataFrame()):
