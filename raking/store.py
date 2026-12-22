@@ -31,6 +31,10 @@ _LOCKS_GUARD = threading.Lock()
 _LOCAL = threading.local()
 
 
+class LockTimeout(TimeoutError):
+    """Only raised when state lock acquisition times out."""
+
+
 @contextmanager
 def locked(path: Path | None = None, timeout: float | None = None):
     """Serialize a complete read/modify/write cycle; optionally bound lock acquisition."""
@@ -42,7 +46,7 @@ def locked(path: Path | None = None, timeout: float | None = None):
     acquired = thread_lock.acquire() if deadline is None else thread_lock.acquire(
         timeout=max(0.0, deadline - time.monotonic()))
     if not acquired:
-        raise TimeoutError(f"timed out waiting for state lock: {path.name}")
+        raise LockTimeout(f"timed out waiting for state lock: {path.name}")
     held = getattr(_LOCAL, "held", set())
     if key in held:  # save/load may be called inside a serialized scan
         try:
@@ -67,7 +71,7 @@ def locked(path: Path | None = None, timeout: float | None = None):
                     except BlockingIOError:
                         remaining = deadline - time.monotonic()
                         if remaining <= 0:
-                            raise TimeoutError(f"timed out waiting for process state lock: {path.name}")
+                            raise LockTimeout(f"timed out waiting for process state lock: {path.name}")
                         time.sleep(min(0.01, remaining))
         held.add(key)
         _LOCAL.held = held
@@ -93,7 +97,7 @@ def serialized(path_resolver=None, timeout: float | None = None, on_timeout=None
             try:
                 with locked(path, timeout=timeout):
                     return fn(*args, **kwargs)
-            except TimeoutError:
+            except LockTimeout:
                 if on_timeout is None:
                     raise
                 print(f"  WARN {fn.__name__} skipped: state lock busy after {timeout:.2f}s",
