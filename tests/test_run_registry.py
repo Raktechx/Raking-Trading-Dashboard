@@ -95,7 +95,9 @@ def test_concurrent_processes_append_without_lost_records(tmp_path):
     assert len(records) == 12
     assert {item["run_id"] for item in records} == {f"run-{i}" for i in range(12)}
 
-\n\ndef test_missing_final_newline_fails_closed(tmp_path):
+
+
+def test_missing_final_newline_fails_closed(tmp_path):
     path = tmp_path / "runs.jsonl"
     path.write_text(json.dumps(record()), encoding="utf-8")
     with pytest.raises(RegistryCorrupt, match="final newline"):
