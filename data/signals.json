@@ -16509,8 +16509,8 @@
     "alt_r": -1.0,
     "tg_state": "sent",
     "sent_tg": true,
-    "ltp": 167.0,
-    "ltp_time": "11:21"
+    "ltp": 162.75,
+    "ltp_time": "11:22"
   },
   "2026-12-22|BANKNIFTY|09:40": {
     "id": "2026-12-22|BANKNIFTY|09:40",
@@ -16664,8 +16664,8 @@
     "alt_r": -1.0,
     "tg_state": "sent",
     "sent_tg": true,
-    "ltp": 402.55,
-    "ltp_time": "11:21"
+    "ltp": 385.0,
+    "ltp_time": "11:22"
   },
   "2026-12-22|HDFCBANK|09:45": {
     "id": "2026-12-22|HDFCBANK|09:45",
