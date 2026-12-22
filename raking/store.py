@@ -38,6 +38,8 @@ class LockTimeout(TimeoutError):
 @contextmanager
 def locked(path: Path | None = None, timeout: float | None = None):
     """Serialize a complete read/modify/write cycle; optionally bound lock acquisition."""
+    if fcntl is None:
+        raise RuntimeError("POSIX fcntl is required for state serialization; multiprocess safety unavailable")
     path = path or STORE
     key = str(path.resolve())
     with _LOCKS_GUARD:
