@@ -157,7 +157,7 @@ def trades_page(df: pd.DataFrame, limit: int = 500) -> str:
         kind = "open" if t.result == "OPEN" else ("win" if (t.pnl or 0) > 0 or (t.r or 0) > 0 else "loss")
         tier = f"<span class='tier {t.tier}'>{t.tier}</span>" if t.tier else ""
         chip = STATUS_CHIP.get(t.status) or f"<span class='chip bl'>🚫 {html.escape(t.reason)}</span>"
-        result_chip = RESULT_STATUS_CHIP.get(t.result_delivery, "") if t.result != "OPEN" else ""
+        result_chip = RESULT_STATUS_CHIP.get(getattr(t, "result_delivery", None), "") if t.result != "OPEN" else ""
         why = f"<div class='mute rs'>{html.escape(t.detail[:110])}</div>" if t.status == "Blocked" and t.detail else ""
         dim = " sh" if t.status != "Sent" else ""
         grp = "taken" if t.status == "Sent" else "skip"
