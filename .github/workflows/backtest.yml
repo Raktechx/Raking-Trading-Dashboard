@@ -23,11 +23,81 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install -r requirements-scan.txt
+      - name: Mark run start for the research registry
+        run: |
+          mkdir -p "$RUNNER_TEMP/raking-run-registry"
+          date -u +%Y-%m-%dT%H:%M:%SZ > "$RUNNER_TEMP/raking-run-registry/started_at"
       - name: Run backtest
+        id: run_backtest
         env:
           UPSTOX_ANALYTICS_TOKEN: ${{ secrets.UPSTOX_ANALYTICS_TOKEN }}
           UPSTOX_ACCESS_TOKEN: ${{ secrets.UPSTOX_ACCESS_TOKEN }}
-        run: if [ "${{ github.event.inputs.years }}" = "stocks" ]; then python run_stock_research.py | tee data/stock_research.txt; elif [ "${{ github.event.inputs.years }}" = "swing" ]; then python run_swing_research.py | tee data/swing_research.txt; elif [ -f "run_${{ github.event.inputs.years }}_research.py" ]; then python "run_${{ github.event.inputs.years }}_research.py" | tee "data/${{ github.event.inputs.years }}_research.txt"; elif [ "${{ github.event.inputs.years }}" = "research" ]; then python run_research_2024.py | tee data/research_2024_summary.txt; elif [ "${{ github.event.inputs.years }}" = "2024" ]; then python run_backtest_2024.py | tee data/backtest_2024_summary.txt; else python run_backtest.py "${{ github.event.inputs.years }}"; fi
+        run: |
+          set -o pipefail
+          years="${{ github.event.inputs.years }}"
+          if [ "$years" = "stocks" ]; then
+            python run_stock_research.py | tee data/stock_research.txt
+          elif [ "$years" = "swing" ]; then
+            python run_swing_research.py | tee data/swing_research.txt
+          elif [ -f "run_${years}_research.py" ]; then
+            python "run_${years}_research.py" | tee "data/${years}_research.txt"
+          elif [ "$years" = "research" ]; then
+            python run_research_2024.py | tee data/research_2024_summary.txt
+          elif [ "$years" = "2024" ]; then
+            python run_backtest_2024.py | tee data/backtest_2024_summary.txt
+          else
+            python run_backtest.py "$years"
+          fi
+
+      - name: Create research run manifest
+        id: registry_manifest
+        if: always() && steps.run_backtest.outcome == 'success'
+        continue-on-error: true
+        env:
+          STUDY_NAME: ${{ github.event.inputs.years }}
+          GITHUB_RUN_ID: ${{ github.run_id }}
+          GITHUB_RUN_ATTEMPT: ${{ github.run_attempt }}
+          GITHUB_SHA: ${{ github.sha }}
+        run: |
+          case "$STUDY_NAME" in
+            stockfinal) report="data/stockfinal_research.txt"; data_start="2022-01-01"; data_source="Upstox historical candles and expired-option candles; model rows kept separate" ;;
+            stocks) report="data/stock_research.txt"; data_start="see report-defined period"; data_source="Upstox historical market data" ;;
+            swing) report="data/swing_research.txt"; data_start="see report-defined period"; data_source="Upstox historical market data" ;;
+            research) report="data/research_2024_summary.txt"; data_start="2024-01-01"; data_source="Upstox historical market data" ;;
+            2024) report="data/backtest_2024_summary.txt"; data_start="2024-01-01"; data_source="Upstox historical market data" ;;
+            1) report="data/backtest_summary.txt"; data_start="$(date -u -d '1 year ago' +%F)"; data_source="Upstox historical market data" ;;
+            2) report="data/backtest_summary.txt"; data_start="$(date -u -d '2 years ago' +%F)"; data_source="Upstox historical market data" ;;
+            *) report="data/${STUDY_NAME}_research.txt"; data_start="see report-defined period"; data_source="Upstox historical market data" ;;
+          esac
+          data_end="$(date -u -d yesterday +%F)"
+          started_at="$(cat "$RUNNER_TEMP/raking-run-registry/started_at" 2>/dev/null || date -u +%Y-%m-%dT%H:%M:%SZ)"
+          finished_at="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          rules_hash="$(python -c 'from raking.run_registry import hash_files; print(hash_files(["raking/config.py", "STRATEGY.md"]))')"
+          python -m raking.run_registry \
+            --output "$RUNNER_TEMP/raking-run-registry/runs.jsonl" \
+            --study-name "$STUDY_NAME" \
+            --report-path "$report" \
+            --run-id "$GITHUB_RUN_ID" \
+            --run-attempt "$GITHUB_RUN_ATTEMPT" \
+            --code-sha "$GITHUB_SHA" \
+            --rules-config-hash "$rules_hash" \
+            --data-source "$data_source" \
+            --data-start "$data_start" \
+            --data-end "$data_end" \
+            --started-at "$started_at" \
+            --finished-at "$finished_at"
+          sha256sum "$RUNNER_TEMP/raking-run-registry/runs.jsonl" > "$RUNNER_TEMP/raking-run-registry/runs.jsonl.sha256"
+      - name: Warn if research registry manifest failed
+        if: steps.registry_manifest.outcome == 'failure'
+        run: echo "::warning::Run registry metadata could not be created; research report save will continue."
+      - name: Archive immutable research run registry (90-day retention)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: raking-research-registry-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/raking-run-registry/
+          retention-days: 90
+          if-no-files-found: warn
       - name: Save report to the repo
         run: |
           git config user.name "raking-bot"

@@ -43,6 +43,10 @@ jobs:
         with:
           path: data/cache/instruments_*.json
           key: instruments-${{ steps.day.outputs.day }}
+      - name: Mark run start for the research registry
+        run: |
+          mkdir -p "$RUNNER_TEMP/raking-run-registry"
+          date -u +%Y-%m-%dT%H:%M:%SZ > "$RUNNER_TEMP/raking-run-registry/started_at"
       - name: Scan every 5 minutes until 15:45 IST, send Telegram alerts, save log and live page
         env:
           UPSTOX_ANALYTICS_TOKEN: ${{ secrets.UPSTOX_ANALYTICS_TOKEN }}
@@ -99,3 +103,42 @@ jobs:
             done
             wait_s=$(( next - $(date +%s) )); if [ "$wait_s" -gt 0 ]; then sleep "$wait_s"; fi
           done
+
+      - name: Create append-only run manifest
+        id: registry_manifest
+        if: always()
+        continue-on-error: true
+        env:
+          GITHUB_RUN_ID: ${{ github.run_id }}
+          GITHUB_RUN_ATTEMPT: ${{ github.run_attempt }}
+          GITHUB_SHA: ${{ github.sha }}
+        run: |
+          started_at="$(cat "$RUNNER_TEMP/raking-run-registry/started_at" 2>/dev/null || date -u +%Y-%m-%dT%H:%M:%SZ)"
+          finished_at="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          data_start="$(date -u -d "$started_at" +%F)"
+          data_end="$(date -u -d "$finished_at" +%F)"
+          rules_hash="$(python -c 'from raking.run_registry import hash_files; print(hash_files(["raking/config.py", "STRATEGY.md"]))')"
+          python -m raking.run_registry \
+            --output "$RUNNER_TEMP/raking-run-registry/runs.jsonl" \
+            --study-name "live-scan" \
+            --run-id "$GITHUB_RUN_ID" \
+            --run-attempt "$GITHUB_RUN_ATTEMPT" \
+            --code-sha "$GITHUB_SHA" \
+            --rules-config-hash "$rules_hash" \
+            --data-source "Upstox API" \
+            --data-start "$data_start" \
+            --data-end "$data_end" \
+            --started-at "$started_at" \
+            --finished-at "$finished_at"
+          sha256sum "$RUNNER_TEMP/raking-run-registry/runs.jsonl" > "$RUNNER_TEMP/raking-run-registry/runs.jsonl.sha256"
+      - name: Warn if live-scan registry manifest failed
+        if: steps.registry_manifest.outcome == 'failure'
+        run: echo "::warning::Run registry metadata could not be created; live scan remains successful."
+      - name: Archive immutable run registry (90-day retention)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: raking-run-registry-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/raking-run-registry/
+          retention-days: 90
+          if-no-files-found: warn
