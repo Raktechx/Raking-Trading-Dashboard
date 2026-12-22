@@ -260,3 +260,15 @@ def test_total_sends_are_one_plus_retry_max(tmp_path, monkeypatch):
     for _ in range(live.RETRY_MAX + 3):
         live.retry_unsent(saved, today=TODAY)
     assert calls.count(2) == live.RETRY_MAX
+
+
+
+def test_result_alert_delivery_status_is_separate_and_legacy_safe():
+    base = {"result": "TP", "result_sent": False}
+    assert journal.result_delivery_status({**base, "result_state": "sent"}) == "sent"
+    assert journal.result_delivery_status({**base, "result_state": "pending"}) == "pending"
+    assert journal.result_delivery_status({**base, "result_state": "failed"}) == "failed"
+    assert journal.result_delivery_status({**base, "result_state": "unconfirmed"}) == "unconfirmed"
+    assert journal.result_delivery_status(base) == "legacy-unknown"
+    assert journal.result_delivery_status({"result": "OPEN"}) is None
+    assert journal.result_delivery_status({"result": "SL", "result_sent": True}) == "sent"
