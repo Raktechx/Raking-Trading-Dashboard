@@ -38,10 +38,11 @@ def locked(path: Path | None = None, timeout: float | None = None):
     key = str(path.resolve())
     with _LOCKS_GUARD:
         thread_lock = _LOCKS.setdefault(key, threading.RLock())
-    acquired = thread_lock.acquire() if timeout is None else thread_lock.acquire(timeout=max(0.0, timeout))
+    deadline = None if timeout is None else time.monotonic() + max(0.0, timeout)
+    acquired = thread_lock.acquire() if deadline is None else thread_lock.acquire(
+        timeout=max(0.0, deadline - time.monotonic()))
     if not acquired:
         raise TimeoutError(f"timed out waiting for state lock: {path.name}")
-    deadline = None if timeout is None else time.monotonic() + timeout
     held = getattr(_LOCAL, "held", set())
     if key in held:  # save/load may be called inside a serialized scan
         try:
