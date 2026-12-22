@@ -25,7 +25,7 @@ class ReportIntegrityTests(unittest.TestCase):
         with patch.object(reports, "_trades", return_value=self.frame([1., -1.], [100., None])):
             page = reports.segment({}, "Index options")
         self.assertIn("1/2 with net P&amp;L", page)
-        self.assertIn("Net P&amp;L</div><div class='v '>—", page)
+        self.assertIn("<div class='l'>Net P&amp;L</div><div class='v '>—", page)
 
     def test_missing_r_not_a_loss_or_zero(self):
         with patch.object(reports, "_trades", return_value=self.frame([None], [None])):
