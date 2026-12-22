@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import hashlib
 import json
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, fields
 from pathlib import Path
 from typing import Iterable
 
@@ -83,7 +83,7 @@ class Observation:
         elif self.outcome == "observed_fallback_5m":
             if not self.actual_timestamp or self.actual_timestamp == self.requested_timestamp:
                 raise ValueError("fallback observations require a distinct actual timestamp")
-            if not isinstance(self.fallback_minutes, int) or self.fallback_minutes <= 0:
+            if type(self.fallback_minutes) is not int or self.fallback_minutes <= 0:
                 raise ValueError("fallback observations require positive fallback_minutes")
         elif self.outcome in ("no_bar_in_window", "api_error"):
             if self.actual_timestamp is not None:
@@ -119,6 +119,10 @@ def _envelope(record: dict) -> dict:
 def _validate_record(record: dict, line_number: int) -> None:
     if record.get("schema_version") != SCHEMA_VERSION:
         raise ObservationCorrupt(f"unsupported schema version at ledger line {line_number}")
+    expected_fields = {field.name for field in fields(Observation)}
+    allowed_fields = expected_fields | {"schema_version", "event_id"}
+    if set(record) != allowed_fields:
+        raise ObservationCorrupt(f"missing or unknown fields at ledger line {line_number}")
     try:
         identity = {name: record[name] for name in IDENTITY_FIELDS}
         if any(not isinstance(value, str) or not value.strip() for value in identity.values()):
@@ -128,9 +132,11 @@ def _validate_record(record: dict, line_number: int) -> None:
         raise ObservationCorrupt(f"invalid identity at ledger line {line_number}") from exc
     if record.get("event_id") != expected_id:
         raise ObservationCorrupt(f"event_id does not match identity at ledger line {line_number}")
-    if record.get("outcome") not in OUTCOMES:
-        raise ObservationCorrupt(f"unknown outcome at ledger line {line_number}")
-
+    try:
+        # Re-run every outcome-specific invariant when replaying a record.
+        Observation(**{name: record[name] for name in expected_fields})
+    except (TypeError, ValueError) as exc:
+        raise ObservationCorrupt(f"invalid observation at ledger line {line_number}: {exc}") from exc
 
 def read_observations(path: Path) -> list[dict]:
     """Read and verify the complete ledger; never silently skip corrupt lines."""
