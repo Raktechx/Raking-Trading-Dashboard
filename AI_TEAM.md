@@ -1,6 +1,6 @@
 # AI team
 
-Five members. Claude leads and monitors; ChatGPT, Muse (Meta), Copilot and Perplexity do the assigned tasks and independent reviews. Perplexity (Perplexity Computer) joined on 21 Dec 2026. Nobody calls an AI through an API key: ChatGPT, Muse, Copilot and Perplexity work through their own GitHub connections, and the owner says "Check your tasks". Gemini and Grok were removed on 21 Dec 2026 (Gemini has no GitHub connection, Grok's free limit is too low). No AI API keys are used by this repository.
+Four members. Claude leads and monitors; ChatGPT, Muse (Meta) and Copilot do the assigned tasks and independent reviews. Nobody calls an AI through an API key: ChatGPT, Muse and Copilot work through their own GitHub connections, and the owner says "Check your tasks". Gemini and Grok were removed on 21 Dec 2026 (Gemini has no GitHub connection, Grok's free limit is too low). Perplexity joined on 21 Dec 2026 and was removed on 22 Dec 2026 by the owner because it has no direct GitHub support; its duties (fact checks of market rules and costs, statistical review) moved to Claude (web fact checks), ChatGPT and Muse (statistics) and Copilot (tests). No AI API keys are used by this repository.
 
 | Member | Role |
 |---|---|
@@ -8,7 +8,6 @@ Five members. Claude leads and monitors; ChatGPT, Muse (Meta), Copilot and Perpl
 | **ChatGPT** | Runtime bugs, state and race conditions, performance, tests. |
 | **Muse (Meta)** | Trading math, look-ahead bias, edge and strategy research, edge cases. |
 | **Copilot** | Workflows and CI, tests, documentation, code hygiene. |
-| **Perplexity** | Independent research and analysis: market-structure and cost facts checked against current sources (NSE, SEBI, Upstox), statistical validity of backtests, cross-checks of other members' results, code review. |
 
 ## How work flows
 1. Claude writes tasks as GitHub issues labelled `ai-task` and `for-<name>` (see `AI_TASKS.md`).
@@ -19,12 +18,12 @@ Five members. Claude leads and monitors; ChatGPT, Muse (Meta), Copilot and Perpl
 
 ## Approval levels (owner decisions)
 - **Small and medium changes** (reliability, tests, docs, bug fixes, no strategy change): reviewed by the available AIs (at least two), green CI, then the owner says merge. An AI without free credits is recorded as unavailable and does not block.
-- **Strategy accuracy, backtests, profit improvements and every other major improvement** (major upgrades, dashboard redesign, live rules, money logic): **always all five, Claude, ChatGPT, Muse, Copilot and Perplexity, brainstorm together and agree** before anything is built, with backtest evidence in `data/*_research.txt`. The owner then approves.
+- **Strategy accuracy, backtests, profit improvements and every other major improvement** (major upgrades, dashboard redesign, live rules, money logic): **always all four, Claude, ChatGPT, Muse and Copilot, brainstorm together and agree** before anything is built, with backtest evidence in `data/*_research.txt`. The owner then approves.
 
 ## Privacy rules
 - Paper trading and alerts only. No real orders.
 - No keys, tokens, passwords, personal data or data files in issues, comments or code.
 - Reviews are advice only; code changes go through pull requests.
 - **No direct push or merge to `main` (owner rule, 21 Dec 2026):** nobody, Claude included, pushes to `main`. Every change goes through a pull request from an `ai/<name>/<topic>` branch, and a PR is merged only when the owner says so.
-- **Major changes need approval from all AIs:** a PR with a major change (strategy, live rules, backtests, money logic, dashboard redesign) is merged only after every member (Claude, ChatGPT, Muse, Copilot, Perplexity) has posted an approval comment on the PR (`Approve: <name>`) and the owner says merge. A missing or timed-out member is not an approval.
+- **Major changes need approval from all AIs:** a PR with a major change (strategy, live rules, backtests, money logic, dashboard redesign) is merged only after every member (Claude, ChatGPT, Muse, Copilot) has posted an approval comment on the PR (`Approve: <name>`) and the owner says merge. A missing or timed-out member is not an approval.
 - Strategy numbers change only with evidence: real option prices where possible, out-of-sample periods, number of trades, profit factor and what could be wrong.
