@@ -27,7 +27,7 @@ class ReportIntegrityTests(unittest.TestCase):
     def test_partial_pnl_not_reported_as_complete(self):
         with patch.object(reports, "_trades", return_value=self.frame([1., -1.], [100., None])):
             page = reports.segment({}, "Index options")
-        self.assertIn("1/2 with net P&amp;L", page)
+        self.assertIn("1/2 with modelled net P&amp;L", page)
         self.assertIn("<div class='l'>Modelled net P&L</div><div class='v '>—", page)
 
     def test_missing_r_not_a_loss_or_zero(self):
