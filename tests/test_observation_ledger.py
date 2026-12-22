@@ -123,6 +123,23 @@ def test_partial_line_fails_closed(tmp_path):
         read_observations(path)
 
 
+def test_valid_json_without_final_newline_fails_closed_before_append(tmp_path):
+    path = tmp_path / "observations.jsonl"
+    append_observation(path, sample())
+    complete_record_without_delimiter = path.read_bytes().rstrip(b"\\n")
+    path.write_bytes(complete_record_without_delimiter)
+
+    next_record = sample(
+        run_id="run-next",
+        signal_time="09:46",
+        requested_timestamp="2026-12-22T09:46:00+05:30",
+        actual_timestamp="2026-12-22T09:46:00+05:30",
+    )
+    with pytest.raises(ObservationCorrupt, match="missing its final newline"):
+        append_observation(path, next_record)
+    assert path.read_bytes() == complete_record_without_delimiter
+
+
 def _append_worker(path: str, worker_id: int):
     for index in range(10):
         row = sample(
