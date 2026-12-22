@@ -128,6 +128,7 @@ jobs:
             --data-end "$data_end" \
             --started-at "$started_at" \
             --finished-at "$finished_at"
+          sha256sum "$RUNNER_TEMP/raking-run-registry/runs.jsonl" > "$RUNNER_TEMP/raking-run-registry/runs.jsonl.sha256"
       - name: Archive immutable run registry (90-day retention)
         if: always()
         uses: actions/upload-artifact@v4

@@ -20,10 +20,10 @@ def record(run_id="123", attempt=1):
         "data_source": "Upstox API",
         "data_range": {"start": "2026-12-22", "end": "2026-12-22"},
         "coverage_counts": {
-            "status": "not_collected_by_live_scan",
-            "expected": None, "observed": None, "missing": None,
+            "status": "report_counts_expected_denominator_unavailable",
+            "expected": None, "observed": 22377, "missing": 8182,
         },
-        "variants_tried": [],
+        "variants_tried": ["hold 1d 3R BE=False"],
         "started_at": "2026-12-22T03:00:00Z",
         "finished_at": "2026-12-22T08:30:00Z",
     }
