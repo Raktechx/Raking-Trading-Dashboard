@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import html
 import json
+import math
 
 import pandas as pd
 
@@ -14,16 +15,23 @@ CLOSED = ("TP", "SL", "TIME")
 def _trades(saved: dict, segment: str) -> pd.DataFrame:
     rows = []
     for s in saved.values():
-        if s.get("blocked") or s.get("result") not in CLOSED or s.get("r") is None:
+        if s.get("blocked") or s.get("result") not in CLOSED:
             continue
         is_idx = s["index"] in config.INDICES
         if (segment == "Index options") != is_idx:
             continue
+        raw_r = s.get("r")
+        try:
+            r = float(raw_r) if raw_r is not None else None
+            if r is not None and not math.isfinite(r):
+                r = None
+        except (TypeError, ValueError, OverflowError):
+            r = None
         try:
             p = analysis.net_pnl(s)
         except Exception:
             p = None
-        rows.append(dict(day=s["day"], name=s["index"], side=s["side"], r=float(s["r"]), pnl=p, tier=s.get("tier") or "—",
+        rows.append(dict(day=s["day"], name=s["index"], side=s["side"], r=r, pnl=p, tier=s.get("tier") or "—",
                          result=s["result"]))
     return pd.DataFrame(rows)
 
