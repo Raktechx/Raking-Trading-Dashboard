@@ -1,0 +1,23 @@
+STT correction audit (issue #24) - research only
+Missing step: 0.10% -> 0.15% of sell premium from 2026-04-01
+Understatement = 0.05% of sell premium value, per lot, per trade
+ sell premium Rs  20 lot  25: understated Rs  0.25/trade  (100 trades: Rs25)
+ sell premium Rs  20 lot  50: understated Rs  0.50/trade  (100 trades: Rs50)
+ sell premium Rs  20 lot  75: understated Rs  0.75/trade  (100 trades: Rs75)
+ sell premium Rs  50 lot  25: understated Rs  0.62/trade  (100 trades: Rs62)
+ sell premium Rs  50 lot  50: understated Rs  1.25/trade  (100 trades: Rs125)
+ sell premium Rs  50 lot  75: understated Rs  1.88/trade  (100 trades: Rs188)
+ sell premium Rs 100 lot  25: understated Rs  1.25/trade  (100 trades: Rs125)
+ sell premium Rs 100 lot  50: understated Rs  2.50/trade  (100 trades: Rs250)
+ sell premium Rs 100 lot  75: understated Rs  3.75/trade  (100 trades: Rs375)
+ sell premium Rs 200 lot  25: understated Rs  2.50/trade  (100 trades: Rs250)
+ sell premium Rs 200 lot  50: understated Rs  5.00/trade  (100 trades: Rs500)
+ sell premium Rs 200 lot  75: understated Rs  7.50/trade  (100 trades: Rs750)
+ sell premium Rs 400 lot  25: understated Rs  5.00/trade  (100 trades: Rs500)
+ sell premium Rs 400 lot  50: understated Rs 10.00/trade  (100 trades: Rs1,000)
+ sell premium Rs 400 lot  75: understated Rs 15.00/trade  (100 trades: Rs1,500)
+Verdict: small per trade (Rs0.25-15/lot) but systematic and one-signed;
+it cannot flip a strongly positive result, but can flip marginal PF~1.0
+filters selected on Apr-Dec 2026 data. Fix helpers to date-aware STT
+before trusting any 2026 filter selection. Bigger audit items (same-candle
+entry fill, modelled IV, 0.3-0.5% slippage) are in issue #24 comment.

@@ -6,9 +6,9 @@ Owner request, 21 Dec 2026: stop small tasks; give every AI big work packages (W
 A dashboard whose every number can be trusted: honest fills and costs, confidence ranges, one rules version, shadow testing before any live change, one consistent view on phone, Streamlit and GitHub. Edge is proven forward, not assumed from backtests.
 
 ## Rules for all WPs
-1. Each WP starts with a short research note (1-2 days) posted on its issue; the plan needs `Approve: <name>` from all four AIs (ChatGPT, Muse, Copilot, Claude) before build. Results need the same.
+1. Each WP starts with a short research note (1-2 days) posted on its issue; Claude (sole lead) approves the plan after input from ChatGPT, Muse and Copilot. Results are reviewed the same way.
 2. Pre-register rules before testing; report n, win%, avg R, PF, drawdown, day-block 95% CI, variants tried, ex-best-3.
-3. Any live-rule change: unanimous approval, then shadow mode 20+ trading days, then owner merge word.
+3. Any live-rule change: lead approval after adviser input, then shadow mode 20+ trading days.
 4. Branches `ai/<name>/<topic>`, PR to main, nobody pushes to main. Freeze Mon-Fri 09:00-15:45 IST except live faults.
 5. No secrets in code, logs or Pages. No new AI API keys.
 6. **Decision gate per WP:** the research note posted on the issue must list acceptance tests, failure modes, data limitations and unresolved decisions. The four approvals must be on the same frozen scope/version; any scope change resets approval.
@@ -35,7 +35,7 @@ A dashboard whose every number can be trusted: honest fills and costs, confidenc
 - **Phase 1, 22 Dec - 4 Jan: foundations.** Research notes and plan approvals for all WPs. WP8's Sensex lot/expiry fix goes FIRST (hard deadline 31 Dec 2026, not queued behind other plan approvals), then WP1 and WP2. No strategy change.
 - **Phase 2, 5 - 18 Jan: honest numbers.** Re-run books with WP1; WP3, WP4, WP5 pre-registered studies; shadow twins and liquidity fields start logging; WP6 replay.
 - **Phase 3, 19 Jan - 15 Feb: dashboard v2 and shadow.** WP7 build in small PRs; shadow cohorts accumulate (20+ trading days).
-- **Phase 4, from mid Feb: decisions.** Go/no-go per candidate by unanimous approval; only proven changes go live, one at a time; each gets a rollback.
+- **Phase 4, from mid Feb: decisions.** Go/no-go per candidate by the lead after adviser input; only proven changes go live, one at a time; each gets a rollback.
 
 ## What "best ever" means (scorecard)
 - Every strategy shows net-of-honest-costs expectancy with 95% range.

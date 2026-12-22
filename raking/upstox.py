@@ -183,6 +183,19 @@ class Upstox:
         o = o[o["expiry_date"] == expiry]
         return {(skey(r.strike_price), r.instrument_type): r.instrument_key for r in o.itertuples()}
 
+    def listed_option_lots(self, idx: str, expiry: date) -> list[dict]:
+        o = self._listed(idx, ["CE", "PE"])
+        o = o[o["expiry_date"] == expiry]
+        return [
+            {
+                "instrument_key": r.instrument_key,
+                "trading_symbol": r.trading_symbol,
+                "expiry_date": r.expiry_date,
+                "lot_size": r.lot_size,
+            }
+            for r in o.itertuples()
+        ]
+
     # ---------------------------------------------------------------- candles
     def intraday(self, key: str, minutes: int = 5) -> pd.DataFrame:
         return candles_df(self._get(f"/v3/historical-candle/intraday/{q(key)}/minutes/{minutes}"))

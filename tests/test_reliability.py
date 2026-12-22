@@ -356,3 +356,12 @@ def test_state_lock_requires_fcntl(tmp_path, monkeypatch):
     with pytest.raises(RuntimeError, match="fcntl is required"):
         store.save({"count": 1}, tmp_path / "unsupported.json")
     assert not (tmp_path / "unsupported.json").exists()
+def test_result_alert_delivery_status_is_separate_and_legacy_safe():
+    base = {"result": "TP", "result_sent": False}
+    assert journal.result_delivery_status({**base, "result_state": "sent"}) == "sent"
+    assert journal.result_delivery_status({**base, "result_state": "pending"}) == "pending"
+    assert journal.result_delivery_status({**base, "result_state": "failed"}) == "failed"
+    assert journal.result_delivery_status({**base, "result_state": "unconfirmed"}) == "unconfirmed"
+    assert journal.result_delivery_status(base) == "legacy-unknown"
+    assert journal.result_delivery_status({"result": "OPEN"}) is None
+    assert journal.result_delivery_status({"result": "SL", "result_sent": True}) == "sent"

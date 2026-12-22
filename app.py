@@ -16,7 +16,7 @@ from streamlit_autorefresh import st_autorefresh
 
 import importlib
 
-from raking import analysis, config, store
+from raking import analysis, config, journal, store
 
 # The cloud host keeps imported modules in memory between code updates; reload them so
 # a new app.py never runs against an old copy of the raking package.
@@ -145,6 +145,9 @@ def signal_card(s: dict) -> None:
             "".join(f"<div class='muted'>➖ {x}</div>" for x in n.get("minus", []))
         qline += (f"<div style='margin-top:6px'><span class='ts' style='border:1px solid {col};color:{col}'>"
                  f"Grade {s['grade']} · {s['score']}/100</span>{notes}</div>")
+    result_delivery = journal.result_delivery_status(s)
+    if result_delivery:
+        qline += f"<div class='muted' style='margin-top:4px'>Result alert: {result_delivery}</div>"
     pb_tag = "<span class='tag'>↩️ Pullback</span>" if s.get("setup") == "Pullback" else ""
     exit_txt = f" · exit ₹{s['opt_exit']} at {s.get('exit_time')}" if s.get("opt_exit") else ""
     st.markdown(
