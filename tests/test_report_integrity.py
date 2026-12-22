@@ -28,7 +28,7 @@ class ReportIntegrityTests(unittest.TestCase):
         with patch.object(reports, "_trades", return_value=self.frame([1., -1.], [100., None])):
             page = reports.segment({}, "Index options")
         self.assertIn("1/2 with net P&amp;L", page)
-        self.assertIn("<div class='l'>Net P&L</div><div class='v '>—", page)
+        self.assertIn("<div class='l'>Modelled net P&L</div><div class='v '>—", page)
 
     def test_missing_r_not_a_loss_or_zero(self):
         with patch.object(reports, "_trades", return_value=self.frame([None], [None])):
@@ -51,6 +51,8 @@ class ReportIntegrityTests(unittest.TestCase):
         self.assertTrue(trades.r.isna().all())
         self.assertIn("0/3 trades with R", page)
         self.assertIn("Trades</div><div class='v '>3", page)
+        self.assertIn("legacy analysis.COSTS assumptions", page)
+        self.assertIn("Modelled net P&amp;L", page)
 
     def test_closed_swing_trades_with_missing_or_invalid_return_remain_counted(self):
         records = {
@@ -70,6 +72,13 @@ class ReportIntegrityTests(unittest.TestCase):
         self.assertIn("0/3 trades with R", page)
         self.assertIn("Trades</div><div class='v '>3", page)
         self.assertIn("Swing costs are not verified", page)
+
+    def test_group_table_discloses_valid_r_denominator(self):
+        page = reports._table(self.frame([2.0, None, None], [None, None, None]), "name", "By instrument")
+        self.assertIn("<th>R coverage</th>", page)
+        self.assertIn("<th>Win (R-valid)</th>", page)
+        self.assertIn("<th>R (R-valid)</th>", page)
+        self.assertIn("<td>1/3</td><td>100%</td><td class='g'>+2.0</td>", page)
 
     def test_empty(self):
         with patch.object(reports, "_trades", return_value=pd.DataFrame()):
