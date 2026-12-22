@@ -130,10 +130,10 @@ def main() -> None:
          "stronger than Nifty 1.5%+": T.rs_nifty >= C["min_rel_strength"],
          "prev day <= 2.7%": ~(T.prev_day > C["max_prev_day_pct"]),
          "vs 50-day <= 10%": ~(T.vs50 > C["max_vs50_pct"]),
-    if C["max_rv20"] is not None:
-        vol_label = f"20-day vol <= {C['max_rv20']:.0%}"
-        f[vol_label] = T.rv20.map(lambda value: passes_optional_upper_bound(value, C["max_rv20"]))
          "Nifty range not against": T.nifty_or != -1}
+    if C["max_rv20"] is not None:
+        vol_label = "20-day vol <= {:.0%}".format(C["max_rv20"])
+        f[vol_label] = T.rv20.map(lambda value: passes_optional_upper_bound(value, C["max_rv20"]))
     allf = pd.Series(True, index=T.index)
     for m in f.values():
         allf &= m
