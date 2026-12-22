@@ -49,6 +49,18 @@ def status_of(s: dict) -> str:
     return "Sent"
 
 
+def result_delivery_status(s: dict) -> str | None:
+    """Return the recorded result-alert delivery state without inferring legacy success."""
+    if s.get("result") not in ("TP", "SL", "TIME"):
+        return None
+    state = s.get("result_state")
+    if state in ("pending", "failed", "sent", "unconfirmed"):
+        return state
+    if s.get("result_sent") is True:
+        return "sent"
+    return "legacy-unknown"
+
+
 def all_trades(saved: dict, scope: str = "taken") -> pd.DataFrame:
     """scope 'taken': alerted trades (index, stock options, swing). scope 'all': also not-sent and blocked signals (blocked = shadow
     results: what would have happened if the signal had been taken)."""
