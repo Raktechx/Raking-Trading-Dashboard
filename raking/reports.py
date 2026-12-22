@@ -43,11 +43,16 @@ def _swing_trades() -> pd.DataFrame:
         return pd.DataFrame()
     rows = []
     for t in d.get("closed") or []:
-        ret = t.get("ret")
-        if ret is None:
-            continue
+        raw_ret = t.get("ret")
+        try:
+            ret = float(raw_ret) if raw_ret is not None else None
+            if ret is not None and not math.isfinite(ret):
+                ret = None
+        except (TypeError, ValueError, OverflowError):
+            ret = None
         risk = (t["entry"] - t["sl"]) / t["entry"] if t.get("entry") and t.get("sl") else None
-        rows.append(dict(day=t.get("exit_date") or t.get("signal"), name=t["sym"], side="BUY", r=(ret / risk if risk else None),
+        rows.append(dict(day=t.get("exit_date") or t.get("signal"), name=t["sym"], side="BUY",
+                         r=(ret / risk if ret is not None and risk else None),
                          pnl=None, tier="—", result={"TARGET": "TP", "STOP": "SL"}.get(t.get("why"), "TIME")))
     return pd.DataFrame(rows)
 
