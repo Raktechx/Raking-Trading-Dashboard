@@ -33,6 +33,22 @@ class ReportIntegrityTests(unittest.TestCase):
         self.assertIn("0/1 trades with R", page)
         self.assertIn("Max drawdown</div><div class='v '>—", page)
 
+    def test_closed_trades_with_missing_or_invalid_r_remain_counted(self):
+        saved = {
+            str(i): {
+                "blocked": False, "result": "TP", "r": value, "index": "NIFTY",
+                "side": "CE", "day": "2026-01-%02d" % (i + 1),
+            }
+            for i, value in enumerate((None, float("nan"), "invalid"))
+        }
+        with patch.object(reports.analysis, "net_pnl", return_value=123.0):
+            trades = reports._trades(saved, "Index options")
+            page = reports.segment(saved, "Index options")
+        self.assertEqual(len(trades), 3)
+        self.assertTrue(trades.r.isna().all())
+        self.assertIn("0/3 trades with R", page)
+        self.assertIn("Trades</div><div class='v '>3", page)
+
     def test_empty(self):
         with patch.object(reports, "_trades", return_value=pd.DataFrame()):
             self.assertIn("No closed", reports.segment({}, "Index options"))
