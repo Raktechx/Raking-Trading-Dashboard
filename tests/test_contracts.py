@@ -10,7 +10,7 @@ from raking.contracts import (
     option_contract_lot_size,
     validated_option_expiry,
 )
-from raking import data, config
+from raking import data, config, live
 from raking.upstox import Upstox
 
 
@@ -179,3 +179,25 @@ def test_live_day_fails_when_option_contract_records_are_empty(monkeypatch):
             "SENSEX",
             date(2026, 12, 22),
         )
+
+
+def test_scan_records_fail_closed_live_day_error_without_crashing(monkeypatch):
+    monkeypatch.setattr(
+        pd.Timestamp,
+        "now",
+        classmethod(lambda cls, tz=None: pd.Timestamp("2026-12-22 11:00", tz=tz)),
+    )
+    status = {}
+    days = {}
+
+    live._load(
+        MissingLotProviderFake(),
+        "SENSEX",
+        date(2026, 12, 22),
+        False,
+        status,
+        days,
+    )
+
+    assert status["SENSEX"].startswith("Error: option lot provider unavailable")
+    assert "SENSEX" not in days
