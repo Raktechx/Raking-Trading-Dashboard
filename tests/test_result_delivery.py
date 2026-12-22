@@ -38,3 +38,10 @@ def test_trades_page_shows_result_alert_delivery_for_closed_trades():
 def test_trades_page_hides_result_alert_for_open_trades():
     page = journal.trades_page(pd.DataFrame([_trade("OPEN", "sent")]))
     assert "Result alert" not in page
+
+
+def test_trades_page_accepts_legacy_frames_without_delivery_column():
+    frame = pd.DataFrame([_trade("SL", "legacy-unknown")]).drop(columns=["result_delivery"])
+    page = journal.trades_page(frame)
+    assert "Result alert" not in page
+    assert "SL" in page
