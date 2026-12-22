@@ -111,9 +111,9 @@ def test_missing_final_newline_fails_closed(tmp_path):
 def test_report_metadata_extracts_stockfinal_variants_and_coverage(tmp_path):
     report = tmp_path / "stockfinal_research.txt"
     report.write_text(
-        "REAL-price rows 22377 (Oct 2024 - today, missing candles 8182); MODEL rows 5285\\n"
-        "hold 1d 3R BE=False n 455 win 36% PF 1.29\\n"
-        "hold 2d 3R BE=False n 453 win 35% PF 1.29\\n",
+        "REAL-price rows 22377 (Oct 2024 - today, missing candles 8182); MODEL rows 5285\n"
+        "hold 1d 3R BE=False n 455 win 36% PF 1.29\n"
+        "hold 2d 3R BE=False n 453 win 35% PF 1.29\n",
         encoding="utf-8",
     )
     variants, coverage = extract_report_metadata(report)

@@ -163,6 +163,8 @@ def _main() -> None:
     parser.add_argument("--finished-at", required=True)
     args = parser.parse_args()
     variants, coverage = extract_report_metadata(args.report_path)
+    if args.study_name == "live-scan" and not args.report_path:
+        coverage["status"] = "not_collected_by_live_scan"
     record = {
         "schema_version": SCHEMA_VERSION,
         "study_name": args.study_name,
