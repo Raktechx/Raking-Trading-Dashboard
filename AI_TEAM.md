@@ -18,7 +18,7 @@ Four members. Claude leads and monitors; ChatGPT, Muse (Meta) and Copilot do the
 
 ## Approval levels (owner decisions)
 - **Small and medium changes** (reliability, tests, docs, bug fixes, no strategy change): reviewed by the available AIs (at least two), green CI, then the owner says merge. An AI without free credits is recorded as unavailable and does not block.
-- **Strategy accuracy, backtests, profit improvements and every other major improvement** (major upgrades, dashboard redesign, live rules, money logic): **always all four, Claude, ChatGPT, Muse and Copilot, brainstorm together and agree** before anything is built, with backtest evidence in `data/*_research.txt`. The owner then approves.
+- **Strategy accuracy, backtests, profit improvements and every other major improvement** (major upgrades, dashboard redesign, live rules, money logic): **Claude (sole lead, since 22 Dec 2026) decides, after asking ChatGPT, Muse and Copilot for input**, with backtest evidence in `data/*_research.txt` and a shadow period before going live.
 
 ## Privacy rules
 - Paper trading and alerts only. No real orders.
