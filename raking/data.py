@@ -8,6 +8,13 @@ from typing import Callable
 
 import pandas as pd
 
+from .contracts import (
+    ContractDataError,
+    contract_lot_size,
+    crosscheck_lot_history,
+    option_contract_lot_size,
+    validated_option_expiry,
+)
 from . import config
 from .config import STRATEGY as S
 from .strategy import IndexDay, prepare_fut
@@ -94,11 +101,38 @@ def live_day(api: Upstox, idx: str, today: date) -> IndexDay | None:
     f = pd.concat([x for x in (hist, intra) if not x.empty])
     f = f.sort_values("ts").drop_duplicates("ts")
     f = f[f["ts"] <= cutoff].reset_index(drop=True)
-    exp = option_expiry_for(today, api.listed_option_expiries(idx))
+    expiries = api.listed_option_expiries(idx)
+    exp = validated_option_expiry(
+        idx, today, expiries, option_expiry_for(today, expiries)
+    )
     keys = api.listed_option_keys(idx, exp) if exp else {}
     strikes = sorted({k for k, _ in keys})
+    lot = contract_lot_size(idx, today, fut)
+    if exp is not None and isinstance(api, Upstox):
+        if not hasattr(api, "listed_option_lots"):
+            raise ContractDataError(
+                f"{idx} live contract lot provider is unavailable for expiry "
+                f"{exp:%Y-%m-%d}"
+            )
+        option_records = api.listed_option_lots(idx, exp)
+        if not option_records:
+            raise ContractDataError(
+                f"{idx} has no live option contract records for expiry "
+                f"{exp:%Y-%m-%d}"
+            )
+        option_lots = {
+            option_contract_lot_size(idx, today, exp, record)
+            for record in option_records
+        }
+        if len(option_lots) != 1:
+            raise ContractDataError(
+                f"{idx} has conflicting option lot sizes for expiry {exp:%Y-%m-%d}: "
+                f"{sorted(option_lots)}"
+            )
+        lot = option_lots.pop()
+        lot = crosscheck_lot_history(idx, exp, lot)
     return IndexDay(idx, c["step"] or 1, str(exp), prepare_fut(f), spot.reset_index(drop=True),
-                    LazyOpts(api, keys, cutoff, mins), fut.get("trading_symbol", ""), fut.get("lot_size"),
+                    LazyOpts(api, keys, cutoff, mins), fut.get("trading_symbol", ""), lot,
                     strikes=strikes or None)
 
 
