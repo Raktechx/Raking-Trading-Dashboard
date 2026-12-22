@@ -82,17 +82,35 @@ def test_checksum_corruption_fails_closed(tmp_path):
 
 
 
-def test_recomputed_checksum_cannot_hide_wrong_event_identity(tmp_path):
-    path = tmp_path / "observations.jsonl"
-    append_observation(path, sample())
+def _rewrite_record(path, mutate):
     envelope = json.loads(path.read_text(encoding="utf-8"))
-    envelope["record"]["symbol"] = "TAMPERED"
+    mutate(envelope["record"])
     canonical = json.dumps(
         envelope["record"], sort_keys=True, separators=(",", ":"), ensure_ascii=True
     ).encode("utf-8")
     envelope["sha256"] = hashlib.sha256(canonical).hexdigest()
-    path.write_text(json.dumps(envelope) + "\\n", encoding="utf-8")
+    path.write_text(json.dumps(envelope) + "\n", encoding="utf-8")
+
+
+def test_recomputed_checksum_cannot_hide_wrong_event_identity(tmp_path):
+    path = tmp_path / "observations.jsonl"
+    append_observation(path, sample())
+    _rewrite_record(path, lambda record: record.update(symbol="TAMPERED"))
     with pytest.raises(ObservationCorrupt, match="event_id does not match identity"):
+        read_observations(path)
+
+
+@pytest.mark.parametrize("changes", [
+    {"actual_timestamp": "2026-12-22T09:40:00+05:30"},
+    {"outcome": "observed_fallback_5m", "actual_timestamp": "2026-12-22T09:40:00+05:30", "fallback_minutes": True},
+    {"outcome": "no_bar_in_window", "actual_timestamp": "2026-12-22T09:40:00+05:30", "fallback_minutes": None},
+    {"outcome": "api_error", "actual_timestamp": None, "fallback_minutes": None, "error_type": None},
+])
+def test_replay_rejects_outcome_inconsistent_payload_even_with_valid_checksum(tmp_path, changes):
+    path = tmp_path / "observations.jsonl"
+    append_observation(path, sample())
+    _rewrite_record(path, lambda record: record.update(changes))
+    with pytest.raises(ObservationCorrupt, match="invalid observation"):
         read_observations(path)
 
 
