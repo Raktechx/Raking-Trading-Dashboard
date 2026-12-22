@@ -16509,8 +16509,8 @@
     "alt_r": -1.0,
     "tg_state": "sent",
     "sent_tg": true,
-    "ltp": 195.2,
-    "ltp_time": "12:15"
+    "ltp": 203.85,
+    "ltp_time": "12:16"
   },
   "2026-12-22|BANKNIFTY|09:40": {
     "id": "2026-12-22|BANKNIFTY|09:40",
@@ -16624,13 +16624,13 @@
       "Opening range low 83124.0 broken, volume 2.5x (vs 20-candle avg)",
       "SL = previous candle high, target 1:4"
     ],
-    "result": "OPEN",
+    "result": "TP",
     "exit": null,
-    "exit_time": null,
-    "r": null,
-    "points": null,
-    "opt_exit": null,
-    "opt_points": null,
+    "exit_time": "12:16",
+    "r": 4.0,
+    "points": 498.6,
+    "opt_exit": 556.65,
+    "opt_points": 229.95,
     "group": "INDEX",
     "delta": 0.46,
     "opt_key": "BSE_FO|825552",
@@ -16664,8 +16664,11 @@
     "alt_r": -1.0,
     "tg_state": "sent",
     "sent_tg": true,
-    "ltp": 525.0,
-    "ltp_time": "12:15"
+    "ltp": 556.65,
+    "ltp_time": "12:16",
+    "exit_by": "live premium",
+    "result_state": "sent",
+    "result_sent": true
   },
   "2026-12-22|HDFCBANK|09:45": {
     "id": "2026-12-22|HDFCBANK|09:45",
