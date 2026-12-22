@@ -1,5 +1,6 @@
 import json
 import multiprocessing
+from pathlib import Path
 from concurrent.futures import ProcessPoolExecutor
 
 import pytest
@@ -133,3 +134,10 @@ def test_report_metadata_does_not_invent_missing_counts(tmp_path):
         "status": "report_not_available",
         "expected": None, "observed": None, "missing": None,
     }
+
+
+def test_backtest_manifest_only_reads_report_after_success():
+    workflow = Path(".github/workflows/backtest.yml").read_text(encoding="utf-8")
+    assert "id: run_backtest" in workflow
+    assert "set -o pipefail" in workflow
+    assert "steps.run_backtest.outcome == 'success'" in workflow
