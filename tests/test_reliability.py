@@ -260,3 +260,41 @@ def test_total_sends_are_one_plus_retry_max(tmp_path, monkeypatch):
     for _ in range(live.RETRY_MAX + 3):
         live.retry_unsent(saved, today=TODAY)
     assert calls.count(2) == live.RETRY_MAX
+
+
+
+def _increment_state_in_process(path: str, count: int):
+    from pathlib import Path
+    from raking import store
+    target = Path(path)
+    for _ in range(count):
+        with store.locked(target):
+            data = store.load(target)
+            data["count"] = data.get("count", 0) + 1
+            store.save(data, target)
+
+
+def test_state_read_modify_write_is_process_serialized(tmp_path):
+    import multiprocessing
+
+    path = tmp_path / "shared.json"
+    store.save({"count": 0}, path)
+    workers = [multiprocessing.Process(target=_increment_state_in_process, args=(str(path), 30))
+               for _ in range(2)]
+    for worker in workers:
+        worker.start()
+    for worker in workers:
+        worker.join(timeout=15)
+        assert not worker.is_alive()
+        assert worker.exitcode == 0
+    assert store.load(path)["count"] == 60
+    assert not list(tmp_path.glob(".*.tmp"))
+
+
+def test_failed_atomic_save_keeps_previous_state(tmp_path):
+    path = tmp_path / "safe.json"
+    store.save({"version": 1}, path)
+    with pytest.raises(TypeError):
+        store.save({"bad": object()}, path)
+    assert store.load(path) == {"version": 1}
+    assert not list(tmp_path.glob(".*.tmp"))
