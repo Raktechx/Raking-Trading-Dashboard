@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import html
 import json
+import math
 
 import pandas as pd
 
@@ -14,16 +15,23 @@ CLOSED = ("TP", "SL", "TIME")
 def _trades(saved: dict, segment: str) -> pd.DataFrame:
     rows = []
     for s in saved.values():
-        if s.get("blocked") or s.get("result") not in CLOSED or s.get("r") is None:
+        if s.get("blocked") or s.get("result") not in CLOSED:
             continue
         is_idx = s["index"] in config.INDICES
         if (segment == "Index options") != is_idx:
             continue
+        raw_r = s.get("r")
+        try:
+            r = float(raw_r) if raw_r is not None else None
+            if r is not None and not math.isfinite(r):
+                r = None
+        except (TypeError, ValueError, OverflowError):
+            r = None
         try:
             p = analysis.net_pnl(s)
         except Exception:
             p = None
-        rows.append(dict(day=s["day"], name=s["index"], side=s["side"], r=float(s["r"]), pnl=p, tier=s.get("tier") or "—",
+        rows.append(dict(day=s["day"], name=s["index"], side=s["side"], r=r, pnl=p, tier=s.get("tier") or "—",
                          result=s["result"]))
     return pd.DataFrame(rows)
 
@@ -35,12 +43,17 @@ def _swing_trades() -> pd.DataFrame:
         return pd.DataFrame()
     rows = []
     for t in d.get("closed") or []:
-        qty, ret = t.get("qty") or 0, t.get("ret")
-        if ret is None:
-            continue
+        raw_ret = t.get("ret")
+        try:
+            ret = float(raw_ret) if raw_ret is not None else None
+            if ret is not None and not math.isfinite(ret):
+                ret = None
+        except (TypeError, ValueError, OverflowError):
+            ret = None
         risk = (t["entry"] - t["sl"]) / t["entry"] if t.get("entry") and t.get("sl") else None
-        rows.append(dict(day=t.get("exit_date") or t.get("signal"), name=t["sym"], side="BUY", r=(ret / risk if risk else ret * 100),
-                         pnl=ret * t["entry"] * qty, tier="—", result={"TARGET": "TP", "STOP": "SL"}.get(t.get("why"), "TIME")))
+        rows.append(dict(day=t.get("exit_date") or t.get("signal"), name=t["sym"], side="BUY",
+                         r=(ret / risk if ret is not None and risk else None),
+                         pnl=None, tier="—", result={"TARGET": "TP", "STOP": "SL"}.get(t.get("why"), "TIME")))
     return pd.DataFrame(rows)
 
 
@@ -80,14 +93,19 @@ def _table(df: pd.DataFrame, by: str, title: str, top: int = 8) -> str:
     if df.empty:
         return ""
     g = df.groupby(by)
-    t = pd.DataFrame({"n": g.size(), "win": g.r.apply(lambda x: (x > 0).mean() * 100), "r": g.r.sum(), "pnl": g.pnl.sum()})
+    t = pd.DataFrame({"n": g.size(), "r_n": g.r.count(), "win": g.r.apply(lambda x: (x.dropna() > 0).mean() * 100), "r": g.r.sum(min_count=1), "pnl": g.pnl.apply(lambda x: x.sum() if x.notna().all() else float("nan"))})
     t = t.sort_values("pnl" if t.pnl.notna().any() else "r", ascending=False)
     if len(t) > top:
         t = pd.concat([t.head(top // 2), t.tail(top // 2)])
-    rows = "".join(f"<tr><td><b>{html.escape(str(k))}</b></td><td>{int(v.n)}</td><td>{v.win:.0f}%</td>"
-                   f"<td class='{_c(v.r)}'>{v.r:+.1f}</td><td class='{_c(v.pnl)}'>{_inr(v.pnl)}</td></tr>" for k, v in t.iterrows())
+    rows = "".join(
+        f"<tr><td><b>{html.escape(str(k))}</b></td><td>{int(v.n)}</td><td>{int(v.r_n)}/{int(v.n)}</td>"
+        f"<td>{f'{v.win:.0f}%' if pd.notna(v.win) else '—'}</td>"
+        f"<td class='{_c(v.r)}'>{f'{v.r:+.1f}' if pd.notna(v.r) else '—'}</td>"
+        f"<td class='{_c(v.pnl)}'>{_inr(v.pnl)}</td></tr>"
+        for k, v in t.iterrows()
+    )
     return (f"<div class='card box'><div class='mute' style='margin:2px 8px 4px'>{title}</div><table><tr><th>{by if by != 'name' else 'Instrument'}"
-            f"</th><th>Trades</th><th>Win</th><th>R</th><th>Net P&amp;L</th></tr>{rows}</table></div>")
+            f"</th><th>Trades</th><th>R coverage</th><th>Win (R-valid)</th><th>R (R-valid)</th><th>Modelled net P&amp;L</th></tr>{rows}</table></div>")
 
 
 def segment(saved: dict, name: str) -> str:
@@ -97,17 +115,27 @@ def segment(saved: dict, name: str) -> str:
     df = df.sort_values("day").reset_index(drop=True)
     df["month"] = df.day.str[:7]
     r = df.r
-    pnl = df.pnl.fillna(0)
-    wins, loss = r[r > 0].sum(), -r[r <= 0].sum()
-    eq = r.cumsum()
-    dd = float((eq - eq.cummax()).min())
+    pnl = df.pnl
+    valid_r = r.dropna()
+    wins, loss = valid_r[valid_r > 0].sum(), -valid_r[valid_r < 0].sum()
+    eq = valid_r.cumsum()
+    # Include initial zero equity so a first-trade loss is a drawdown.
+    peak = eq.cummax().clip(lower=0)
+    dd = float((eq - peak).min()) if len(eq) else None
+    win = f"{(valid_r > 0).mean() * 100:.0f}%" if len(valid_r) else "—"
+    avg = f"{valid_r.mean():+.2f}" if len(valid_r) else "—"
+    total = f"{valid_r.sum():+.1f}" if len(valid_r) else "—"
+    # Never turn missing costs or partial coverage into a net P&L headline.
+    complete_pnl = pnl.notna().all()
+    net = _inr(pnl.sum()) if complete_pnl else "—"
+    best = f"{valid_r.max():+.1f}/{valid_r.min():+.1f}" if len(valid_r) else "—"
     kp = "".join([
-        _kpi("Trades", str(len(df))), _kpi("Win rate", f"{(r > 0).mean() * 100:.0f}%"),
-        _kpi("Profit factor", f"{wins / loss:.2f}" if loss > 0 else "—"), _kpi("Avg R", f"{r.mean():+.2f}", _c(r.mean())),
-        _kpi("Total R", f"{r.sum():+.1f}", _c(r.sum())), _kpi("Net P&L", _inr(pnl.sum()), _c(pnl.sum())),
-        _kpi("Max drawdown", f"{dd:.1f} R", "r" if dd < 0 else ""),
-        _kpi("Best / worst", f"{r.max():+.1f}/{r.min():+.1f}")])
-    use_inr = df.pnl.notna().any()
+        _kpi("Trades", str(len(df))), _kpi("Win rate", win),
+        _kpi("Profit factor", f"{wins / loss:.2f}" if loss > 0 else "—"), _kpi("Avg R", avg, _c(r.mean())),
+        _kpi("Total R", total, _c(r.sum())), _kpi("Modelled net P&L", net, _c(pnl.sum()) if complete_pnl else ""),
+        _kpi("Max drawdown", f"{dd:.1f} R" if dd is not None else "—", "r" if dd is not None and dd < 0 else ""),
+        _kpi("Best / worst", best)])
+    use_inr = bool(complete_pnl)
     curve = _curve(list(pnl.cumsum()) if use_inr else list(eq), "₹" if use_inr else "R")
     tabs = [_table(df, "month", "By month")]
     if name == "Index options":
@@ -117,7 +145,11 @@ def segment(saved: dict, name: str) -> str:
                  _table(df, "name", "Best and worst stocks")]
     else:
         tabs += [_table(df, "name", "By stock"), _table(df, "result", "By exit")]
-    return (f"<div class='kpis' style='margin-top:6px;grid-template-columns:repeat(auto-fit,minmax(125px,1fr))'>{kp}</div><div class='card'>{curve}</div>"
+    return (f"<div class='mute'>Paper report · R-based win rate and profit factor · "
+            f"{int(valid_r.size)}/{len(df)} trades with R · "
+            f"{int(pnl.notna().sum())}/{len(df)} with modelled net P&amp;L. "
+            f"{'Swing costs are not verified; net P&amp;L is unavailable.' if name == 'Swing trades' else 'Option P&amp;L uses legacy analysis.COSTS assumptions (including fixed charges and slippage), not date-aware verified costs; estimates are not confirmed fills.'}</div>"
+            f"<div class='kpis' style='margin-top:6px;grid-template-columns:repeat(auto-fit,minmax(125px,1fr))'>{kp}</div><div class='card'>{curve}</div>"
             f"<div class='grid'>{''.join(t for t in tabs if t)}</div>")
 
 
