@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 import json
 import multiprocessing
 from pathlib import Path
@@ -77,6 +78,21 @@ def test_checksum_corruption_fails_closed(tmp_path):
     envelope["record"]["source"] = "tampered"
     path.write_text(json.dumps(envelope) + "\n", encoding="utf-8")
     with pytest.raises(ObservationCorrupt):
+        read_observations(path)
+
+
+
+def test_recomputed_checksum_cannot_hide_wrong_event_identity(tmp_path):
+    path = tmp_path / "observations.jsonl"
+    append_observation(path, sample())
+    envelope = json.loads(path.read_text(encoding="utf-8"))
+    envelope["record"]["symbol"] = "TAMPERED"
+    canonical = json.dumps(
+        envelope["record"], sort_keys=True, separators=(",", ":"), ensure_ascii=True
+    ).encode("utf-8")
+    envelope["sha256"] = hashlib.sha256(canonical).hexdigest()
+    path.write_text(json.dumps(envelope) + "\\n", encoding="utf-8")
+    with pytest.raises(ObservationCorrupt, match="event_id does not match identity"):
         read_observations(path)
 
 
