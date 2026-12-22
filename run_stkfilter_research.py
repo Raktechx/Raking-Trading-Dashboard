@@ -18,6 +18,7 @@ import run_backtest_2024 as B
 import run_sigfeat_research as SF
 import run_stockopt_research as SO
 from raking import config
+from raking.research import passes_optional_upper_bound
 from raking.upstox import skey
 from run_realopt_research import SLIP, line
 
@@ -129,7 +130,9 @@ def main() -> None:
          "stronger than Nifty 1.5%+": T.rs_nifty >= C["min_rel_strength"],
          "prev day <= 2.7%": ~(T.prev_day > C["max_prev_day_pct"]),
          "vs 50-day <= 10%": ~(T.vs50 > C["max_vs50_pct"]),
-         "20-day vol <= 55%": ~(T.rv20 > C["max_rv20"]),
+    if C["max_rv20"] is not None:
+        vol_label = f"20-day vol <= {C['max_rv20']:.0%}"
+        f[vol_label] = T.rv20.map(lambda value: passes_optional_upper_bound(value, C["max_rv20"]))
          "Nifty range not against": T.nifty_or != -1}
     allf = pd.Series(True, index=T.index)
     for m in f.values():
@@ -143,10 +146,15 @@ def main() -> None:
                 rest &= m
         print(line(T[rest], f"  without '{name}'"))
         print(line(T[rest & ~f[name]], "    only the trades it blocks"))
-    no_sl = f["stronger than Nifty 1.5%+"] & f["prev day <= 2.7%"] & f["vs 50-day <= 10%"] & f["20-day vol <= 55%"] & f["Nifty range not against"]
+    no_sl = (f["stronger than Nifty 1.5%+"] & f["prev day <= 2.7%"]
+             & f["vs 50-day <= 10%"] & f["Nifty range not against"])
+    if C["max_rv20"] is not None:
+        no_sl &= f[vol_label]
     print(line(T[no_sl & (T.sl_pct >= 0.5) & (T.sl_pct <= 1.5)], "  SL 0.5-1.5% instead of 0.9-1.5%"))
-    print(line(T[(T.rs_nifty >= 0.5) & (f["SL 0.9-1.5%"] & f["prev day <= 2.7%"] & f["vs 50-day <= 10%"]
-                 & f["20-day vol <= 55%"] & f["Nifty range not against"])], "  stronger than Nifty 0.5%+ instead of 1.5%+"))
+    stronger_filters = f["SL 0.9-1.5%"] & f["prev day <= 2.7%"] & f["vs 50-day <= 10%"] & f["Nifty range not against"]
+    if C["max_rv20"] is not None:
+        stronger_filters &= f[vol_label]
+    print(line(T[(T.rs_nifty >= 0.5) & stronger_filters], "  stronger than Nifty 0.5%+ instead of 1.5%+"))
 
 
 if __name__ == "__main__":
