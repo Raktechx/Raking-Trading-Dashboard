@@ -82,7 +82,7 @@ def load_records(path: str | Path) -> list[dict[str, Any]]:
     seen = set()
     try:
         raw = path.read_bytes()
-        if raw and not raw.endswith(b"\\n"):
+        if raw and not raw.endswith(b"\n"):
             raise RegistryCorrupt(f"{path} has no final newline")
         lines = raw.decode("utf-8").splitlines()
         for line_number, line in enumerate(lines, 1):

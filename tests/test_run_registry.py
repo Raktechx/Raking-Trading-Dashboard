@@ -100,4 +100,6 @@ def test_concurrent_processes_append_without_lost_records(tmp_path):
     path.write_text(json.dumps(record()), encoding="utf-8")
     with pytest.raises(RegistryCorrupt, match="final newline"):
         append_record(path, record("next"))
-    assert len(load_records(path)) == 1
+    assert path.read_text(encoding="utf-8") == json.dumps(record())
+    with pytest.raises(RegistryCorrupt, match="final newline"):
+        load_records(path)
