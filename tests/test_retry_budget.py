@@ -13,7 +13,7 @@ def test_retry_budget_is_three_after_initial_send(monkeypatch, kind, result, tri
 
     def fail(record):
         calls.append(record.copy())
-        live.notify.OUTCOME["last"] = "unknown"
+        monkeypatch.setitem(live.notify.OUTCOME, "last", "unknown")
         return False
 
     monkeypatch.setattr(live.store, "save", lambda saved: None)
@@ -43,7 +43,7 @@ def test_successful_delivery_never_retries(monkeypatch, kind, result, sent):
 
     def success(record):
         calls.append(record.copy())
-        live.notify.OUTCOME["last"] = "ok"
+        monkeypatch.setitem(live.notify.OUTCOME, "last", "ok")
         return True
 
     monkeypatch.setattr(live.store, "save", lambda saved: None)
