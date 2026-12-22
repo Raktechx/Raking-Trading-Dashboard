@@ -43,8 +43,8 @@ jobs:
         run: |
           case "$STUDY_NAME" in
             stockfinal) report="data/stockfinal_research.txt"; data_start="2022-01-01"; data_source="Upstox historical candles and expired-option candles; model rows kept separate" ;;
-            stocks) report="data/stock_research.txt"; data_start="2022-01-01"; data_source="Upstox historical market data" ;;
-            swing) report="data/swing_research.txt"; data_start="2022-01-01"; data_source="Upstox historical market data" ;;
+            stocks) report="data/stock_research.txt"; data_start="see report-defined period"; data_source="Upstox historical market data" ;;
+            swing) report="data/swing_research.txt"; data_start="see report-defined period"; data_source="Upstox historical market data" ;;
             research) report="data/research_2024_summary.txt"; data_start="2024-01-01"; data_source="Upstox historical market data" ;;
             2024) report="data/backtest_2024_summary.txt"; data_start="2024-01-01"; data_source="Upstox historical market data" ;;
             1) report="data/backtest_summary.txt"; data_start="$(date -u -d '1 year ago' +%F)"; data_source="Upstox historical market data" ;;

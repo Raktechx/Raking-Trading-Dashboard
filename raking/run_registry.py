@@ -1,7 +1,8 @@
 """Append-only, schema-versioned run manifests for reproducible paper research.
 
-The live workflow stores one JSONL manifest per Actions run and archives it as an
-immutable artifact. Secrets and arbitrary environment values are never collected.
+The live and manual research workflows store one JSONL manifest per Actions run
+and archive it as an immutable artifact. Secrets and arbitrary environment values
+are never collected.
 """
 from __future__ import annotations
 
