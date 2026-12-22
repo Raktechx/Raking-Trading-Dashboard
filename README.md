@@ -115,6 +115,30 @@ Every 5 minutes on weekdays, GitHub Actions:
 
 ---
 
+## 🧪 Tests and GitHub Actions
+
+Run the same offline checks as CI from the repository root:
+
+```bash
+python -m pip install -r requirements.txt pytest pyflakes
+python -m pytest -q
+python -m pyflakes raking tests app.py scan_once.py swing_live.py pullback_alerts.py scan_guard.py
+```
+
+The GitHub Actions workflows in `.github/workflows/` are:
+
+| Workflow | What it does |
+|---|---|
+| **Code checks (unit tests + lint)** | Runs pytest and pyflakes on pull requests, relevant pushes, and manual dispatch. |
+| **Raking the Trader - live scan** | Runs scheduled market scans and can be started manually. |
+| **Scanner watchdog** | Checks the live scan during market hours and can restart it once if it is stale; can also be started manually. |
+| **Swing signals (daily after close)** | Generates the daily swing-signal report on schedule or manually. |
+| **Wake dashboard** | Scheduled/manual keep-alive task for the dashboard. |
+| **Raking the Trader - backtest** | Runs the backtest when manually dispatched. |
+| **Test connection (Telegram + Upstox)** | Manually checks Telegram and Upstox connectivity using configured secrets. |
+
+---
+
 ## ⚠️ Backtest data — please read
 - The strategy needs **option OI** (ATM build-up and writing). 5-minute data for **expired** options and futures is only available with **Upstox Plus** (paid).
   - **With Plus:** the dashboard detects it and runs the full backtest with option OI.
