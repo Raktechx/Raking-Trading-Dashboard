@@ -1,61 +1,61 @@
 {
- "updated": "2026-12-22 11:50",
+ "updated": "2026-12-22 11:55",
  "prices": {
   "ABDL": {
-   "ltp": 791.5,
+   "ltp": 791.75,
    "open": 785.0,
    "high": 794.4,
    "low": 768.25,
-   "chg_pct": 0.91
+   "chg_pct": 0.94
   },
   "DELTACORP": {
-   "ltp": 72.5,
+   "ltp": 72.52,
    "open": 74.75,
    "high": 74.75,
-   "low": 72.5,
-   "chg_pct": -2.42
+   "low": 72.35,
+   "chg_pct": -2.4
   },
   "DHAMPURSUG": {
-   "ltp": 169.38,
+   "ltp": 169.44,
    "open": 173.3,
    "high": 174.51,
    "low": 168.6,
-   "chg_pct": -2.53
+   "chg_pct": -2.49
   },
   "GLAXO": {
-   "ltp": 2741.1,
+   "ltp": 2743.1,
    "open": 2784.9,
    "high": 2794.6,
    "low": 2735.0,
-   "chg_pct": -1.1
+   "chg_pct": -1.03
   },
   "KROSS": {
-   "ltp": 270.7,
+   "ltp": 271.9,
    "open": 243.0,
    "high": 278.7,
    "low": 242.0,
-   "chg_pct": 12.16
+   "chg_pct": 12.66
   },
   "MANINDS": {
-   "ltp": 630.25,
+   "ltp": 629.65,
    "open": 644.3,
    "high": 645.7,
    "low": 628.05,
-   "chg_pct": -2.26
+   "chg_pct": -2.36
   },
   "RPEL": {
-   "ltp": 1766.0,
+   "ltp": 1764.8,
    "open": 1841.0,
    "high": 1874.8,
-   "low": 1763.4,
-   "chg_pct": -4.36
+   "low": 1760.0,
+   "chg_pct": -4.43
   },
   "VARROC": {
-   "ltp": 762.1,
+   "ltp": 762.5,
    "open": 770.9,
    "high": 773.0,
    "low": 760.0,
-   "chg_pct": -0.65
+   "chg_pct": -0.59
   }
  },
  "keys": {
