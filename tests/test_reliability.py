@@ -307,7 +307,7 @@ def test_fast_exits_uses_bounded_state_lock(monkeypatch, capsys):
     @contextmanager
     def busy_lock(path=None, timeout=None):
         assert timeout == 0.25
-        raise TimeoutError("busy")
+        raise store.LockTimeout("busy")
         yield
 
     monkeypatch.setattr(store, "locked", busy_lock)
@@ -339,3 +339,13 @@ def test_locked_timeout_is_bounded(tmp_path):
     finally:
         release.set()
         worker.join(timeout=1)
+
+
+def test_serialized_does_not_swallow_body_timeout(tmp_path):
+    @store.serialized(path_resolver=lambda args, kwargs: tmp_path / "body.json",
+                      timeout=0.25, on_timeout=lambda: [])
+    def provider_call():
+        raise TimeoutError("provider I/O")
+
+    with pytest.raises(TimeoutError, match="provider I/O"):
+        provider_call()
