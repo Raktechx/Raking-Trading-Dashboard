@@ -116,6 +116,22 @@ def _envelope(record: dict) -> dict:
     return {"record": record, "sha256": hashlib.sha256(_canonical(record)).hexdigest()}
 
 
+def _validate_record(record: dict, line_number: int) -> None:
+    if record.get("schema_version") != SCHEMA_VERSION:
+        raise ObservationCorrupt(f"unsupported schema version at ledger line {line_number}")
+    try:
+        identity = {name: record[name] for name in IDENTITY_FIELDS}
+        if any(not isinstance(value, str) or not value.strip() for value in identity.values()):
+            raise ValueError("empty identity")
+        expected_id = hashlib.sha256(_canonical(identity)).hexdigest()
+    except (KeyError, TypeError, ValueError) as exc:
+        raise ObservationCorrupt(f"invalid identity at ledger line {line_number}") from exc
+    if record.get("event_id") != expected_id:
+        raise ObservationCorrupt(f"event_id does not match identity at ledger line {line_number}")
+    if record.get("outcome") not in OUTCOMES:
+        raise ObservationCorrupt(f"unknown outcome at ledger line {line_number}")
+
+
 def read_observations(path: Path) -> list[dict]:
     """Read and verify the complete ledger; never silently skip corrupt lines."""
     path = Path(path)
@@ -138,11 +154,8 @@ def read_observations(path: Path) -> list[dict]:
             raise ObservationCorrupt(f"malformed ledger line {line_number}") from exc
         if not isinstance(record, dict) or checksum != hashlib.sha256(_canonical(record)).hexdigest():
             raise ObservationCorrupt(f"checksum mismatch at ledger line {line_number}")
-        if record.get("schema_version") != SCHEMA_VERSION:
-            raise ObservationCorrupt(f"unsupported schema version at ledger line {line_number}")
-        event_id = record.get("event_id")
-        if not isinstance(event_id, str) or not event_id:
-            raise ObservationCorrupt(f"missing event_id at ledger line {line_number}")
+        _validate_record(record, line_number)
+        event_id = record["event_id"]
         if event_id in seen and seen[event_id] != record:
             raise ObservationConflict(f"conflicting duplicate event_id at ledger line {line_number}")
         if event_id not in seen:
