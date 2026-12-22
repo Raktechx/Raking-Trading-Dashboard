@@ -5,13 +5,14 @@ from concurrent.futures import ProcessPoolExecutor
 import pytest
 
 from raking.run_registry import (
-    RegistryCorrupt, append_record, hash_files, load_records, validate_record,
+    RegistryCorrupt, append_record, extract_report_metadata, hash_files, load_records, validate_record,
 )
 
 
 def record(run_id="123", attempt=1):
     return {
         "schema_version": 1,
+        "study_name": "stockfinal",
         "run_id": run_id,
         "run_attempt": attempt,
         "code_sha": "a" * 40,
@@ -105,3 +106,30 @@ def test_missing_final_newline_fails_closed(tmp_path):
     assert path.read_text(encoding="utf-8") == json.dumps(record())
     with pytest.raises(RegistryCorrupt, match="final newline"):
         load_records(path)
+
+
+def test_report_metadata_extracts_stockfinal_variants_and_coverage(tmp_path):
+    report = tmp_path / "stockfinal_research.txt"
+    report.write_text(
+        "REAL-price rows 22377 (Oct 2024 - today, missing candles 8182); MODEL rows 5285\\n"
+        "hold 1d 3R BE=False n 455 win 36% PF 1.29\\n"
+        "hold 2d 3R BE=False n 453 win 35% PF 1.29\\n",
+        encoding="utf-8",
+    )
+    variants, coverage = extract_report_metadata(report)
+    assert variants == ["hold 1d 3R BE=False", "hold 2d 3R BE=False"]
+    assert coverage == {
+        "status": "report_counts_expected_denominator_unavailable",
+        "expected": None, "observed": 22377, "missing": 8182,
+    }
+
+
+def test_report_metadata_does_not_invent_missing_counts(tmp_path):
+    report = tmp_path / "other.txt"
+    report.write_text("No coverage summary here.", encoding="utf-8")
+    variants, coverage = extract_report_metadata(report)
+    assert variants == []
+    assert coverage == {
+        "status": "report_not_available",
+        "expected": None, "observed": None, "missing": None,
+    }

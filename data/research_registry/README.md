@@ -1,16 +1,17 @@
 # Research run registry
 
-The live scan workflow writes one schema-versioned JSONL record per GitHub Actions
-run and uploads it as an immutable artifact named with the workflow run ID and
-attempt. Artifacts have an explicit **90-day retention**; reruns have a distinct
-attempt identity and are never overwritten.
+The live scan and manual backtest/research workflows write schema-versioned JSONL
+manifests and archive them as uniquely named GitHub Actions artifacts. Every artifact
+has explicit **90-day retention** and a SHA-256 sidecar. Run ID plus attempt forms
+the immutable identity; reruns never overwrite earlier attempts.
 
-Each record contains the workflow run ID/attempt, full code SHA, a deterministic
-hash of `raking/config.py` and `STRATEGY.md`, source, UTC timestamps/date range,
-coverage-count status, and the variants tried. The live scanner does not currently
-calculate the option-candle expected-row denominator, so its coverage counts are
-explicitly null and marked `not_collected_by_live_scan`; they must not be read as
-zero coverage or as an audited option-data coverage result.
+Each record contains study name, run ID/attempt, full code SHA, deterministic hash
+of `raking/config.py` and `STRATEGY.md`, source, UTC timestamps/date range,
+coverage-count status, and variants extracted from the generated report where the
+report exposes them. The stockfinal report's real-price row and missing-candle
+counts are retained as report-level counts only: its expected eligible contract-bar
+denominator is not available, so the denominator remains null. Other reports that
+do not expose counts are marked not reported; null is never treated as zero.
 
 Before a research artifact expires, promote every material result to a versioned
 repository research report and retain a compact manifest entry containing the run

@@ -9,6 +9,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 from pathlib import Path
 from typing import Any
 
@@ -16,7 +17,7 @@ from .store import locked
 
 SCHEMA_VERSION = 1
 REQUIRED_FIELDS = {
-    "schema_version", "run_id", "run_attempt", "code_sha",
+    "schema_version", "study_name", "run_id", "run_attempt", "code_sha",
     "rules_config_hash", "data_source", "data_range",
     "coverage_counts", "variants_tried", "started_at", "finished_at",
 }
@@ -46,7 +47,7 @@ def validate_record(record: dict[str, Any]) -> None:
         raise ValueError("run record fields do not match the schema")
     if record["schema_version"] != SCHEMA_VERSION:
         raise ValueError("unsupported run registry schema version")
-    for field in ("run_id", "code_sha", "rules_config_hash", "data_source",
+    for field in ("study_name", "run_id", "code_sha", "rules_config_hash", "data_source",
                   "started_at", "finished_at"):
         if not isinstance(record[field], str) or not record[field].strip():
             raise ValueError(f"{field} must be a non-empty string")
@@ -123,9 +124,34 @@ def append_record(path: str | Path, record: dict[str, Any]) -> None:
             os.close(fd)
 
 
+def extract_report_metadata(report_path: str | Path | None) -> tuple[list[str], dict[str, Any]]:
+    """Extract only explicit variant and coverage summaries from a research report."""
+    empty = {"status": "report_not_available", "expected": None, "observed": None, "missing": None}
+    if not report_path or not Path(report_path).is_file():
+        return [], empty
+    report = Path(report_path).read_text(encoding="utf-8")
+    variants = []
+    for line in report.splitlines():
+        candidate = line.strip()
+        if candidate.startswith("hold ") and " n" in candidate:
+            variants.append(candidate.split(" n", 1)[0])
+    coverage = dict(empty)
+    match = re.search(r"REAL-price rows\s+(\d+).*?missing candles\s+(\d+)", report)
+    if match:
+        coverage = {
+            "status": "report_counts_expected_denominator_unavailable",
+            "expected": None,
+            "observed": int(match.group(1)),
+            "missing": int(match.group(2)),
+        }
+    return variants, coverage
+
+
 def _main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", required=True)
+    parser.add_argument("--study-name", required=True)
+    parser.add_argument("--report-path")
     parser.add_argument("--run-id", required=True)
     parser.add_argument("--run-attempt", required=True, type=int)
     parser.add_argument("--code-sha", required=True)
@@ -136,19 +162,18 @@ def _main() -> None:
     parser.add_argument("--started-at", required=True)
     parser.add_argument("--finished-at", required=True)
     args = parser.parse_args()
+    variants, coverage = extract_report_metadata(args.report_path)
     record = {
         "schema_version": SCHEMA_VERSION,
+        "study_name": args.study_name,
         "run_id": args.run_id,
         "run_attempt": args.run_attempt,
         "code_sha": args.code_sha,
         "rules_config_hash": args.rules_config_hash,
         "data_source": args.data_source,
         "data_range": {"start": args.data_start, "end": args.data_end},
-        "coverage_counts": {
-            "status": "not_collected_by_live_scan",
-            "expected": None, "observed": None, "missing": None,
-        },
-        "variants_tried": [],
+        "coverage_counts": coverage,
+        "variants_tried": variants,
         "started_at": args.started_at,
         "finished_at": args.finished_at,
     }

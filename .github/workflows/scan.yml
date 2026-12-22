@@ -118,6 +118,7 @@ jobs:
           rules_hash="$(python -c 'from raking.run_registry import hash_files; print(hash_files(["raking/config.py", "STRATEGY.md"]))')"
           python -m raking.run_registry \
             --output "$RUNNER_TEMP/raking-run-registry/runs.jsonl" \
+            --study-name "live-scan" \
             --run-id "$GITHUB_RUN_ID" \
             --run-attempt "$GITHUB_RUN_ATTEMPT" \
             --code-sha "$GITHUB_SHA" \
