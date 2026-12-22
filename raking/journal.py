@@ -74,7 +74,7 @@ def all_trades(saved: dict, scope: str = "taken") -> pd.DataFrame:
         rows.append(dict(seg="Index" if idx else "Stock", day=s["day"], time=s.get("signal_time", ""), name=s["option"],
                          tier=s.get("tier") or "", side=s["side"], entry=s.get("opt_entry"), exit=s.get("opt_exit") if done else None,
                          result=s.get("result") or "OPEN", r=float(s["r"]) if done and s.get("r") is not None else None,
-                         pnl=_pnl(s) if done else None, note="", status=st,
+                         pnl=_pnl(s) if done else None, note="", status=st, result_delivery=result_delivery_status(s),
                          reason=reason_kind(s.get("block_reason")) if st == "Blocked" else ("Weak tier" if st == "Not sent" else "Telegram failed" if st == "Failed" else "Telegram unconfirmed" if st == "Unconfirmed" else ""),
                          detail=str(s.get("block_reason") or ""), rules=s.get("rules_version") or MIXED))
     try:
@@ -93,8 +93,8 @@ def all_trades(saved: dict, scope: str = "taken") -> pd.DataFrame:
                          side="BUY", entry=t["entry"], exit=t.get("exit") if done else None, result=res,
                          r=(ret / risk if (done and ret is not None and risk) else None),
                          pnl=(ret * t["entry"] * (t.get("qty") or 0) if (done and ret is not None) else None),
-                         note=f"{t.get('days', '')} days" if t.get("days") is not None else "", status="Sent", reason="", detail="", rules="-"))
-    df = pd.DataFrame(rows, columns=["seg", "day", "time", "name", "tier", "side", "entry", "exit", "result", "r", "pnl", "note", "status", "reason", "detail", "rules"])
+                         note=f"{t.get('days', '')} days" if t.get("days") is not None else "", status="Sent", result_delivery=None, reason="", detail="", rules="-"))
+    df = pd.DataFrame(rows, columns=["seg", "day", "time", "name", "tier", "side", "entry", "exit", "result", "r", "pnl", "note", "status", "reason", "detail", "rules", "result_delivery"])
     return df.sort_values(["day", "time"]).reset_index(drop=True)
 
 
@@ -119,6 +119,13 @@ def csv_text(df: pd.DataFrame) -> str:
 # ---------------------------------------------------------------- Trades
 STATUS_CHIP = {"Sent": "<span class='chip ok'>📨 Sent</span>", "Not sent": "<span class='chip'>🔕 Weak, not sent</span>",
                "Failed": "<span class='chip bl'>⚠️ Telegram failed</span>", "Unconfirmed": "<span class='chip bl'>⚠️ Telegram unconfirmed</span>"}
+RESULT_STATUS_CHIP = {
+    "sent": "<span class='chip ok'>📨 Result alert sent</span>",
+    "failed": "<span class='chip bl'>⚠️ Result alert failed</span>",
+    "pending": "<span class='chip bl'>⏳ Result alert pending</span>",
+    "unconfirmed": "<span class='chip bl'>⚠️ Result alert unconfirmed</span>",
+    "legacy-unknown": "<span class='chip'>❔ Result alert status unknown</span>",
+}
 
 
 def trades_page(df: pd.DataFrame, limit: int = 500) -> str:
@@ -150,13 +157,14 @@ def trades_page(df: pd.DataFrame, limit: int = 500) -> str:
         kind = "open" if t.result == "OPEN" else ("win" if (t.pnl or 0) > 0 or (t.r or 0) > 0 else "loss")
         tier = f"<span class='tier {t.tier}'>{t.tier}</span>" if t.tier else ""
         chip = STATUS_CHIP.get(t.status) or f"<span class='chip bl'>🚫 {html.escape(t.reason)}</span>"
+        result_chip = RESULT_STATUS_CHIP.get(getattr(t, "result_delivery", None), "") if t.result != "OPEN" else ""
         why = f"<div class='mute rs'>{html.escape(t.detail[:110])}</div>" if t.status == "Blocked" and t.detail else ""
         dim = " sh" if t.status != "Sent" else ""
         grp = "taken" if t.status == "Sent" else "skip"
         q = html.escape((t.name + " " + t.reason + " " + t.detail).lower())
         rows += (f"<tr class='{dim.strip()}' data-grp='{grp}' data-seg='{t.seg}' data-res='{kind}' data-tier='{t.tier}' data-q='{q}'>"
                  f"<td>{t.day[5:]}<div class='mute'>{t.time}</div></td><td><b>{html.escape(t.name)}</b>{tier}"
-                 f"<div class='mute'>{t.seg} · {t.side}{(' · ' + t.note) if t.note else ''}</div><div style='margin-top:3px'>{chip}</div>{why}</td>"
+                 f"<div class='mute'>{t.seg} · {t.side}{(' · ' + t.note) if t.note else ''}</div><div style='margin-top:3px'>{chip}</div><div style='margin-top:3px'>{result_chip}</div>{why}</td>"
                  f"<td>{_num(t.entry)}<div class='mute'>{_num(t.exit)}</div></td>"
                  f"<td class='{_c(t.pnl)}'><span class='res {t.result}'>{t.result}</span><div>{_inr(t.pnl)}</div>"
                  f"<div class='mute'>{'' if t.r is None or pd.isna(t.r) else f'{t.r:+.1f}R'}</div></td></tr>")
