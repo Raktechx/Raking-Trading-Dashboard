@@ -152,6 +152,14 @@ def _health_view(health: Mapping[str, str]) -> dict[str, Any]:
     }
 
 
+def complete_monthly_pnl(values: list[Any]) -> bool:
+    """Only display a monthly total when every value is a finite number."""
+    return bool(values) and all(
+        isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value)
+        for value in values
+    )
+
+
 def _closed_metrics(trades: list[dict[str, Any]]) -> tuple[float | None, int, float | None, float | None]:
     # A partial P&L set is not summed: that would silently understate the result.
     values = [trade.get("pnl_net") for trade in trades]

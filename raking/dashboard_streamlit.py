@@ -12,6 +12,7 @@ from typing import Any, Iterable, Mapping
 import pandas as pd
 import streamlit as st
 
+from .dashboard_data import complete_monthly_pnl
 from .dashboard_data import DEFAULT_SNAPSHOT_PATH, load_dashboard_snapshot, open_summary, overview_rows, snapshot_time_ist
 
 
@@ -168,11 +169,7 @@ def _reports(view: Mapping[str, Any]) -> None:
         for month, items in sorted(months.items()):
             values = [item.get("pnl_net") for item in items]
             count = len(items)
-            complete = all(
-                isinstance(value, (int, float)) and not isinstance(value, bool)
-                for value in values
-            )
-            if complete:
+            if complete_monthly_pnl(values):
                 net = float(sum(values))
                 gains = sum(float(value) for value in values if value > 0)
                 losses = -sum(float(value) for value in values if value < 0)

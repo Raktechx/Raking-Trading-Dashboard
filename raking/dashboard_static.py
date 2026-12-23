@@ -5,6 +5,7 @@ import html
 from collections import defaultdict
 from typing import Any, Mapping
 
+from .dashboard_data import complete_monthly_pnl
 from .dashboard_data import open_summary, overview_rows, snapshot_time_ist
 
 
@@ -126,17 +127,20 @@ def _monthly_report(trades: list[Mapping[str, Any]]) -> str:
     rows = []
     for month, items in sorted(months.items()):
         values = [item.get("pnl_net") for item in items]
-        if any(value is None for value in values):
+        if not complete_monthly_pnl(values):
             net = win = pf = "Unavailable"
         else:
             net_value = sum(float(value) for value in values)
             gains = sum(float(value) for value in values if value > 0)
             losses = -sum(float(value) for value in values if value < 0)
-            net = _money(net_value)
-            win = f"{sum(float(value) > 0 for value in values) / len(values) * 100:.1f}%"
-            pf = f"{gains / losses:.2f}" if losses else "—"
+            net = f"₹{net_value:+,.2f}"
+            if len(items) < 20:
+                win = pf = "TOO SMALL"
+            else:
+                win = f"{sum(float(value) > 0 for value in values) / len(values) * 100:.1f}%"
+                pf = f"{gains / losses:.2f}" if losses else "Unavailable"
         rows.append({"month": month, "trades": len(items), "net": net, "win": win, "pf": pf})
-    return _table(rows, (
+    return "<p>Win rate and profit factor require at least 20 closed trades per month.</p>" + _table(rows, (
         ("Month", "month"), ("Closed trades", "trades"), ("Net P&L", "net"),
         ("Win rate", "win"), ("Profit factor", "pf"),
     ))
