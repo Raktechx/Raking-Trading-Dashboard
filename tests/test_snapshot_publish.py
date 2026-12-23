@@ -86,3 +86,34 @@ def test_rejects_naive_generated_at(publisher_paths):
         publish_current_snapshot(
             generated_at=datetime(2026, 12, 23, 10, 0), root=publisher_paths,
         )
+
+
+def test_publisher_includes_public_swing_projection_and_marks_missing_source(publisher_paths):
+    root = publisher_paths
+    swing_path = root / "data" / "pullback_signals.json"
+    swing_path.parent.mkdir(parents=True, exist_ok=True)
+    swing_path.write_text(json.dumps({
+        "pending": [{"sym": "ABC", "signal": "2026-12-22", "rsi2": 1.5,
+                     "limit": 100, "sl": 90, "tp": 120}],
+        "open": [], "closed": [],
+        "private": "must not be copied",
+    }), encoding="utf-8")
+    snapshot = publish_current_snapshot(
+        generated_at=datetime(2026, 12, 23, 10, 0, tzinfo=IST), root=root,
+    )
+    assert snapshot["swing"]["available"] is True
+    assert list(snapshot["swing"]["records"]) == ["2026-12-22|ABC"]
+    assert "private" not in snapshot["swing"]
+    validate_snapshot(snapshot)
+
+
+def test_publisher_marks_unreadable_swing_source_unavailable(publisher_paths):
+    root = publisher_paths
+    swing_path = root / "data" / "pullback_signals.json"
+    swing_path.parent.mkdir(parents=True, exist_ok=True)
+    swing_path.write_text("{broken", encoding="utf-8")
+    snapshot = publish_current_snapshot(
+        generated_at=datetime(2026, 12, 23, 10, 0, tzinfo=IST), root=root,
+    )
+    assert snapshot["swing"] == {"available": False, "records": {}}
+    validate_snapshot(snapshot)
