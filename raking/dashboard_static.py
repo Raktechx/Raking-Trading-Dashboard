@@ -145,7 +145,7 @@ def _tab_sections(view: Mapping[str, Any]) -> dict[str, str]:
     today_rows = [row for row in today.get("signals") or [] if not row.get("block_reason")]
     blocked = list((view.get("filters") or {}).get("blocked") or [])
     eligible_count = len(today_rows)
-    blocked_today = [row for row in blocked if row.get("signal_time")]
+    blocked_today = [row for row in (today.get("signals") or []) if row.get("block_reason")]
     health = view.get("health") or {}
     feeds = health.get("feeds") or {}
     feed_rows = [{"feed": name, "status": status} for name, status in sorted(feeds.items())]
