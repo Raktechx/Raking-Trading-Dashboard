@@ -31,16 +31,6 @@ _SIGNAL_COLUMNS = {
     "result_state": "Result alert",
     "rules_version": "Rules version",
 }
-_TRADE_COLUMNS = {
-    "day": "Day",
-    "index": "Index",
-    "symbol": "Symbol",
-    "side": "Side",
-    "result": "Result",
-    "r": "R",
-    "pnl_net": "Net P&L",
-    "rules_version": "Rules version",
-}
 _BLOCKED_COLUMNS = {
     "signal_time": "Time",
     "index": "Index",
@@ -115,16 +105,11 @@ def _overview(view: Mapping[str, Any]) -> None:
     st.subheader("Today's signals")
     _table(today.get("signals") or [], _SIGNAL_COLUMNS)
     st.subheader("Open trades")
-    opened = [
-        row for row in view.get("closed_trades", [])
+    open_rows = [
+        row for row in (view.get("index_options") or []) + (view.get("stock_options") or [])
         if row.get("result") == "OPEN"
     ]
-    # Open rows are part of signals; use those instead of closed-trade records.
-    opened = [
-        row for row in (today.get("signals") or [])
-        if row.get("result") == "OPEN"
-    ]
-    _table(opened, _SIGNAL_COLUMNS)
+    _table(open_rows, _SIGNAL_COLUMNS)
 
 
 def _health(view: Mapping[str, Any]) -> None:
