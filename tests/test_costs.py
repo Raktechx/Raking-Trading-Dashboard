@@ -51,6 +51,13 @@ def test_bse_exchange_rate_date_step():
     assert exch_opt_rate(date(2026, 12, 31), "NIFTY") == 0.000355299
     assert exch_opt_rate(date(2026, 12, 31)) == 0.000355299
     assert exch_opt_rate(date(2027, 1, 1), "NIFTY") == 0.000355299
+    # Verified BSE rate starts 1 Oct 2024 (BSE notice 20240927-37);
+    # earlier BSE dates fail closed, never extrapolate.
+    assert exch_opt_rate(date(2024, 10, 1), "SENSEX") == 0.000325
+    with pytest.raises(ValueError):
+        exch_opt_rate(date(2024, 9, 30), "SENSEX")
+    with pytest.raises(ValueError):
+        opt_charges(100, 120, 20, date(2024, 9, 30), symbol="BANKEX")
 
 def test_sensex_charges_use_bse_rate():
     d = date(2026, 12, 23)

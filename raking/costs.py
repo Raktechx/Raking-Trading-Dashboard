@@ -37,16 +37,22 @@ def stt_fut_rate(d): return _rate(_STT_FUT, d)
 # 0.05% before 1 Oct 2024; 0.03503% from 1 Oct 2024; 0.0355299% from 1 Mar 2026 (NSE/FA/73061).
 _EXCH_OPT = [(date(2024, 10, 1), 0.0005), (date(2026, 3, 1), 0.0003503), (None, 0.000355299)]
 # BSE Sensex/Bankex option exchange charge per side, fraction of premium:
-# 0.0325% (Rs 3,250/crore) to 31 Dec 2026; 0.0355% (Rs 3,550/crore) from
-# 1 Jan 2027 (BSE revision, WP9 #56). Symbol-based: only these BSE index
-# symbols use it; every other symbol (and no symbol) keeps the NSE rate.
+# 0.0325% (Rs 3,250/crore) from 1 Oct 2024 (BSE notice 20240927-37) to
+# 31 Dec 2026; 0.0355% (Rs 3,550/crore) from 1 Jan 2027 (BSE revision,
+# WP9 #56). No verified BSE rate before 1 Oct 2024: fail closed rather
+# than extrapolate. Symbol-based: only these BSE index symbols use it;
+# every other symbol (and no symbol) keeps the NSE rate.
 _EXCH_OPT_BSE = [(date(2027, 1, 1), 0.000325), (None, 0.000355)]
+_BSE_RATE_FROM = date(2024, 10, 1)
 _BSE_SYMBOLS = {"SENSEX", "BANKEX"}
 SEBI_FEE = 0.000001  # Rs 10 per crore of turnover, both sides
 
 def exch_opt_rate(d, symbol=None):
     """Option exchange-charge fraction of premium for `symbol` on date `d`."""
     if symbol is not None and str(symbol).strip().upper() in _BSE_SYMBOLS:
+        if d < _BSE_RATE_FROM:
+            raise ValueError(
+                "no verified BSE option exchange rate before 2024-10-01")
         return _rate(_EXCH_OPT_BSE, d)
     return _rate(_EXCH_OPT, d)
 
