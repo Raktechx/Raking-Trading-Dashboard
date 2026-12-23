@@ -5,7 +5,7 @@ import html
 from collections import defaultdict
 from typing import Any, Mapping
 
-from .dashboard_data import complete_monthly_pnl, coverage_label, feed_rows, feed_summary
+from .dashboard_data import closed_record_label, complete_monthly_pnl, coverage_label, feed_rows, feed_summary, journal_rows
 from .dashboard_data import open_summary, overview_rows, snapshot_time_ist
 
 
@@ -175,22 +175,36 @@ def _tab_sections(view: Mapping[str, Any]) -> dict[str, str]:
         + _metric("Today's signals", eligible_label, str(date or "Date unavailable"))
         + _metric("Eligible open signals", open_count, open_detail)
         + _metric("Blocked today", blocked_label, "Snapshot date")
-        + _metric("Net P&L after costs", net, coverage_label(view))
+        + _metric("Snapshot net P&L", net, coverage_label(view))
         + _metric("Win rate", win, "Based on net P&L")
         + _metric("Profit factor", pf, "Based on net P&L")
         + "</div><div class='banner'>" + _e(health_label) + "</div>"
+        + "<p class='explain'>" + _e(closed_record_label(view)) + "</p>"
         + "<p class='explain'>" + _e(summary.explanation) + "</p>"
         + ("<h3>Today's eligible signals</h3>" + _signal_rows(summary.eligible) if summary.eligible else "")
         + "<h3>Eligible open signals</h3>"
         + (_signal_rows(open_rows) if open_rows is not None else _empty(open_detail))
     )
+    journal = journal_rows(view)
+    journal_table = _table(journal, tuple((key, key) for key in journal[0])) if journal else _empty(
+        "No closed records in this snapshot."
+    )
     reports = (
         "<div class='metrics'>"
-        + _metric("Closed trades", str(len(view.get("closed_trades") or [])), coverage_label(view))
+        + _metric("Closed records", str(len(view.get("closed_trades") or [])), coverage_label(view))
         + _metric("Win rate", win, "Net P&L based")
         + _metric("Profit factor", pf, "Net P&L based")
         + _metric("Maximum drawdown", "Unavailable", "Snapshot has no ordered equity curve")
-        + "</div><h3>Monthly results</h3>" + _monthly_report(list(view.get("closed_trades") or []))
+        + "</div><p>" + _e(closed_record_label(view)) + "</p>"
+        + "<a href='#jrn'>Trading journal</a><h3>Monthly results</h3>" + _monthly_report(list(view.get("closed_trades") or []))
+        + "<h3 id='journal-heading' tabindex='-1'>Trading journal</h3>"
+        + "<p>Closed records by signal date, including blocked signals. All columns show counts.</p>"
+        + "<details id='notes'><summary>Personal notes on this browser</summary>"
+        + "<p>Stored locally on this device. Use the same browser and site to reopen notes.</p>"
+        + "<label>Period <select id='period'></select></label>"
+        + "<label>Notes <textarea id='entry' rows='4' autocomplete='off'></textarea></label>"
+        + "<button type='button' id='save-note'>Save locally</button> <span id='note-status' role='status'></span>"
+        + "</details>" + journal_table
     )
     return {
         "overview": overview,
@@ -263,6 +277,10 @@ table{width:100%;border-collapse:collapse;font-size:.8rem}th,td{text-align:left;
 th{color:var(--muted);font-weight:600}tbody tr:last-child td{border-bottom:0}
 .reason-list{list-style:none;padding:0;margin:0}.reason-list li{display:flex;justify-content:space-between;gap:12px;padding:8px 2px;border-bottom:1px solid var(--line)}
 .status-line{text-transform:none;font-weight:700}
+a{color:var(--gold)}#journal-heading{scroll-margin-top:80px}#notes{margin:12px 0;padding:12px;border:1px solid var(--line);border-radius:10px}
+#notes summary,#notes button,#notes select{min-height:44px;cursor:pointer}
+#notes textarea,#notes select,#notes button{display:block;width:100%;font:inherit;margin:6px 0 12px;
+padding:8px;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:8px}
 footer{margin-top:22px;color:var(--muted);font-size:.72rem}
 @media(max-width:600px){main{padding:12px 10px 28px}h1{font-size:1.15rem}.metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.metric{padding:10px}.value{font-size:1.05rem}.panel{padding:10px}.tab{padding:7px 11px;font-size:.78rem}}
 </style></head><body><main>
@@ -316,7 +334,64 @@ footer{margin-top:22px;color:var(--muted);font-size:.72rem}
    tabs[next].focus();
    tabs[next].click();
  }));
- tabs.forEach(tab=>tab.addEventListener('click',()=>{
+ const notes=document.getElementById('notes');
+ if(notes){
+   const period=document.getElementById('period');
+   const entry=document.getElementById('entry');
+   const save=document.getElementById('save-note');
+   const status=document.getElementById('note-status');
+   const dates=Array.from(notes.nextElementSibling.querySelectorAll('tbody tr'),row=>row.cells[0].textContent);
+   const keys=new Set(dates.filter(d=>/^\\d{4}-\\d{2}-\\d{2}$/.test(d)).map(d=>'rk-jd-'+d));
+   let previous;
+   function loadNote(){
+     save.disabled=entry.disabled=true;
+     entry.value='';
+     status.textContent='';
+     try{
+       previous=localStorage.getItem(period.value);
+       const value=period.value.startsWith('rk-jd-')?JSON.parse(previous??'{}'): {n:previous};
+       if(!value || typeof value!=='object' || Array.isArray(value) ||
+          (value.n!=null && typeof value.n!=='string')) throw new Error();
+       entry.value=value.n??'';
+       save.disabled=entry.disabled=false;
+     }catch{status.textContent='Cannot read local notes. Existing data preserved.';}
+   }
+   notes.addEventListener('toggle',()=>{
+     if(!notes.open || period.length) return;
+     try{
+       for(const key of Object.keys(localStorage)){
+         if(/^rk-j(d-\\d{4}-\\d{2}-\\d{2}|w-\\d{4}-W\\d{2})$/.test(key)) keys.add(key);
+       }
+       for(const key of [...keys].sort().reverse()) period.add(new Option(key.slice(6),key));
+       if(period.length) loadNote();
+       else status.textContent='No recorded dates.';
+     }catch{status.textContent='Browser storage unavailable.';}
+   });
+   save.disabled=entry.disabled=true;
+   entry.addEventListener('input',()=>{
+     period.disabled=true;
+     status.textContent='Save before switching periods.';
+   });
+   period.addEventListener('change',loadNote);
+   save.addEventListener('click',()=>{
+     const key=period.value;
+     if(!keys.has(key)) return;
+     try{
+       if(localStorage.getItem(key)!==previous){
+         status.textContent='Note changed in another tab. Reload before saving.';
+         return;
+       }
+       const value=key.startsWith('rk-jd-')?JSON.stringify({...JSON.parse(previous??'{}'),n:entry.value}):entry.value;
+       localStorage.setItem(key,value);
+       previous=value;
+       period.disabled=false;
+       status.textContent='Saved on this browser.';
+     }catch{status.textContent='Could not save. Check browser storage.';}
+   });
+ }
+ const aliases=new Map([['ov','overview'],['idx','index'],['stk','stock'],
+   ['swg','swing'],['flt','filters'],['rep','reports'],['jrn','reports']]);
+ function select(tab){
    tabs.forEach(item=>{
      item.setAttribute('aria-selected',String(item===tab));
      item.tabIndex=item===tab?0:-1;
@@ -324,7 +399,27 @@ footer{margin-top:22px;color:var(--muted);font-size:.72rem}
    document.querySelectorAll('.panel').forEach(panel=>{
      panel.hidden=panel.id!=='panel-'+tab.dataset.tab;
    });
+   const nav=tab.parentElement;
+   nav.scrollLeft=tab.offsetLeft-(nav.clientWidth-tab.offsetWidth)/2;
+ }
+ function restore(){
+   if(!tabs.length) return;
+   const hash=location.hash.slice(1);
+   const key=aliases.get(hash)||hash;
+   select(tabs.find(tab=>tab.dataset.tab===key)||tabs[0]);
+   if(hash==='jrn'){
+     const heading=document.getElementById('journal-heading');
+     heading.focus({preventScroll:true});
+     heading.scrollIntoView({block:'start'});
+   }
+ }
+ tabs.forEach(tab=>tab.addEventListener('click',()=>{
+   const hash='#'+(tab.dataset.tab==='overview'?'ov':tab.dataset.tab);
+   if(location.hash!==hash) location.hash=hash;
+   select(tab);
  }));
+ window.addEventListener('hashchange',restore);
+ restore();
 })();
 </script></body></html>
 """

@@ -12,7 +12,7 @@ from typing import Any, Iterable, Mapping
 import pandas as pd
 import streamlit as st
 
-from .dashboard_data import complete_monthly_pnl, coverage_label, feed_rows, feed_summary
+from .dashboard_data import closed_record_label, complete_monthly_pnl, coverage_label, feed_rows, feed_summary, journal_rows
 from .dashboard_data import DEFAULT_SNAPSHOT_PATH, load_dashboard_snapshot, open_summary, overview_rows, snapshot_time_ist
 
 
@@ -103,6 +103,7 @@ def _overview(view: Mapping[str, Any]) -> None:
         _metric("Net P&L (₹)", view.get("net_pnl"), "Only reported when every closed trade has net P&L.")
     with cols[3]:
         _metric("Win rate (%)", view.get("win_rate"), "Percentage of closed trades with positive net P&L.")
+    st.caption(closed_record_label(view))
     st.caption(coverage_label(view))
     cols2 = st.columns(4)
     with cols2[0]:
@@ -149,6 +150,7 @@ def _reports(view: Mapping[str, Any]) -> None:
     """Render monthly scorecards from closed snapshot trades only."""
     trades = list(view.get("closed_trades") or [])
     st.subheader("Monthly scorecards")
+    st.caption(closed_record_label(view))
     st.caption(coverage_label(view))
     if not trades:
         st.info("Monthly results unavailable — no closed trades are present in this snapshot.")
@@ -261,3 +263,10 @@ def render(snapshot_path: str = str(DEFAULT_SNAPSHOT_PATH)) -> None:
         _health(view)
     with tabs[6]:
         _reports(view)
+        st.subheader("Trading journal")
+        st.caption("Closed records by signal date, including blocked signals. All columns show counts.")
+        journal = journal_rows(view)
+        if journal:
+            st.dataframe(pd.DataFrame(journal), hide_index=True, width="stretch")
+        else:
+            st.info("No closed records in this snapshot.")

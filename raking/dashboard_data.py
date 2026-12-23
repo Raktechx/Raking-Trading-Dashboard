@@ -177,6 +177,29 @@ def _health_view(health: Mapping[str, str]) -> dict[str, Any]:
     }
 
 
+def closed_record_label(view: Mapping[str, Any]) -> str:
+    records = view.get("closed_trades")
+    if not isinstance(records, list):
+        return "Closed records unavailable"
+    blocked = sum(bool((row.get("block_reason") or "").strip()) for row in records)
+    return (f"{len(records)} closed records · {len(records) - blocked} unblocked · "
+            f"{blocked} blocked. Blocked outcomes are not executions.")
+
+
+def journal_rows(view: Mapping[str, Any]) -> list[dict[str, Any]]:
+    """Count closed records by signal date without treating blocked rows as fills."""
+    days: dict[str, list] = {}
+    for row in view.get("closed_trades") or []:
+        days.setdefault(row.get("day") or "Undated", []).append(row)
+    result = []
+    for day, records in sorted(days.items(), reverse=True):
+        blocked = sum(bool((row.get("block_reason") or "").strip()) for row in records)
+        covered = sum(complete_monthly_pnl([row.get("pnl_net")]) for row in records)
+        result.append({"Signal date": day, "Closed records": len(records),
+                       "Blocked": blocked, "With net P&L": covered})
+    return result
+
+
 def coverage_label(view: Mapping[str, Any]) -> str:
     trades = view.get("closed_trades")
     if not isinstance(trades, list):
