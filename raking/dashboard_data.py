@@ -141,6 +141,31 @@ def open_summary(view: Mapping[str, Any]) -> tuple[list[Mapping[str, Any]] | Non
     return rows, f"{total} total OPEN signals · {blocked} blocked"
 
 
+def feed_summary(view: Mapping[str, Any]) -> str:
+    health = view.get("health") or {}
+    states = set((health.get("feeds") or {}).values())
+    if not states:
+        return "Feed status unavailable"
+    if states == {"market_closed"}:
+        return "Market closed"
+    if states - {"ok", "market_closed"}:
+        return "Feed attention needed"
+    if "market_closed" in states:
+        return "Some markets closed"
+    return "Feeds OK at snapshot time"
+
+
+def feed_rows(view: Mapping[str, Any]) -> list[dict[str, str]]:
+    health = view.get("health") or {}
+    statuses = health.get("feeds") or {}
+    stamps = view.get("feed_timestamps") or {}
+    return [
+        {"Feed": name, "Status": statuses.get(name, "unavailable").replace("_", " ").capitalize(),
+         "Last feed update": snapshot_time_ist({"generated_at": stamps.get(name)})}
+        for name in sorted(set(statuses) | set(stamps))
+    ]
+
+
 def _health_view(health: Mapping[str, str]) -> dict[str, Any]:
     feeds = dict(health)
     if not feeds:
@@ -150,6 +175,16 @@ def _health_view(health: Mapping[str, str]) -> dict[str, Any]:
         "status": "attention_needed" if attention else "all_ok",
         "feeds": feeds,
     }
+
+
+def coverage_label(view: Mapping[str, Any]) -> str:
+    trades = view.get("closed_trades")
+    if not isinstance(trades, list):
+        return "Closed trade count unavailable"
+    if not trades:
+        return "No closed trades"
+    covered = sum(complete_monthly_pnl([row.get("pnl_net")]) for row in trades)
+    return f"{covered} of {len(trades)} closed trades have net P&L"
 
 
 def complete_monthly_pnl(values: list[Any]) -> bool:
@@ -240,6 +275,7 @@ def build_dashboard_view(
         "profit_factor": profit_factor,
         # The snapshot contract has no ordered equity curve; do not fabricate drawdown.
         "drawdown": None,
+        "feed_timestamps": dict(snapshot.get("feeds") or {}),
         "health": _health_view(snapshot.get("health", {})),
         "filters": {
             "blocked": blocked,

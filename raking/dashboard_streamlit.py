@@ -12,7 +12,7 @@ from typing import Any, Iterable, Mapping
 import pandas as pd
 import streamlit as st
 
-from .dashboard_data import complete_monthly_pnl
+from .dashboard_data import complete_monthly_pnl, coverage_label, feed_rows, feed_summary
 from .dashboard_data import DEFAULT_SNAPSHOT_PATH, load_dashboard_snapshot, open_summary, overview_rows, snapshot_time_ist
 
 
@@ -59,7 +59,7 @@ def _table(rows: Iterable[Mapping[str, Any]], columns: Mapping[str, str]) -> Non
     st.dataframe(
         frame[available].rename(columns={key: columns[key] for key in available}),
         hide_index=True,
-        use_container_width=True,
+        width="stretch",
     )
 
 
@@ -85,7 +85,8 @@ def _status_banner(view: Mapping[str, Any]) -> None:
     if status == "stale":
         st.warning("Snapshot is stale (older than 10 minutes). Figures are shown with this warning.")
     else:
-        st.success("Snapshot current")
+        st.info("Snapshot current")
+    st.caption(feed_summary(view))
 
 
 def _overview(view: Mapping[str, Any]) -> None:
@@ -102,6 +103,7 @@ def _overview(view: Mapping[str, Any]) -> None:
         _metric("Net P&L (₹)", view.get("net_pnl"), "Only reported when every closed trade has net P&L.")
     with cols[3]:
         _metric("Win rate (%)", view.get("win_rate"), "Percentage of closed trades with positive net P&L.")
+    st.caption(coverage_label(view))
     cols2 = st.columns(4)
     with cols2[0]:
         _metric("Profit factor", view.get("profit_factor"))
@@ -111,9 +113,9 @@ def _overview(view: Mapping[str, Any]) -> None:
         _metric("Drawdown", view.get("drawdown"), "Unavailable: snapshot has no ordered equity curve.")
     with cols2[3]:
         _metric("Blocked today", summary.blocked_count)
-    st.subheader("Today's eligible signals")
     st.text(summary.explanation)
     if summary.eligible:
+        st.subheader("Today's eligible signals")
         _table(summary.eligible, _SIGNAL_COLUMNS)
     st.subheader("Eligible open signals")
     if open_rows is not None:
@@ -133,30 +135,21 @@ def _filters(view: Mapping[str, Any]) -> None:
 
 
 def _health(view: Mapping[str, Any]) -> None:
-    health = view.get("health") or {}
-    status = health.get("status")
-    if status == "all_ok":
-        st.success("All available feeds OK")
-    elif status == "attention_needed":
-        st.warning("Attention needed — one or more feeds are stale, unavailable or reporting an error.")
+    rows = feed_rows(view)
+    label = feed_summary(view)
+    if label == "Feed attention needed":
+        st.warning(label)
     else:
-        st.info("Health unavailable")
-    feeds = health.get("feeds") or {}
-    if feeds:
-        st.dataframe(
-            pd.DataFrame([{"Feed": name, "Status": value} for name, value in sorted(feeds.items())]),
-            hide_index=True,
-            use_container_width=True,
-        )
-    else:
-        st.caption("No feed health fields are available.")
-
+        st.info(label)
+    if rows:
+        st.dataframe(pd.DataFrame(rows), hide_index=True, width="stretch")
 
 
 def _reports(view: Mapping[str, Any]) -> None:
     """Render monthly scorecards from closed snapshot trades only."""
     trades = list(view.get("closed_trades") or [])
     st.subheader("Monthly scorecards")
+    st.caption(coverage_label(view))
     if not trades:
         st.info("Monthly results unavailable — no closed trades are present in this snapshot.")
     else:
@@ -192,7 +185,7 @@ def _reports(view: Mapping[str, Any]) -> None:
                 "Sample status": "TOO SMALL" if count < 20 else "OK",
             })
         if rows:
-            st.dataframe(pd.DataFrame(rows), hide_index=True, use_container_width=True)
+            st.dataframe(pd.DataFrame(rows), hide_index=True, width="stretch")
 
     st.subheader("Per-strategy scorecards")
     st.info(
@@ -208,7 +201,7 @@ def _reports(view: Mapping[str, Any]) -> None:
 
 def render(snapshot_path: str = str(DEFAULT_SNAPSHOT_PATH)) -> None:
     """Render the Streamlit dashboard from one committed snapshot only."""
-    st.title("Raking · Trader dashboard")
+    st.title("Raking Trading Dashboard")
     view = load_dashboard_snapshot(snapshot_path, stale_after_minutes=10)
     _status_banner(view)
 
@@ -217,6 +210,15 @@ def render(snapshot_path: str = str(DEFAULT_SNAPSHOT_PATH)) -> None:
         st.info("The page will populate after a valid committed snapshot is published.")
         return
 
+    st.html("""<style>
+    [data-testid="stTabs"] [role="tab"] {min-height:44px; padding-inline:8px}
+    [data-testid="stMetricValue"] {overflow-wrap:anywhere}
+    @media(max-width:600px) {
+      [data-testid="stMainBlockContainer"] {padding:4rem 1rem 2rem}
+      [data-testid="stHeading"] h1 {font-size:1.5rem}
+      [data-testid="stMetric"] {border-bottom:1px solid #8884;padding-bottom:.4rem}
+    }
+    </style>""")
     tabs = st.tabs(["Overview", "Index options", "Stock options", "Swing", "Filters", "Health", "Reports"])
     with tabs[0]:
         _overview(view)

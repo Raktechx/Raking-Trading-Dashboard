@@ -5,7 +5,7 @@ import html
 from collections import defaultdict
 from typing import Any, Mapping
 
-from .dashboard_data import complete_monthly_pnl
+from .dashboard_data import complete_monthly_pnl, coverage_label, feed_rows, feed_summary
 from .dashboard_data import open_summary, overview_rows, snapshot_time_ist
 
 
@@ -151,12 +151,11 @@ def _tab_sections(view: Mapping[str, Any]) -> dict[str, str]:
     summary = overview_rows(today)
     date = today.get("date") if isinstance(today, Mapping) else None
     blocked = list((view.get("filters") or {}).get("blocked") or [])
-    health = view.get("health") or {}
-    feeds = health.get("feeds") or {}
-    feed_rows = [{"feed": name, "status": status} for name, status in sorted(feeds.items())]
+    health_label = feed_summary(view)
     health_html = (
-        "<p class='status-line'>" + _e(health.get("status", "unavailable").replace("_", " ")) + "</p>"
-        + _table(feed_rows, (("Feed", "feed"), ("Status", "status")))
+        "<p class='status-line'>" + _e(health_label) + "</p>"
+        + _table(feed_rows(view), (("Feed", "Feed"), ("Status", "Status"),
+                                   ("Last feed update", "Last feed update")))
     )
     filter_html = (
         "<h3>Blocked</h3>" + _grouped_reasons(blocked)
@@ -169,7 +168,6 @@ def _tab_sections(view: Mapping[str, Any]) -> dict[str, str]:
     pf = _number(view.get("profit_factor")) if view.get("profit_factor") is not None else "Unavailable"
     open_rows, open_detail = open_summary(view)
     open_count = str(len(open_rows)) if open_rows is not None else "Unavailable"
-    health_label = health.get("status", "unavailable").replace("_", " ")
     eligible_label = "Unavailable" if summary.eligible_count is None else str(summary.eligible_count)
     blocked_label = "Unavailable" if summary.blocked_count is None else str(summary.blocked_count)
     overview = (
@@ -177,18 +175,18 @@ def _tab_sections(view: Mapping[str, Any]) -> dict[str, str]:
         + _metric("Today's signals", eligible_label, str(date or "Date unavailable"))
         + _metric("Eligible open signals", open_count, open_detail)
         + _metric("Blocked today", blocked_label, "Snapshot date")
-        + _metric("Net P&L after costs", net, f"snapshot pnl_net · {view.get('net_pnl_trade_count', 0)} closed trades")
-        + _metric("Win rate", win, f"{view.get('net_pnl_trade_count', 0)} closed trades")
+        + _metric("Net P&L after costs", net, coverage_label(view))
+        + _metric("Win rate", win, "Based on net P&L")
         + _metric("Profit factor", pf, "Based on net P&L")
         + "</div><div class='banner'>" + _e(health_label) + "</div>"
         + "<p class='explain'>" + _e(summary.explanation) + "</p>"
-        + "<h3>Today's eligible signals</h3>" + (_signal_rows(summary.eligible) if summary.eligible else "")
+        + ("<h3>Today's eligible signals</h3>" + _signal_rows(summary.eligible) if summary.eligible else "")
         + "<h3>Eligible open signals</h3>"
         + (_signal_rows(open_rows) if open_rows is not None else _empty(open_detail))
     )
     reports = (
         "<div class='metrics'>"
-        + _metric("Closed trades", str(len(view.get("closed_trades") or [])), "Snapshot history")
+        + _metric("Closed trades", str(len(view.get("closed_trades") or [])), coverage_label(view))
         + _metric("Win rate", win, "Net P&L based")
         + _metric("Profit factor", pf, "Net P&L based")
         + _metric("Maximum drawdown", "Unavailable", "Snapshot has no ordered equity curve")
@@ -218,13 +216,13 @@ def render_static_page(view: Mapping[str, Any]) -> str:
     else:
         sections = _tab_sections(view)
         buttons = "".join(
-            "<button type='button' class='tab' data-tab='" + key + "' aria-controls='panel-" + key
-            + "' aria-selected='" + ("true" if index == 0 else "false") + "'>"
+            "<button type='button' role='tab' id='tab-" + key + "' class='tab' data-tab='" + key + "' aria-controls='panel-" + key
+            + "' tabindex='" + ("0" if index == 0 else "-1") + "' aria-selected='" + ("true" if index == 0 else "false") + "'>"
             + _e(label) + "</button>"
             for index, (key, label) in enumerate(TABS)
         )
         panels = "".join(
-            "<section class='panel' id='panel-" + key + "' role='tabpanel' " +
+            "<section class='panel' id='panel-" + key + "' role='tabpanel' aria-labelledby='tab-" + key + "' " +
             ("" if index == 0 else "hidden") + "><h2>" + _e(label) + "</h2>" + sections[key] + "</section>"
             for index, (key, label) in enumerate(TABS)
         )
@@ -235,8 +233,8 @@ def render_static_page(view: Mapping[str, Any]) -> str:
         built = snapshot_time_ist(view)
         snapshot_id = view.get("snapshot_id") or "Unavailable"
         body = (
-            "<div class='banner " + ("stale" if status == "stale" else "ok") + "'>" + freshness + "</div>"
-            + "<nav class='tabs' aria-label='Dashboard sections'>" + buttons + "</nav>" + panels
+            "<div id='freshness' class='banner " + ("stale" if status == "stale" else "ok") + "'>" + freshness + "</div>"
+            + "<nav role='tablist' class='tabs' aria-label='Dashboard sections'>" + buttons + "</nav>" + panels
         )
     return """<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
@@ -253,30 +251,76 @@ h2{font-size:1.05rem;margin:14px 0;color:var(--gold)}h3{font-size:.82rem;margin:
 .metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:10px;margin:14px 0}
 .metric{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:12px;min-width:0}
 .label{color:var(--muted);font-size:.72rem}.value{font-size:1.22rem;font-weight:750;overflow-wrap:anywhere}.detail{color:var(--muted);font-size:.72rem}
-.banner{border:1px solid var(--line);border-radius:10px;padding:9px 12px;margin:10px 0;background:#18243a;text-transform:capitalize}
-.banner.ok{border-color:#42d6a055;color:var(--green)}.banner.stale,.banner.unavailable{border-color:#ffbd5955;color:#ffcf7a}
+.banner{border:1px solid var(--line);border-radius:10px;padding:9px 12px;margin:10px 0;background:#18243a;text-transform:none}
+.banner.ok{border-color:#42d6a055;color:var(--text)}.banner.stale,.banner.unavailable{border-color:#ffbd5955;color:#ffcf7a}
 .tabs{display:flex;gap:7px;overflow-x:auto;padding:8px 0 12px;position:sticky;top:0;background:var(--bg);z-index:2}
-.tab{flex:0 0 auto;border:1px solid var(--line);border-radius:999px;background:var(--panel);color:var(--muted);padding:8px 13px;font:inherit;font-size:.82rem}
+.tab{min-height:44px;cursor:pointer;flex:0 0 auto;border:1px solid var(--line);border-radius:999px;background:var(--panel);color:var(--muted);padding:8px 13px;font:inherit;font-size:.82rem}
 .tab[aria-selected=true]{border-color:var(--gold);color:var(--gold)}
-.panel{background:#0d1524;border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:8px}
+.tab:focus-visible{outline:2px solid var(--gold);outline-offset:-3px}.panel{overflow-wrap:anywhere;background:#0d1524;border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:8px}
 .panel[hidden]{display:none}.empty,.explain{color:var(--muted);font-size:.84rem}
 .table-wrap{width:100%;overflow-x:auto;border:1px solid var(--line);border-radius:10px}
 table{width:100%;border-collapse:collapse;font-size:.8rem}th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
 th{color:var(--muted);font-weight:600}tbody tr:last-child td{border-bottom:0}
 .reason-list{list-style:none;padding:0;margin:0}.reason-list li{display:flex;justify-content:space-between;gap:12px;padding:8px 2px;border-bottom:1px solid var(--line)}
-.status-line{text-transform:capitalize;font-weight:700}
+.status-line{text-transform:none;font-weight:700}
 footer{margin-top:22px;color:var(--muted);font-size:.72rem}
 @media(max-width:600px){main{padding:12px 10px 28px}h1{font-size:1.15rem}.metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.metric{padding:10px}.value{font-size:1.05rem}.panel{padding:10px}.tab{padding:7px 11px;font-size:.78rem}}
 </style></head><body><main>
 <header><div><h1>Raking Trading Dashboard</h1><div class="meta">Paper trading · snapshot-backed reporting only</div></div>
-<div class="meta">Generated <strong>""" + _e(built) + """</strong><br>Snapshot <span>""" + _e(snapshot_id) + """</span></div></header>
+<div class="meta">Generated <strong>""" + _e(built) + """</strong><br>Snapshot <span id="snapshot-id" data-generated=""" + '"' + _e(view.get("generated_at") or "") + '"' + """>""" + _e(snapshot_id) + """</span></div></header>
 """ + body + """
 <footer>Read-only public snapshot. This page does not access live stores or place orders.</footer>
 </main><script>
 (function(){
  const tabs=[...document.querySelectorAll('.tab')];
+ const stamp=document.getElementById('snapshot-id');
+ const banner=document.getElementById('freshness');
+ if(banner && stamp && location.protocol.startsWith('http')){
+   const original=banner.textContent;
+   const warn=message=>{
+     banner.className='banner stale';
+     banner.setAttribute('role','status');
+     banner.textContent=message;
+   };
+   async function checkSnapshot(){
+     try{
+       const response=await fetch('./snapshot.json',{cache:'no-store',mode:'same-origin'});
+       if(!response.ok) throw new Error();
+       const current=await response.json();
+       if(current.snapshot_id!==stamp.textContent || current.generated_at!==stamp.dataset.generated){
+         warn('Published snapshot differs from this page. Figures below are historical.');
+         return;
+       }
+       const age=(Date.now()-Date.parse(stamp.dataset.generated))/60000;
+       if(!Number.isFinite(age) || age<0){
+         warn('Snapshot age unavailable. Check the generation time.');
+       }else if(age>15){
+         warn('Stale snapshot · '+Math.floor(age)+' min old · stale after 15 minutes');
+       }else{
+         banner.className='banner ok';
+         banner.textContent=original;
+       }
+     }catch{
+       warn('Cannot verify the published snapshot. Figures below are historical.');
+     }finally{
+       setTimeout(checkSnapshot,60000);
+     }
+   }
+   checkSnapshot();
+ }
+ tabs.forEach((tab,i)=>tab.addEventListener('keydown',event=>{
+   const next={ArrowRight:(i+1)%tabs.length,ArrowLeft:(i+tabs.length-1)%tabs.length,
+               Home:0,End:tabs.length-1}[event.key];
+   if(!Number.isInteger(next)) return;
+   event.preventDefault();
+   tabs[next].focus();
+   tabs[next].click();
+ }));
  tabs.forEach(tab=>tab.addEventListener('click',()=>{
-   tabs.forEach(item=>item.setAttribute('aria-selected',String(item===tab)));
+   tabs.forEach(item=>{
+     item.setAttribute('aria-selected',String(item===tab));
+     item.tabIndex=item===tab?0:-1;
+   });
    document.querySelectorAll('.panel').forEach(panel=>{
      panel.hidden=panel.id!=='panel-'+tab.dataset.tab;
    });
