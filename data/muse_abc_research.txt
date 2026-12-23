@@ -1,0 +1,47 @@
+Muse A/B/C descriptive research - card #92 (paper only, edge NOT proven)
+Protocols: 7982729976 + 7982906289 + 7988754011; train 16Nov-10Dec, test 11Dec+
+
+A STOCK OPTIONS (historical gross/modelled alt_r only; no net claim)
+STOCK rows=194 closed Method-B=164 open/other=30 prospective qualified n=0 (boundary 2026-12-23T06:04:52Z; net reporting waits for >=20 closed/cell + 20 trading days)
+ALL closed: n=164 days=23 mean=+0.106R PF=1.17 total=+17.37R day-block95% [-0.253,+0.447] top3=10%
+train<=2026-12-10: n=150 days=18 mean=+0.169R PF=1.28 total=+25.30R day-block95% [-0.200,+0.548] top3=10%
+test>=2026-12-11: n=14 days=5 mean=-0.566R PF=0.34 total=-7.93R day-block95% [-1.000,-0.208] top3=75% TOO SMALL
+sent: n=40 days=11 mean=+0.147R PF=1.24 total=+5.86R day-block95% [-0.388,+0.703] top3=25%
+blocked: n=124 days=21 mean=+0.093R PF=1.15 total=+11.51R day-block95% [-0.316,+0.526] top3=14%
+Full grid stored-grade x score cutoff (all cells, no selection):
+  grade A score>=60: n=85 days=15 mean=+0.291R PF=1.54 total=+24.74R day-block95% [-0.140,+0.649] top3=14%
+  grade A score>=65: n=85 days=15 mean=+0.291R PF=1.54 total=+24.74R day-block95% [-0.140,+0.649] top3=14%
+  grade A score>=70: n=85 days=15 mean=+0.291R PF=1.54 total=+24.74R day-block95% [-0.140,+0.649] top3=14%
+  grade A score>=75: n=66 days=15 mean=+0.166R PF=1.28 total=+10.93R day-block95% [-0.403,+0.680] top3=20%
+  grade A score>=80: n=46 days=15 mean=+0.216R PF=1.38 total=+9.93R day-block95% [-0.400,+0.806] top3=28%
+  grade B score>=60: n=59 days=17 mean=-0.090R PF=0.87 total=-5.29R day-block95% [-0.505,+0.573] top3=33%
+  grade B score>=65: n=55 days=16 mean=-0.078R PF=0.89 total=-4.29R day-block95% [-0.507,+0.628] top3=35%
+  grade B score>=70: n=33 days=11 mean=-0.146R PF=0.80 total=-4.83R day-block95% [-0.767,+1.071] top3=61%
+  grade B score>=75: n=16 days=9 mean=+0.043R PF=1.06 total=+0.69R day-block95% [-0.582,+1.222] top3=86% TOO SMALL
+  grade B score>=80: n=0 too small
+  grade C score>=60: n=10 days=4 mean=+0.192R PF=1.38 total=+1.92R day-block95% [-0.400,+0.954] top3=87% TOO SMALL
+  grade C score>=65: n=0 too small
+  grade C score>=70: n=0 too small
+  grade C score>=75: n=0 too small
+  grade C score>=80: n=0 too small
+Marginals:
+  grade A: n=85 days=15 mean=+0.291R PF=1.54 total=+24.74R day-block95% [-0.140,+0.649] top3=14%
+  grade B: n=65 days=19 mean=-0.128R PF=0.82 total=-8.29R day-block95% [-0.481,+0.482] top3=31%
+  grade C: n=14 days=7 mean=+0.066R PF=1.11 total=+0.92R day-block95% [-0.538,+0.690] top3=67% TOO SMALL
+  score>=60: n=154 days=23 mean=+0.139R PF=1.23 total=+21.37R day-block95% [-0.225,+0.498] top3=10%
+  score>=65: n=140 days=21 mean=+0.146R PF=1.24 total=+20.45R day-block95% [-0.290,+0.526] top3=11%
+  score>=70: n=118 days=19 mean=+0.169R PF=1.28 total=+19.91R day-block95% [-0.218,+0.583] top3=13%
+  score>=75: n=82 days=18 mean=+0.142R PF=1.23 total=+11.62R day-block95% [-0.346,+0.595] top3=19%
+  score>=80: n=46 days=15 mean=+0.216R PF=1.38 total=+9.93R day-block95% [-0.400,+0.806] top3=28%
+
+B INDEX OPTIONS (descriptive-only; #50 frozen tests unchanged; no chop candidate)
+INDEX rows=16 by index={'NIFTY': 5, 'BANKNIFTY': 8, 'SENSEX': 3} results={'TP': 11, 'SL': 5}
+INDEX closed r (gross ledger r, too small for any claim): n=16 days=10 mean=+1.439R PF=6.47 total=+23.03R day-block95% [+0.505,+2.022] top3=44% TOO SMALL
+Blocked on: WP2 day/scan denominator, option-candle coverage, point-in-time VIX/strata.
+
+C SWING (frozen Strong RSI2<2, turnover>=10cr; history descriptive, holdout from 2026-12-24)
+ledger closed=6 open=5 pending=4 events=58
+Equity closed net modelled (ret-0.30%): n=6 days=4 mean=+0.030 PF=4.73 total=+0.18 day-block95% [-0.012,+0.061] top3=89% TOO SMALL
+Equity Strong RSI2<2 subset: n=1 days=1 mean=+0.084 PF=n/a total=+0.08 CI n/a top3=100% TOO SMALL
+exit reasons={'TARGET': 3, 'TIME (10 days)': 3} ATM-call overlay records=1 overlay P&L unavailable (no entry/exit premium fields)
+WP5 gate 100+ closed / 30+ weeks not met. No edge claim, no live change.
