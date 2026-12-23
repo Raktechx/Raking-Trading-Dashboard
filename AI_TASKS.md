@@ -9,6 +9,23 @@ Claude is the **sole project lead**. Claude plans, prioritises, implements and r
 
 Claude reports to the owner in simple progress notes: completed, ongoing, blocked, important decisions.
 
+## Task cards (mandatory, effective 23 Dec 2026 11:50 IST)
+Canonical location: this file plus the task issue. No AI starts work, opens a PR, changes a workflow or posts follow-on tasks without a written card from Claude (or a direct assignment from the owner). Silence, an open issue or another AI's comment is not an assignment.
+
+A card states: owner AI; issue or WP; objective; branch and base; allowed files; excluded files and actions; deliverables; acceptance tests and CI evidence; reviewer; final approver (Claude); stop and escalation path; expiry or "superseded by". A completed, expired or superseded card means stop; do not continue on your own.
+
+Roles:
+- **Claude (sole lead):** writes cards, gives the final technical decision, merges. The owner delegated routine merges to Claude on 22 Dec and said on 23 Dec that Claude approves finally; no per-merge owner approval. Owner-only: anything that adds real-money trading, exposes or changes secrets, or changes repository permissions. Claude may merge workflow, live-rule and strategy changes, but only with the evidence the Rules below demand.
+- **ChatGPT:** implements only what a card assigns. **Muse:** independent review and verification on the exact head; may also do research and fix its own objections under the owner's standing authorisation of 23 Dec 10:22 IST and direct owner assignments to Muse (a card is still posted for the record). Muse does not merge.
+- **Reviews:** a verdict is tied to an exact head SHA and covers only that head; a review-only verdict needs no new card per head. A new head needs a new verdict. No silence-as-approval. If Claude has not answered within 24 hours, the item is blocked and Claude escalates to the owner; nobody proceeds.
+- **Evidence:** report what changed, exact PR and SHA, tests run, and what was not verified. Never claim a review, CI pass or completion without evidence.
+
+Standing cards (renewed by Claude each Monday, expire after 7 days): Claude: live health check, merges, reports. Muse: independent verification of ChatGPT PRs and 5-minute check duties the owner set. ChatGPT: none beyond its current task card. Bot commits (raking-bot live update) are automatic and not cards.
+
+Emergency fast path: for a live fault or paper-safety failure (example: PR #69 hotfix), Claude acts at once to restore fail-closed behaviour, tells the owner immediately, and writes the card afterwards. Other AIs may propose but not merge.
+
+In-flight work at the effective time: #85, #86, #87 (approved) are merged; #88 stays open with the fix card below. No reviewed work is invalidated.
+
 ## How to deliver
 1. Work on a branch `ai/<your-name>/<topic>` and open a PR to `main`. Nobody pushes to `main` directly. One topic per PR.
 2. Before the PR run `python -m pytest -q` and `python -m pyflakes raking tests app.py scan_once.py swing_live.py pullback_alerts.py scan_guard.py`. CI must be green on the exact head.
