@@ -172,10 +172,12 @@ def validate_snapshot(snapshot: Mapping[str, Any]) -> None:
     rules_version = snapshot.get("rules_version")
     if not isinstance(rules_version, str) or not rules_version or len(rules_version) > 64:
         raise SnapshotError("invalid rules_version")
-    _timestamp(snapshot.get("generated_at"), "generated_at")
+    generated = _timestamp(snapshot.get("generated_at"), "generated_at")
     if not isinstance(snapshot.get("snapshot_id"), str) or not re.fullmatch(
             re.escape(rules_version) + r"\|\d{4}-\d{2}-\d{2}\|\d+", snapshot["snapshot_id"]):
         raise SnapshotError("invalid snapshot_id")
+    if snapshot["snapshot_id"].split("|")[1] != generated[:10]:
+        raise SnapshotError("snapshot_id date does not match generated_at")
     if not isinstance(snapshot.get("content_sha256"), str) or not re.fullmatch(r"[0-9a-f]{64}", snapshot["content_sha256"]):
         raise SnapshotError("invalid content_sha256")
     for collection in ("signals", "trades"):
