@@ -9,11 +9,11 @@ STAMP = "2026-12-23T04:30:00+00:00"
 
 def sample():
     return {
-        "s1": {"id": "s1", "index": "NIFTY", "group": "INDEX", "side": "CE", "signal_time": "10:00",
+        "s1": {"id": "s1", "day": "2026-12-23", "index": "NIFTY", "group": "INDEX", "side": "CE", "signal_time": "10:00",
                "entry": 100.0, "tp": 120.0, "sl": 90.0, "result": "OPEN", "r": None,
                "pnl_net": None, "grade": "A", "score": 85, "rules_version": "rv1",
                "opt_key": "PRIVATE|KEY", "chat_id": "private"},
-        "s2": {"id": "s2", "index": "RELIANCE", "group": "STOCK", "side": "PE", "signal_time": "10:05",
+        "s2": {"id": "s2", "day": "2026-12-23", "index": "RELIANCE", "group": "STOCK", "side": "PE", "signal_time": "10:05",
                "entry": 200.0, "tp": 180.0, "sl": 210.0, "exit": 180.0, "exit_time": "10:30",
                "result": "TP", "r": 2.0, "pnl_net": 125.0, "block_reason": None},
     }
@@ -75,3 +75,31 @@ def test_validation_rejects_unknown_keys_and_hash_tampering():
     tampered["counts"]["signals"] = 99
     with pytest.raises(SnapshotError):
         validate_snapshot(tampered)
+
+
+
+def test_day_is_required_and_validated():
+    bad_missing = {"s": {"id": "s"}}
+    with pytest.raises(SnapshotError):
+        build_snapshot(bad_missing, rules_version="rv1", generated_at=STAMP, sequence=0)
+    bad_date = {"s": {"id": "s", "day": "2026-02-30"}}
+    with pytest.raises(SnapshotError):
+        build_snapshot(bad_date, rules_version="rv1", generated_at=STAMP, sequence=0)
+
+
+@pytest.mark.parametrize("bad_id", ["chat_id=12345@x", "access_token=abc"])
+def test_rejects_secret_like_signal_ids(bad_id):
+    with pytest.raises(SnapshotError):
+        build_snapshot({bad_id: {"id": bad_id, "day": "2026-12-23"}},
+                       rules_version="rv1", generated_at=STAMP, sequence=0)
+
+
+def test_rejects_secret_like_rules_version_and_empty_block_reason_not_counted():
+    with pytest.raises(SnapshotError):
+        build_snapshot({}, rules_version="chat_id=12345@x", generated_at=STAMP, sequence=0)
+    result = build_snapshot(
+        {"s": {"id": "s", "day": "2026-12-23", "block_reason": ""}},
+        rules_version="rv1", generated_at=STAMP, sequence=0,
+    )
+    assert result["counts"]["blocked"] == 0
+    validate_snapshot(result)
