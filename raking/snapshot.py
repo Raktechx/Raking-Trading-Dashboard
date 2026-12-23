@@ -67,7 +67,7 @@ def _public_signal(key: str, signal: Mapping[str, Any]) -> dict[str, Any]:
     if _SECRET_TEXT.search(signal_id):
         raise SnapshotError("id contains a prohibited secret-like value")
     day = signal.get("day")
-    if not isinstance(day, str) or not re.fullmatch(r"\\d{4}-\\d{2}-\\d{2}", day):
+    if not isinstance(day, str) or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", day):
         raise SnapshotError("day must be an ISO date (YYYY-MM-DD)")
     try:
         datetime.strptime(day, "%Y-%m-%d")
