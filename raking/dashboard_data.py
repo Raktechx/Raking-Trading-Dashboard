@@ -7,14 +7,64 @@ from __future__ import annotations
 
 import json
 import math
+from collections import Counter
+from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Mapping
+from zoneinfo import ZoneInfo
 
 from .snapshot import SnapshotError, validate_snapshot
 
 DEFAULT_SNAPSHOT_PATH = Path("docs/snapshot.json")
 DEFAULT_STALE_MINUTES = 15
+
+
+@dataclass(frozen=True)
+class Overview:
+    eligible: list[Mapping[str, Any]] | None = None
+    blocked_count: int | None = None
+    explanation: str = "Signal breakdown unavailable for this snapshot."
+
+    @property
+    def eligible_count(self) -> int | None:
+        return None if self.eligible is None else len(self.eligible)
+
+
+def overview_rows(today: Any) -> Overview:
+    """Summarize only the snapshot date. Never interpret incomplete data as zero."""
+    if not isinstance(today, Mapping):
+        return Overview()
+    rows, count = today.get("signals"), today.get("count")
+    if not isinstance(rows, list) or type(count) is not int or count != len(rows):
+        return Overview()
+
+    eligible = []
+    reasons: Counter[str] = Counter()
+    for row in rows:
+        if not isinstance(row, Mapping) or "block_reason" not in row:
+            return Overview()
+        reason = row.get("block_reason")
+        if reason is not None and not isinstance(reason, str):
+            return Overview()
+        label = (reason or "").strip()
+        if label:
+            reasons[label] += 1
+        else:
+            eligible.append(row)
+
+    blocked = count - len(eligible)
+    if not rows:
+        explanation = "No eligible signals are recorded for this snapshot date."
+    else:
+        noun = "signal" if len(eligible) == 1 else "signals"
+        summary = f"{len(eligible)} eligible {noun} today" if eligible else "No eligible signals today"
+        if blocked:
+            ordered = sorted(reasons.items(), key=lambda item: (-item[1], item[0]))
+            details = ", ".join(f"{label} ({n})" for label, n in ordered)
+            summary += f"; {blocked} blocked: {details}"
+        explanation = summary + "."
+    return Overview(eligible, blocked, explanation)
 
 
 def _now_utc(now: datetime | None) -> datetime:
@@ -36,6 +86,7 @@ def _unavailable(reason: str) -> dict[str, Any]:
         "index_options": [],
         "stock_options": [],
         "open_trades": None,
+        "open_signals": None,
         "closed_trades": [],
         "net_pnl": None,
         "net_pnl_trade_count": 0,
@@ -60,6 +111,61 @@ def _timestamp(value: Any) -> datetime:
     return parsed
 
 
+def snapshot_time_ist(view: Mapping[str, Any]) -> str:
+    try:
+        generated = _timestamp(view.get("generated_at"))
+        return generated.astimezone(ZoneInfo("Asia/Kolkata")).strftime("%Y-%m-%d %H:%M:%S IST")
+    except (SnapshotError, OverflowError):
+        return "Unavailable"
+
+
+def open_summary(view: Mapping[str, Any]) -> tuple[list[Mapping[str, Any]] | None, str]:
+    """Return eligible rows and their denominator across all snapshot dates."""
+    group = view.get("open_signals")
+    if not isinstance(group, Mapping):
+        return None, "Open signal breakdown unavailable."
+    rows = group.get("eligible")
+    blocked = group.get("blocked_count")
+    if not isinstance(rows, list) or type(blocked) is not int or blocked < 0:
+        return None, "Open signal breakdown unavailable."
+    for row in rows:
+        if not isinstance(row, Mapping) or "block_reason" not in row or row.get("result") != "OPEN":
+            return None, "Open signal breakdown unavailable."
+        reason = row["block_reason"]
+        if reason is not None and (not isinstance(reason, str) or reason.strip()):
+            return None, "Open signal breakdown unavailable."
+    total = len(rows) + blocked
+    expected = view.get("open_trades")
+    if type(expected) is not int or total != expected:
+        return None, "Open signal breakdown unavailable."
+    return rows, f"{total} total OPEN signals · {blocked} blocked"
+
+
+def feed_summary(view: Mapping[str, Any]) -> str:
+    health = view.get("health") or {}
+    states = set((health.get("feeds") or {}).values())
+    if not states:
+        return "Feed status unavailable"
+    if states == {"market_closed"}:
+        return "Market closed"
+    if states - {"ok", "market_closed"}:
+        return "Feed attention needed"
+    if "market_closed" in states:
+        return "Some markets closed"
+    return "Feeds OK at snapshot time"
+
+
+def feed_rows(view: Mapping[str, Any]) -> list[dict[str, str]]:
+    health = view.get("health") or {}
+    statuses = health.get("feeds") or {}
+    stamps = view.get("feed_timestamps") or {}
+    return [
+        {"Feed": name, "Status": statuses.get(name, "unavailable").replace("_", " ").capitalize(),
+         "Last feed update": snapshot_time_ist({"generated_at": stamps.get(name)})}
+        for name in sorted(set(statuses) | set(stamps))
+    ]
+
+
 def _health_view(health: Mapping[str, str]) -> dict[str, Any]:
     feeds = dict(health)
     if not feeds:
@@ -69,6 +175,47 @@ def _health_view(health: Mapping[str, str]) -> dict[str, Any]:
         "status": "attention_needed" if attention else "all_ok",
         "feeds": feeds,
     }
+
+
+def closed_record_label(view: Mapping[str, Any]) -> str:
+    records = view.get("closed_trades")
+    if not isinstance(records, list):
+        return "Closed records unavailable"
+    blocked = sum(bool((row.get("block_reason") or "").strip()) for row in records)
+    return (f"{len(records)} closed records · {len(records) - blocked} unblocked · "
+            f"{blocked} blocked. Blocked outcomes are not executions.")
+
+
+def journal_rows(view: Mapping[str, Any]) -> list[dict[str, Any]]:
+    """Count closed records by signal date without treating blocked rows as fills."""
+    days: dict[str, list] = {}
+    for row in view.get("closed_trades") or []:
+        days.setdefault(row.get("day") or "Undated", []).append(row)
+    result = []
+    for day, records in sorted(days.items(), reverse=True):
+        blocked = sum(bool((row.get("block_reason") or "").strip()) for row in records)
+        covered = sum(complete_monthly_pnl([row.get("pnl_net")]) for row in records)
+        result.append({"Signal date": day, "Closed records": len(records),
+                       "Blocked": blocked, "With net P&L": covered})
+    return result
+
+
+def coverage_label(view: Mapping[str, Any]) -> str:
+    trades = view.get("closed_trades")
+    if not isinstance(trades, list):
+        return "Closed trade count unavailable"
+    if not trades:
+        return "No closed trades"
+    covered = sum(complete_monthly_pnl([row.get("pnl_net")]) for row in trades)
+    return f"{covered} of {len(trades)} closed trades have net P&L"
+
+
+def complete_monthly_pnl(values: list[Any]) -> bool:
+    """Only display a monthly total when every value is a finite number."""
+    return bool(values) and all(
+        isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value)
+        for value in values
+    )
 
 
 def _closed_metrics(trades: list[dict[str, Any]]) -> tuple[float | None, int, float | None, float | None]:
@@ -110,8 +257,15 @@ def build_dashboard_view(
     status = "stale" if age_seconds > stale_after_minutes * 60 else "ok"
 
     signals = list(snapshot["signals"].values())
+    # Snapshot v1.1 permits omission of block_reason for legitimate unblocked
+    # signals. Normalize only the validated Overview view, never the snapshot.
+    overview_signals = [{**row, "block_reason": row.get("block_reason")} for row in signals]
+    open_signals = overview_rows({
+        "signals": [row for row in overview_signals if row.get("result") == "OPEN"],
+        "count": snapshot["counts"]["open"],
+    })
     today = generated.date().isoformat()
-    todays_signals = [row for row in signals if row.get("day") == today]
+    todays_signals = [row for row in overview_signals if row.get("day") == today]
     # Blocked rows are rendered in Filters, not as eligible option signals.
     eligible = [row for row in signals if not row.get("block_reason")]
     index_signals = [row for row in eligible if row.get("group") == "INDEX"]
@@ -134,14 +288,18 @@ def build_dashboard_view(
         "today": {"date": today, "signals": todays_signals, "count": len(todays_signals)},
         "index_options": index_signals,
         "stock_options": stock_signals,
+        "stale_after_minutes": stale_after_minutes,
+        "open_signals": {"eligible": open_signals.eligible, "blocked_count": open_signals.blocked_count},
         "open_trades": snapshot["counts"]["open"],
         "closed_trades": closed,
+        "option_records": signals,
         "net_pnl": net_pnl,
         "net_pnl_trade_count": pnl_count,
         "win_rate": win_rate,
         "profit_factor": profit_factor,
         # The snapshot contract has no ordered equity curve; do not fabricate drawdown.
         "drawdown": None,
+        "feed_timestamps": dict(snapshot.get("feeds") or {}),
         "health": _health_view(snapshot.get("health", {})),
         "filters": {
             "blocked": blocked,
