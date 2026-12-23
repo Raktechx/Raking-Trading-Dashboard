@@ -94,7 +94,7 @@ def summary(saved: dict, since: str | None = None) -> str | None:
         return None
     parts = []
     for t in ("Strong", "Average", "Weak"):
-        for src, label in (("quote", "quote-derived"), ("candle", "candle-derived"), ("est", "delta-estimated")):
+        for src, label in (("quote", "quote-derived"), ("candle", "candle-derived"), ("est", "delta-estimated"), (None, "source unknown")):
             g = [s for s in done if s.get("tier") == t and s.get("t_src") == src]
             if g:
                 w = sum(1 for s in g if s["t_pnl"] > 0)
