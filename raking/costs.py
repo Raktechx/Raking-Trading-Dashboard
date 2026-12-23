@@ -10,8 +10,13 @@ Jan-2027+ expiries lot 25, BSE Notice 20260930-58 dated 30 Sep 2026).
 WP8 (PR #63) validates the live contract record; this module is the
 research/history source. Reconcile the two, do not duplicate: live code
 must cross-check its contract lot against lot_size() for that expiry and
-fail closed on mismatch. Exchange/stamp/brokerage assumptions still need
-Perplexity source verification before any live migration.
+fail closed on mismatch. Rates verified in WP9 #56 (Claude, 23 Dec 2026).
+
+Brokerage default is Rs 80 round trip (Rs 40 per order), deliberately
+conservative: twice the typical Rs 20 flat fee per executed order
+(Zerodha/Upstox), i.e. Rs 40 round trip. Reports using the default must
+state "brokerage assumed Rs 40 per order, twice the flat fee"; the owner
+may choose Rs 40 round trip instead. Paper/research only.
 """
 from datetime import date
 import math
@@ -32,7 +37,24 @@ def stt_fut_rate(d): return _rate(_STT_FUT, d)
 # NSE equity-option exchange charge per side, fraction of premium (incl. 0.01/cr IPFT from Mar 2026).
 # 0.05% before 1 Oct 2024; 0.03503% from 1 Oct 2024; 0.0355299% from 1 Mar 2026 (NSE/FA/73061).
 _EXCH_OPT = [(date(2024, 10, 1), 0.0005), (date(2026, 3, 1), 0.0003503), (None, 0.000355299)]
+# BSE Sensex/Bankex option exchange charge per side, fraction of premium:
+# 0.0325% (Rs 3,250/crore) to 31 Dec 2026; 0.0355% (Rs 3,550/crore) from
+# 1 Jan 2027 (BSE revision, Zerodha bulletin 18 Dec 2026; WP9 #56).
+_EXCH_OPT_BSE = [(date(2027, 1, 1), 0.000325), (None, 0.000355)]
+_BSE_SYMBOLS = {"SENSEX", "BANKEX"}
 SEBI_FEE = 0.000001  # Rs 10 per crore of turnover, both sides
+
+def exch_opt_rate(d, symbol=None):
+    """Option exchange-charge rate for trade date `d`.
+
+    Symbol-based: SENSEX/BANKEX use the BSE table; every other symbol
+    (NSE index/stock options) and the default symbol=None use the NSE
+    table, preserving existing callers that pass no symbol. Callers
+    pricing SENSEX must pass symbol="SENSEX" to get the BSE rate.
+    """
+    if symbol is not None and str(symbol).strip().upper() in _BSE_SYMBOLS:
+        return _rate(_EXCH_OPT_BSE, d)
+    return _rate(_EXCH_OPT, d)
 
 def _check(buy, sell, lot, brokerage):
     for v in (buy, sell, lot, brokerage):
@@ -41,10 +63,15 @@ def _check(buy, sell, lot, brokerage):
     if buy < 0 or sell < 0 or lot <= 0 or brokerage < 0:
         raise ValueError("charges inputs must be non-negative, lot positive")
 
-def opt_charges_detail(buy, sell, lot, d, brokerage_round_trip=80.0):
-    """Itemised option round-trip charges; components sum to total."""
+def opt_charges_detail(buy, sell, lot, d, brokerage_round_trip=80.0, symbol=None):
+    """Itemised option round-trip charges; components sum to total.
+
+    `symbol` selects the exchange table (see exch_opt_rate). Default
+    brokerage Rs 80 round trip is deliberately conservative (Rs 40 per
+    order, twice the typical Rs 20 flat fee); see module docstring.
+    """
     _check(buy, sell, lot, brokerage_round_trip)
-    exch = _rate(_EXCH_OPT, d) * (buy + sell) * lot
+    exch = exch_opt_rate(d, symbol) * (buy + sell) * lot
     sebi = SEBI_FEE * (buy + sell) * lot
     parts = {
         "brokerage": float(brokerage_round_trip),
@@ -73,8 +100,8 @@ def fut_charges_detail(buy, sell, lot, d, brokerage_round_trip=80.0):
     parts["total"] = sum(parts.values())
     return parts
 
-def opt_charges(buy, sell, lot, d, brokerage_round_trip=80.0):
-    return opt_charges_detail(buy, sell, lot, d, brokerage_round_trip)["total"]
+def opt_charges(buy, sell, lot, d, brokerage_round_trip=80.0, symbol=None):
+    return opt_charges_detail(buy, sell, lot, d, brokerage_round_trip, symbol)["total"]
 
 def fut_charges(buy, sell, lot, d, brokerage_round_trip=80.0):
     return fut_charges_detail(buy, sell, lot, d, brokerage_round_trip)["total"]
