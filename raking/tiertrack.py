@@ -94,8 +94,10 @@ def summary(saved: dict, since: str | None = None) -> str | None:
         return None
     parts = []
     for t in ("Strong", "Average", "Weak"):
-        g = [s for s in done if s.get("tier") == t]
-        if g:
-            w = sum(1 for s in g if s["t_pnl"] > 0)
-            parts.append(f"{t} {len(g)} · {w * 100 // len(g)}% · ₹{sum(s['t_pnl'] for s in g):+,.0f}")
-    return f"📊 ITM-2 next-day method: {len(done)} trades · ₹{sum(s['t_pnl'] for s in done):+,.0f}\n" + "\n".join(parts)
+        for src, label in (("quote", "quote-derived"), ("candle", "candle-derived"), ("est", "delta-estimated")):
+            g = [s for s in done if s.get("tier") == t and s.get("t_src") == src]
+            if g:
+                w = sum(1 for s in g if s["t_pnl"] > 0)
+                parts.append(f"{t} / {label}: {len(g)} · {w * 100 // len(g)}% · ₹{sum(s['t_pnl'] for s in g):+,.0f}")
+    return ("📊 ITM-2 premium method: date-aware modelled charges; no slippage added; "
+            "quote/candle/estimated premiums are not confirmed fills\n" + "\n".join(parts))
