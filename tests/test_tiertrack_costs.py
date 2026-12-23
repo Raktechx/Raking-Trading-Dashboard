@@ -35,13 +35,30 @@ class TierTrackCostTests(unittest.TestCase):
         for i, src in enumerate(("quote", "candle", "est")):
             saved[str(i)] = {
                 "day": "2026-12-10", "tier": "Strong", "t_src": src,
-                "t_pnl": 10.0, "blocked": False,
+                "t_pnl": 10.0, "blocked": False, "lot_size": 50,
+                "itm_premium": 100.0, "t_opt_exit": 110.0,
             }
         summary = tiertrack.summary(saved)
         self.assertIn("quote-derived: 1", summary)
         self.assertIn("candle-derived: 1", summary)
         self.assertIn("delta-estimated: 1", summary)
         self.assertIn("not confirmed fills", summary)
+
+    def test_summary_recomputes_legacy_pnl_and_buckets_unknown_source(self):
+        s = self.trade("2026-12-10")
+        s.update(t_pnl=-999.0, t_src="unexpected")
+        expected = tiertrack.pnl(s)
+        summary = tiertrack.summary({"a": s})
+        self.assertIn(f"source unknown: 1 · 100% · ₹{expected:+,.0f}", summary)
+        self.assertNotEqual(expected, s["t_pnl"])
+        self.assertEqual(s["t_pnl"], -999.0)
+
+    def test_summary_excludes_unknown_pnl_and_counts_it(self):
+        s = self.trade("not-a-date")
+        s["t_pnl"] = 10.0
+        summary = tiertrack.summary({"a": s})
+        self.assertIn("Unknown P&L (excluded): 1", summary)
+        self.assertNotIn("quote-derived: 1", summary)
 
 
 if __name__ == "__main__":
