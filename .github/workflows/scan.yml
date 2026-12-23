@@ -88,12 +88,10 @@ jobs:
                   else
                     git rebase --abort 2>/dev/null || true
                     close_snapshot_publish_failed=1
-                    snapshot_publish_failed=1
                     echo "::warning::Close snapshot push failed; day guard remains pending and publication will retry."
                   fi
                 else
                   close_snapshot_publish_failed=1
-                  snapshot_publish_failed=1
                   echo "::warning::Close snapshot generation failed; day guard remains pending and publication will retry."
                 fi
               fi
