@@ -18,6 +18,14 @@ class TierTrackCostTests(unittest.TestCase):
         expected = round((110.0 - 100.0) * 50 - costs.opt_charges(100.0, 110.0, 50, date(2026, 12, 10)), 2)
         self.assertEqual(tiertrack.pnl(s), expected)
 
+    def test_pnl_uses_exit_date_for_sell_side_stt(self):
+        s = self.trade("2026-12-31")
+        s["t_exit_day"] = "2027-01-01"
+        expected = round((110.0 - 100.0) * 50 - costs.opt_charges(100.0, 110.0, 50, date(2027, 1, 1)), 2)
+        entry_date_result = round((110.0 - 100.0) * 50 - costs.opt_charges(100.0, 110.0, 50, date(2026, 12, 31)), 2)
+        self.assertNotEqual(expected, entry_date_result)
+        self.assertEqual(tiertrack.pnl(s), expected)
+
     def test_pnl_returns_unknown_for_missing_or_invalid_date(self):
         s = self.trade("not-a-date")
         self.assertIsNone(tiertrack.pnl(s))
