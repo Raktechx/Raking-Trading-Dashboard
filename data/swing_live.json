@@ -1,19 +1,19 @@
 {
- "updated": "2026-12-23 12:11",
+ "updated": "2026-12-23 12:15",
  "prices": {
   "ABDL": {
-   "ltp": 830.3,
+   "ltp": 830.4,
    "open": 803.55,
    "high": 839.0,
    "low": 797.25,
-   "chg_pct": 3.01
+   "chg_pct": 3.03
   },
   "DELTACORP": {
-   "ltp": 73.13,
+   "ltp": 73.21,
    "open": 73.8,
    "high": 73.8,
    "low": 72.51,
-   "chg_pct": -1.15
+   "chg_pct": -1.04
   },
   "DHAMPURSUG": {
    "ltp": 171.75,
@@ -23,32 +23,32 @@
    "chg_pct": -1.17
   },
   "GLAXO": {
-   "ltp": 2746.7,
+   "ltp": 2743.0,
    "open": 2750.0,
    "high": 2777.3,
-   "low": 2745.1,
-   "chg_pct": -0.21
+   "low": 2743.0,
+   "chg_pct": -0.34
   },
   "MANINDS": {
-   "ltp": 634.8,
+   "ltp": 635.1,
    "open": 632.25,
    "high": 642.6,
    "low": 621.0,
-   "chg_pct": -0.98
+   "chg_pct": -0.94
   },
   "NEOGEN": {
-   "ltp": 2532.3,
+   "ltp": 2532.0,
    "open": 2519.8,
    "high": 2547.2,
    "low": 2515.0,
-   "chg_pct": 0.71
+   "chg_pct": 0.7
   },
   "PAISALO": {
-   "ltp": 70.75,
+   "ltp": 70.8,
    "open": 70.25,
    "high": 71.23,
    "low": 69.35,
-   "chg_pct": 0.7
+   "chg_pct": 0.77
   },
   "RATNAVEER": {
    "ltp": 329.35,
@@ -58,11 +58,11 @@
    "chg_pct": -19.99
   },
   "RPEL": {
-   "ltp": 2051.9,
+   "ltp": 2050.2,
    "open": 1800.0,
    "high": 2075.0,
    "low": 1800.0,
-   "chg_pct": 18.18
+   "chg_pct": 18.09
   }
  },
  "keys": {
