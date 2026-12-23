@@ -33,7 +33,7 @@ BLOCKED_FIELDS = {
     "alt_result", "alt_r", "signal_time",
 }
 STATUSES = {"ok", "stale", "error", "unavailable", "market_closed"}
-_SECRET_TEXT = re.compile(r"(?i)(api[_ -]?key|access[_ -]?token|refresh[_ -]?token|password|secret|chat[_ -]?id|@|bearer\\s)")
+_SECRET_TEXT = re.compile(r"(?i)(api[_ -]?key|access[_ -]?token|refresh[_ -]?token|password|secret|chat[_ -]?id|@|bearer\s)")
 
 
 class SnapshotError(ValueError):
@@ -81,7 +81,7 @@ def _public_signal(key: str, signal: Mapping[str, Any]) -> dict[str, Any]:
     if _SECRET_TEXT.search(signal_id):
         raise SnapshotError("id contains a prohibited secret-like value")
     day = signal.get("day")
-    if not isinstance(day, str) or not re.fullmatch(r"\\d{4}-\\d{2}-\\d{2}", day):
+    if not isinstance(day, str) or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", day):
         raise SnapshotError("day must be an ISO date (YYYY-MM-DD)")
     try:
         datetime.strptime(day, "%Y-%m-%d")
@@ -305,7 +305,7 @@ def validate_snapshot(snapshot: Mapping[str, Any]) -> None:
         raise SnapshotError("invalid rules_version")
     generated = _timestamp(snapshot.get("generated_at"), "generated_at")
     if not isinstance(snapshot.get("snapshot_id"), str) or not re.fullmatch(
-            re.escape(rules_version) + r"\\|\\d{4}-\\d{2}-\\d{2}\\|\\d+", snapshot["snapshot_id"]):
+            re.escape(rules_version) + r"\|\d{4}-\d{2}-\d{2}\|\d+", snapshot["snapshot_id"]):
         raise SnapshotError("invalid snapshot_id")
     if snapshot["snapshot_id"].split("|")[1] != generated[:10]:
         raise SnapshotError("snapshot_id date does not match generated_at")
