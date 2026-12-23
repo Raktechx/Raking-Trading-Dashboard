@@ -24,6 +24,9 @@ class _FakeStreamlit:
     def info(self, value):
         self.messages.append(value)
 
+    def text(self, value):
+        self.messages.append(value)
+
     def error(self, value):
         self.messages.append(value)
 
@@ -79,7 +82,7 @@ def test_snapshot_older_than_ten_minutes_is_warned(fake_st):
 
 def test_fresh_overview_metrics_are_exact_and_unit_labelled(fake_st):
     dashboard._overview({
-        "today": {"count": 3, "signals": []},
+        "today": {"count": 0, "signals": []},
         "open_trades": 1,
         "net_pnl": 75.0,
         "win_rate": 50.0,

@@ -11,7 +11,7 @@ from typing import Any, Iterable, Mapping
 import pandas as pd
 import streamlit as st
 
-from .dashboard_data import DEFAULT_SNAPSHOT_PATH, load_dashboard_snapshot
+from .dashboard_data import DEFAULT_SNAPSHOT_PATH, load_dashboard_snapshot, open_summary, overview_rows, snapshot_time_ist
 
 
 _SIGNAL_COLUMNS = {
@@ -75,6 +75,8 @@ def _status_banner(view: Mapping[str, Any]) -> None:
     if status == "unavailable":
         st.error("Dashboard unavailable — the committed snapshot is missing or invalid. No live-data fallback is used.")
         return
+    st.text(f"Snapshot {view.get('snapshot_id') or 'Unavailable'}")
+    st.caption(f"Generated {snapshot_time_ist(view)} · stale after 10 minutes")
     age = view.get("age_minutes")
     age_label = f"{age:.0f} min ago" if isinstance(age, (int, float)) else "age unavailable"
     st.caption(f"Snapshot built {age_label} · rules version {view.get('rules_version') or 'unavailable'}")
@@ -85,31 +87,35 @@ def _status_banner(view: Mapping[str, Any]) -> None:
 
 
 def _overview(view: Mapping[str, Any]) -> None:
-    today = view.get("today") or {}
+    summary = overview_rows(view.get("today"))
+    open_rows, open_detail = open_summary(view)
+    open_count = str(len(open_rows)) if open_rows is not None else "Unavailable"
     cols = st.columns(4)
     with cols[0]:
-        _metric("Today's signals", today.get("count"))
+        _metric("Today's signals", summary.eligible_count)
     with cols[1]:
-        _metric("Open trades", view.get("open_trades"))
+        _metric("Eligible open signals", open_count)
+        st.caption(open_detail)
     with cols[2]:
         _metric("Net P&L (₹)", view.get("net_pnl"), "Only reported when every closed trade has net P&L.")
     with cols[3]:
         _metric("Win rate (%)", view.get("win_rate"), "Percentage of closed trades with positive net P&L.")
-    cols2 = st.columns(3)
+    cols2 = st.columns(4)
     with cols2[0]:
         _metric("Profit factor", view.get("profit_factor"))
     with cols2[1]:
         _metric("Closed trades in P&L", view.get("net_pnl_trade_count"))
     with cols2[2]:
         _metric("Drawdown", view.get("drawdown"), "Unavailable: snapshot has no ordered equity curve.")
-    st.subheader("Today's signals")
-    _table(today.get("signals") or [], _SIGNAL_COLUMNS)
-    st.subheader("Open trades")
-    open_rows = [
-        row for row in (view.get("index_options") or []) + (view.get("stock_options") or [])
-        if row.get("result") == "OPEN"
-    ]
-    _table(open_rows, _SIGNAL_COLUMNS)
+    with cols2[3]:
+        _metric("Blocked today", summary.blocked_count)
+    st.subheader("Today's eligible signals")
+    st.text(summary.explanation)
+    if summary.eligible:
+        _table(summary.eligible, _SIGNAL_COLUMNS)
+    st.subheader("Eligible open signals")
+    if open_rows is not None:
+        _table(open_rows, _SIGNAL_COLUMNS)
 
 
 def _filters(view: Mapping[str, Any]) -> None:

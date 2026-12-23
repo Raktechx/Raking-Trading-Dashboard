@@ -56,7 +56,7 @@ def test_static_page_has_all_tabs_snapshot_metrics_and_phone_layout():
     for label in ("Overview", "Index options", "Stock options", "Swing",
                   "Filters", "Health", "Reports"):
         assert label in page
-    assert "Built <strong>10 min ago</strong>" in page
+    assert "Generated <strong>2026-12-23 15:30:00 IST</strong>" in page
     assert "₹+75" in page
     assert "50.0%" in page
     assert "2.5" in page
