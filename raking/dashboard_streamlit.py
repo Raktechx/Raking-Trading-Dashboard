@@ -6,6 +6,7 @@ credentials.
 """
 from __future__ import annotations
 
+from collections import defaultdict
 from typing import Any, Iterable, Mapping
 
 import pandas as pd
@@ -144,6 +145,64 @@ def _health(view: Mapping[str, Any]) -> None:
         st.caption("No feed health fields are available.")
 
 
+
+def _reports(view: Mapping[str, Any]) -> None:
+    """Render monthly scorecards from closed snapshot trades only."""
+    trades = list(view.get("closed_trades") or [])
+    st.subheader("Monthly scorecards")
+    if not trades:
+        st.info("Monthly results unavailable — no closed trades are present in this snapshot.")
+    else:
+        months: dict[str, list[Mapping[str, Any]]] = defaultdict(list)
+        for trade in trades:
+            day = trade.get("day")
+            if isinstance(day, str) and len(day) >= 7:
+                months[day[:7]].append(trade)
+        rows = []
+        for month, items in sorted(months.items()):
+            values = [item.get("pnl_net") for item in items]
+            count = len(items)
+            complete = all(
+                isinstance(value, (int, float)) and not isinstance(value, bool)
+                for value in values
+            )
+            if complete:
+                net = float(sum(values))
+                gains = sum(float(value) for value in values if value > 0)
+                losses = -sum(float(value) for value in values if value < 0)
+                win_rate = sum(float(value) > 0 for value in values) / count * 100
+                profit_factor = gains / losses if losses else None
+                net_label = f"₹{net:+,.2f}"
+                win_label = f"{win_rate:.1f}%" if count >= 20 else "TOO SMALL"
+                pf_label = f"{profit_factor:.2f}" if profit_factor is not None and count >= 20 else (
+                    "TOO SMALL" if count < 20 else "Unavailable"
+                )
+            else:
+                net_label = win_label = pf_label = "Unavailable"
+            rows.append({
+                "Month": month,
+                "Closed trades": count,
+                "Net P&L": net_label,
+                "Win rate": win_label,
+                "Profit factor": pf_label,
+                "Drawdown": "Unavailable",
+                "Sample status": "TOO SMALL" if count < 20 else "OK",
+            })
+        if rows:
+            st.dataframe(pd.DataFrame(rows), hide_index=True, use_container_width=True)
+
+    st.subheader("Per-strategy scorecards")
+    st.info(
+        "Unavailable — the current public snapshot contract does not expose a "
+        "strategy identifier. Index/Stock group and rules version are not "
+        "substitutes for strategy identity, so no per-strategy results are inferred."
+    )
+    st.caption(
+        "Maximum drawdown is unavailable because the public snapshot has no "
+        "ordered equity curve. Samples below 20 closed trades are labelled TOO SMALL."
+    )
+
+
 def render(snapshot_path: str = str(DEFAULT_SNAPSHOT_PATH)) -> None:
     """Render the Streamlit dashboard from one committed snapshot only."""
     st.title("Raking · Trader dashboard")
@@ -155,7 +214,7 @@ def render(snapshot_path: str = str(DEFAULT_SNAPSHOT_PATH)) -> None:
         st.info("The page will populate after a valid committed snapshot is published.")
         return
 
-    tabs = st.tabs(["Overview", "Index options", "Stock options", "Swing", "Filters", "Health"])
+    tabs = st.tabs(["Overview", "Index options", "Stock options", "Swing", "Filters", "Health", "Reports"])
     with tabs[0]:
         _overview(view)
     with tabs[1]:
@@ -195,3 +254,5 @@ def render(snapshot_path: str = str(DEFAULT_SNAPSHOT_PATH)) -> None:
     with tabs[5]:
         st.subheader("Feed health")
         _health(view)
+    with tabs[6]:
+        _reports(view)
