@@ -29,6 +29,11 @@ def _rate(table, d):
 def stt_opt_rate(d): return _rate(_STT_OPT, d)
 def stt_fut_rate(d): return _rate(_STT_FUT, d)
 
+# NSE equity-option exchange charge per side, fraction of premium (incl. 0.01/cr IPFT from Mar 2026).
+# 0.05% before 1 Oct 2024; 0.03503% from 1 Oct 2024; 0.0355299% from 1 Mar 2026 (NSE/FA/73061).
+_EXCH_OPT = [(date(2024, 10, 1), 0.0005), (date(2026, 3, 1), 0.0003503), (None, 0.000355299)]
+SEBI_FEE = 0.000001  # Rs 10 per crore of turnover, both sides
+
 def _check(buy, sell, lot, brokerage):
     for v in (buy, sell, lot, brokerage):
         if isinstance(v, bool) or not isinstance(v, (int, float)) or not math.isfinite(v):
@@ -39,13 +44,15 @@ def _check(buy, sell, lot, brokerage):
 def opt_charges_detail(buy, sell, lot, d, brokerage_round_trip=80.0):
     """Itemised option round-trip charges; components sum to total."""
     _check(buy, sell, lot, brokerage_round_trip)
-    exch = (0.0005 if d < date(2024, 10, 1) else 0.00035) * (buy + sell) * lot
+    exch = _rate(_EXCH_OPT, d) * (buy + sell) * lot
+    sebi = SEBI_FEE * (buy + sell) * lot
     parts = {
         "brokerage": float(brokerage_round_trip),
         "stt": stt_opt_rate(d) * sell * lot,
         "exchange": exch,
         "stamp": 0.00003 * buy * lot,
-        "gst": 0.18 * (brokerage_round_trip + exch),
+        "sebi": sebi,
+        "gst": 0.18 * (brokerage_round_trip + exch + sebi),
     }
     parts["total"] = sum(parts.values())
     return parts
@@ -53,14 +60,15 @@ def opt_charges_detail(buy, sell, lot, d, brokerage_round_trip=80.0):
 def fut_charges_detail(buy, sell, lot, d, brokerage_round_trip=80.0):
     """Itemised futures round-trip charges; components sum to total."""
     _check(buy, sell, lot, brokerage_round_trip)
-    exch = 0.000017 * (buy + sell) * lot
+    exch = 0.0000183 * (buy + sell) * lot
+    sebi = SEBI_FEE * (buy + sell) * lot
     parts = {
         "brokerage": float(brokerage_round_trip),
         "stt": stt_fut_rate(d) * sell * lot,
         "exchange": exch,
         "stamp": 0.00002 * buy * lot,
-        "gst": 0.18 * (brokerage_round_trip + exch),
-        "sebi": 0.0002 * buy * lot,
+        "gst": 0.18 * (brokerage_round_trip + exch + sebi),
+        "sebi": sebi,
     }
     parts["total"] = sum(parts.values())
     return parts
