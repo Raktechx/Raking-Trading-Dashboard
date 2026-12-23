@@ -165,3 +165,28 @@ def test_v11_validation_rejects_unknown_swing_and_blocked_fields():
     bad_blocked["blocked_signals"]["x"] = {"id": "x", "private": "no"}
     with pytest.raises(SnapshotError):
         validate_snapshot(bad_blocked)
+
+
+def test_v11_reader_accepts_previous_committed_v10_snapshot_during_rollout():
+    import hashlib
+
+    legacy = build_snapshot({}, rules_version="rv1", generated_at=STAMP, sequence=1)
+    legacy.pop("contract_version")
+    legacy.pop("swing")
+    legacy.pop("blocked_signals")
+    hash_payload = {key: value for key, value in legacy.items()
+                    if key not in {"generated_at", "content_sha256"}}
+    legacy["content_sha256"] = hashlib.sha256(canonical_json(hash_payload).encode("utf-8")).hexdigest()
+    validate_snapshot(legacy)
+
+
+def test_v11_preserves_pre_19_december_swing_rule_classification():
+    result = build_snapshot(
+        {}, rules_version="rv1", generated_at=STAMP, sequence=1,
+        swing_state={
+            "pending": [{"sym": "OLD", "signal": "2026-12-18", "rsi2": 2.5,
+                         "limit": 100, "sl": 90, "tp": 120}],
+            "open": [], "closed": [],
+        },
+    )
+    assert result["swing"]["records"]["2026-12-18|OLD"]["strength"] == "Strong"
