@@ -11,6 +11,7 @@ class _FakeStreamlit:
         self.metrics = []
         self.messages = []
         self.headings = []
+        self.frames = []
 
     def metric(self, label, value, **kwargs):
         self.metrics.append((label, value))
@@ -22,6 +23,9 @@ class _FakeStreamlit:
         self.headings.append(value)
 
     def info(self, value):
+        self.messages.append(value)
+
+    def text(self, value):
         self.messages.append(value)
 
     def error(self, value):
@@ -36,8 +40,8 @@ class _FakeStreamlit:
     def success(self, value):
         self.messages.append(value)
 
-    def dataframe(self, *args, **kwargs):
-        pass
+    def dataframe(self, frame, *args, **kwargs):
+        self.frames.append(frame)
 
     def title(self, value):
         self.headings.append(value)
@@ -79,7 +83,7 @@ def test_snapshot_older_than_ten_minutes_is_warned(fake_st):
 
 def test_fresh_overview_metrics_are_exact_and_unit_labelled(fake_st):
     dashboard._overview({
-        "today": {"count": 3, "signals": []},
+        "today": {"count": 0, "signals": []},
         "open_trades": 1,
         "net_pnl": 75.0,
         "win_rate": 50.0,
@@ -107,3 +111,51 @@ def test_weak_failed_and_unconfirmed_classifications_are_explicitly_unavailable(
     assert any("weak classification" in message for message in fake_st.messages)
     assert any("failed-delivery classification" in message for message in fake_st.messages)
     assert any("unconfirmed-delivery classification" in message for message in fake_st.messages)
+
+
+def test_reports_tab_monthly_scorecard_labels_small_samples_and_keeps_missing_metrics_unavailable(fake_st):
+    dashboard._reports({
+        "closed_trades": [
+            {"day": "2026-12-01", "pnl_net": 100.0},
+            {"day": "2026-12-02", "pnl_net": -40.0},
+            {"day": "2026-11-03", "pnl_net": None},
+        ]
+    })
+
+    assert len(fake_st.frames) == 1
+    rows = fake_st.frames[0].set_index("Month")
+    december = rows.loc["2026-12"]
+    assert december["Closed trades"] == 2
+    assert december["Net P&L"] == "₹+60.00"
+    assert december["Win rate"] == "TOO SMALL"
+    assert december["Profit factor"] == "TOO SMALL"
+    assert december["Drawdown"] == "Unavailable"
+    assert december["Sample status"] == "TOO SMALL"
+    november = rows.loc["2026-11"]
+    assert november["Net P&L"] == "Unavailable"
+    assert november["Win rate"] == "Unavailable"
+    assert november["Sample status"] == "TOO SMALL"
+    assert any("strategy identifier" in message for message in fake_st.messages)
+    assert any("ordered equity curve" in message for message in fake_st.messages)
+
+
+def test_reports_tab_no_closed_trades_is_explicitly_unavailable(fake_st):
+    dashboard._reports({"closed_trades": []})
+    assert any("no closed trades" in message for message in fake_st.messages)
+    assert any("strategy identifier" in message for message in fake_st.messages)
+
+
+def test_reports_tab_shows_metrics_for_twenty_trade_month(fake_st):
+    trades = [
+        {"day": f"2026-10-{day:02d}", "pnl_net": 20.0 if day <= 10 else -10.0}
+        for day in range(1, 21)
+    ]
+    dashboard._reports({"closed_trades": trades})
+
+    rows = fake_st.frames[0].set_index("Month")
+    october = rows.loc["2026-10"]
+    assert october["Closed trades"] == 20
+    assert october["Net P&L"] == "₹+100.00"
+    assert october["Win rate"] == "50.0%"
+    assert october["Profit factor"] == "2.00"
+    assert october["Sample status"] == "OK"

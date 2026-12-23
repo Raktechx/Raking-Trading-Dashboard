@@ -5,6 +5,8 @@ import html
 from collections import defaultdict
 from typing import Any, Mapping
 
+from .dashboard_data import open_summary, overview_rows, snapshot_time_ist
+
 
 TABS = (
     ("overview", "Overview"),
@@ -141,11 +143,10 @@ def _monthly_report(trades: list[Mapping[str, Any]]) -> str:
 
 
 def _tab_sections(view: Mapping[str, Any]) -> dict[str, str]:
-    today = view.get("today") or {}
-    today_rows = [row for row in today.get("signals") or [] if not row.get("block_reason")]
+    today = view.get("today")
+    summary = overview_rows(today)
+    date = today.get("date") if isinstance(today, Mapping) else None
     blocked = list((view.get("filters") or {}).get("blocked") or [])
-    eligible_count = len(today_rows)
-    blocked_today = [row for row in (today.get("signals") or []) if row.get("block_reason")]
     health = view.get("health") or {}
     feeds = health.get("feeds") or {}
     feed_rows = [{"feed": name, "status": status} for name, status in sorted(feeds.items())]
@@ -162,35 +163,24 @@ def _tab_sections(view: Mapping[str, Any]) -> dict[str, str]:
     net = _money(view.get("net_pnl")) if view.get("net_pnl") is not None else "Unavailable"
     win = _number(view.get("win_rate"), "%") if view.get("win_rate") is not None else "Unavailable"
     pf = _number(view.get("profit_factor")) if view.get("profit_factor") is not None else "Unavailable"
-    open_count = view.get("open_trades")
+    open_rows, open_detail = open_summary(view)
+    open_count = str(len(open_rows)) if open_rows is not None else "Unavailable"
     health_label = health.get("status", "unavailable").replace("_", " ")
-    reason_counts: dict[str, int] = defaultdict(int)
-    for row in blocked_today:
-        reason_counts[str(row.get("block_reason") or "reason unavailable")] += 1
-    reason_summary = ", ".join(
-        f"{reason} ({count})" for reason, count in
-        sorted(reason_counts.items(), key=lambda item: (-item[1], item[0]))
-    )
-    why = (
-        f"{eligible_count} eligible signal(s) recorded today."
-        if eligible_count else
-        (f"No eligible signals today; {len(blocked_today)} blocked: {reason_summary}."
-         if blocked_today else "No eligible signals are recorded for this snapshot date.")
-    )
+    eligible_label = "Unavailable" if summary.eligible_count is None else str(summary.eligible_count)
+    blocked_label = "Unavailable" if summary.blocked_count is None else str(summary.blocked_count)
     overview = (
         "<div class='metrics'>"
-        + _metric("Today's signals", str(eligible_count), str(today.get("date") or "Date unavailable"))
-        + _metric("Open trades", str(open_count) if open_count is not None else "Unavailable", "Snapshot count")
-        + _metric("Blocked today", str(len(blocked_today)), "See Filters for reason counts")
+        + _metric("Today's signals", eligible_label, str(date or "Date unavailable"))
+        + _metric("Eligible open signals", open_count, open_detail)
+        + _metric("Blocked today", blocked_label, "Snapshot date")
         + _metric("Net P&L after costs", net, f"snapshot pnl_net · {view.get('net_pnl_trade_count', 0)} closed trades")
         + _metric("Win rate", win, f"{view.get('net_pnl_trade_count', 0)} closed trades")
         + _metric("Profit factor", pf, "Based on net P&L")
         + "</div><div class='banner'>" + _e(health_label) + "</div>"
-        + "<p class='explain'>" + _e(why) + "</p>"
-        + "<h3>Today's eligible signals</h3>" + _signal_rows(today_rows)
-        + "<h3>Open positions</h3>"
-        + _signal_rows([row for row in (view.get("index_options") or []) + (view.get("stock_options") or [])
-                        if row.get("result") == "OPEN"])
+        + "<p class='explain'>" + _e(summary.explanation) + "</p>"
+        + "<h3>Today's eligible signals</h3>" + (_signal_rows(summary.eligible) if summary.eligible else "")
+        + "<h3>Eligible open signals</h3>"
+        + (_signal_rows(open_rows) if open_rows is not None else _empty(open_detail))
     )
     reports = (
         "<div class='metrics'>"
@@ -234,9 +224,11 @@ def render_static_page(view: Mapping[str, Any]) -> str:
             ("" if index == 0 else "hidden") + "><h2>" + _e(label) + "</h2>" + sections[key] + "</section>"
             for index, (key, label) in enumerate(TABS)
         )
-        freshness = "Stale snapshot" if status == "stale" else "Snapshot current"
-        age = view.get("age_minutes")
-        built = "Unavailable" if age is None else f"{max(0, int(age))} min ago"
+        freshness = "Stale snapshot at page build" if status == "stale" else "Snapshot current at page build"
+        threshold = view.get("stale_after_minutes")
+        if threshold is not None:
+            freshness += f" · stale after {threshold} minutes"
+        built = snapshot_time_ist(view)
         snapshot_id = view.get("snapshot_id") or "Unavailable"
         body = (
             "<div class='banner " + ("stale" if status == "stale" else "ok") + "'>" + freshness + "</div>"
@@ -273,7 +265,7 @@ footer{margin-top:22px;color:var(--muted);font-size:.72rem}
 @media(max-width:600px){main{padding:12px 10px 28px}h1{font-size:1.15rem}.metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.metric{padding:10px}.value{font-size:1.05rem}.panel{padding:10px}.tab{padding:7px 11px;font-size:.78rem}}
 </style></head><body><main>
 <header><div><h1>Raking Trading Dashboard</h1><div class="meta">Paper trading · snapshot-backed reporting only</div></div>
-<div class="meta">Built <strong>""" + _e(built) + """</strong><br>Snapshot <span>""" + _e(snapshot_id) + """</span></div></header>
+<div class="meta">Generated <strong>""" + _e(built) + """</strong><br>Snapshot <span>""" + _e(snapshot_id) + """</span></div></header>
 """ + body + """
 <footer>Read-only public snapshot. This page does not access live stores or place orders.</footer>
 </main><script>
