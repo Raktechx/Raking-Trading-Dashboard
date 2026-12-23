@@ -113,8 +113,10 @@ def build_dashboard_view(
     signals = list(snapshot["signals"].values())
     today = generated.date().isoformat()
     todays_signals = [row for row in signals if row.get("day") == today]
-    index_signals = [row for row in signals if row.get("group") == "INDEX"]
-    stock_signals = [row for row in signals if row.get("group") == "STOCK"]
+    # Blocked rows are rendered in Filters, not as eligible option signals.
+    eligible = [row for row in signals if not row.get("block_reason")]
+    index_signals = [row for row in eligible if row.get("group") == "INDEX"]
+    stock_signals = [row for row in eligible if row.get("group") == "STOCK"]
     closed = list(snapshot["trades"].values())
     net_pnl, pnl_count, win_rate, profit_factor = _closed_metrics(closed)
 
