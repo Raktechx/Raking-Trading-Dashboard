@@ -1,0 +1,66 @@
+name: Publish paired dashboard Pages
+
+# The live scanner remains the only snapshot writer. Its GITHUB_TOKEN commits
+# do not trigger other workflows reliably, so poll the approved main snapshot.
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'docs/snapshot.json'
+      - 'raking/dashboard_*.py'
+      - 'raking/snapshot.py'
+      - '.github/workflows/dashboard-pages.yml'
+  workflow_dispatch:
+  schedule:
+    - cron: '*/10 3-11 * * 1-5'
+    - cron: '0 12,15,18,21 * * 1-5'
+
+concurrency:
+  group: dashboard-pages
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Build and validate only the public pair
+        run: |
+          python -m raking.dashboard_release "$RUNNER_TEMP/dashboard-pages"
+          cmp docs/snapshot.json "$RUNNER_TEMP/dashboard-pages/snapshot.json"
+      - name: Check for a newer main revision before deploying
+        id: current
+        shell: bash
+        run: |
+          git fetch --depth=1 origin main
+          if [ "$(git rev-parse HEAD)" = "$(git rev-parse FETCH_HEAD)" ]; then
+            echo 'publish=true' >> "$GITHUB_OUTPUT"
+          else
+            echo 'publish=false' >> "$GITHUB_OUTPUT"
+            echo 'A newer main revision exists; the scheduled follow-up will publish it.'
+          fi
+      - uses: actions/configure-pages@v5
+        if: steps.current.outputs.publish == 'true'
+      - uses: actions/upload-pages-artifact@v4
+        if: steps.current.outputs.publish == 'true'
+        with:
+          path: ${{ runner.temp }}/dashboard-pages
+      - uses: actions/deploy-pages@v4
+        id: deployment
+        if: steps.current.outputs.publish == 'true'
