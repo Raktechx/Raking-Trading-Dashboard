@@ -54,11 +54,12 @@ def test_missing_feed_status_is_unavailable_even_with_recent_scan():
 
 def test_future_scan_timestamp_is_unavailable():
     now = datetime(2026, 12, 23, 11, 15, tzinfo=IST)
-    health, _ = health_and_feeds(
+    health, feeds = health_and_feeds(
         {"checked_at": "2026-12-23 11:16:00", "status": {name: "OK" for name in FEED_NAMES}},
         now=now,
     )
     assert set(health.values()) == {"unavailable"}
+    assert set(feeds.values()) == {None}
 
 
 def test_close_state_is_explicit_and_preserves_last_good_timestamp():
