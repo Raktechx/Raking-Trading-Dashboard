@@ -14,6 +14,7 @@ import streamlit as st
 
 from .dashboard_data import closed_record_label, complete_monthly_pnl, coverage_label, feed_rows, feed_summary, journal_rows
 from .dashboard_data import DEFAULT_SNAPSHOT_PATH, load_dashboard_snapshot, open_summary, overview_rows, snapshot_time_ist
+from .dashboard_recorded import OUTCOME_COLUMNS, OUTCOME_NOTE, recorded_outcome_rows
 
 
 _SIGNAL_COLUMNS = {
@@ -201,6 +202,18 @@ def _reports(view: Mapping[str, Any]) -> None:
     )
 
 
+def _recorded_outcomes(view: Mapping[str, Any]) -> None:
+    st.subheader("Recorded outcomes (not net P&L)")
+    st.caption(OUTCOME_NOTE)
+    outcomes = recorded_outcome_rows(view)
+    if outcomes is None:
+        st.info("Recorded outcomes unavailable.")
+    elif outcomes:
+        st.dataframe(pd.DataFrame(outcomes, columns=OUTCOME_COLUMNS), hide_index=True, width="stretch")
+    else:
+        st.info("No records in this snapshot.")
+
+
 def render(snapshot_path: str = str(DEFAULT_SNAPSHOT_PATH)) -> None:
     """Render the Streamlit dashboard from one committed snapshot only."""
     st.title("Raking Trading Dashboard")
@@ -263,6 +276,7 @@ def render(snapshot_path: str = str(DEFAULT_SNAPSHOT_PATH)) -> None:
         _health(view)
     with tabs[6]:
         _reports(view)
+        _recorded_outcomes(view)
         st.subheader("Trading journal")
         st.caption("Closed records by signal date, including blocked signals. All columns show counts.")
         journal = journal_rows(view)

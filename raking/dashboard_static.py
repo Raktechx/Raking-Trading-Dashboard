@@ -7,6 +7,7 @@ from typing import Any, Mapping
 
 from .dashboard_data import closed_record_label, complete_monthly_pnl, coverage_label, feed_rows, feed_summary, journal_rows
 from .dashboard_data import open_summary, overview_rows, snapshot_time_ist
+from .dashboard_recorded import OUTCOME_COLUMNS, OUTCOME_NOTE, recorded_outcome_rows
 
 
 TABS = (
@@ -189,6 +190,9 @@ def _tab_sections(view: Mapping[str, Any]) -> dict[str, str]:
     journal_table = _table(journal, tuple((key, key) for key in journal[0])) if journal else _empty(
         "No closed records in this snapshot."
     )
+    outcomes = recorded_outcome_rows(view)
+    outcome_table = (_empty("Recorded outcomes unavailable.") if outcomes is None else
+                     _table(outcomes, tuple((key, key) for key in OUTCOME_COLUMNS)))
     reports = (
         "<div class='metrics'>"
         + _metric("Closed records", str(len(view.get("closed_trades") or [])), coverage_label(view))
@@ -197,6 +201,8 @@ def _tab_sections(view: Mapping[str, Any]) -> dict[str, str]:
         + _metric("Maximum drawdown", "Unavailable", "Snapshot has no ordered equity curve")
         + "</div><p>" + _e(closed_record_label(view)) + "</p>"
         + "<a href='#jrn'>Trading journal</a><h3>Monthly results</h3>" + _monthly_report(list(view.get("closed_trades") or []))
+        + "<h3>Recorded outcomes (not net P&amp;L)</h3><p>" + _e(OUTCOME_NOTE) + "</p>"
+        + outcome_table
         + "<h3 id='journal-heading' tabindex='-1'>Trading journal</h3>"
         + "<p>Closed records by signal date, including blocked signals. All columns show counts.</p>"
         + "<details id='notes'><summary>Personal notes on this browser</summary>"
