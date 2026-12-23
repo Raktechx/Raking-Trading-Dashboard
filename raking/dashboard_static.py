@@ -8,6 +8,8 @@ from typing import Any, Mapping
 from .dashboard_data import closed_record_label, complete_monthly_pnl, coverage_label, feed_rows, feed_summary, journal_rows
 from .dashboard_data import open_summary, overview_rows, snapshot_time_ist
 from .dashboard_recorded import OUTCOME_COLUMNS, OUTCOME_NOTE, recorded_outcome_rows
+from .dashboard_bookmarks import (PLAYBOOK_NOTE, PLAYBOOK_URL, RECORD_COLUMNS, RECORD_NOTE,
+                                  WORKBOOK_NOTE, WORKBOOK_URL, trade_record_rows, trade_record_summary)
 
 
 TABS = (
@@ -157,6 +159,9 @@ def _tab_sections(view: Mapping[str, Any]) -> dict[str, str]:
         "<p class='status-line'>" + _e(health_label) + "</p>"
         + _table(feed_rows(view), (("Feed", "Feed"), ("Status", "Status"),
                                    ("Last feed update", "Last feed update")))
+        + "<h3 id='playbook-heading' tabindex='-1'>Playbook</h3><p>" + _e(PLAYBOOK_NOTE) + "</p>"
+        + "<p>Snapshot rules version: <strong>" + _e(view.get("rules_version") or "Unknown") + "</strong></p>"
+        + "<p><a href='" + _e(PLAYBOOK_URL) + "'>Canonical strategy rules and change log</a></p>"
     )
     filter_html = (
         "<h3>Blocked</h3>" + _grouped_reasons(blocked)
@@ -193,6 +198,9 @@ def _tab_sections(view: Mapping[str, Any]) -> dict[str, str]:
     outcomes = recorded_outcome_rows(view)
     outcome_table = (_empty("Recorded outcomes unavailable.") if outcomes is None else
                      _table(outcomes, tuple((key, key) for key in OUTCOME_COLUMNS)))
+    records = trade_record_rows(view)
+    records_html = _empty("Option records unavailable.") if records is None else _table(
+        records, tuple((key, key) for key in RECORD_COLUMNS))
     reports = (
         "<div class='metrics'>"
         + _metric("Closed records", str(len(view.get("closed_trades") or [])), coverage_label(view))
@@ -200,9 +208,18 @@ def _tab_sections(view: Mapping[str, Any]) -> dict[str, str]:
         + _metric("Profit factor", pf, "Net P&L based")
         + _metric("Maximum drawdown", "Unavailable", "Snapshot has no ordered equity curve")
         + "</div><p>" + _e(closed_record_label(view)) + "</p>"
-        + "<a href='#jrn'>Trading journal</a><h3>Monthly results</h3>" + _monthly_report(list(view.get("closed_trades") or []))
+        + "<p class='jump-links'><a href='#trd'>Trade records</a> · <a href='#jrn'>Journal</a> · <a href='#pbk'>Playbook</a></p>"
+        + "<h3>Monthly results</h3>" + _monthly_report(list(view.get("closed_trades") or []))
         + "<h3>Recorded outcomes (not net P&amp;L)</h3><p>" + _e(OUTCOME_NOTE) + "</p>"
         + outcome_table
+        + "<p><a href='" + _e(WORKBOOK_URL) + "'>Open historical Excel report</a>: " + _e(WORKBOOK_NOTE) + "</p>"
+        + "<h3 id='trades-heading' tabindex='-1'>Trade records</h3><p>" + _e(RECORD_NOTE) + "</p>"
+        + "<p class='status-line'>" + _e(trade_record_summary(records)) + "</p>"
+        + "<div id='trade-records'><label for='record-search'>Search records</label>"
+        + "<input id='record-search' type='search' placeholder='Instrument, date, status…' autocomplete='off'>"
+        + "<label for='record-cohort'>Cohort</label><select id='record-cohort'>"
+        + "<option value=''>All records</option><option>Unblocked</option><option>Blocked</option></select>"
+        + "<p id='record-count' role='status'></p>" + records_html + "</div>"
         + "<h3 id='journal-heading' tabindex='-1'>Trading journal</h3>"
         + "<p>Closed records by signal date, including blocked signals. All columns show counts.</p>"
         + "<details id='notes'><summary>Personal notes on this browser</summary>"
@@ -288,7 +305,8 @@ table{width:100%;border-collapse:collapse;font-size:.8rem}th,td{text-align:left;
 th{color:var(--muted);font-weight:600}tbody tr:last-child td{border-bottom:0}
 .reason-list{list-style:none;padding:0;margin:0}.reason-list li{display:flex;justify-content:space-between;gap:12px;padding:8px 2px;border-bottom:1px solid var(--line)}
 .status-line{text-transform:none;font-weight:700}
-a{color:var(--gold)}#journal-heading{scroll-margin-top:80px}#notes{margin:12px 0;padding:12px;border:1px solid var(--line);border-radius:10px}
+a{color:var(--gold)}#journal-heading,#trades-heading,#playbook-heading{scroll-margin-top:80px}
+.jump-links a{display:inline-block;padding:8px 2px;min-height:44px}#trade-records input,#trade-records select{display:block;width:100%;min-height:44px;padding:8px;margin:4px 0 8px;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:8px;font:inherit}#trade-records tbody tr[hidden]{display:none}#notes{margin:12px 0;padding:12px;border:1px solid var(--line);border-radius:10px}
 #notes summary,#notes button,#notes select{min-height:44px;cursor:pointer}
 #notes input,#notes textarea,#notes select,#notes button{box-sizing:border-box;min-width:0;display:block;width:100%;font:inherit;margin:6px 0 12px;
 padding:8px;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:8px}
@@ -447,8 +465,21 @@ footer{margin-top:22px;color:var(--muted);font-size:.72rem}
      }catch{status.textContent='Could not save. Check browser storage.';}
    });
  }
+ const recordSearch=document.getElementById('record-search');
+ const recordCohort=document.getElementById('record-cohort');
+ if(recordSearch && recordCohort){
+   const rows=[...document.querySelectorAll('#trade-records tbody tr')];
+   const count=document.getElementById('record-count');
+   function filterRecords(){
+     const term=recordSearch.value.trim().toLowerCase(), cohort=recordCohort.value;
+     let visible=0;
+     rows.forEach(row=>{ const matches=(!cohort || row.cells[5].textContent===cohort) && (!term || row.textContent.toLowerCase().includes(term)); row.hidden=!matches; if(matches) visible++; });
+     count.textContent=rows.length?`${visible} of ${rows.length} records`:'';
+   }
+   recordSearch.addEventListener('input',filterRecords);recordCohort.addEventListener('change',filterRecords);filterRecords();
+ }
  const aliases=new Map([['ov','overview'],['idx','index'],['stk','stock'],
-   ['swg','swing'],['flt','filters'],['rep','reports'],['jrn','reports']]);
+   ['swg','swing'],['flt','filters'],['rep','reports'],['jrn','reports'],['trd','reports'],['pbk','health']]);
  function select(tab){
    tabs.forEach(item=>{
      item.setAttribute('aria-selected',String(item===tab));
@@ -465,11 +496,9 @@ footer{margin-top:22px;color:var(--muted);font-size:.72rem}
    const hash=location.hash.slice(1);
    const key=aliases.get(hash)||hash;
    select(tabs.find(tab=>tab.dataset.tab===key)||tabs[0]);
-   if(hash==='jrn'){
-     const heading=document.getElementById('journal-heading');
-     heading.focus({preventScroll:true});
-     heading.scrollIntoView({block:'start'});
-   }
+   const section=new Map([['jrn','journal-heading'],['trd','trades-heading'],['pbk','playbook-heading']]).get(hash);
+   const heading=section && document.getElementById(section);
+   if(heading){heading.focus({preventScroll:true});heading.scrollIntoView({block:'start'});}
  }
  tabs.forEach(tab=>tab.addEventListener('click',()=>{
    const hash='#'+(tab.dataset.tab==='overview'?'ov':tab.dataset.tab);

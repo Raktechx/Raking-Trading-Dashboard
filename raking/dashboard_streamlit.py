@@ -15,6 +15,8 @@ import streamlit as st
 from .dashboard_data import closed_record_label, complete_monthly_pnl, coverage_label, feed_rows, feed_summary, journal_rows
 from .dashboard_data import DEFAULT_SNAPSHOT_PATH, load_dashboard_snapshot, open_summary, overview_rows, snapshot_time_ist
 from .dashboard_recorded import OUTCOME_COLUMNS, OUTCOME_NOTE, recorded_outcome_rows
+from .dashboard_bookmarks import (PLAYBOOK_NOTE, PLAYBOOK_URL, RECORD_COLUMNS, RECORD_NOTE,
+                                  WORKBOOK_NOTE, WORKBOOK_URL, trade_record_rows, trade_record_summary)
 
 
 _SIGNAL_COLUMNS = {
@@ -214,6 +216,25 @@ def _recorded_outcomes(view: Mapping[str, Any]) -> None:
         st.info("No records in this snapshot.")
 
 
+def _trade_records(view: Mapping[str, Any]) -> None:
+    st.subheader("Trade records")
+    st.caption(RECORD_NOTE)
+    rows = trade_record_rows(view)
+    st.caption(trade_record_summary(rows))
+    if rows is None:
+        st.info("Option records unavailable.")
+        return
+    search = st.text_input("Search records", placeholder="Instrument, date, status…", key="record_search").strip().casefold()
+    cohort = st.selectbox("Cohort", ["All records", "Unblocked", "Blocked"], key="record_cohort")
+    filtered = [row for row in rows if (cohort == "All records" or row["Cohort"] == cohort)
+                and (not search or search in " ".join(str(v) for v in row.values()).casefold())]
+    st.caption(f"{len(filtered)} of {len(rows)} records")
+    if filtered:
+        st.dataframe(pd.DataFrame(filtered, columns=RECORD_COLUMNS), hide_index=True, width="stretch")
+    else:
+        st.info("No matching records.")
+
+
 def render(snapshot_path: str = str(DEFAULT_SNAPSHOT_PATH)) -> None:
     """Render the Streamlit dashboard from one committed snapshot only."""
     st.title("Raking Trading Dashboard")
@@ -274,9 +295,15 @@ def render(snapshot_path: str = str(DEFAULT_SNAPSHOT_PATH)) -> None:
     with tabs[5]:
         st.subheader("Feed health")
         _health(view)
+        st.subheader("Playbook")
+        st.caption(PLAYBOOK_NOTE)
+        st.text(f"Snapshot rules version: {view.get('rules_version') or 'Unknown'}")
+        st.markdown(f"[Canonical strategy rules and change log]({PLAYBOOK_URL})")
     with tabs[6]:
         _reports(view)
         _recorded_outcomes(view)
+        st.markdown(f"[Open historical Excel report]({WORKBOOK_URL}): {WORKBOOK_NOTE}")
+        _trade_records(view)
         st.subheader("Trading journal")
         st.caption("Closed records by signal date, including blocked signals. All columns show counts.")
         journal = journal_rows(view)

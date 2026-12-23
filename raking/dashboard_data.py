@@ -292,6 +292,7 @@ def build_dashboard_view(
         "open_signals": {"eligible": open_signals.eligible, "blocked_count": open_signals.blocked_count},
         "open_trades": snapshot["counts"]["open"],
         "closed_trades": closed,
+        "option_records": signals,
         "net_pnl": net_pnl,
         "net_pnl_trade_count": pnl_count,
         "win_rate": win_rate,
