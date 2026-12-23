@@ -334,10 +334,14 @@ def simulate(sig: dict, d: IndexDay) -> dict:
 
 
 def simulate_option(sig: dict, d: IndexDay) -> dict:
-    """Shadow test of a second exit method, on the option itself: SL = previous option candle low,
-    target = 2 x that risk. Recorded next to the main result so paper trading shows which earns more."""
+    """Paper-only Method-B outcome with its modelled exit and risk premiums persisted.
+
+    SL/TP exits use their trigger premium; TIME uses the option candle close.
+    These are candle-model prices, not confirmed executable fills.
+    """
+    none = {"alt_result": None, "alt_r": None, "alt_exit_premium": None,
+            "alt_exit_time": None, "alt_risk_premium": None}
     leg = d.opts.get((sig["strike"], sig["side"]))
-    none = {"alt_result": None, "alt_r": None}
     if leg is None or leg.empty or not sig.get("opt_entry"):
         return none
     sig_ts = pd.Timestamp(f"{sig['day']} {sig['signal_time']}").tz_localize(leg["ts"].dt.tz) - bar()
@@ -351,13 +355,20 @@ def simulate_option(sig: dict, d: IndexDay) -> dict:
     tp = entry + S["reward_risk"] * risk
     xt = _t(S["exit_time"])
     for _, row in leg[leg["ts"] > sig_ts].iterrows():
+        exit_time = (row["ts"] + bar()).isoformat()
         if row["low"] <= sl:
-            return {"alt_result": "SL", "alt_r": -1.0}
+            return {"alt_result": "SL", "alt_r": -1.0, "alt_exit_premium": r05(sl),
+                    "alt_exit_time": exit_time, "alt_risk_premium": r05(risk)}
         if row["high"] >= tp:
-            return {"alt_result": "TP", "alt_r": S["reward_risk"]}
+            return {"alt_result": "TP", "alt_r": S["reward_risk"], "alt_exit_premium": r05(tp),
+                    "alt_exit_time": exit_time, "alt_risk_premium": r05(risk)}
         if (row["ts"] + bar()).time() >= xt:
-            return {"alt_result": "TIME", "alt_r": round((float(row["close"]) - entry) / risk, 2)}
-    return {"alt_result": "OPEN", "alt_r": None}
+            close = float(row["close"])
+            return {"alt_result": "TIME", "alt_r": round((close - entry) / risk, 2),
+                    "alt_exit_premium": r05(close), "alt_exit_time": exit_time,
+                    "alt_risk_premium": r05(risk)}
+    return {"alt_result": "OPEN", "alt_r": None, "alt_exit_premium": None,
+            "alt_exit_time": None, "alt_risk_premium": r05(risk)}
 
 
 def day_trades(day, days: dict[str, IndexDay], max_total: int | None = None,
