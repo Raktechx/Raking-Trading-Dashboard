@@ -1,4 +1,5 @@
 """Compare the rendered HTML and Streamlit Overview for the same snapshot."""
+import sys
 from copy import deepcopy
 from datetime import datetime, timezone
 from html import escape
@@ -19,10 +20,27 @@ def _app(view):
         _overview(view)
 
 
+def _run_app(view):
+    # Streamlit installs its temporary script as __main__. Restore pytest's
+    # entry point so later multiprocessing spawn tests do not execute it.
+    previous_main = sys.modules["__main__"]
+    try:
+        return AppTest.from_function(_app, args=(view,)).run()
+    finally:
+        sys.modules["__main__"] = previous_main
+
+
+def test_app_test_restores_main_module():
+    previous_main = sys.modules["__main__"]
+    app = _run_app({"status": "ok", "today": {"count": 0, "signals": []}})
+    assert not app.exception
+    assert sys.modules["__main__"] is previous_main
+
+
 def compare(view, eligible, blocked, explanation):
     before = deepcopy(view)
     page = render_static_page(view).split("id='panel-overview'")[1].split("</section>")[0]
-    app = AppTest.from_function(_app, args=(view,)).run()
+    app = _run_app(view)
     assert not app.exception
     metrics = {m.label: m.value for m in app.metric}
     for label, expected in [("Today's signals", eligible), ("Blocked today", blocked)]:
@@ -86,7 +104,7 @@ def test_missing_or_corrupt_snapshot(tmp_path, payload):
     view = load_dashboard_snapshot(path)
     assert overview_rows(view["today"]).eligible_count is None
     assert "Dashboard unavailable" in render_static_page(view)
-    app = AppTest.from_function(_app, args=(view,)).run()
+    app = _run_app(view)
     assert not app.exception and app.error and not app.metric
 
 
@@ -101,7 +119,7 @@ def test_open_signal_counts_and_identity(eligible, blocked):
     now = datetime(2026, 12, 23, 10, 12, tzinfo=timezone.utc)
     page = render_static_page(build_dashboard_view(snapshot, now=now, stale_after_minutes=15))
     view = build_dashboard_view(snapshot, now=now, stale_after_minutes=10)
-    app = AppTest.from_function(_app, args=(view,)).run()
+    app = _run_app(view)
     assert not app.exception and app.warning
     assert "Snapshot current at page build" in page and "stale after 15 minutes" in page
     captions = " ".join(c.value for c in app.caption)
@@ -133,7 +151,7 @@ def test_open_signal_counts_and_identity(eligible, blocked):
 def test_unavailable_open_breakdown(total, group):
     view = {"status": "ok", "open_trades": total, "open_signals": group}
     page = render_static_page(view)
-    app = AppTest.from_function(_app, args=(view,)).run()
+    app = _run_app(view)
     assert not app.exception
     assert "Eligible open signals</div><div class='value'>Unavailable</div>" in page
     assert {m.label: m.value for m in app.metric}["Eligible open signals"] == "Unavailable"
