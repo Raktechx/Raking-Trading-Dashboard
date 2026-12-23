@@ -28,8 +28,8 @@ GRADES = ("A", "B", "C")
 SWING_COST = 0.003
 BOUNDARY_DT = datetime(2026, 12, 23, 6, 4, 52, tzinfo=timezone.utc)
 IST = timezone(timedelta(hours=5, minutes=30))
-BOOTSTRAP_REPS = 2000
-BOOTSTRAP_SEED = 42
+BOOTSTRAP_REPS = 10000
+BOOTSTRAP_SEED = 20261223
 
 
 def load_signals(path=None):
@@ -163,7 +163,7 @@ def report(rows, swing):
     out.append("ALL closed: " + fmt(stats(pairs)))
     for label, sel in (("train<=2026-12-10", lambda r: r["day"] <= "2026-12-10"),
                        ("test>=2026-12-11", lambda r: r["day"] >= "2026-12-11"),
-                       ("sent", lambda r: not r.get("blocked")),
+                       ("not-blocked (no sent_tg field; delivery unconfirmed)", lambda r: not r.get("blocked")),
                        ("blocked", lambda r: bool(r.get("blocked")))):
         out.append(f"{label}: " + fmt(stats([(r["day"], r["alt_r"]) for r in closed if sel(r)])))
     out.append("Full grid stored-grade x score cutoff (all cells, no selection):")
@@ -201,7 +201,8 @@ def report(rows, swing):
         sel = [(r["day"], r["alt_r"]) for r in closed
                if r.get("blocked") and label in block_labels(r)]
         out.append(f"  {label}: " + fmt(stats(sel), eligible=len(elig)))
-    out.append("Weekly walk-forward rows (frozen rules, no parameter refit; ISO week of signal day):")
+    out.append("Weekly descriptive rows (ISO week of signal day; NOT a walk-forward validation - "
+               "no sequential refit/forward-only evaluation performed, genuine walk-forward unavailable here):")
     weeks = sorted({date.fromisoformat(r["day"]).isocalendar()[:2] for r in closed})
     for year, week in weeks:
         elig = [r for r in stock

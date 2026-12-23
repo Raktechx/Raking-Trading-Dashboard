@@ -59,7 +59,8 @@ def test_report_protocol_sections():
     for needle in ("eligible=", "W/L=", "Current-score-derived grade sensitivity",
                    "1/1 STOCK rows lack rules_version", "1 stored-A rows score 70-79",
                    "Multi-label block-reason", "against nifty trend", "sl too tight",
-                   "Weekly walk-forward", "2000 resamples", "seed 42",
+                   "Weekly descriptive rows", "NOT a walk-forward", "10000 resamples", "seed 20261223",
+                   "not-blocked (no sent_tg field; delivery unconfirmed)",
                    "Turnover eligibility audit", "unverifiable",
                    "equity-share cohort", "ATM-call overlay cohort"):
         assert needle in text, needle

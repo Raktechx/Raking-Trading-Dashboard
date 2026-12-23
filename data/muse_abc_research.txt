@@ -1,25 +1,25 @@
 Muse A/B/C descriptive research - card #92 (paper only, edge NOT proven)
 Protocols: 7982729976 + 7982906289 + 7988754011; train 16Nov-10Dec, test 11Dec+
-Bootstrap provenance: day-block percentile 95% CI, 2000 resamples, seed 42, whole trading days resampled with replacement.
+Bootstrap provenance: day-block percentile 95% CI, 10000 resamples, seed 20261223, whole trading days resampled with replacement.
 
 A STOCK OPTIONS (historical gross/modelled alt_r only; no net claim)
 STOCK rows=194 closed Method-B=164 open/other=30 prospective qualified n=0 (boundary 2026-12-23T06:04:52Z; net reporting waits for >=20 closed/cell + 20 trading days)
 Historical grade caveat: 159/194 STOCK rows lack rules_version; 42 stored-A rows score 70-79 vs current A>=80. Stored grade is historical, not current-rule grade.
-ALL closed: closed n=164 W/L=62/102 flat=0 days=23 mean=+0.106R PF=1.17 total=+17.37R day-block95% [-0.253,+0.447] top3=10%
-train<=2026-12-10: closed n=150 W/L=60/90 flat=0 days=18 mean=+0.169R PF=1.28 total=+25.30R day-block95% [-0.200,+0.548] top3=10%
+ALL closed: closed n=164 W/L=62/102 flat=0 days=23 mean=+0.106R PF=1.17 total=+17.37R day-block95% [-0.244,+0.460] top3=10%
+train<=2026-12-10: closed n=150 W/L=60/90 flat=0 days=18 mean=+0.169R PF=1.28 total=+25.30R day-block95% [-0.212,+0.564] top3=10%
 test>=2026-12-11: closed n=14 W/L=2/12 flat=0 days=5 mean=-0.566R PF=0.34 total=-7.93R day-block95% [-1.000,-0.208] top3=75% TOO SMALL
-sent: closed n=40 W/L=16/24 flat=0 days=11 mean=+0.147R PF=1.24 total=+5.86R day-block95% [-0.388,+0.703] top3=25%
-blocked: closed n=124 W/L=46/78 flat=0 days=21 mean=+0.093R PF=1.15 total=+11.51R day-block95% [-0.316,+0.526] top3=14%
+not-blocked (no sent_tg field; delivery unconfirmed): closed n=40 W/L=16/24 flat=0 days=11 mean=+0.147R PF=1.24 total=+5.86R day-block95% [-0.395,+0.730] top3=25%
+blocked: closed n=124 W/L=46/78 flat=0 days=21 mean=+0.093R PF=1.15 total=+11.51R day-block95% [-0.306,+0.526] top3=14%
 Full grid stored-grade x score cutoff (all cells, no selection):
-  grade A score>=60: eligible=96 closed n=85 W/L=39/46 flat=0 days=15 mean=+0.291R PF=1.54 total=+24.74R day-block95% [-0.140,+0.649] top3=14%
-  grade A score>=65: eligible=96 closed n=85 W/L=39/46 flat=0 days=15 mean=+0.291R PF=1.54 total=+24.74R day-block95% [-0.140,+0.649] top3=14%
-  grade A score>=70: eligible=96 closed n=85 W/L=39/46 flat=0 days=15 mean=+0.291R PF=1.54 total=+24.74R day-block95% [-0.140,+0.649] top3=14%
-  grade A score>=75: eligible=74 closed n=66 W/L=27/39 flat=0 days=15 mean=+0.166R PF=1.28 total=+10.93R day-block95% [-0.403,+0.680] top3=20%
-  grade A score>=80: eligible=54 closed n=46 W/L=20/26 flat=0 days=15 mean=+0.216R PF=1.38 total=+9.93R day-block95% [-0.400,+0.806] top3=28%
-  grade B score>=60: eligible=73 closed n=59 W/L=16/43 flat=0 days=17 mean=-0.090R PF=0.87 total=-5.29R day-block95% [-0.505,+0.573] top3=33%
-  grade B score>=65: eligible=68 closed n=55 W/L=15/40 flat=0 days=16 mean=-0.078R PF=0.89 total=-4.29R day-block95% [-0.507,+0.628] top3=35%
-  grade B score>=70: eligible=38 closed n=33 W/L=8/25 flat=0 days=11 mean=-0.146R PF=0.80 total=-4.83R day-block95% [-0.767,+1.071] top3=61%
-  grade B score>=75: eligible=21 closed n=16 W/L=5/11 flat=0 days=9 mean=+0.043R PF=1.06 total=+0.69R day-block95% [-0.582,+1.222] top3=86% TOO SMALL
+  grade A score>=60: eligible=96 closed n=85 W/L=39/46 flat=0 days=15 mean=+0.291R PF=1.54 total=+24.74R day-block95% [-0.194,+0.676] top3=14%
+  grade A score>=65: eligible=96 closed n=85 W/L=39/46 flat=0 days=15 mean=+0.291R PF=1.54 total=+24.74R day-block95% [-0.194,+0.676] top3=14%
+  grade A score>=70: eligible=96 closed n=85 W/L=39/46 flat=0 days=15 mean=+0.291R PF=1.54 total=+24.74R day-block95% [-0.194,+0.676] top3=14%
+  grade A score>=75: eligible=74 closed n=66 W/L=27/39 flat=0 days=15 mean=+0.166R PF=1.28 total=+10.93R day-block95% [-0.442,+0.693] top3=20%
+  grade A score>=80: eligible=54 closed n=46 W/L=20/26 flat=0 days=15 mean=+0.216R PF=1.38 total=+9.93R day-block95% [-0.416,+0.806] top3=28%
+  grade B score>=60: eligible=73 closed n=59 W/L=16/43 flat=0 days=17 mean=-0.090R PF=0.87 total=-5.29R day-block95% [-0.486,+0.558] top3=33%
+  grade B score>=65: eligible=68 closed n=55 W/L=15/40 flat=0 days=16 mean=-0.078R PF=0.89 total=-4.29R day-block95% [-0.518,+0.663] top3=35%
+  grade B score>=70: eligible=38 closed n=33 W/L=8/25 flat=0 days=11 mean=-0.146R PF=0.80 total=-4.83R day-block95% [-0.773,+1.065] top3=61%
+  grade B score>=75: eligible=21 closed n=16 W/L=5/11 flat=0 days=9 mean=+0.043R PF=1.06 total=+0.69R day-block95% [-0.600,+1.222] top3=86% TOO SMALL
   grade B score>=80: eligible=0 closed n=0 W/L=0/0 too small
   grade C score>=60: eligible=11 closed n=10 W/L=5/5 flat=0 days=4 mean=+0.192R PF=1.38 total=+1.92R day-block95% [-0.400,+0.954] top3=87% TOO SMALL
   grade C score>=65: eligible=0 closed n=0 W/L=0/0 too small
@@ -27,26 +27,26 @@ Full grid stored-grade x score cutoff (all cells, no selection):
   grade C score>=75: eligible=0 closed n=0 W/L=0/0 too small
   grade C score>=80: eligible=0 closed n=0 W/L=0/0 too small
 Marginals:
-  grade A: eligible=96 closed n=85 W/L=39/46 flat=0 days=15 mean=+0.291R PF=1.54 total=+24.74R day-block95% [-0.140,+0.649] top3=14%
-  grade B: eligible=81 closed n=65 W/L=17/48 flat=0 days=19 mean=-0.128R PF=0.82 total=-8.29R day-block95% [-0.481,+0.482] top3=31%
-  grade C: eligible=17 closed n=14 W/L=6/8 flat=0 days=7 mean=+0.066R PF=1.11 total=+0.92R day-block95% [-0.538,+0.690] top3=67% TOO SMALL
-  score>=60: eligible=180 closed n=154 W/L=60/94 flat=0 days=23 mean=+0.139R PF=1.23 total=+21.37R day-block95% [-0.225,+0.498] top3=10%
-  score>=65: eligible=164 closed n=140 W/L=54/86 flat=0 days=21 mean=+0.146R PF=1.24 total=+20.45R day-block95% [-0.290,+0.526] top3=11%
-  score>=70: eligible=134 closed n=118 W/L=47/71 flat=0 days=19 mean=+0.169R PF=1.28 total=+19.91R day-block95% [-0.218,+0.583] top3=13%
-  score>=75: eligible=95 closed n=82 W/L=32/50 flat=0 days=18 mean=+0.142R PF=1.23 total=+11.62R day-block95% [-0.346,+0.595] top3=19%
-  score>=80: eligible=54 closed n=46 W/L=20/26 flat=0 days=15 mean=+0.216R PF=1.38 total=+9.93R day-block95% [-0.400,+0.806] top3=28%
+  grade A: eligible=96 closed n=85 W/L=39/46 flat=0 days=15 mean=+0.291R PF=1.54 total=+24.74R day-block95% [-0.194,+0.676] top3=14%
+  grade B: eligible=81 closed n=65 W/L=17/48 flat=0 days=19 mean=-0.128R PF=0.82 total=-8.29R day-block95% [-0.493,+0.451] top3=31%
+  grade C: eligible=17 closed n=14 W/L=6/8 flat=0 days=7 mean=+0.066R PF=1.11 total=+0.92R day-block95% [-0.538,+0.695] top3=67% TOO SMALL
+  score>=60: eligible=180 closed n=154 W/L=60/94 flat=0 days=23 mean=+0.139R PF=1.23 total=+21.37R day-block95% [-0.222,+0.508] top3=10%
+  score>=65: eligible=164 closed n=140 W/L=54/86 flat=0 days=21 mean=+0.146R PF=1.24 total=+20.45R day-block95% [-0.260,+0.541] top3=11%
+  score>=70: eligible=134 closed n=118 W/L=47/71 flat=0 days=19 mean=+0.169R PF=1.28 total=+19.91R day-block95% [-0.240,+0.579] top3=13%
+  score>=75: eligible=95 closed n=82 W/L=32/50 flat=0 days=18 mean=+0.142R PF=1.23 total=+11.62R day-block95% [-0.332,+0.593] top3=19%
+  score>=80: eligible=54 closed n=46 W/L=20/26 flat=0 days=15 mean=+0.216R PF=1.38 total=+9.93R day-block95% [-0.416,+0.806] top3=28%
 Current-score-derived grade sensitivity (A>=80 B>=65 C>=40 D<40; all cells):
-  current grade A score>=60: eligible=54 closed n=46 W/L=20/26 flat=0 days=15 mean=+0.216R PF=1.38 total=+9.93R day-block95% [-0.400,+0.806] top3=28%
-  current grade A score>=65: eligible=54 closed n=46 W/L=20/26 flat=0 days=15 mean=+0.216R PF=1.38 total=+9.93R day-block95% [-0.400,+0.806] top3=28%
-  current grade A score>=70: eligible=54 closed n=46 W/L=20/26 flat=0 days=15 mean=+0.216R PF=1.38 total=+9.93R day-block95% [-0.400,+0.806] top3=28%
-  current grade A score>=75: eligible=54 closed n=46 W/L=20/26 flat=0 days=15 mean=+0.216R PF=1.38 total=+9.93R day-block95% [-0.400,+0.806] top3=28%
-  current grade A score>=80: eligible=54 closed n=46 W/L=20/26 flat=0 days=15 mean=+0.216R PF=1.38 total=+9.93R day-block95% [-0.400,+0.806] top3=28%
-  current grade B score>=60: eligible=110 closed n=94 W/L=34/60 flat=0 days=20 mean=+0.112R PF=1.18 total=+10.52R day-block95% [-0.382,+0.582] top3=17%
-  current grade B score>=65: eligible=110 closed n=94 W/L=34/60 flat=0 days=20 mean=+0.112R PF=1.18 total=+10.52R day-block95% [-0.382,+0.582] top3=17%
-  current grade B score>=70: eligible=80 closed n=72 W/L=27/45 flat=0 days=18 mean=+0.139R PF=1.22 total=+9.98R day-block95% [-0.424,+0.684] top3=22%
-  current grade B score>=75: eligible=41 closed n=36 W/L=12/24 flat=0 days=16 mean=+0.047R PF=1.07 total=+1.69R day-block95% [-0.579,+0.516] top3=39%
+  current grade A score>=60: eligible=54 closed n=46 W/L=20/26 flat=0 days=15 mean=+0.216R PF=1.38 total=+9.93R day-block95% [-0.416,+0.806] top3=28%
+  current grade A score>=65: eligible=54 closed n=46 W/L=20/26 flat=0 days=15 mean=+0.216R PF=1.38 total=+9.93R day-block95% [-0.416,+0.806] top3=28%
+  current grade A score>=70: eligible=54 closed n=46 W/L=20/26 flat=0 days=15 mean=+0.216R PF=1.38 total=+9.93R day-block95% [-0.416,+0.806] top3=28%
+  current grade A score>=75: eligible=54 closed n=46 W/L=20/26 flat=0 days=15 mean=+0.216R PF=1.38 total=+9.93R day-block95% [-0.416,+0.806] top3=28%
+  current grade A score>=80: eligible=54 closed n=46 W/L=20/26 flat=0 days=15 mean=+0.216R PF=1.38 total=+9.93R day-block95% [-0.416,+0.806] top3=28%
+  current grade B score>=60: eligible=110 closed n=94 W/L=34/60 flat=0 days=20 mean=+0.112R PF=1.18 total=+10.52R day-block95% [-0.386,+0.587] top3=17%
+  current grade B score>=65: eligible=110 closed n=94 W/L=34/60 flat=0 days=20 mean=+0.112R PF=1.18 total=+10.52R day-block95% [-0.386,+0.587] top3=17%
+  current grade B score>=70: eligible=80 closed n=72 W/L=27/45 flat=0 days=18 mean=+0.139R PF=1.22 total=+9.98R day-block95% [-0.423,+0.654] top3=22%
+  current grade B score>=75: eligible=41 closed n=36 W/L=12/24 flat=0 days=16 mean=+0.047R PF=1.07 total=+1.69R day-block95% [-0.532,+0.536] top3=39%
   current grade B score>=80: eligible=0 closed n=0 W/L=0/0 too small
-  current grade C score>=60: eligible=16 closed n=14 W/L=6/8 flat=0 days=6 mean=+0.066R PF=1.11 total=+0.92R day-block95% [-0.500,+0.629] top3=67% TOO SMALL
+  current grade C score>=60: eligible=16 closed n=14 W/L=6/8 flat=0 days=6 mean=+0.066R PF=1.11 total=+0.92R day-block95% [-0.509,+0.647] top3=67% TOO SMALL
   current grade C score>=65: eligible=0 closed n=0 W/L=0/0 too small
   current grade C score>=70: eligible=0 closed n=0 W/L=0/0 too small
   current grade C score>=75: eligible=0 closed n=0 W/L=0/0 too small
@@ -58,7 +58,7 @@ Current-score-derived grade sensitivity (A>=80 B>=65 C>=40 D<40; all cells):
   current grade D score>=80: eligible=0 closed n=0 W/L=0/0 too small
 Multi-label block-reason analysis (a row can appear in multiple labels; eligible=blocked STOCK rows with label):
   after 11: eligible=4 closed n=2 W/L=0/2 flat=0 days=1 mean=-1.000R PF=0.00 total=-2.00R CI n/a top3=n/a TOO SMALL
-  against nifty trend: eligible=56 closed n=48 W/L=19/29 flat=0 days=6 mean=+0.248R PF=1.42 total=+11.90R day-block95% [-0.453,+1.385] top3=25%
+  against nifty trend: eligible=56 closed n=48 W/L=19/29 flat=0 days=6 mean=+0.248R PF=1.42 total=+11.90R day-block95% [-0.468,+1.385] top3=25%
   already ran +3.0% yesterday: eligible=1 closed n=1 W/L=0/1 flat=0 days=1 mean=-1.000R PF=0.00 total=-1.00R CI n/a top3=n/a TOO SMALL
   already ran +8.3% yesterday: eligible=1 closed n=0 W/L=0/0 too small
   big put oi wall at 165 before the target: eligible=1 closed n=1 W/L=1/0 flat=0 days=1 mean=+2.000R PF=n/a total=+2.00R CI n/a top3=100% TOO SMALL
@@ -73,23 +73,23 @@ Multi-label block-reason analysis (a row can appear in multiple labels; eligible
   pcr 0.63 against the trade: eligible=2 closed n=2 W/L=0/2 flat=0 days=2 mean=-1.000R PF=0.00 total=-2.00R day-block95% [-1.000,-1.000] top3=n/a TOO SMALL
   pcr 0.69 against the trade: eligible=1 closed n=1 W/L=1/0 flat=0 days=1 mean=+2.000R PF=n/a total=+2.00R CI n/a top3=100% TOO SMALL
   pcr 0.74 against the trade: eligible=1 closed n=0 W/L=0/0 too small
-  sl too tight: eligible=29 closed n=25 W/L=15/10 flat=0 days=8 mean=+0.751R PF=2.88 total=+18.77R day-block95% [-0.071,+1.308] top3=35%
+  sl too tight: eligible=29 closed n=25 W/L=15/10 flat=0 days=8 mean=+0.751R PF=2.88 total=+18.77R day-block95% [-0.022,+1.328] top3=35%
   stock calls off: eligible=1 closed n=1 W/L=0/1 flat=0 days=1 mean=-1.000R PF=0.00 total=-1.00R CI n/a top3=n/a TOO SMALL
   stretched +10.3% past its 50-day average: eligible=1 closed n=1 W/L=0/1 flat=0 days=1 mean=-1.000R PF=0.00 total=-1.00R CI n/a top3=n/a TOO SMALL
   volume only just above average: eligible=1 closed n=0 W/L=0/0 too small
   weak breakout candle: eligible=1 closed n=1 W/L=0/1 flat=0 days=1 mean=-1.000R PF=0.00 total=-1.00R CI n/a top3=n/a TOO SMALL
-  weak vs nifty: eligible=23 closed n=17 W/L=3/14 flat=0 days=8 mean=-0.345R PF=0.58 total=-5.87R day-block95% [-0.944,+0.590] top3=100% TOO SMALL
-Weekly walk-forward rows (frozen rules, no parameter refit; ISO week of signal day):
+  weak vs nifty: eligible=23 closed n=17 W/L=3/14 flat=0 days=8 mean=-0.345R PF=0.58 total=-5.87R day-block95% [-0.941,+0.538] top3=100% TOO SMALL
+Weekly descriptive rows (ISO week of signal day; NOT a walk-forward validation - no sequential refit/forward-only evaluation performed, genuine walk-forward unavailable here):
   2026-W47: eligible=13 closed n=12 W/L=3/9 flat=0 days=5 mean=-0.250R PF=0.67 total=-3.00R day-block95% [-0.824,+0.875] top3=100% TOO SMALL
   2026-W48: eligible=90 closed n=76 W/L=36/40 flat=0 days=4 mean=+0.318R PF=1.61 total=+24.14R day-block95% [-0.266,+0.639] top3=9%
-  2026-W49: eligible=56 closed n=52 W/L=17/35 flat=0 days=5 mean=+0.028R PF=1.04 total=+1.46R day-block95% [-0.364,+1.719] top3=31%
+  2026-W49: eligible=56 closed n=52 W/L=17/35 flat=0 days=5 mean=+0.028R PF=1.04 total=+1.46R day-block95% [-0.368,+1.719] top3=31%
   2026-W50: eligible=15 closed n=10 W/L=4/6 flat=0 days=4 mean=+0.270R PF=1.45 total=+2.70R day-block95% [-0.857,+2.459] top3=99% TOO SMALL
   2026-W51: eligible=18 closed n=13 W/L=2/11 flat=0 days=4 mean=-0.533R PF=0.37 total=-6.93R day-block95% [-1.000,-0.172] top3=75% TOO SMALL
   2026-W52: eligible=2 closed n=1 W/L=0/1 flat=0 days=1 mean=-1.000R PF=0.00 total=-1.00R CI n/a top3=n/a TOO SMALL
 
 B INDEX OPTIONS (descriptive-only; #50 frozen tests unchanged; no chop candidate)
 INDEX rows=16 by index={'NIFTY': 5, 'BANKNIFTY': 8, 'SENSEX': 3} results={'TP': 11, 'SL': 5}
-INDEX closed r (gross ledger r, too small for any claim): closed n=16 W/L=11/5 flat=0 days=10 mean=+1.439R PF=6.47 total=+23.03R day-block95% [+0.505,+2.022] top3=44% TOO SMALL
+INDEX closed r (gross ledger r, too small for any claim): closed n=16 W/L=11/5 flat=0 days=10 mean=+1.439R PF=6.47 total=+23.03R day-block95% [+0.478,+2.013] top3=44% TOO SMALL
 Blocked on: WP2 day/scan denominator, option-candle coverage, point-in-time VIX/strata.
 
 C SWING (frozen Strong RSI2<2, turnover>=10cr; history descriptive, holdout from 2026-12-24)
