@@ -42,12 +42,28 @@ def test_index_zero_signal_days():
 
 def test_swing_sensitivity_keeps_baseline_and_worsens():
     swing = {"closed": [
-        {"entry": 100, "exit": 110, "ret": 0.10, "rsi2": 1.0},
+        {"entry": 100, "exit": 110, "ret": 0.10, "rsi2": 0,
+         "entry_date": "2026-12-01"},
         {"entry": 100, "exit": 90, "ret": -0.10, "rsi2": 3.0,
+         "entry_date": "2026-12-02",
          "opt": {"symbol": "X"}}]}
     s = m.swing_sensitivity(swing)
     assert abs(s["all"][0.0]["mean"] - (-0.003)) < 1e-9
     assert s["all"][1.0]["mean"] < s["all"][0.5]["mean"] < s["all"][0.0]["mean"]
-    assert s["strong_rsi2_lt2"][0.0]["n"] == 1
+    assert s["rsi2_lt2_turnover_unverified"][0.0]["n"] == 1  # RSI2=0 kept
     assert s["shadow_rsi2_2_to_lt5"][0.0]["n"] == 1
     assert s["overlay_records"] == 1
+
+
+def test_swing_sensitivity_missing_rsi2_and_ci_unavailable():
+    swing = {"closed": [
+        {"entry": 100, "exit": 110, "ret": 0.10,
+         "entry_date": "2026-12-01"},
+        {"entry": 100, "exit": 90, "ret": -0.10, "rsi2": None,
+         "entry_date": "2026-12-01"}]}
+    s = m.swing_sensitivity(swing)
+    assert s["rsi2_lt2_turnover_unverified"][0.0]["n"] == 0
+    assert s["shadow_rsi2_2_to_lt5"][0.0]["n"] == 0
+    assert s["all"][0.0]["distinct_days"] == 1
+    assert s["all"][0.0]["day_block_ci95"] is None
+    assert s["all"][0.0]["turnover_known"] == 0

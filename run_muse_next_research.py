@@ -15,6 +15,7 @@ Paper/research only, no live/strategy/Telegram change.
 from __future__ import annotations
 
 import json
+import random
 from collections import Counter
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
@@ -125,11 +126,17 @@ def swing_sensitivity(swing):
     """
     closed = [r for r in swing.get("closed", [])
               if r.get("entry") and r.get("exit") and r.get("ret") is not None]
+    def rsi2(r):
+        v = r.get("rsi2")
+        return v if isinstance(v, (int, float)) and not isinstance(v, bool) else None
     cohorts = {
         "all": closed,
-        "strong_rsi2_lt2": [r for r in closed if (r.get("rsi2") or 99) < 2],
-        "shadow_rsi2_2_to_lt5": [r for r in closed
-                                 if 2 <= (r.get("rsi2") or 99) < 5],
+        # RSI2-only proxy: turnover is absent on closed rows, so this is
+        # NOT the verified frozen Strong cohort (RSI2<2 AND turnover>=10cr).
+        "rsi2_lt2_turnover_unverified": [
+            r for r in closed if rsi2(r) is not None and rsi2(r) < 2],
+        "shadow_rsi2_2_to_lt5": [
+            r for r in closed if rsi2(r) is not None and 2 <= rsi2(r) < 5],
     }
     out = {}
     for name, sel in cohorts.items():
@@ -139,12 +146,33 @@ def swing_sensitivity(swing):
                     - 1 - SWING_COST for r in sel]
             pos = sum(v for v in vals if v > 0)
             neg = -sum(v for v in vals if v < 0)
+            # Day-block 95% CI of mean, resampling distinct entry days
+            # (fallback signal day); frozen 10000/seed20261223. Unavailable
+            # with <2 distinct days.
+            by_day = {}
+            for r, v in zip(sel, vals):
+                by_day.setdefault(r.get("entry_date") or r.get("signal"), []).append(v)
+            days = sorted(d for d in by_day if d)
+            ci = None
+            if len(days) >= 2:
+                rng = random.Random(20261223)
+                means = []
+                for _ in range(10000):
+                    sample = [v for _ in days
+                              for v in by_day[rng.choice(days)]]
+                    means.append(sum(sample) / len(sample))
+                means.sort()
+                ci = (means[int(0.025 * len(means))],
+                      means[min(len(means) - 1, int(0.975 * len(means)))])
             out[name][slip] = {
                 "n": len(vals), "wins": sum(v > 0 for v in vals),
                 "losses": sum(v < 0 for v in vals),
                 "mean": sum(vals) / len(vals) if vals else None,
                 "total": sum(vals),
                 "pf": pos / neg if neg else None,
+                "distinct_days": len(days), "day_block_ci95": ci,
+                "turnover_known": sum(
+                    1 for r in sel if r.get("turnover") is not None),
             }
     out["overlay_records"] = sum(1 for r in closed if r.get("opt"))
     return out
@@ -161,18 +189,29 @@ def report(rows, swing=None):
         "",
         "SWING C SLIPPAGE SENSITIVITY (equity cohort; 0.30% baseline kept, "
         "fills.py worsen_entry/worsen_exit per side on top; n<20 too small; "
-        "entry/exit prices used, so 0% differs slightly from #99 rounded ret)",
+        "entry/exit prices used, so 0% differs slightly from #99 rounded ret; "
+        "rsi2_lt2_turnover_unverified is an RSI2-only proxy, NOT verified "
+        "frozen Strong (turnover absent on closed rows); day-block CI95 "
+        "10000 resamples seed20261223 by entry day)",
     ]
     if swing is not None:
         sens = swing_sensitivity(swing)
-        for name in ("all", "strong_rsi2_lt2", "shadow_rsi2_2_to_lt5"):
+        for name in ("all", "rsi2_lt2_turnover_unverified",
+                         "shadow_rsi2_2_to_lt5"):
             for slip in SLIPPAGES:
                 v = sens[name][slip]
                 mean = "n/a" if v["mean"] is None else f"{v['mean']:+.4f}"
                 pf = "n/a" if v["pf"] is None else f"{v['pf']:.2f}"
+                ci = ("unavailable (<2 distinct days)"
+                      if v["day_block_ci95"] is None else
+                      f"[{v['day_block_ci95'][0]:+.4f},"
+                      f"{v['day_block_ci95'][1]:+.4f}]")
                 lines.append(
                     f"{name} slip={slip}%/side: n={v['n']} "
+                    f"distinct_entry_days={v['distinct_days']} "
+                    f"turnover_known={v['turnover_known']}/{v['n']} "
                     f"W/L={v['wins']}/{v['losses']} mean_net={mean} "
+                    f"day_block_CI95={ci} "
                     f"total_net={v['total']:+.4f} PF={pf} TOO SMALL")
         lines.append(
             f"ATM-call overlay: records={sens['overlay_records']}; net P&L "

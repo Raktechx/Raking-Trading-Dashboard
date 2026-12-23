@@ -1,16 +1,16 @@
 Muse next research tasks - card #92 (paper only, edge NOT proven)
 Swing C: pre-registration #92 7988754011 + amendment 7989389678; descriptive run merged PR #99; holdout from 2026-12-24, WP5 gate 100+ closed/30+ weeks not met. No live change.
 
-SWING C SLIPPAGE SENSITIVITY (equity cohort; 0.30% baseline kept, fills.py worsen_entry/worsen_exit per side on top; n<20 too small; entry/exit prices used, so 0% differs slightly from #99 rounded ret)
-all slip=0.0%/side: n=6 W/L=4/2 mean_net=+0.0328 total_net=+0.1971 PF=5.71 TOO SMALL
-all slip=0.5%/side: n=6 W/L=4/2 mean_net=+0.0225 total_net=+0.1352 PF=3.20 TOO SMALL
-all slip=1.0%/side: n=6 W/L=4/2 mean_net=+0.0123 total_net=+0.0740 PF=1.92 TOO SMALL
-strong_rsi2_lt2 slip=0.0%/side: n=1 W/L=1/0 mean_net=+0.0873 total_net=+0.0873 PF=n/a TOO SMALL
-strong_rsi2_lt2 slip=0.5%/side: n=1 W/L=1/0 mean_net=+0.0765 total_net=+0.0765 PF=n/a TOO SMALL
-strong_rsi2_lt2 slip=1.0%/side: n=1 W/L=1/0 mean_net=+0.0657 total_net=+0.0657 PF=n/a TOO SMALL
-shadow_rsi2_2_to_lt5 slip=0.0%/side: n=5 W/L=3/2 mean_net=+0.0220 total_net=+0.1098 PF=3.62 TOO SMALL
-shadow_rsi2_2_to_lt5 slip=0.5%/side: n=5 W/L=3/2 mean_net=+0.0118 total_net=+0.0588 PF=1.96 TOO SMALL
-shadow_rsi2_2_to_lt5 slip=1.0%/side: n=5 W/L=3/2 mean_net=+0.0017 total_net=+0.0083 PF=1.10 TOO SMALL
+SWING C SLIPPAGE SENSITIVITY (equity cohort; 0.30% baseline kept, fills.py worsen_entry/worsen_exit per side on top; n<20 too small; entry/exit prices used, so 0% differs slightly from #99 rounded ret; rsi2_lt2_turnover_unverified is an RSI2-only proxy, NOT verified frozen Strong (turnover absent on closed rows); day-block CI95 10000 resamples seed20261223 by entry day)
+all slip=0.0%/side: n=6 distinct_entry_days=5 turnover_known=0/6 W/L=4/2 mean_net=+0.0328 day_block_CI95=[-0.0035,+0.0637] total_net=+0.1971 PF=5.71 TOO SMALL
+all slip=0.5%/side: n=6 distinct_entry_days=5 turnover_known=0/6 W/L=4/2 mean_net=+0.0225 day_block_CI95=[-0.0135,+0.0531] total_net=+0.1352 PF=3.20 TOO SMALL
+all slip=1.0%/side: n=6 distinct_entry_days=5 turnover_known=0/6 W/L=4/2 mean_net=+0.0123 day_block_CI95=[-0.0233,+0.0426] total_net=+0.0740 PF=1.92 TOO SMALL
+rsi2_lt2_turnover_unverified slip=0.0%/side: n=1 distinct_entry_days=1 turnover_known=0/1 W/L=1/0 mean_net=+0.0873 day_block_CI95=unavailable (<2 distinct days) total_net=+0.0873 PF=n/a TOO SMALL
+rsi2_lt2_turnover_unverified slip=0.5%/side: n=1 distinct_entry_days=1 turnover_known=0/1 W/L=1/0 mean_net=+0.0765 day_block_CI95=unavailable (<2 distinct days) total_net=+0.0765 PF=n/a TOO SMALL
+rsi2_lt2_turnover_unverified slip=1.0%/side: n=1 distinct_entry_days=1 turnover_known=0/1 W/L=1/0 mean_net=+0.0657 day_block_CI95=unavailable (<2 distinct days) total_net=+0.0657 PF=n/a TOO SMALL
+shadow_rsi2_2_to_lt5 slip=0.0%/side: n=5 distinct_entry_days=4 turnover_known=0/5 W/L=3/2 mean_net=+0.0220 day_block_CI95=[-0.0175,+0.0454] total_net=+0.1098 PF=3.62 TOO SMALL
+shadow_rsi2_2_to_lt5 slip=0.5%/side: n=5 distinct_entry_days=4 turnover_known=0/5 W/L=3/2 mean_net=+0.0118 day_block_CI95=[-0.0273,+0.0349] total_net=+0.0588 PF=1.96 TOO SMALL
+shadow_rsi2_2_to_lt5 slip=1.0%/side: n=5 distinct_entry_days=4 turnover_known=0/5 W/L=3/2 mean_net=+0.0017 day_block_CI95=[-0.0370,+0.0246] total_net=+0.0083 PF=1.10 TOO SMALL
 ATM-call overlay: records=1; net P&L unavailable (no actual entry/exit premiums; costs.py/fills.py only if premiums exist), never substituted from shares.
 
 STOCK A METHOD-B TRACKER (counts only; net waits >=20 closed/cell)
