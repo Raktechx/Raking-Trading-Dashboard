@@ -60,6 +60,18 @@ def _read_current(path: Path) -> dict | None:
         raise SnapshotError("existing dashboard snapshot is unreadable; refusing to overwrite it") from exc
 
 
+def _read_swing_state(root: Path) -> dict | None:
+    """Read the swing ledger as a public projection source; missing/corrupt means unavailable."""
+    path = root / "data" / "pullback_signals.json"
+    try:
+        value = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError):
+        return None
+    if not isinstance(value, dict):
+        return None
+    return value
+
+
 def _next_sequence(previous: dict | None, rules_version: str, snapshot_date: str) -> int:
     if previous is None:
         return 1
@@ -126,6 +138,7 @@ def publish_current_snapshot(
             sequence=sequence,
             health=health,
             feeds=feeds,
+            swing_state=_read_swing_state(root),
         )
         validate_snapshot(snapshot)
         encoded = (json.dumps(snapshot, ensure_ascii=False, sort_keys=True, separators=(",", ":")) + "\n").encode("utf-8")
