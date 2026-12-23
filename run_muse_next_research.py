@@ -1,0 +1,159 @@
+"""Muse next research tasks (Claude lead tasks 23 Dec 2026, card #92).
+
+Paper/research only, no live/strategy/Telegram change.
+1) Swing C: pre-registration already posted (#92 comment 7988754011) and
+   descriptive run merged in PR #99; holdout starts 2026-12-24. Not re-run.
+2) Stock A tracker: appends (idempotently, one line per date) prospective
+   Method-B closed counts per stored-grade x score-cutoff cell, so the
+   >=20-closed-per-cell gate is visible. Counts only, no net claim.
+3) Index B: descriptive zero-signal days from data/signals.json, #50 frozen
+   tests unchanged. Feature audit is explicit: VWAP/EMA/opening-range
+   features are NOT stored for zero-signal days, so no chop rule is fitted.
+"""
+from __future__ import annotations
+
+import json
+from collections import Counter
+from datetime import date, datetime, timedelta, timezone
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent
+BOUNDARY_DT = datetime(2026, 12, 23, 6, 4, 52, tzinfo=timezone.utc)
+IST = timezone(timedelta(hours=5, minutes=30))
+GRADES = ("A", "B", "C")
+CUTOFFS = (60, 65, 70, 75, 80)
+MIN_CELL = 20
+NEED = ("id", "created_at", "group", "index", "day", "signal_time", "strike",
+        "side", "opt_entry", "alt_result", "alt_exit_premium",
+        "alt_exit_time", "alt_risk_premium", "expiry", "lot_size")
+
+
+def load_rows(path=None):
+    data = json.loads((path or ROOT / "data" / "signals.json").read_text())
+    return list(data.values()) if isinstance(data, dict) else data
+
+
+def parse_created_at(value):
+    if not isinstance(value, str) or not value.strip():
+        return None
+    try:
+        dt = datetime.fromisoformat(value.strip().replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    return dt.replace(tzinfo=IST) if dt.tzinfo is None else dt
+
+
+def prospective_closed(rows):
+    out = []
+    for r in rows:
+        created = parse_created_at(r.get("created_at"))
+        if (r.get("group") == "STOCK" and created is not None
+                and created >= BOUNDARY_DT
+                and r.get("alt_result") in ("SL", "TP", "TIME")
+                and all(r.get(k) is not None for k in NEED)):
+            out.append(r)
+    return out
+
+
+def cell_counts(rows):
+    closed = prospective_closed(rows)
+    cells = {}
+    for g in GRADES:
+        for c in CUTOFFS:
+            cells[f"{g}>={c}"] = sum(
+                1 for r in closed if r.get("grade") == g
+                and (r.get("score") or 0) >= c)
+    return cells
+
+
+def tracker_line(rows, on=None):
+    on = on or date.today().isoformat()
+    cells = cell_counts(rows)
+    ready = [k for k, v in cells.items() if v >= MIN_CELL]
+    body = " ".join(f"{k}={v}" for k, v in cells.items())
+    return (f"{on} prospective_closed_total={len(prospective_closed(rows))} "
+            f"cells_at_{MIN_CELL}={len(ready)}/{len(cells)} {body}")
+
+
+def append_tracker(rows, path=None, on=None):
+    """One line per date; re-running same date replaces that line."""
+    path = path or ROOT / "data" / "methodb_tracker.txt"
+    on = on or date.today().isoformat()
+    lines = []
+    if path.exists():
+        lines = [ln for ln in path.read_text().splitlines()
+                 if ln and not ln.startswith(on + " ")]
+    lines.append(tracker_line(rows, on))
+    path.write_text("\n".join(sorted(lines)) + "\n")
+    return lines[-1]
+
+
+def index_zero_signal(rows):
+    days = sorted({r["day"] for r in rows if r.get("day")})
+    idx = [r for r in rows if r.get("group") == "INDEX"]
+    by_day = Counter(r["day"] for r in idx)
+    zero_days = [d for d in days if by_day.get(d, 0) == 0]
+    per_index = {}
+    for name in ("NIFTY", "BANKNIFTY", "SENSEX"):
+        present = {r["day"] for r in idx if r.get("index") == name}
+        per_index[name] = {"signal_days": len(present),
+                           "zero_days": len(days) - len(present),
+                           "rows": sum(1 for r in idx if r.get("index") == name)}
+    # Feature availability on INDEX rows (zero days have no index row at all).
+    feats = {}
+    for f in ("vwap", "entry", "orb_high", "orb_low", "or_width_atr",
+              "nifty_or", "nifty_trend", "vix_at"):
+        feats[f] = sum(1 for r in idx if r.get(f) is not None)
+    ema_fields = sorted({k for r in rows for k in r if "ema" in k.lower()})
+    return {"days": days, "zero_days": zero_days, "per_index": per_index,
+            "index_rows": len(idx), "feature_present_on_index_rows": feats,
+            "ema_fields_anywhere": ema_fields}
+
+
+def report(rows):
+    z = index_zero_signal(rows)
+    cells = cell_counts(rows)
+    lines = [
+        "Muse next research tasks - card #92 (paper only, edge NOT proven)",
+        "Swing C: pre-registration #92 comment 7988754011 already posted; "
+        "descriptive run merged PR #99; prospective holdout from 2026-12-24, "
+        "WP5 gate 100+ closed/30+ weeks not met. No re-run, no live change.",
+        "",
+        "STOCK A METHOD-B TRACKER (counts only; net waits >=20 closed/cell)",
+        tracker_line(rows),
+        "cells: " + ", ".join(f"{k}={v}" for k, v in cells.items()),
+        "",
+        "INDEX B ZERO-SIGNAL DAYS (descriptive only; #50 frozen tests unchanged)",
+        f"signal-ledger days={len(z['days'])} ({z['days'][0]}..{z['days'][-1]}) "
+        f"index_rows={z['index_rows']} zero-index-signal days="
+        f"{len(z['zero_days'])}/{len(z['days'])}",
+        "zero days: " + ", ".join(z["zero_days"]),
+    ]
+    for name, s in z["per_index"].items():
+        lines.append(f"{name}: rows={s['rows']} signal_days={s['signal_days']} "
+                     f"zero_days={s['zero_days']}/{len(z['days'])}")
+    lines += [
+        "Feature audit (present on INDEX signal rows only; zero-signal days "
+        "have no index row, so their VWAP distance / EMA tangle / opening-"
+        "range width are unavailable in this ledger): "
+        + ", ".join(f"{k}={v}/{z['index_rows']}"
+                    for k, v in z["feature_present_on_index_rows"].items())
+        + f"; EMA fields anywhere={z['ema_fields_anywhere'] or 'none'}",
+        "Denominator caveat: ledger days are days with >=1 recorded signal; "
+        "true trading/scan days (incl. 2026-12-23, no rows) need the WP2 "
+        "day/scan denominator, still blocked. No chop candidate fitted, "
+        "no rule change proposed.",
+    ]
+    return "\n".join(lines) + "\n"
+
+
+def main():
+    rows = load_rows()
+    append_tracker(rows)
+    out = ROOT / "data" / "muse_next_research.txt"
+    out.write_text(report(rows))
+    print(out.read_text())
+
+
+if __name__ == "__main__":
+    main()
