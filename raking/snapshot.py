@@ -13,6 +13,7 @@ from datetime import datetime
 from typing import Any, Mapping
 
 SCHEMA_VERSION = 1
+CONTRACT_VERSION = "1.1"
 SIGNAL_FIELDS = (
     "id", "day", "index", "symbol", "group", "side", "signal_time", "entry", "tp", "sl",
     "exit", "exit_time", "result", "r", "pnl_net", "grade", "score", "block_reason",
@@ -135,7 +136,10 @@ def _swing_record(symbol_key: str, item: Mapping[str, Any], status: str) -> dict
     rsi2 = _number(item.get("rsi2"), "swing.rsi2")
     if rsi2 is None or not 0 <= rsi2 < 5:
         raise SnapshotError("swing RSI(2) is outside the approved Strong/Weak cohorts")
-    strength = "Strong" if rsi2 < 2 else "Weak"
+    # Preserve the recorded historical rule boundary: the runtime changed from
+    # RSI(2)<3 to RSI(2)<2 on 19 Dec 2026. Do not retroactively relabel old rows.
+    strong_cutoff = 3 if signal_date < "2026-12-19" else 2
+    strength = "Strong" if rsi2 < strong_cutoff else "Weak"
     quantity = _number(item.get("qty"), "swing.quantity")
     if quantity is not None and (not isinstance(quantity, int) or quantity < 1):
         raise SnapshotError("swing.quantity must be a positive integer or null")
@@ -275,6 +279,7 @@ def build_snapshot(
     }
     snapshot = {
         "schema_version": SCHEMA_VERSION,
+        "contract_version": CONTRACT_VERSION,
         "rules_version": rules_version,
         "generated_at": generated,
         "snapshot_id": f"{rules_version}|{generated[:10]}|{sequence}",
@@ -291,14 +296,74 @@ def build_snapshot(
     return snapshot
 
 
+def _validate_legacy_snapshot(snapshot: Mapping[str, Any]) -> None:
+    """Accept the previously committed v1.0 snapshot during the v1.1 rollout."""
+    if snapshot.get("schema_version") != SCHEMA_VERSION:
+        raise SnapshotError("unsupported legacy snapshot schema_version")
+    rules_version = snapshot.get("rules_version")
+    if (not isinstance(rules_version, str) or not rules_version or len(rules_version) > 64
+            or _SECRET_TEXT.search(rules_version)):
+        raise SnapshotError("invalid legacy rules_version")
+    generated = _timestamp(snapshot.get("generated_at"), "generated_at")
+    if not isinstance(snapshot.get("snapshot_id"), str) or not re.fullmatch(
+            re.escape(rules_version) + r"\|\d{4}-\d{2}-\d{2}\|\d+", snapshot["snapshot_id"]):
+        raise SnapshotError("invalid legacy snapshot_id")
+    if snapshot["snapshot_id"].split("|")[1] != generated[:10]:
+        raise SnapshotError("legacy snapshot_id date mismatch")
+    if not isinstance(snapshot.get("content_sha256"), str) or not re.fullmatch(
+            r"[0-9a-f]{64}", snapshot["content_sha256"]):
+        raise SnapshotError("invalid legacy content hash")
+    for collection in ("signals", "trades"):
+        values = snapshot.get(collection)
+        if not isinstance(values, dict):
+            raise SnapshotError(f"legacy {collection} must be an object")
+        for key, value in values.items():
+            if not isinstance(value, dict) or set(value) - set(SIGNAL_FIELDS):
+                raise SnapshotError(f"legacy {collection} contains unknown fields")
+            if value.get("id") != key or _public_signal(key, value) != value:
+                raise SnapshotError(f"legacy {collection} contains a non-canonical signal")
+    counts = snapshot.get("counts")
+    if not isinstance(counts, dict) or set(counts) != {"signals", "trades", "open", "blocked"}:
+        raise SnapshotError("legacy counts do not match the public schema")
+    if not all(isinstance(value, int) and not isinstance(value, bool) and value >= 0
+               for value in counts.values()):
+        raise SnapshotError("legacy counts must be non-negative integers")
+    expected_counts = {
+        "signals": len(snapshot["signals"]),
+        "trades": sum(value.get("result") in {"TP", "SL", "TIME"} for value in snapshot["signals"].values()),
+        "open": sum(value.get("result") == "OPEN" for value in snapshot["signals"].values()),
+        "blocked": sum(bool(value.get("block_reason")) for value in snapshot["signals"].values()),
+    }
+    if counts != expected_counts:
+        raise SnapshotError("legacy counts do not reconcile")
+    expected_trades = {key: value for key, value in snapshot["signals"].items()
+                       if value.get("result") in {"TP", "SL", "TIME"}}
+    if snapshot["trades"] != expected_trades:
+        raise SnapshotError("legacy trades do not match closed signals")
+    if _status_map(snapshot.get("health"), "health") != snapshot["health"]:
+        raise SnapshotError("legacy health map is not canonical")
+    if _feed_map(snapshot.get("feeds")) != snapshot["feeds"]:
+        raise SnapshotError("legacy feeds map is not canonical")
+    hash_payload = {key: value for key, value in snapshot.items()
+                    if key not in {"generated_at", "content_sha256"}}
+    expected = hashlib.sha256(canonical_json(hash_payload).encode("utf-8")).hexdigest()
+    if snapshot["content_sha256"] != expected:
+        raise SnapshotError("legacy snapshot content hash mismatch")
+
+
 def validate_snapshot(snapshot: Mapping[str, Any]) -> None:
     """Fail closed on unknown top-level/public fields, invalid identity or hash mismatch."""
-    allowed = {"schema_version", "rules_version", "generated_at", "snapshot_id", "content_sha256",
-               "signals", "trades", "swing", "blocked_signals", "counts", "health", "feeds"}
+    legacy_allowed = {"schema_version", "rules_version", "generated_at", "snapshot_id", "content_sha256",
+                      "signals", "trades", "counts", "health", "feeds"}
+    if set(snapshot) == legacy_allowed:
+        _validate_legacy_snapshot(snapshot)
+        return
+    allowed = {"schema_version", "contract_version", "rules_version", "generated_at", "snapshot_id",
+               "content_sha256", "signals", "trades", "swing", "blocked_signals", "counts", "health", "feeds"}
     if set(snapshot) != allowed:
         raise SnapshotError("snapshot top-level keys do not match the public schema")
-    if snapshot.get("schema_version") != SCHEMA_VERSION:
-        raise SnapshotError("unsupported snapshot schema_version")
+    if snapshot.get("schema_version") != SCHEMA_VERSION or snapshot.get("contract_version") != CONTRACT_VERSION:
+        raise SnapshotError("unsupported snapshot contract version")
     rules_version = snapshot.get("rules_version")
     if (not isinstance(rules_version, str) or not rules_version or len(rules_version) > 64
             or _SECRET_TEXT.search(rules_version)):
