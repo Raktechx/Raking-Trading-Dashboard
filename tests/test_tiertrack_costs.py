@@ -19,10 +19,10 @@ class TierTrackCostTests(unittest.TestCase):
         self.assertEqual(tiertrack.pnl(s), expected)
 
     def test_pnl_uses_exit_date_for_sell_side_stt(self):
-        s = self.trade("2026-12-31")
-        s["t_exit_day"] = "2027-01-01"
-        expected = round((110.0 - 100.0) * 50 - costs.opt_charges(100.0, 110.0, 50, date(2027, 1, 1)), 2)
-        entry_date_result = round((110.0 - 100.0) * 50 - costs.opt_charges(100.0, 110.0, 50, date(2026, 12, 31)), 2)
+        s = self.trade("2026-03-31")
+        s["t_exit_day"] = "2026-04-01"
+        expected = round((110.0 - 100.0) * 50 - costs.opt_charges(100.0, 110.0, 50, date(2026, 4, 1)), 2)
+        entry_date_result = round((110.0 - 100.0) * 50 - costs.opt_charges(100.0, 110.0, 50, date(2026, 3, 31)), 2)
         self.assertNotEqual(expected, entry_date_result)
         self.assertEqual(tiertrack.pnl(s), expected)
 
