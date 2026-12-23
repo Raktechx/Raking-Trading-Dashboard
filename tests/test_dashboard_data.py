@@ -56,7 +56,10 @@ def test_aggregates_snapshot_without_reading_live_state():
     assert view["status"] == "ok"
     assert view["today"]["count"] == 3
     assert len(view["index_options"]) == 1
-    assert len(view["stock_options"]) == 3
+    assert len(view["stock_options"]) == 2
+    assert "blocked-1" not in {row["id"] for row in view["stock_options"]}
+    assert len(view["filters"]["blocked"]) == 1
+    assert view["filters"]["blocked"][0]["id"] == "blocked-1"
     assert view["open_trades"] == 1
     assert view["net_pnl"] == 75.0
     assert view["net_pnl_trade_count"] == 2
@@ -64,7 +67,6 @@ def test_aggregates_snapshot_without_reading_live_state():
     assert view["profit_factor"] == 2.5
     assert view["drawdown"] is None
     assert view["health"]["status"] == "all_ok"
-    assert len(view["filters"]["blocked"]) == 1
     assert view["swing"]["available"] is True
     assert len(view["swing"]["records"]) == 1
 
