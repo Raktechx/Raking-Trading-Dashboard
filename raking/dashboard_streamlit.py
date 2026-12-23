@@ -25,7 +25,7 @@ _SIGNAL_COLUMNS = {
     "entry": "Entry",
     "result": "Result",
     "r": "R",
-    "pnl_net": "Net P&L",
+    "pnl_net": "Net P&L (₹)",
     "block_reason": "Block reason",
     "tg_state": "Alert status",
     "result_state": "Result alert",
@@ -92,9 +92,9 @@ def _overview(view: Mapping[str, Any]) -> None:
     with cols[1]:
         _metric("Open trades", view.get("open_trades"))
     with cols[2]:
-        _metric("Net P&L", view.get("net_pnl"), "Only reported when every closed trade has net P&L.")
+        _metric("Net P&L (₹)", view.get("net_pnl"), "Only reported when every closed trade has net P&L.")
     with cols[3]:
-        _metric("Win rate", view.get("win_rate"), "Closed trades with complete net P&L.")
+        _metric("Win rate (%)", view.get("win_rate"), "Percentage of closed trades with positive net P&L.")
     cols2 = st.columns(3)
     with cols2[0]:
         _metric("Profit factor", view.get("profit_factor"))
@@ -110,6 +110,18 @@ def _overview(view: Mapping[str, Any]) -> None:
         if row.get("result") == "OPEN"
     ]
     _table(open_rows, _SIGNAL_COLUMNS)
+
+
+def _filters(view: Mapping[str, Any]) -> None:
+    filters = view.get("filters") or {}
+    st.subheader("Blocked signals")
+    _table(filters.get("blocked") or [], _BLOCKED_COLUMNS)
+    st.subheader("Weak signals")
+    st.info("Unavailable — the public snapshot contract does not encode weak classification independently.")
+    st.subheader("Failed alerts")
+    st.info("Unavailable — failed-delivery classification is not independently represented in this snapshot view.")
+    st.subheader("Unconfirmed alerts")
+    st.info("Unavailable — unconfirmed-delivery classification is not independently represented in this snapshot view.")
 
 
 def _health(view: Mapping[str, Any]) -> None:
@@ -173,20 +185,13 @@ def render(snapshot_path: str = str(DEFAULT_SNAPSHOT_PATH)) -> None:
                     "exit_date": "Exit date",
                     "result": "Result",
                     "r": "R",
-                    "net_pnl": "Net P&L",
+                    "net_pnl": "Net P&L (₹)",
                     "net_return_pct": "Net return %",
                     "quantity": "Quantity",
                 },
             )
     with tabs[4]:
-        st.subheader("Blocked signals")
-        _table(view.get("filters", {}).get("blocked") or [], _BLOCKED_COLUMNS)
-        st.subheader("Weak signals")
-        st.info("Unavailable — the public snapshot contract does not encode weak classification independently.")
-        st.subheader("Failed alerts")
-        st.info("Unavailable — failed-delivery classification is not independently represented in this snapshot view.")
-        st.subheader("Unconfirmed alerts")
-        st.info("Unavailable — unconfirmed-delivery classification is not independently represented in this snapshot view.")
+        _filters(view)
     with tabs[5]:
         st.subheader("Feed health")
         _health(view)
