@@ -4,15 +4,17 @@ Method: buy the option 2 strikes in-the-money (`itm_option`, premium `itm_premiu
 otherwise sell at 15:15 of the next trading day. Fields written on each STOCK signal:
   t_result  OPEN / TP / SL / SLgap / TIME / EXPIRED     t_exit, t_exit_day, t_exit_time (stock price / day / time)
   t_opt_exit  ITM option premium at exit (live quote when available, else estimated from the stock move)
-  t_src  "quote" or "est"     t_pnl  1 lot after costs
+  t_src  quote / candle / est     t_pnl  modelled premium P&L less date-aware charges
 Same-day stop / target exits are priced by estimate (entry premium + 0.7 x stock move) because the exact
 ITM candle for a past minute is not stored; the next-day 15:15 exit uses the live quote of the ITM option.
+All outcomes remain modelled premium outcomes, not confirmed fills. Charges use the date-aware paper
+schedule in raking.costs; the calculation does not add a slippage proxy.
 """
 from __future__ import annotations
 
 import pandas as pd
 
-from . import analysis, config, hold2
+from . import config, costs, hold2
 
 EST_DELTA = 0.7
 HOLD_DAYS = int((config.STOCKS.get("tiers") or {}).get("hold_days", 1))
@@ -72,9 +74,13 @@ def pnl(s: dict) -> float | None:
     oe, ox = s.get("itm_premium"), s.get("t_opt_exit")
     if oe is None or ox is None or not s.get("lot_size"):
         return None
-    v = analysis.net_pnl({"lot_size": s["lot_size"], "opt_entry": oe, "opt_exit": ox,
-                          "opt_points": round(float(ox) - float(oe), 2)})
-    return round(v, 2) if v is not None else None
+    try:
+        trade_day = pd.Timestamp(s["day"]).date()
+        gross = (float(ox) - float(oe)) * int(s["lot_size"])
+        charges = costs.opt_charges(float(oe), float(ox), int(s["lot_size"]), trade_day)
+    except (KeyError, TypeError, ValueError, OverflowError):
+        return None
+    return round(gross - charges, 2)
 
 
 def apply_hit(s: dict, hit: dict, tday: str, quote_px=None) -> None:
