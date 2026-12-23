@@ -98,3 +98,43 @@ def test_monthly_report_marks_partial_cost_data_unavailable():
     page = render_static_page(view)
     assert "Monthly results" in page
     assert "Unavailable" in page
+
+
+def test_overview_explains_no_signals_using_blocked_reason_counts():
+    blocked = {
+        "b1": {
+            "id": "b1", "day": "2026-12-23", "index": "RELIANCE",
+            "group": "STOCK", "grade": "C", "score": 55,
+            "block_reason": "low volume", "signal_time": "10:05",
+            "alt_result": None, "alt_r": None, "blocked": True,
+        }
+    }
+    snapshot = build_snapshot(
+        blocked, rules_version="rv1", generated_at="2026-12-23T10:00:00+00:00",
+        sequence=2,
+    )
+    page = render_static_page(build_dashboard_view(snapshot, now=NOW))
+    assert "No eligible signals today; 1 blocked: low volume (1)." in page
+
+
+def test_site_build_uses_snapshot_and_does_not_write_legacy_live_exports(tmp_path, monkeypatch):
+    from raking import site
+
+    docs = tmp_path / "docs"
+    monkeypatch.setattr(site, "DOCS", docs)
+    calls = []
+
+    def snapshot_loader(path, *, stale_after_minutes):
+        calls.append((path, stale_after_minutes))
+        return {"status": "unavailable", "reason": "snapshot_missing"}
+
+    monkeypatch.setattr(site, "load_dashboard_snapshot", snapshot_loader)
+    destination = site.build(
+        {"live": "must-ignore"}, {"private_key": "must-ignore"}, "market open",
+    )
+
+    assert destination == docs / "index.html"
+    assert calls == [(docs / "snapshot.json", 15)]
+    assert "must-ignore" not in destination.read_text(encoding="utf-8")
+    assert not (docs / "trades.csv").exists()
+    assert not (tmp_path / "LIVE.md").exists()
