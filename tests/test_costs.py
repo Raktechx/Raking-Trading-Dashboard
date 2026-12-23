@@ -1,7 +1,8 @@
 from datetime import date
 import pytest
-from raking.costs import (stt_opt_rate, stt_fut_rate, opt_charges, fut_charges,
-                          opt_charges_detail, fut_charges_detail, lot_size, lot_source)
+from raking.costs import (stt_opt_rate, stt_fut_rate, exch_opt_rate, opt_charges,
+                          fut_charges, opt_charges_detail, fut_charges_detail,
+                          lot_size, lot_source)
 
 def test_stt_steps():
     assert stt_opt_rate(date(2024, 9, 30)) == 0.000625
@@ -40,3 +41,27 @@ def test_lot_history_expiry_based():
     assert lot_size("BANKNIFTY", date(2026, 12, 30)) == 30
     assert lot_size("UNKNOWN", date(2026, 1, 1)) is None
     assert lot_size("SENSEX", None) is None
+
+def test_bse_exchange_rate_date_step():
+    # WP9 #56: BSE Sensex/Bankex options 0.0325% to 31 Dec 2026,
+    # 0.0355% from 1 Jan 2027; NSE symbols keep the NSE rate.
+    assert exch_opt_rate(date(2026, 12, 31), "SENSEX") == 0.000325
+    assert exch_opt_rate(date(2027, 1, 1), "SENSEX") == 0.000355
+    assert exch_opt_rate(date(2026, 12, 31), "bankex") == 0.000325
+    assert exch_opt_rate(date(2026, 12, 31), "NIFTY") == 0.000355299
+    assert exch_opt_rate(date(2026, 12, 31)) == 0.000355299
+    assert exch_opt_rate(date(2027, 1, 1), "NIFTY") == 0.000355299
+
+def test_sensex_charges_use_bse_rate():
+    d = date(2026, 12, 23)
+    detail = opt_charges_detail(100, 120, 20, d, symbol="SENSEX")
+    assert detail["exchange"] == pytest.approx(0.000325 * 220 * 20)
+    # GST base follows the lower BSE exchange charge.
+    assert detail["gst"] == pytest.approx(0.18 * (80.0 + detail["exchange"] + detail["sebi"]))
+    assert sum(v for k, v in detail.items() if k != "total") == pytest.approx(detail["total"])
+    # Default (no symbol) is unchanged NSE behaviour, and SENSEX is cheaper
+    # than the old NSE proxy until 31 Dec 2026.
+    assert opt_charges(100, 120, 20, d) > opt_charges(100, 120, 20, d, symbol="SENSEX")
+    # From 1 Jan 2027 the BSE rate steps up.
+    assert (opt_charges(100, 120, 25, date(2027, 1, 4), symbol="SENSEX")
+            > opt_charges(100, 120, 25, date(2026, 12, 31), symbol="SENSEX"))
