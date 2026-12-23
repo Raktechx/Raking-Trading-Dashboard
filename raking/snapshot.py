@@ -407,19 +407,30 @@ def validate_snapshot(snapshot: Mapping[str, Any]) -> None:
             raise SnapshotError("swing side or strength is invalid")
         if value.get("status") not in {"pending", "open", "closed"}:
             raise SnapshotError("swing status is invalid")
-        if value.get("symbol") != key.split("|", 1)[-1]:
-            raise SnapshotError("swing identity does not match its symbol")
+        symbol = _safe_string(value.get("symbol"), "swing.symbol", 32)
         if not isinstance(value.get("signal_date"), str):
             raise SnapshotError("swing signal_date is invalid")
         try:
             datetime.strptime(value["signal_date"], "%Y-%m-%d")
         except ValueError as exc:
             raise SnapshotError("swing signal_date is invalid") from exc
+        if key != f"{value['signal_date']}|{symbol}":
+            raise SnapshotError("swing identity does not match its signal date and symbol")
         for field in ("entry", "sl", "tp", "exit", "r", "net_pnl", "net_return_pct", "quantity"):
             _number(value.get(field), f"swing.{field}")
-        for field in ("exit_date", "result"):
-            if value.get(field) is not None and not isinstance(value[field], str):
-                raise SnapshotError(f"swing.{field} must be text or null")
+        if value["quantity"] is not None and (
+                isinstance(value["quantity"], bool) or not isinstance(value["quantity"], int)
+                or value["quantity"] < 1):
+            raise SnapshotError("swing.quantity must be a positive integer or null")
+        if value.get("result") not in {None, "SL", "TP", "TIME"}:
+            raise SnapshotError("swing.result is invalid")
+        if value.get("exit_date") is not None:
+            if not isinstance(value["exit_date"], str):
+                raise SnapshotError("swing.exit_date must be text or null")
+            try:
+                datetime.strptime(value["exit_date"], "%Y-%m-%d")
+            except ValueError as exc:
+                raise SnapshotError("swing.exit_date is invalid") from exc
         if value["status"] != "closed" and (value["net_pnl"] is not None or value["net_return_pct"] is not None):
             raise SnapshotError("open or pending swing records cannot claim realised net P&L")
     if not isinstance(snapshot.get("counts"), dict) or set(snapshot["counts"]) != {"signals", "trades", "open", "blocked"}:
