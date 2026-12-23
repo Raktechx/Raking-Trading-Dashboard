@@ -13,7 +13,7 @@ from pathlib import Path
 from typing import Any, Mapping
 from zoneinfo import ZoneInfo
 
-from . import config, store
+from . import config
 from .snapshot import SnapshotError
 from .snapshot_publish import publish_current_snapshot
 
@@ -55,17 +55,18 @@ def health_and_feeds(
     checked_at = _parse_ist_timestamp(state.get("checked_at"))
     now_ist = now.astimezone(IST)
 
+    valid_checked_at = checked_at if checked_at is not None and checked_at <= now_ist else None
     health: dict[str, str] = {}
     feeds: dict[str, str | None] = {}
     for name in FEED_NAMES:
         source_status = statuses.get(name)
         has_status = isinstance(source_status, str) and bool(source_status.strip())
-        feed_time = checked_at if has_status else None
+        feed_time = valid_checked_at if has_status else None
         feeds[name] = feed_time.isoformat() if feed_time else None
 
         if market_closed:
             health[name] = "market_closed"
-        elif not has_status or checked_at is None or checked_at > now_ist:
+        elif not has_status or valid_checked_at is None:
             health[name] = "unavailable"
         elif (now_ist - checked_at).total_seconds() > STALE_AFTER_SECONDS:
             health[name] = "stale"
