@@ -75,7 +75,7 @@ def pnl(s: dict) -> float | None:
     if oe is None or ox is None or not s.get("lot_size"):
         return None
     try:
-        trade_day = pd.Timestamp(s["day"]).date()
+        trade_day = pd.Timestamp(s.get("t_exit_day") or s["day"]).date()
         gross = (float(ox) - float(oe)) * int(s["lot_size"])
         charges = costs.opt_charges(float(oe), float(ox), int(s["lot_size"]), trade_day)
     except (KeyError, TypeError, ValueError, OverflowError):
