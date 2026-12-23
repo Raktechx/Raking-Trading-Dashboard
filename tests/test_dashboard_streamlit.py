@@ -140,3 +140,19 @@ def test_reports_tab_no_closed_trades_is_explicitly_unavailable(fake_st):
     dashboard._reports({"closed_trades": []})
     assert any("no closed trades" in message for message in fake_st.messages)
     assert any("strategy identifier" in message for message in fake_st.messages)
+
+
+def test_reports_tab_shows_metrics_for_twenty_trade_month(fake_st):
+    trades = [
+        {"day": f"2026-10-{day:02d}", "pnl_net": 20.0 if day <= 10 else -10.0}
+        for day in range(1, 21)
+    ]
+    dashboard._reports({"closed_trades": trades})
+
+    rows = fake_st.frames[0].set_index("Month")
+    october = rows.loc["2026-10"]
+    assert october["Closed trades"] == 20
+    assert october["Net P&L"] == "₹+100.00"
+    assert october["Win rate"] == "50.0%"
+    assert october["Profit factor"] == "2.00"
+    assert october["Sample status"] == "OK"
