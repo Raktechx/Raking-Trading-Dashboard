@@ -122,6 +122,7 @@ def test_site_build_uses_snapshot_and_does_not_write_legacy_live_exports(tmp_pat
 
     docs = tmp_path / "docs"
     monkeypatch.setattr(site, "DOCS", docs)
+    monkeypatch.setattr(site, "LIVE_SUMMARY", tmp_path / "LIVE.md")
     calls = []
 
     def snapshot_loader(path, *, stale_after_minutes):
@@ -137,4 +138,6 @@ def test_site_build_uses_snapshot_and_does_not_write_legacy_live_exports(tmp_pat
     assert calls == [(docs / "snapshot.json", 15)]
     assert "must-ignore" not in destination.read_text(encoding="utf-8")
     assert not (docs / "trades.csv").exists()
-    assert not (tmp_path / "LIVE.md").exists()
+    summary = (tmp_path / "LIVE.md").read_text(encoding="utf-8")
+    assert "docs/index.html" in summary
+    assert "docs/snapshot.json" in summary
