@@ -164,17 +164,25 @@ def _tab_sections(view: Mapping[str, Any]) -> dict[str, str]:
     pf = _number(view.get("profit_factor")) if view.get("profit_factor") is not None else "Unavailable"
     open_count = view.get("open_trades")
     health_label = health.get("status", "unavailable").replace("_", " ")
+    reason_counts: dict[str, int] = defaultdict(int)
+    for row in blocked_today:
+        reason_counts[str(row.get("block_reason") or "reason unavailable")] += 1
+    reason_summary = ", ".join(
+        f"{reason} ({count})" for reason, count in
+        sorted(reason_counts.items(), key=lambda item: (-item[1], item[0]))
+    )
     why = (
         f"{eligible_count} eligible signal(s) recorded today."
         if eligible_count else
-        (f"No eligible signals today; {len(blocked_today)} blocked record(s) are shown by reason in Filters."
+        (f"No eligible signals today; {len(blocked_today)} blocked: {reason_summary}."
          if blocked_today else "No eligible signals are recorded for this snapshot date.")
     )
     overview = (
         "<div class='metrics'>"
         + _metric("Today's signals", str(eligible_count), str(today.get("date") or "Date unavailable"))
         + _metric("Open trades", str(open_count) if open_count is not None else "Unavailable", "Snapshot count")
-        + _metric("Net P&L after costs", net, f"{view.get('net_pnl_trade_count', 0)} fully costed closed trades")
+        + _metric("Blocked today", str(len(blocked_today)), "See Filters for reason counts")
+        + _metric("Net P&L after costs", net, f"snapshot pnl_net · {view.get('net_pnl_trade_count', 0)} closed trades")
         + _metric("Win rate", win, f"{view.get('net_pnl_trade_count', 0)} closed trades")
         + _metric("Profit factor", pf, "Based on net P&L")
         + "</div><div class='banner'>" + _e(health_label) + "</div>"
