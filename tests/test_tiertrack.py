@@ -31,7 +31,7 @@ def test_skips_untiered_and_summary():
     a = sig(result="SL", exit=98.0)
     tt.start(a)
     out = tt.summary({"a": a})
-    assert "Strong 1" in out and "ITM-2" in out
+    assert "Strong / delta-estimated: 1" in out and "ITM-2" in out
 
 
 def test_refine_uses_real_candle():
