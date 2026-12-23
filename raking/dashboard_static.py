@@ -201,9 +201,14 @@ def _tab_sections(view: Mapping[str, Any]) -> dict[str, str]:
         + "<p>Closed records by signal date, including blocked signals. All columns show counts.</p>"
         + "<details id='notes'><summary>Personal notes on this browser</summary>"
         + "<p>Stored locally on this device. Use the same browser and site to reopen notes.</p>"
+        + "<label>Choose a date <input id='note-date' type='date' required></label>"
+        + "<button type='button' id='day-note'>Open daily note</button>"
+        + "<button type='button' id='week-note'>Open week containing this date</button>"
         + "<label>Period <select id='period'></select></label>"
         + "<label>Notes <textarea id='entry' rows='4' autocomplete='off'></textarea></label>"
         + "<button type='button' id='save-note'>Save locally</button> <span id='note-status' role='status'></span>"
+        + "<button type='button' id='export-notes'>Download saved notes and metadata (JSON)</button>"
+        + "<small>Private file. Anyone with access to the download can read your notes.</small>"
         + "</details>" + journal_table
     )
     return {
@@ -279,7 +284,7 @@ th{color:var(--muted);font-weight:600}tbody tr:last-child td{border-bottom:0}
 .status-line{text-transform:none;font-weight:700}
 a{color:var(--gold)}#journal-heading{scroll-margin-top:80px}#notes{margin:12px 0;padding:12px;border:1px solid var(--line);border-radius:10px}
 #notes summary,#notes button,#notes select{min-height:44px;cursor:pointer}
-#notes textarea,#notes select,#notes button{display:block;width:100%;font:inherit;margin:6px 0 12px;
+#notes input,#notes textarea,#notes select,#notes button{box-sizing:border-box;min-width:0;display:block;width:100%;font:inherit;margin:6px 0 12px;
 padding:8px;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:8px}
 footer{margin-top:22px;color:var(--muted);font-size:.72rem}
 @media(max-width:600px){main{padding:12px 10px 28px}h1{font-size:1.15rem}.metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.metric{padding:10px}.value{font-size:1.05rem}.panel{padding:10px}.tab{padding:7px 11px;font-size:.78rem}}
@@ -342,6 +347,53 @@ footer{margin-top:22px;color:var(--muted);font-size:.72rem}
    const status=document.getElementById('note-status');
    const dates=Array.from(notes.nextElementSibling.querySelectorAll('tbody tr'),row=>row.cells[0].textContent);
    const keys=new Set(dates.filter(d=>/^\\d{4}-\\d{2}-\\d{2}$/.test(d)).map(d=>'rk-jd-'+d));
+   const isNote=key=>/^rk-j(d-\\d{4}-\\d{2}-\\d{2}|w-\\d{4}-W\\d{2})$/.test(key);
+   const date=document.getElementById('note-date');
+   function openDate(weekly){
+     if(period.disabled){status.textContent='Save before switching periods.';return;}
+     if(!date.reportValidity() || !date.valueAsDate) return;
+     let key='rk-jd-'+date.value;
+     if(weekly){
+       // Thursday determines the ISO week year, including at New Year.
+       const d=date.valueAsDate;
+       d.setUTCDate(d.getUTCDate()+4-(d.getUTCDay()||7));
+       const year=d.getUTCFullYear();
+       const start=new Date(d);
+       start.setUTCMonth(0,1);
+       const week=1+Math.floor((d-start)/604800000);
+       key='rk-jw-'+String(year).padStart(4,'0')+'-W'+String(week).padStart(2,'0');
+     }
+     if(!isNote(key)){status.textContent='Use a four-digit year.';return;}
+     if(!keys.has(key)){
+       keys.add(key);
+       period.add(new Option(key.slice(6),key));
+     }
+     period.value=key;
+     loadNote();
+     entry.focus();
+   }
+   document.getElementById('day-note').onclick=()=>openDate(false);
+   document.getElementById('week-note').onclick=()=>openDate(true);
+   document.getElementById('export-notes').onclick=()=>{
+     try{
+       const saved=Object.keys(localStorage).filter(isNote).sort();
+       if(!saved.length){status.textContent='No saved notes to export.';return;}
+       const records=saved.map(key=>{
+         const raw=localStorage.getItem(key);
+         if(key.startsWith('rk-jd-')){
+           try{return {key,day:JSON.parse(raw)};}catch{return {key,raw};}
+         }
+         return {key,week:raw};
+       });
+       const file=new Blob([JSON.stringify({version:1,records},null,2)],{type:'application/json'});
+       const link=document.createElement('a');
+       link.href=URL.createObjectURL(file);
+       link.download='raking-journal.json';
+       link.click();
+       setTimeout(()=>URL.revokeObjectURL(link.href),10000);
+       status.textContent='Exported saved entries only. Unsaved edits are excluded.';
+     }catch{status.textContent='Unable to export local notes.';}
+   };
    let previous;
    function loadNote(){
      save.disabled=entry.disabled=true;
@@ -360,7 +412,7 @@ footer{margin-top:22px;color:var(--muted);font-size:.72rem}
      if(!notes.open || period.length) return;
      try{
        for(const key of Object.keys(localStorage)){
-         if(/^rk-j(d-\\d{4}-\\d{2}-\\d{2}|w-\\d{4}-W\\d{2})$/.test(key)) keys.add(key);
+         if(isNote(key)) keys.add(key);
        }
        for(const key of [...keys].sort().reverse()) period.add(new Option(key.slice(6),key));
        if(period.length) loadNote();
