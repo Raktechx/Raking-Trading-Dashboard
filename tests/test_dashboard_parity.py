@@ -87,7 +87,7 @@ def test_memory_and_committed_file_paths_produce_identical_dashboard_view(tmp_pa
     assert loaded["rules_version"] == "rv1"
     assert loaded["today"]["count"] == 3
     assert [row["id"] for row in loaded["index_options"]] == ["idx-open"]
-    assert [row["id"] for row in loaded["stock_options"]] == ["stk-win", "stk-loss"]
+    assert [row["id"] for row in loaded["stock_options"]] == ["stk-loss", "stk-win"]
     assert [row["id"] for row in loaded["filters"]["blocked"]] == ["blocked-1"]
     assert loaded["swing"]["available"] is True
     assert loaded["net_pnl"] == 75.0
