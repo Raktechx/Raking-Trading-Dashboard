@@ -15,7 +15,6 @@ from .snapshot import SnapshotError, validate_snapshot
 
 DEFAULT_SNAPSHOT_PATH = Path("docs/snapshot.json")
 DEFAULT_STALE_MINUTES = 15
-_CLOSED_RESULTS = {"TP", "SL", "TIME"}
 
 
 def _now_utc(now: datetime | None) -> datetime:
