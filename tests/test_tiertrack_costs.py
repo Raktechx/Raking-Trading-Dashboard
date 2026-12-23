@@ -1,7 +1,6 @@
 """Tier tracker cost and provenance regressions; no live data or network."""
 import unittest
 from datetime import date
-from unittest.mock import patch
 
 from raking import costs, tiertrack
 
