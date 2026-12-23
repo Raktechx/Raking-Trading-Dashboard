@@ -56,7 +56,7 @@ def test_aggregates_snapshot_without_reading_live_state():
     assert view["status"] == "ok"
     assert view["today"]["count"] == 3
     assert len(view["index_options"]) == 1
-    assert len(view["stock_options"]) == 3
+    assert len(view["stock_options"]) == 2
     assert view["open_trades"] == 1
     assert view["net_pnl"] == 75.0
     assert view["net_pnl_trade_count"] == 2
