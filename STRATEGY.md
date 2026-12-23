@@ -9,8 +9,8 @@ It is updated in the same session as any change to a strategy. Alerts only: no r
 |---|---|
 | Stock filter | NSE share, price >= Rs 50, 20-day turnover >= Rs 10 cr, close above 200-day average |
 | Leader filter | 6-month return in the top 30% of liquid stocks |
-| Market filter | Nifty 50 above its 50-day average |
-| Trigger | Strong cohort: RSI(2) below **2**; RSI(2) below **5** is shadow-only (not sent as Strong) |
+| Market filter | **Off** (`NIFTY_FILTER = False`; no Nifty 50-day-average gate) |
+| Trigger | Runtime generates Strong signals only when RSI(2) is below **2**; the RSI(2) 2–5 cohort is a separate research/shadow comparison, not generated or tracked by the current runtime scanner |
 | Entry | buy limit **2%** below the signal-day close, valid next trading day only |
 | Stop loss | limit - **6 x ATR(14)** (safety stop; 3 ATR until 7 Dec 2026) |
 | Target | limit + **2 x ATR(14)** |
@@ -19,7 +19,7 @@ It is updated in the same session as any change to a strategy. Alerts only: no r
 | Cost used in tests | 0.30% per round trip |
 | Option paper test | F&O stocks only: buy 1 lot of the ATM call (monthly expiry >= 15 trading days away); exit at the stock's SL/TP or the close of day 5 |
 
-How it works: a strong stock (leader, above its 200-day average, market healthy) has a sharp 1-3 day dip.
+How it works: a strong stock (leader and above its 200-day average) has a sharp 1-3 day dip.
 A limit order 2% under the close buys only if the dip goes further. The trade then exits at the target,
 the stop or day 10, whichever comes first. Telegram sends the signal, the fill, the exit and run errors.
 
