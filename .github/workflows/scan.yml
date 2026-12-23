@@ -113,8 +113,12 @@ jobs:
             while [ $(( next - $(date +%s) )) -gt 45 ]; do
               sleep $(( 60 - $(date +%s) % 60 ))
               python scan_once.py exits || echo "Exit check failed."
-              if ! python -m raking.snapshot_source; then snapshot_publish_failed=1; fi
-              git add -A data docs/snapshot.json
+              if ! git diff --quiet -- data/signals.json; then
+                if ! python -m raking.snapshot_source; then snapshot_publish_failed=1; fi
+                git add -A data docs/snapshot.json
+              else
+                git add -A data
+              fi
               if ! git diff --cached --quiet; then git commit -q -m "exit update"; git pull -q --rebase -X theirs && git push -q || { git rebase --abort 2>/dev/null; echo "Push failed."; }; fi
             done
             wait_s=$(( next - $(date +%s) )); if [ "$wait_s" -gt 0 ]; then sleep "$wait_s"; fi
