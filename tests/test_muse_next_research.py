@@ -38,3 +38,16 @@ def test_index_zero_signal_days():
     assert z["zero_days"] == ["2026-12-21"]
     assert z["per_index"]["NIFTY"]["zero_days"] == 1
     assert z["ema_fields_anywhere"] == []
+
+
+def test_swing_sensitivity_keeps_baseline_and_worsens():
+    swing = {"closed": [
+        {"entry": 100, "exit": 110, "ret": 0.10, "rsi2": 1.0},
+        {"entry": 100, "exit": 90, "ret": -0.10, "rsi2": 3.0,
+         "opt": {"symbol": "X"}}]}
+    s = m.swing_sensitivity(swing)
+    assert abs(s["all"][0.0]["mean"] - (-0.003)) < 1e-9
+    assert s["all"][1.0]["mean"] < s["all"][0.5]["mean"] < s["all"][0.0]["mean"]
+    assert s["strong_rsi2_lt2"][0.0]["n"] == 1
+    assert s["shadow_rsi2_2_to_lt5"][0.0]["n"] == 1
+    assert s["overlay_records"] == 1

@@ -1,5 +1,17 @@
 Muse next research tasks - card #92 (paper only, edge NOT proven)
-Swing C: pre-registration #92 comment 7988754011 already posted; descriptive run merged PR #99; prospective holdout from 2026-12-24, WP5 gate 100+ closed/30+ weeks not met. No re-run, no live change.
+Swing C: pre-registration #92 7988754011 + amendment 7989389678; descriptive run merged PR #99; holdout from 2026-12-24, WP5 gate 100+ closed/30+ weeks not met. No live change.
+
+SWING C SLIPPAGE SENSITIVITY (equity cohort; 0.30% baseline kept, fills.py worsen_entry/worsen_exit per side on top; n<20 too small; entry/exit prices used, so 0% differs slightly from #99 rounded ret)
+all slip=0.0%/side: n=6 W/L=4/2 mean_net=+0.0328 total_net=+0.1971 PF=5.71 TOO SMALL
+all slip=0.5%/side: n=6 W/L=4/2 mean_net=+0.0225 total_net=+0.1352 PF=3.20 TOO SMALL
+all slip=1.0%/side: n=6 W/L=4/2 mean_net=+0.0123 total_net=+0.0740 PF=1.92 TOO SMALL
+strong_rsi2_lt2 slip=0.0%/side: n=1 W/L=1/0 mean_net=+0.0873 total_net=+0.0873 PF=n/a TOO SMALL
+strong_rsi2_lt2 slip=0.5%/side: n=1 W/L=1/0 mean_net=+0.0765 total_net=+0.0765 PF=n/a TOO SMALL
+strong_rsi2_lt2 slip=1.0%/side: n=1 W/L=1/0 mean_net=+0.0657 total_net=+0.0657 PF=n/a TOO SMALL
+shadow_rsi2_2_to_lt5 slip=0.0%/side: n=5 W/L=3/2 mean_net=+0.0220 total_net=+0.1098 PF=3.62 TOO SMALL
+shadow_rsi2_2_to_lt5 slip=0.5%/side: n=5 W/L=3/2 mean_net=+0.0118 total_net=+0.0588 PF=1.96 TOO SMALL
+shadow_rsi2_2_to_lt5 slip=1.0%/side: n=5 W/L=3/2 mean_net=+0.0017 total_net=+0.0083 PF=1.10 TOO SMALL
+ATM-call overlay: records=1; net P&L unavailable (no actual entry/exit premiums; costs.py/fills.py only if premiums exist), never substituted from shares.
 
 STOCK A METHOD-B TRACKER (counts only; net waits >=20 closed/cell)
 2026-12-23 prospective_closed_total=0 cells_at_20=0/15 A>=60=0 A>=65=0 A>=70=0 A>=75=0 A>=80=0 B>=60=0 B>=65=0 B>=70=0 B>=75=0 B>=80=0 C>=60=0 C>=65=0 C>=70=0 C>=75=0 C>=80=0

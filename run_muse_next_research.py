@@ -1,8 +1,10 @@
 """Muse next research tasks (Claude lead tasks 23 Dec 2026, card #92).
 
 Paper/research only, no live/strategy/Telegram change.
-1) Swing C: pre-registration already posted (#92 comment 7988754011) and
-   descriptive run merged in PR #99; holdout starts 2026-12-24. Not re-run.
+1) Swing C: pre-registration #92 comment 7988754011, amendment 7989389678;
+   descriptive run merged PR #99. This adds the required 0/0.5/1% per-side
+   slippage sensitivity (fills.py) on top of the 0.30% baseline, per
+   ChatGPT follow-up 7989404845. Holdout starts 2026-12-24.
 2) Stock A tracker: appends (idempotently, one line per date) prospective
    Method-B closed counts per stored-grade x score-cutoff cell, so the
    >=20-closed-per-cell gate is visible. Counts only, no net claim.
@@ -17,12 +19,16 @@ from collections import Counter
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
+from raking.fills import worsen_entry, worsen_exit
+
 ROOT = Path(__file__).resolve().parent
 BOUNDARY_DT = datetime(2026, 12, 23, 6, 4, 52, tzinfo=timezone.utc)
 IST = timezone(timedelta(hours=5, minutes=30))
 GRADES = ("A", "B", "C")
 CUTOFFS = (60, 65, 70, 75, 80)
 MIN_CELL = 20
+SWING_COST = 0.003
+SLIPPAGES = (0.0, 0.5, 1.0)
 NEED = ("id", "created_at", "group", "index", "day", "signal_time", "strike",
         "side", "opt_entry", "alt_result", "alt_exit_premium",
         "alt_exit_time", "alt_risk_premium", "expiry", "lot_size")
@@ -110,14 +116,69 @@ def index_zero_signal(rows):
             "ema_fields_anywhere": ema_fields}
 
 
-def report(rows):
+def swing_sensitivity(swing):
+    """Equity cohort net returns: 0.30% baseline + fills.py slippage/side.
+
+    Sensitivity is additional to (never replaces) the 0.30% round-trip
+    baseline; costs.py has no equity-share function and is not used here.
+    ATM overlay stays unavailable without actual entry/exit premiums.
+    """
+    closed = [r for r in swing.get("closed", [])
+              if r.get("entry") and r.get("exit") and r.get("ret") is not None]
+    cohorts = {
+        "all": closed,
+        "strong_rsi2_lt2": [r for r in closed if (r.get("rsi2") or 99) < 2],
+        "shadow_rsi2_2_to_lt5": [r for r in closed
+                                 if 2 <= (r.get("rsi2") or 99) < 5],
+    }
+    out = {}
+    for name, sel in cohorts.items():
+        out[name] = {}
+        for slip in SLIPPAGES:
+            vals = [worsen_exit(r["exit"], slip) / worsen_entry(r["entry"], slip)
+                    - 1 - SWING_COST for r in sel]
+            pos = sum(v for v in vals if v > 0)
+            neg = -sum(v for v in vals if v < 0)
+            out[name][slip] = {
+                "n": len(vals), "wins": sum(v > 0 for v in vals),
+                "losses": sum(v < 0 for v in vals),
+                "mean": sum(vals) / len(vals) if vals else None,
+                "total": sum(vals),
+                "pf": pos / neg if neg else None,
+            }
+    out["overlay_records"] = sum(1 for r in closed if r.get("opt"))
+    return out
+
+
+def report(rows, swing=None):
     z = index_zero_signal(rows)
     cells = cell_counts(rows)
     lines = [
         "Muse next research tasks - card #92 (paper only, edge NOT proven)",
-        "Swing C: pre-registration #92 comment 7988754011 already posted; "
-        "descriptive run merged PR #99; prospective holdout from 2026-12-24, "
-        "WP5 gate 100+ closed/30+ weeks not met. No re-run, no live change.",
+        "Swing C: pre-registration #92 7988754011 + amendment 7989389678; "
+        "descriptive run merged PR #99; holdout from 2026-12-24, WP5 gate "
+        "100+ closed/30+ weeks not met. No live change.",
+        "",
+        "SWING C SLIPPAGE SENSITIVITY (equity cohort; 0.30% baseline kept, "
+        "fills.py worsen_entry/worsen_exit per side on top; n<20 too small; "
+        "entry/exit prices used, so 0% differs slightly from #99 rounded ret)",
+    ]
+    if swing is not None:
+        sens = swing_sensitivity(swing)
+        for name in ("all", "strong_rsi2_lt2", "shadow_rsi2_2_to_lt5"):
+            for slip in SLIPPAGES:
+                v = sens[name][slip]
+                mean = "n/a" if v["mean"] is None else f"{v['mean']:+.4f}"
+                pf = "n/a" if v["pf"] is None else f"{v['pf']:.2f}"
+                lines.append(
+                    f"{name} slip={slip}%/side: n={v['n']} "
+                    f"W/L={v['wins']}/{v['losses']} mean_net={mean} "
+                    f"total_net={v['total']:+.4f} PF={pf} TOO SMALL")
+        lines.append(
+            f"ATM-call overlay: records={sens['overlay_records']}; net P&L "
+            "unavailable (no actual entry/exit premiums; costs.py/fills.py "
+            "only if premiums exist), never substituted from shares.")
+    lines += [
         "",
         "STOCK A METHOD-B TRACKER (counts only; net waits >=20 closed/cell)",
         tracker_line(rows),
@@ -149,9 +210,10 @@ def report(rows):
 
 def main():
     rows = load_rows()
+    swing = json.loads((ROOT / "data" / "pullback_signals.json").read_text())
     append_tracker(rows)
     out = ROOT / "data" / "muse_next_research.txt"
-    out.write_text(report(rows))
+    out.write_text(report(rows, swing))
     print(out.read_text())
 
 
