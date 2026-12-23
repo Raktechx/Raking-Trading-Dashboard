@@ -7,10 +7,10 @@ It is updated in the same session as any change to a strategy. Alerts only: no r
 
 | Parameter | Live value |
 |---|---|
-| Stock filter | NSE share, price >= Rs 50, 20-day turnover >= Rs 25 cr, close above 200-day average |
+| Stock filter | NSE share, price >= Rs 50, 20-day turnover >= Rs 10 cr, close above 200-day average |
 | Leader filter | 6-month return in the top 30% of liquid stocks |
 | Market filter | Nifty 50 above its 50-day average |
-| Trigger | RSI(2) below **3** |
+| Trigger | Strong cohort: RSI(2) below **2**; RSI(2) below **5** is shadow-only (not sent as Strong) |
 | Entry | buy limit **2%** below the signal-day close, valid next trading day only |
 | Stop loss | limit - **6 x ATR(14)** (safety stop; 3 ATR until 7 Dec 2026) |
 | Target | limit + **2 x ATR(14)** |
@@ -107,3 +107,4 @@ sold after a volatility drop (IV x 1.00) and 1.5x the bid-ask spread. Charges in
 | 7 Dec 2026 | Index options | 15-min trend filter back ON for indexes | run_idxdeep_research (bar-by-bar option pricing from India VIX): with the wide-range filter -Rs 4k (280 trades) -> +Rs 50k (203), 2025-26 +54k, all 3 indexes positive, max drawdown -79k -> -52k. Exits, strikes, expiry, longer opening ranges tested: no meaningful gain |
 | 7 Dec 2026 | Swing | stop loss 3 ATR -> 6 ATR | run_swingdeep_research on 1,236 shares 2022-26 (first test incl. 2022): +2.74% -> +3.31%/trade 2022-24, +1.72% -> +1.93% 2025-26, 2022 turns positive, profit factor 2.05 -> 2.50. Entry filters, holds, targets and other exits tested: no gain in both periods |
 | 18 Dec 2026 | Stock options | removed the 20-day volatility cap | the 22 trades it blocked had a 1.76 profit factor with real option prices; the filter had been selected using an expensive-option model (`edge_research.txt`) |
+| 23 Dec 2026 | Swing documentation | corrected current baseline to Strong RSI(2)<2 and turnover >= Rs 10 cr; RSI(2)<5 remains shadow-only | match Claude's frozen runtime baseline; historical research cohorts are not reclassified |
