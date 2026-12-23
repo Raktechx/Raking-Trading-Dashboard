@@ -14,12 +14,12 @@ from typing import Any, Mapping
 
 SCHEMA_VERSION = 1
 SIGNAL_FIELDS = (
-    "id", "index", "symbol", "group", "side", "signal_time", "entry", "tp", "sl",
+    "id", "day", "index", "symbol", "group", "side", "signal_time", "entry", "tp", "sl",
     "exit", "exit_time", "result", "r", "pnl_net", "grade", "score", "block_reason",
     "tg_state", "result_state", "rules_version",
 )
 STRING_LIMITS = {
-    "id": 128, "index": 32, "symbol": 32, "group": 16, "side": 2,
+    "id": 128, "day": 10, "index": 32, "symbol": 32, "group": 16, "side": 2,
     "signal_time": 32, "exit_time": 32, "result": 16, "grade": 8,
     "block_reason": 240, "tg_state": 24, "result_state": 24, "rules_version": 64,
 }
@@ -64,7 +64,16 @@ def _public_signal(key: str, signal: Mapping[str, Any]) -> dict[str, Any]:
         raise SnapshotError("signal id is missing or invalid")
     if key != signal_id:
         raise SnapshotError("signal mapping key must match its existing id")
-    out: dict[str, Any] = {"id": signal_id}
+    if _SECRET_TEXT.search(signal_id):
+        raise SnapshotError("id contains a prohibited secret-like value")
+    day = signal.get("day")
+    if not isinstance(day, str) or not re.fullmatch(r"\\d{4}-\\d{2}-\\d{2}", day):
+        raise SnapshotError("day must be an ISO date (YYYY-MM-DD)")
+    try:
+        datetime.strptime(day, "%Y-%m-%d")
+    except ValueError as exc:
+        raise SnapshotError("day must be a valid ISO date (YYYY-MM-DD)") from exc
+    out: dict[str, Any] = {"id": signal_id, "day": day}
     for field in SIGNAL_FIELDS:
         if field == "id" or field not in signal:
             continue
@@ -131,8 +140,9 @@ def build_snapshot(
     feeds: Mapping[str, str | None] | None = None,
 ) -> dict[str, Any]:
     """Build a public snapshot; source-only fields are discarded by explicit allowlist."""
-    if not isinstance(rules_version, str) or not rules_version or len(rules_version) > 64:
-        raise SnapshotError("rules_version is required and must be at most 64 characters")
+    if (not isinstance(rules_version, str) or not rules_version or len(rules_version) > 64
+            or _SECRET_TEXT.search(rules_version)):
+        raise SnapshotError("rules_version is required, bounded and must not contain secret-like text")
     if isinstance(sequence, bool) or not isinstance(sequence, int) or sequence < 0:
         raise SnapshotError("sequence must be a non-negative integer")
     generated = _timestamp(generated_at, "generated_at")
@@ -143,7 +153,7 @@ def build_snapshot(
         "signals": len(public),
         "trades": len(trades),
         "open": sum(value.get("result") == "OPEN" for value in public.values()),
-        "blocked": sum(value.get("block_reason") is not None for value in public.values()),
+        "blocked": sum(bool(value.get("block_reason")) for value in public.values()),
     }
     snapshot = {
         "schema_version": SCHEMA_VERSION,
@@ -170,7 +180,8 @@ def validate_snapshot(snapshot: Mapping[str, Any]) -> None:
     if snapshot.get("schema_version") != SCHEMA_VERSION:
         raise SnapshotError("unsupported snapshot schema_version")
     rules_version = snapshot.get("rules_version")
-    if not isinstance(rules_version, str) or not rules_version or len(rules_version) > 64:
+    if (not isinstance(rules_version, str) or not rules_version or len(rules_version) > 64
+            or _SECRET_TEXT.search(rules_version)):
         raise SnapshotError("invalid rules_version")
     generated = _timestamp(snapshot.get("generated_at"), "generated_at")
     if not isinstance(snapshot.get("snapshot_id"), str) or not re.fullmatch(
@@ -198,7 +209,7 @@ def validate_snapshot(snapshot: Mapping[str, Any]) -> None:
         "signals": len(snapshot["signals"]),
         "trades": sum(value.get("result") in {"TP", "SL", "TIME"} for value in snapshot["signals"].values()),
         "open": sum(value.get("result") == "OPEN" for value in snapshot["signals"].values()),
-        "blocked": sum(value.get("block_reason") is not None for value in snapshot["signals"].values()),
+        "blocked": sum(bool(value.get("block_reason")) for value in snapshot["signals"].values()),
     }
     if snapshot["counts"] != expected_counts:
         raise SnapshotError("counts do not reconcile with signals")
