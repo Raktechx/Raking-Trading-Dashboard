@@ -103,3 +103,90 @@ def test_rejects_secret_like_rules_version_and_empty_block_reason_not_counted():
     )
     assert result["counts"]["blocked"] == 0
     validate_snapshot(result)
+
+
+def test_v11_projects_swing_and_blocked_rows_through_explicit_allowlists():
+    saved = {
+        "blocked-1": {
+            "id": "blocked-1", "day": "2026-12-23", "index": "RELIANCE", "group": "STOCK",
+            "grade": "B", "score": 72, "block_reason": "quality gate", "signal_time": "10:05",
+            "alt_result": "TP", "alt_r": 1.5, "blocked": True,
+            "future": "must not leak", "opt_key": "PRIVATE",
+        }
+    }
+    swing = {
+        "pending": [{"sym": "ABC", "signal": "2026-12-22", "rsi2": 1.2, "limit": 100,
+                     "sl": 90, "tp": 120}],
+        "open": [{"sym": "XYZ", "signal": "2026-12-21", "rsi2": 2.5, "entry": 100,
+                  "sl": 90, "tp": 120, "qty": 10}],
+        "closed": [{"sym": "DEF", "signal": "2026-12-20", "rsi2": 1.0, "entry": 100,
+                    "sl": 90, "tp": 120, "exit": 110, "exit_date": "2026-12-22",
+                    "why": "TARGET", "ret": 0.1, "qty": 10}],
+    }
+    result = build_snapshot(saved, rules_version="rv1", generated_at=STAMP, sequence=1,
+                            swing_state=swing)
+    assert result["swing"]["available"] is True
+    assert result["swing"]["records"]["2026-12-22|ABC"]["strength"] == "Strong"
+    assert result["swing"]["records"]["2026-12-22|ABC"]["status"] == "pending"
+    assert result["swing"]["records"]["2026-12-21|XYZ"]["strength"] == "Weak"
+    closed = result["swing"]["records"]["2026-12-20|DEF"]
+    assert closed["result"] == "TP"
+    assert closed["net_return_pct"] == 10.0
+    assert closed["net_pnl"] == 100.0
+    blocked = result["blocked_signals"]["blocked-1"]
+    assert set(blocked) == {
+        "id", "index", "symbol", "group", "grade", "score", "block_reason",
+        "alt_result", "alt_r", "signal_time",
+    }
+    assert "future" not in blocked and "opt_key" not in blocked
+    validate_snapshot(result)
+
+
+def test_v11_missing_swing_source_is_explicitly_unavailable():
+    result = build_snapshot({}, rules_version="rv1", generated_at=STAMP, sequence=1)
+    assert result["swing"] == {"available": False, "records": {}}
+    validate_snapshot(result)
+
+
+def test_v11_rejects_swing_outside_approved_rsi_cohorts():
+    with pytest.raises(SnapshotError, match="approved Strong/Weak"):
+        build_snapshot({}, rules_version="rv1", generated_at=STAMP, sequence=1,
+                       swing_state={"pending": [{"sym": "ABC", "signal": "2026-12-22", "rsi2": 5.1}],
+                                    "open": [], "closed": []})
+
+
+def test_v11_validation_rejects_unknown_swing_and_blocked_fields():
+    result = build_snapshot({}, rules_version="rv1", generated_at=STAMP, sequence=1)
+    bad_swing = copy.deepcopy(result)
+    bad_swing["swing"]["records"]["x"] = {"private": "no"}
+    with pytest.raises(SnapshotError):
+        validate_snapshot(bad_swing)
+    bad_blocked = copy.deepcopy(result)
+    bad_blocked["blocked_signals"]["x"] = {"id": "x", "private": "no"}
+    with pytest.raises(SnapshotError):
+        validate_snapshot(bad_blocked)
+
+
+def test_v11_reader_accepts_previous_committed_v10_snapshot_during_rollout():
+    import hashlib
+
+    legacy = build_snapshot({}, rules_version="rv1", generated_at=STAMP, sequence=1)
+    legacy.pop("contract_version")
+    legacy.pop("swing")
+    legacy.pop("blocked_signals")
+    hash_payload = {key: value for key, value in legacy.items()
+                    if key not in {"generated_at", "content_sha256"}}
+    legacy["content_sha256"] = hashlib.sha256(canonical_json(hash_payload).encode("utf-8")).hexdigest()
+    validate_snapshot(legacy)
+
+
+def test_v11_preserves_pre_19_december_swing_rule_classification():
+    result = build_snapshot(
+        {}, rules_version="rv1", generated_at=STAMP, sequence=1,
+        swing_state={
+            "pending": [{"sym": "OLD", "signal": "2026-12-18", "rsi2": 2.5,
+                         "limit": 100, "sl": 90, "tp": 120}],
+            "open": [], "closed": [],
+        },
+    )
+    assert result["swing"]["records"]["2026-12-18|OLD"]["strength"] == "Strong"
