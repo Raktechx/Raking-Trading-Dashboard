@@ -93,11 +93,16 @@ def summary(saved: dict, since: str | None = None) -> str | None:
     if not done:
         return None
     parts = []
+    values = [(s, pnl(s)) for s in done]
+    unknown = sum(v is None for _, v in values)
+    if unknown:
+        parts.append(f"Unknown P&L (excluded): {unknown}")
     for t in ("Strong", "Average", "Weak"):
         for src, label in (("quote", "quote-derived"), ("candle", "candle-derived"), ("est", "delta-estimated"), (None, "source unknown")):
-            g = [s for s in done if s.get("tier") == t and s.get("t_src") == src]
+            g = [v for s, v in values if v is not None and s.get("tier") == t
+                 and (s.get("t_src") if s.get("t_src") in ("quote", "candle", "est") else None) == src]
             if g:
-                w = sum(1 for s in g if s["t_pnl"] > 0)
-                parts.append(f"{t} / {label}: {len(g)} · {w * 100 // len(g)}% · ₹{sum(s['t_pnl'] for s in g):+,.0f}")
+                w = sum(1 for v in g if v > 0)
+                parts.append(f"{t} / {label}: {len(g)} · {w * 100 // len(g)}% · ₹{sum(g):+,.0f}")
     return ("📊 ITM-2 premium method: date-aware modelled charges; no slippage added; "
             "quote/candle/estimated premiums are not confirmed fills\n" + "\n".join(parts))
