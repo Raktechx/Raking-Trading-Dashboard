@@ -1,8 +1,6 @@
-from datetime import date, datetime, timedelta
+from datetime import date, timedelta
 
 import pandas as pd
-import pytest
-
 from raking.config import STRATEGY as S
 from raking.strategy import IndexDay, simulate_option
 
