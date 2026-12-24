@@ -27,7 +27,7 @@ def test_build_pair(tmp_path):
     assert snapshot["source_observed_at"] is None
     assert snapshot["counts"]["signals"] == 0
     assert snapshot["content_sha256"] in html.read_text()
-    assert sorted(p.name for p in html.parent.iterdir()) == ["index.html", "staging_snapshot.json"]
+    assert sorted(p.name for p in html.parent.iterdir()) == ["index.html", "phase2_snapshot.json", "staging_snapshot.json"]
     assert (root / "docs/index.html").read_text() == "legacy untouched"
     assert (root / "docs/snapshot.json").read_text() == "{}"
     old = (html.read_bytes(), path.read_bytes())

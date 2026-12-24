@@ -216,7 +216,7 @@ def _chart(chart: dict[str, Any]) -> str:
     return "".join(result) + "</article>"
 
 
-def render_html(view: dict[str, Any]) -> str:
+def render_html(view: dict[str, Any], *, phase2: dict[str, Any] | None = None) -> str:
     """Render accessible, offline staging HTML from one shared dashboard view."""
     tokens = get_tokens()
     theme = (
@@ -256,13 +256,20 @@ def render_html(view: dict[str, Any]) -> str:
             + ('<p class="empty">No data available.</p>' if not (metrics or charts or tables or notes) else "")
             + '<p><a href="#dashboard-nav">Back to sections</a></p></section>'
         )
+    phase_css = phase_script = phase_head = ""
+    if phase2 is not None:
+        from .phase2_ui import phase2_parts
+
+        phase_nav, phase_content, phase_css, phase_script, phase_head = phase2_parts(phase2)
+        nav.append(phase_nav)
+        content.append(phase_content)
     metadata = "".join(f'<span data-meta="{_escape(key)}">{_escape(key.replace("_", " ").capitalize())}: {_escape(value)}</span>'
                        for key, value in meta.items() if key not in {"status", "reason", "freshness"})
     return (
         '<!doctype html><html lang="en" data-theme="dark"><head><meta charset="utf-8">'
         '<meta name="viewport" content="width=device-width,initial-scale=1">'
         '<meta name="color-scheme" content="dark light"><title>Raking | Staging paper dashboard</title>'
-        f'<style>{theme}{_CSS}</style></head><body><a class="skip" href="#main">Skip to dashboard</a>'
+        f'{phase_head}<style>{theme}{_CSS}{phase_css}</style></head><body><a class="skip" href="#main">Skip to dashboard</a>'
         '<header><p class="eyebrow">Staging · Paper only</p><div class="headline"><h1>Raking Trading Dashboard</h1>'
         '<div class="controls"><button type="button" id="theme-toggle" aria-pressed="false">Light theme</button>'
         '<button type="button" id="print">Print</button></div></div>'
@@ -272,5 +279,5 @@ def render_html(view: dict[str, Any]) -> str:
         f'<p class="freshness-check" aria-live="polite"></p><div class="meta">{metadata}</div></div><nav id="dashboard-nav" aria-label="Dashboard sections">{"".join(nav)}</nav></header>'
         '<main id="main">' + ("".join(content) if content else '<p class="empty">Dashboard data unavailable.</p>')
         + '</main><footer>Staging preview only · no order execution · no external data requests</footer>'
-        f'<script>{_JS}</script></body></html>'
+        f'<script>{_JS}\n{phase_script}</script></body></html>'
     )

@@ -186,7 +186,7 @@ def _section(section: Mapping[str, Any], *, section_id: str, color: str) -> None
             _chart(chart, color=color)
 
 
-def render_view(view: Mapping[str, Any]) -> None:
+def render_view(view: Mapping[str, Any], *, phase2: dict[str, Any] | None = None) -> None:
     """Render a prevalidated common model; only local design tokens are read."""
     st.title("Next dashboard · STAGING")
     st.caption("Paper research only. This separate page does not replace the live dashboard.")
@@ -224,14 +224,25 @@ def render_view(view: Mapping[str, Any]) -> None:
     st.caption("Print the selected section using browser print. CSV exports contain the current table filter.")
     sections = view.get("sections", []) if isinstance(view, Mapping) else []
     mapped = {s.get("id"): s for s in sections if isinstance(s, Mapping)} if isinstance(sections, list) else {}
-    tabs = st.tabs([_display(mapped[sid].get("title", title)) if sid in mapped else title
-                   for sid, title in zip(SECTION_IDS, SECTION_TITLES)])
+    tab_labels = [_display(mapped[sid].get("title", title)) if sid in mapped else title
+                   for sid, title in zip(SECTION_IDS, SECTION_TITLES)]
+    if phase2 is not None:
+        tab_labels.append("Trader workbench")
+    tabs = st.tabs(tab_labels)
     for sid, tab in zip(SECTION_IDS, tabs):
         with tab:
             if sid not in mapped:
                 st.info("This staging section is unavailable.")
             else:
                 _section(mapped[sid], section_id=sid, color=color)
+
+    if phase2 is not None:
+        with tabs[-1]:
+            from streamlit.components.v1 import html as component_html
+            from .next_static import render_html
+
+            st.caption("Same validated Phase 2 projection as the static dashboard. Interactive inputs stay in the browser component.")
+            component_html(render_html({"meta": dict(meta), "sections": []}, phase2=phase2), height=950, scrolling=True)
 
 
 def main() -> None:
@@ -244,4 +255,12 @@ def main() -> None:
     except Exception:
         # No private exception details and no alternate live data source.
         view = {"meta": {"status": "unavailable"}, "sections": []}
-    render_view(view)
+    phase = None
+    try:
+        from .phase2_snapshot import FILENAME, read_phase2
+        from .staging_snapshot import read_staging_snapshot
+
+        phase = read_phase2(SNAPSHOT.with_name(FILENAME), read_staging_snapshot(SNAPSHOT))
+    except (OSError, ValueError, TypeError, KeyError):
+        st.caption("Phase 2 staging projection unavailable or not paired; original staging views remain available.")
+    render_view(view, phase2=phase)

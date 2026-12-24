@@ -451,3 +451,9 @@ Reports are generated from committed records/candles using documented date bound
 | `passing_width` | Joint-evidence index-days passing width. |
 | `passing_width_price_break_days` | Joint width and price-break days. |
 | `passing_width_ema_break_days` | Joint width and EMA-aligned break days, unknown when evidence incomplete. |
+
+## Phase 2 staging sidecar (v1, P2-A)
+
+`docs/next/phase2_snapshot.json` is a public, derived, read-only projection, never a live writer. Exact keys: `schema_version` (1), `generated_at` (paired UTC ISO timestamp), `source_observed_at` (nullable paired source observation ISO), `stage_sha256` (SHA-256 of exact Phase 1 snapshot payload), `packages` (reviewed projections only), `content_sha256` (SHA-256 of canonical UTF-8 JSON excluding itself). No capital, private notes, watchlists, broker/account information, raw response or secrets are allowed. Missing or mismatched pair is unavailable; no live substitution.
+
+- `packages.market`: strictly validated index prices/trend/range/ATR, candidate-only breadth, sector/event availability, expiry/holiday/result observations and historical VIX. Full keys, units and provenance: [P2-A market context](docs/PHASE2_MARKET.md).
