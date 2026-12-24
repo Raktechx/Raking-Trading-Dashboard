@@ -25,3 +25,16 @@ evidence of live latency or trading profitability.
 WP-C integrated coverage before the final weekly-window regression: 472 tests
 passed, package 78.43% line / 69.89% branch. New study and shadow modules
 have focused tests; additional ledger and staging coverage follow in D/F.
+
+## Final acceptance follow-up (test-only, 24 Dec 2026)
+
+An isolated, credential-cleared and external-socket-blocked full run against
+the G baseline plus 76 meaningful regression cases passed **685 tests**.
+Measured aggregate line coverage: 6,927 / 8,146 = **85.04%**; combined
+line/branch coverage display 83%. Results include live 90.34%, costs 98.51%,
+strategy 91.19%, paper signals 93.56%, paper ledger 90.91%, store 86.75%,
+staging contract 98.53%, operations 93.81%, backup 93.66%. These tests
+mock all broker/alert calls, exercise real recovery and validation logic
+and use temporary stores; they do not claim production scan stability.
+Coverage may change when further staged modules are added; the final head
+report, not rounded combined coverage, governs independent verification.
