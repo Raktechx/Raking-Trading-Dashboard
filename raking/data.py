@@ -4,7 +4,7 @@ from __future__ import annotations
 import json
 import re
 from datetime import date, timedelta
-from typing import Callable
+from typing import Any, Callable
 
 import pandas as pd
 
@@ -28,7 +28,7 @@ def _say(p: Progress, msg: str) -> None:
         p(msg)
 
 
-def cached(name: str, start: date, end: date, fetch) -> pd.DataFrame:
+def cached(name: str, start: date, end: date, fetch: Callable[[], pd.DataFrame]) -> pd.DataFrame:
     """Disk cache for finished date ranges (ranges touching today are always refetched)."""
     safe = re.sub(r"[^A-Za-z0-9_.-]+", "_", name)
     path = config.CACHE_DIR / f"{safe}_{start:%Y%m%d}_{end:%Y%m%d}.csv"
@@ -45,6 +45,7 @@ def cached(name: str, start: date, end: date, fetch) -> pd.DataFrame:
 
 
 def strikes_for(spot_day: pd.DataFrame, step: int, pad: int | None = None) -> list[int]:
+    """Return strike increments covering the spot range and configured padding."""
     pad = S["writing_strikes"] if pad is None else pad
     lo = int(spot_day["low"].min() // step * step) - pad * step
     hi = int(-(-spot_day["high"].max() // step) * step) + pad * step
@@ -52,6 +53,7 @@ def strikes_for(spot_day: pd.DataFrame, step: int, pad: int | None = None) -> li
 
 
 def option_expiry_for(day: date, expiries: list[date]) -> date | None:
+    """Choose the first eligible expiry under existing expiry-day rules."""
     for e in expiries:
         if e > day or (e == day and not S["skip_expiry_day"]):
             return e
@@ -76,7 +78,8 @@ class LazyOpts(dict):
         super().__init__()
         self.api, self.keys, self.cutoff, self.mins = api, keys, cutoff, mins
 
-    def get(self, k, default=None):
+    def get(self, k: Any, default: Any = None) -> Any:
+        """Fetch and cache missing option candles for a listed key on demand."""
         if k not in self and k in self.keys:
             try:
                 o = self.api.intraday(self.keys[k], self.mins)
@@ -88,6 +91,7 @@ class LazyOpts(dict):
 
 
 def live_day(api: Upstox, idx: str, today: date) -> IndexDay | None:
+    """Assemble closed-candle inputs for the current trading day."""
     c = api.spec(idx)
     mins = S["candle_minutes"]
     cutoff = pd.Timestamp.now(tz=config.TZ) - pd.Timedelta(minutes=mins)   # closed candles only
@@ -145,6 +149,7 @@ def daily_bars(api: Upstox, key: str, today: date) -> pd.DataFrame:
 
 
 def daily_closes(api: Upstox, key: str, today: date) -> pd.Series:
+    """Return daily closing prices as a numeric series."""
     return daily_bars(api, key, today)["close"].astype(float).reset_index(drop=True)
 
 

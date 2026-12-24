@@ -108,6 +108,7 @@ def publish_from_live_state(
 
 
 def main(argv: list[str] | None = None) -> int:
+    """Parse the snapshot publishing arguments and return the command exit code."""
     parser = argparse.ArgumentParser(description="Publish the validated dashboard snapshot from the live-scan job.")
     parser.add_argument(
         "--market-closed",

@@ -23,7 +23,8 @@ def day_kind(idx: str, d: date) -> float:
     return [1.0, -1.0, 0.0, 1.0, 0.0, 2.0, -2.0][_seed(idx, d) % 7]
 
 
-def make_day(idx: str, d: date, start_px: float, kind: float | None = None, upto=None):
+def make_day(idx: str, d: date, start_px: float, kind: float | None = None, upto: pd.Timestamp | None = None) -> tuple[pd.DataFrame, pd.DataFrame, dict]:
+    """Generate deterministic simulated spot, futures and option candle data for a date."""
     kind = day_kind(idx, d) if kind is None else kind
     rng = np.random.default_rng(_seed(idx, d))
     step = config.INDICES[idx]["step"]
@@ -92,6 +93,7 @@ def _series(idx: str, start: date, end: date, upto=False, end_kind=None):
 
 
 def backtest_days(idx: str, start: date, end: date) -> dict[date, IndexDay]:
+    """Assemble deterministic simulated day inputs for a date range."""
     spots, futs, opts = _series(idx, start - timedelta(days=7), end, False)
     fut = prepare_fut(pd.concat(futs, ignore_index=True))
     step = config.INDICES[idx]["step"]
@@ -100,6 +102,7 @@ def backtest_days(idx: str, start: date, end: date) -> dict[date, IndexDay]:
 
 
 def live_day(idx: str, today: date) -> IndexDay | None:
+    """Assemble simulated current-day inputs without a broker connection."""
     upto = pd.Timestamp.now(tz=config.TZ) - pd.Timedelta(minutes=5)
     if upto.date() != today or upto.time() < pd.Timestamp("09:20").time():
         upto = None   # market closed -> show the full demo day

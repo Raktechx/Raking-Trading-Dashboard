@@ -29,6 +29,7 @@ def run(days_by_index: dict[str, dict], pullback: bool = False) -> pd.DataFrame:
 
 
 def stats(t: pd.DataFrame, days: int | None = None) -> dict:
+    """Summarize backtest outcomes using the existing modeled net R column."""
     if t.empty:
         return {"trades": 0, "days": days}
     n = len(t)
@@ -56,6 +57,7 @@ def stats(t: pd.DataFrame, days: int | None = None) -> dict:
 
 
 def summary(t: pd.DataFrame, days_by_index: dict[str, dict]) -> pd.DataFrame:
+    """Return overall and per-index backtest summaries."""
     rows = []
     s = stats(t, len({d for m in days_by_index.values() for d in m}))
     s["index"] = "ALL"
@@ -126,6 +128,7 @@ def _better(s: dict, base: dict) -> bool:
 
 
 def monthly(t: pd.DataFrame) -> pd.DataFrame:
+    """Aggregate modeled net R by calendar month."""
     if t.empty:
         return t
     g = t.assign(month=pd.to_datetime(t["day"]).dt.strftime("%Y-%m")).groupby("month")["net_r"]
@@ -135,6 +138,7 @@ def monthly(t: pd.DataFrame) -> pd.DataFrame:
 
 def save_excel(t: pd.DataFrame, summ: pd.DataFrame, path: Path, mode: str,
                comp: pd.DataFrame | None = None, var: pd.DataFrame | None = None) -> Path:
+    """Write the existing backtest reports to an Excel workbook."""
     with pd.ExcelWriter(path, engine="openpyxl") as xw:
         pd.DataFrame({"item": ["Mode", "Generated", "Cost per trade", "Note"],
                       "value": [mode, f"{pd.Timestamp.now(tz=config.TZ):%Y-%m-%d %H:%M}", f"{COST_R} R",

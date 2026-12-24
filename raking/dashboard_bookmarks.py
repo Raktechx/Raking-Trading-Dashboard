@@ -53,6 +53,7 @@ def trade_record_rows(view: Mapping[str, Any]) -> list[dict[str, Any]] | None:
 
 
 def trade_record_summary(rows: list[dict[str, Any]] | None) -> str:
+    """Describe record counts by cohort and unknown delivery state."""
     if rows is None:
         return "Record counts unavailable."
     blocked = sum(row["Cohort"] == "Blocked" for row in rows)

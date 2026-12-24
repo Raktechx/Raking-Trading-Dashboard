@@ -14,6 +14,7 @@ from contextlib import contextmanager
 from datetime import datetime
 from functools import wraps
 from pathlib import Path
+from typing import Any, Callable, Iterator
 
 try:
     import fcntl
@@ -36,7 +37,7 @@ class LockTimeout(TimeoutError):
 
 
 @contextmanager
-def locked(path: Path | None = None, timeout: float | None = None):
+def locked(path: Path | None = None, timeout: float | None = None) -> Iterator[None]:
     """Serialize a complete read/modify/write cycle; optionally bound lock acquisition."""
     if fcntl is None:
         raise RuntimeError("POSIX fcntl is required for state serialization; multiprocess safety unavailable")
@@ -90,7 +91,7 @@ def locked(path: Path | None = None, timeout: float | None = None):
         thread_lock.release()
 
 
-def serialized(path_resolver=None, timeout: float | None = None, on_timeout=None):
+def serialized(path_resolver: Callable[..., Path] | None = None, timeout: float | None = None, on_timeout: Any = None) -> Callable:
     """Decorate a state transaction; optionally fail fast with a safe fallback."""
     def decorate(fn):
         @wraps(fn)
@@ -119,6 +120,7 @@ class StoreCorrupt(RuntimeError):
 
 
 def load(path: Path | None = None) -> dict:
+    """Read the signal store under its lock; reject corrupt state instead of returning empty."""
     path = path or STORE
     with locked(path):
         if path.exists():
@@ -147,6 +149,7 @@ def load(path: Path | None = None) -> dict:
 
 
 def save(data: dict, path: Path | None = None) -> None:
+    """Persist signal records to the supplied store path under its lock."""
     path = path or STORE
     if not isinstance(data, dict):
         raise TypeError("state must be a JSON object")
@@ -180,16 +183,19 @@ def active(data: dict) -> dict:
 
 
 def blocked(data: dict) -> dict:
+    """Select blocked records from the signal store."""
     return {k: s for k, s in data.items() if s.get("blocked")}
 
 
 def today_signals(data: dict, day: str, idx: str | None = None, include_blocked: bool = False) -> list[dict]:
+    """Return records from one date, optionally filtered by instrument and block status."""
     out = [s for s in data.values() if s.get("day") == day and (idx is None or s.get("index") == idx)
            and (include_blocked or not s.get("blocked"))]
     return sorted(out, key=lambda s: s["signal_time"])
 
 
 def add_if_new(data: dict, sig: dict) -> bool:
+    """Insert a signal if its key is not present."""
     if sig["id"] in data:
         return False          # already fixed - never overwrite
     data[sig["id"]] = sig
@@ -197,6 +203,7 @@ def add_if_new(data: dict, sig: dict) -> bool:
 
 
 def update_result(data: dict, k: str, res: dict) -> bool:
+    """Update an existing non-final record when its outcome changes."""
     s = data.get(k)
     if not s or s.get("result") in ("TP", "SL", "TIME"):
         return False

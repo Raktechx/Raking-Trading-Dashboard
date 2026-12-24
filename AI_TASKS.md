@@ -52,3 +52,11 @@ In-flight work at the effective time: #85, #86, #87 (approved) are merged; #88 s
 
 ## Task list (kept up to date by Claude)
 See the issues labelled `ai-task`. Status words used in the issue titles: TODO, IN PROGRESS, IN REVIEW, DONE.
+
+## Master work order (24 Dec 2026, #118)
+
+The owner-approved [MASTER_WORK_ORDER.md](MASTER_WORK_ORDER.md) controls this build.
+Status lines refer to implementation PRs, not final acceptance or permission to deploy.
+
+- **WP-A — IN REVIEW:** architecture map, public API typing/documentation (202/203; protected original `site.py` deliberately untouched), non-blocking mypy-lite, coverage artifact and regression tests, unchanged central strategy/quality constants, and best-effort scan-cycle health. Core costs/strategy/store/observation coverage improved; overall 85% is not yet met, and paper ledger coverage awaits WP-D. Original live page and rules unchanged.
+- **WP-B–H — TODO:** build in master-order sequence, with separate PRs. No live dashboard switch until BUILD COMPLETE, independent Muse verification and Claude approval.

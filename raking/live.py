@@ -51,10 +51,12 @@ def context_block(rec: dict) -> str | None:
 
 
 def now_ist() -> datetime:
+    """Return the current time in the configured exchange timezone."""
     return pd.Timestamp.now(tz=config.TZ).to_pydatetime()
 
 
 def market_open(t: datetime | None = None) -> bool:
+    """Return whether the supplied time is inside the current scanner session."""
     t = t or now_ist()
     if t.weekday() >= 5:
         return False
@@ -368,6 +370,7 @@ def _scan_state_path(args, kwargs):
 
 @store.serialized(_scan_state_path)
 def scan(api: Upstox | None = None, send_alerts: bool = True, demo_mode: bool = False) -> dict:
+    """Run the existing scanner cycle and return its resulting state summary."""
     api = api or (None if demo_mode else Upstox())
     spath, xpath = (store.DEMO_STORE, store.DEMO_XLSX) if demo_mode else (None, None)
     if demo_mode:

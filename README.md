@@ -115,6 +115,16 @@ Every 5 minutes on weekdays, GitHub Actions:
 
 ---
 
+## Architecture and staged dashboard
+
+The paper-research pipeline is **market-data fetch → indicators and strategy checks → signals and eligibility reasons → paper result records → validated public snapshot → dashboard**. Upstox is read-only; Telegram sends alerts, not orders. The existing signal store and research observation ledger are distinct from the planned reconciled paper-trade ledger.
+
+The original live page is built by `raking/site.py` into `docs/index.html`; the original Streamlit entry point is `app.py`. The snapshot-only renderers use a shared model built from the allowlisted `docs/snapshot.json` and must not mutate trading state. The new dashboard will be developed separately at `docs/next/` and the Streamlit `next` page; only a separately reviewed switch PR may replace the live dashboard.
+
+See [Architecture and module map](docs/ARCHITECTURE.md) for entry points, responsibilities, existing versus planned components and safe offline verification.
+
+---
+
 ## 🧪 Tests and GitHub Actions
 
 Run the same offline checks as CI from the repository root:

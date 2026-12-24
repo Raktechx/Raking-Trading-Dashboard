@@ -1,0 +1,17 @@
+# Coverage (WP-A3)
+
+The separate offline coverage workflow runs the entire unit suite with branch
+coverage, uploads JSON/XML/HTML reports, and publishes a line/branch summary.
+The original unit-test and lint check remains unchanged. No live scan, broker
+request or Telegram alert is invoked by these checks.
+
+The isolated WP-A3 baseline on d2db4aa was 324 tests, 74.82% package line
+coverage. With 26 added regression tests the isolated result was 350 tests,
+75.38% line / 66.65% branch / 73.08% combined, with four pre-existing
+multiprocessing warnings. Core module line coverage: costs 98.46%, strategy
+91.10%, observation ledger 98.04%, contracts 92.54%, store 86.67%.
+Data (81.70%), snapshot (76.69%), and live (47.87%) still need further
+coverage; overall 85% is not achieved. The planned paper ledger is WP-D, not
+the existing research observation ledger; add reconciliation and coverage
+tests when it exists. WP-B/C/D should improve their modules directly.
+The target is visible rather than used to silently weaken an existing gate.

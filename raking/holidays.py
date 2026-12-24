@@ -4,6 +4,7 @@ from __future__ import annotations
 import json
 import os
 from datetime import datetime
+from typing import Callable
 
 import pandas as pd
 import requests
@@ -53,7 +54,7 @@ def closed(exch: str, when: datetime) -> str | None:
     return None
 
 
-def gate(exch: str, st: dict, when: datetime, send) -> bool:
+def gate(exch: str, st: dict, when: datetime, send: Callable[[str], object]) -> bool:
     """True if closed; sends one Telegram note per day."""
     why = closed(exch, when)
     if not why:

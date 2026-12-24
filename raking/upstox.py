@@ -16,11 +16,15 @@ import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date, timedelta
+from typing import Any, Callable, Iterable, TypeVar
 
 import pandas as pd
 import requests
 
 from . import config
+
+T = TypeVar("T")
+R = TypeVar("R")
 
 INSTRUMENT_URL = "https://assets.upstox.com/market-quote/instruments/exchange/{ex}.json.gz"
 COLS = ["ts", "open", "high", "low", "close", "volume", "oi"]
@@ -35,10 +39,12 @@ class PlusRequired(UpstoxError):
 
 
 def q(key: str) -> str:
+    """Percent-encode an instrument key for use in an API URL."""
     return requests.utils.quote(key, safe="")
 
 
 def candles_df(payload: dict) -> pd.DataFrame:
+    """Normalize an API candle payload to the expected candle table columns."""
     rows = (payload.get("data") or {}).get("candles") or []
     if not rows:
         return pd.DataFrame(columns=COLS)
@@ -53,7 +59,7 @@ KEEP = ["instrument_key", "segment", "instrument_type", "underlying_symbol", "un
         "underlying_type", "expiry", "strike_price", "lot_size", "trading_symbol"]
 
 
-def skey(x) -> float:
+def skey(x: Any) -> float:
     """Strike as a dict key (stock strikes can be like 1012.5)."""
     return round(float(x), 2)
 
@@ -108,6 +114,7 @@ class Upstox:
 
     # ------------------------------------------------------- instrument master
     def master(self, exchange: str) -> pd.DataFrame:
+        """Return the cached or fetched instrument master with normalized expiry dates."""
         if exchange in self._master:
             return self._master[exchange]
         cache = config.CACHE_DIR / f"instruments_{exchange}_{date.today():%Y%m%d}.json"
@@ -129,6 +136,7 @@ class Upstox:
         return df
 
     def spec(self, idx: str) -> dict:
+        """Return the specification for an index or listed F&O stock."""
         if idx in config.INDICES:
             return config.INDICES[idx]
         f = self.master("NSE")
@@ -154,7 +162,7 @@ class Upstox:
                     out[v["instrument_token"]] = v
         return out
 
-    def many(self, fn, items, workers: int = 6) -> list:
+    def many(self, fn: Callable[[T], R], items: Iterable[T], workers: int = 6) -> list[R]:
         """Run fn over items in parallel (rate limit still applies)."""
         with ThreadPoolExecutor(workers) as ex:
             return list(ex.map(fn, items))
@@ -166,9 +174,11 @@ class Upstox:
                  & (m["segment"] == c["segment"])]
 
     def futures(self, idx: str) -> pd.DataFrame:
+        """Return listed futures sorted by expiry."""
         return self._listed(idx, ["FUT"]).sort_values("expiry_date").reset_index(drop=True)
 
     def near_future(self, idx: str, on: date) -> dict:
+        """Return the first unexpired futures contract for the supplied date."""
         f = self.futures(idx)
         f = f[f["expiry_date"] >= on]
         if f.empty:
@@ -176,14 +186,17 @@ class Upstox:
         return f.iloc[0].to_dict()
 
     def listed_option_expiries(self, idx: str) -> list[date]:
+        """Return distinct sorted listed option expiry dates."""
         return sorted(set(self._listed(idx, ["CE", "PE"])["expiry_date"]))
 
     def listed_option_keys(self, idx: str, expiry: date) -> dict:
+        """Map listed strike-and-side pairs to instrument keys for an expiry."""
         o = self._listed(idx, ["CE", "PE"])
         o = o[o["expiry_date"] == expiry]
         return {(skey(r.strike_price), r.instrument_type): r.instrument_key for r in o.itertuples()}
 
     def listed_option_lots(self, idx: str, expiry: date) -> list[dict]:
+        """Return listed option lots and contract identity for an expiry."""
         o = self._listed(idx, ["CE", "PE"])
         o = o[o["expiry_date"] == expiry]
         return [
@@ -198,6 +211,7 @@ class Upstox:
 
     # ---------------------------------------------------------------- candles
     def intraday(self, key: str, minutes: int = 5) -> pd.DataFrame:
+        """Fetch and normalize intraday candles for the instrument."""
         return candles_df(self._get(f"/v3/historical-candle/intraday/{q(key)}/minutes/{minutes}"))
 
     def historical(self, key: str, start: date, end: date, minutes: int = 5) -> pd.DataFrame:
@@ -219,6 +233,7 @@ class Upstox:
 
     # ------------------------------------------------- Upstox Plus: expired data
     def has_plus(self, idx: str = "NIFTY") -> bool:
+        """Probe and cache entitlement to expired-instrument data."""
         if self._plus is None:
             try:
                 self.expired_expiries(idx)
@@ -228,11 +243,13 @@ class Upstox:
         return self._plus
 
     def expired_expiries(self, idx: str) -> list[date]:
+        """Return sorted available expiries from expired-instrument data."""
         c = config.INDICES[idx]
         p = self._get("/v2/expired-instruments/expiries", {"instrument_key": c["spot_key"]})
         return sorted(pd.to_datetime(x).date() for x in (p.get("data") or []))
 
     def expired_option_keys(self, idx: str, expiry: date) -> dict:
+        """Map expired option strike-and-side pairs to instrument keys."""
         c = config.INDICES[idx]
         p = self._get("/v2/expired-instruments/option/contract",
                       {"instrument_key": c["spot_key"], "expiry_date": f"{expiry:%Y-%m-%d}"})
@@ -244,6 +261,7 @@ class Upstox:
         return out
 
     def expired_future_key(self, idx: str, expiry: date) -> str | None:
+        """Return an expired futures instrument key when supplied."""
         c = config.INDICES[idx]
         p = self._get("/v2/expired-instruments/future/contract",
                       {"instrument_key": c["spot_key"], "expiry_date": f"{expiry:%Y-%m-%d}"})
@@ -251,6 +269,7 @@ class Upstox:
         return rows[0].get("instrument_key") if rows else None
 
     def expired_candles(self, key: str, start: date, end: date, minutes: int = 5) -> pd.DataFrame:
+        """Fetch expired-instrument candles in bounded date ranges."""
         out, cur_end = [], end
         while cur_end >= start:
             cur_start = max(start, cur_end - timedelta(days=27))
@@ -264,12 +283,14 @@ class Upstox:
 
     # ----------------------------------------------------------- option chain
     def option_chain(self, idx: str, expiry: date) -> list[dict]:
+        """Return the option-chain data for the specified expiry."""
         c = self.spec(idx)
         p = self._get("/v2/option/chain", {"instrument_key": c["spot_key"], "expiry_date": f"{expiry:%Y-%m-%d}"})
         return p.get("data") or []
 
 
 def chain_delta(chain: list[dict], strike: int, side: str) -> float | None:
+    """Return absolute option delta for the requested strike and side, if supplied."""
     for r in chain or []:
         if skey(r.get("strike_price", 0)) == skey(strike):
             leg = r.get("call_options" if side == "CE" else "put_options") or {}

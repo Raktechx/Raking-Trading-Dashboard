@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import html
 from contextlib import contextmanager
+from typing import Iterator
 
 import pandas as pd
 import re
@@ -26,7 +27,7 @@ _REPEAT = {"on": False}
 
 
 @contextmanager
-def repeating(on: bool = True):
+def repeating(on: bool = True) -> Iterator[None]:
     """While active, every message starts with a 'Repeat' line so a possible duplicate is clearly marked."""
     old = _REPEAT["on"]
     _REPEAT["on"] = on
@@ -37,6 +38,7 @@ def repeating(on: bool = True):
 
 
 def send(text: str) -> bool:
+    """Attempt Telegram delivery and return whether it succeeded."""
     OUTCOME["last"] = "skipped"
     tok, chat = _creds()
     if not tok or not chat:
@@ -160,6 +162,7 @@ def _stock_tier_alert(s: dict) -> str:
 
 
 def result_alert(s: dict) -> bool:
+    """Format and attempt delivery of an existing result alert."""
     res, pts, lot = s.get("result"), _num(s.get("opt_points")), _num(s.get("lot_size"))
     head = {"TP": "✅ <b>TARGET HIT", "SL": "❌ <b>STOP-LOSS HIT",
             "TIME": f"⏱️ <b>CLOSED AT {config.STRATEGY['exit_time']}"}.get(res, f"ℹ️ <b>{html.escape(str(res))}")

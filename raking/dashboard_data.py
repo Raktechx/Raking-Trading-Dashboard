@@ -28,6 +28,7 @@ class Overview:
 
     @property
     def eligible_count(self) -> int | None:
+        """Count eligible open records, or return None when unavailable."""
         return None if self.eligible is None else len(self.eligible)
 
 
@@ -112,6 +113,7 @@ def _timestamp(value: Any) -> datetime:
 
 
 def snapshot_time_ist(view: Mapping[str, Any]) -> str:
+    """Format the snapshot timestamp in IST, or return an unavailable label."""
     try:
         generated = _timestamp(view.get("generated_at"))
         return generated.astimezone(ZoneInfo("Asia/Kolkata")).strftime("%Y-%m-%d %H:%M:%S IST")
@@ -142,6 +144,7 @@ def open_summary(view: Mapping[str, Any]) -> tuple[list[Mapping[str, Any]] | Non
 
 
 def feed_summary(view: Mapping[str, Any]) -> str:
+    """Summarize statuses in the provided snapshot rather than inferring current exchange status."""
     health = view.get("health") or {}
     states = set((health.get("feeds") or {}).values())
     if not states:
@@ -156,6 +159,7 @@ def feed_summary(view: Mapping[str, Any]) -> str:
 
 
 def feed_rows(view: Mapping[str, Any]) -> list[dict[str, str]]:
+    """Return display rows for each reported feed and its last update."""
     health = view.get("health") or {}
     statuses = health.get("feeds") or {}
     stamps = view.get("feed_timestamps") or {}
@@ -178,6 +182,7 @@ def _health_view(health: Mapping[str, str]) -> dict[str, Any]:
 
 
 def closed_record_label(view: Mapping[str, Any]) -> str:
+    """Describe recorded closed outcomes separately by block status."""
     records = view.get("closed_trades")
     if not isinstance(records, list):
         return "Closed records unavailable"
@@ -201,6 +206,7 @@ def journal_rows(view: Mapping[str, Any]) -> list[dict[str, Any]]:
 
 
 def coverage_label(view: Mapping[str, Any]) -> str:
+    """Describe availability of recorded net P&L among closed trades."""
     trades = view.get("closed_trades")
     if not isinstance(trades, list):
         return "Closed trade count unavailable"
