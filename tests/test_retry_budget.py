@@ -3,6 +3,21 @@ import pytest
 
 from raking import live
 
+@pytest.fixture(autouse=True)
+def delivery_retry_clock(monkeypatch):
+    """Advance past the production cooldown on every delivery-clock read."""
+    from datetime import datetime, timedelta
+    from zoneinfo import ZoneInfo
+    now = datetime(2026, 12, 21, 10, tzinfo=ZoneInfo("Asia/Kolkata"))
+
+    def tick():
+        nonlocal now
+        now += timedelta(seconds=live.RETRY_COOLDOWN_SECONDS + 1)
+        return now
+
+    monkeypatch.setattr(live, "now_ist", tick)
+
+
 
 @pytest.mark.parametrize("kind,result,tries,state,sent", [
     ("signal", "OPEN", "sig_tries", "tg_state", "sent_tg"),

@@ -8,7 +8,31 @@ GitHub Pages and the swing workflow must never publish or repair this file.
 A failed `raking.snapshot_source` step emits a GitHub Actions error and leaves
 the previously committed snapshot untouched. In particular, a corrupt or
 invalid existing snapshot is not silently replaced. A missing current snapshot
-is different: the first valid publication starts at sequence 1.
+is different: the first valid publication starts at sequence 1 only when no
+previous-good pointer exists. If the previous-good file exists, a missing
+current pointer requires an explicit recovery decision to avoid sequence reuse.
+
+Before replacing a valid current snapshot, the publisher atomically writes the
+validated prior current projection to `data/snapshots/previous-good.json` under
+the same store lock. This is a public-field-only backup, not raw ledger data.
+The first publication has no predecessor. A failed backup write prevents a
+current write; a failed current write can leave both pointers at the same prior
+snapshot. Corrupt pointers are preserved, and conflicting order/sequences or
+backward timestamps are rejected. Previous-good is not a dated archive and is
+not pruned by the 60-day archive retention rule. The close archive/prune step
+after a successful current write is a separate operation; an error there does
+not roll back an already published current pointer.
+
+The staging helper `raking.dashboard_data.load_staging_snapshot` accepts an
+explicit previous-good path and validates both inputs. When it uses the backup,
+it always returns status `stale`, reason `previous_good_fallback`, the current
+failure reason as `fallback_reason`, and unaltered source identity and timestamp.
+The staging renderer must visibly expose these labels and not describe stored
+feed statuses as live. Missing, invalid or future-dated backups are rejected.
+The legacy dashboard loader remains unchanged in fallback behavior. The
+existing snapshot contract checksum algorithms are preserved (schema migration
+is separate; v1.1 excludes `generated_at` from content hash); a backup does not
+provide independent source authentication.
 
 The snapshot health fields are derived only from `data/live_state.json`.
 Missing, malformed, future-dated or older-than-15-minute scan metadata is
@@ -50,8 +74,10 @@ workflow to perform this check on the production branch.
    `raking.snapshot.validate_snapshot`. Do not hand-edit its hash or copy an
    arbitrary older snapshot over the current pointer.
 4. If the current snapshot is corrupt, have the project lead review the
-   evidence and explicitly authorize the repair source/procedure. Keep the
-   dashboard marked unavailable until a valid publication is restored.
+   evidence and explicitly authorize the repair source/procedure. The existing
+   dashboard stays unavailable until a valid publication is restored. Staging
+   may show an independently validated previous-good copy only as stale, with
+   its original timestamp and explicit fallback reason.
 5. After the authorized repair, dispatch the live-scan workflow and verify
    that publication succeeds, the snapshot ID sequence is valid, the hash
    validates, and the new commit is visible. Record the recovery in the issue.

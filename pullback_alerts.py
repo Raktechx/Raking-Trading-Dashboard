@@ -296,6 +296,16 @@ def new_signals(st: dict, p, sig: pd.DataFrame, r126: pd.DataFrame, d: str, nxt:
                     "r6m": round(float(r126.at[d, sym]) * 100, 1),
                     "wide": not bool(p.core.at[d, sym])}
         if sane(x) is None:
+            # Evidence only; the existing candidate/entry/alert rules are unchanged.
+            x["strategy_id"] = "swing-rsi2-pullback"
+            x["strategy"] = "Equity swing RSI2 pullback"
+            x["conditions"] = {
+                "Existing candidate mask": True,
+                "No pending or open symbol": True,
+                "ATR present and positive": True,
+                "Order sanity": True,
+                "Strong RSI2 alert classification": bool(x["rsi2"] < STRONG_RSI),
+            }
             out.append(x)
     return sorted(out, key=lambda x: x["rsi2"])
 

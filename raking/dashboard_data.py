@@ -28,6 +28,7 @@ class Overview:
 
     @property
     def eligible_count(self) -> int | None:
+        """Count eligible open records, or return None when unavailable."""
         return None if self.eligible is None else len(self.eligible)
 
 
@@ -112,6 +113,7 @@ def _timestamp(value: Any) -> datetime:
 
 
 def snapshot_time_ist(view: Mapping[str, Any]) -> str:
+    """Format the snapshot timestamp in IST, or return an unavailable label."""
     try:
         generated = _timestamp(view.get("generated_at"))
         return generated.astimezone(ZoneInfo("Asia/Kolkata")).strftime("%Y-%m-%d %H:%M:%S IST")
@@ -142,6 +144,7 @@ def open_summary(view: Mapping[str, Any]) -> tuple[list[Mapping[str, Any]] | Non
 
 
 def feed_summary(view: Mapping[str, Any]) -> str:
+    """Summarize statuses in the provided snapshot rather than inferring current exchange status."""
     health = view.get("health") or {}
     states = set((health.get("feeds") or {}).values())
     if not states:
@@ -156,6 +159,7 @@ def feed_summary(view: Mapping[str, Any]) -> str:
 
 
 def feed_rows(view: Mapping[str, Any]) -> list[dict[str, str]]:
+    """Return display rows for each reported feed and its last update."""
     health = view.get("health") or {}
     statuses = health.get("feeds") or {}
     stamps = view.get("feed_timestamps") or {}
@@ -178,6 +182,7 @@ def _health_view(health: Mapping[str, str]) -> dict[str, Any]:
 
 
 def closed_record_label(view: Mapping[str, Any]) -> str:
+    """Describe recorded closed outcomes separately by block status."""
     records = view.get("closed_trades")
     if not isinstance(records, list):
         return "Closed records unavailable"
@@ -201,6 +206,7 @@ def journal_rows(view: Mapping[str, Any]) -> list[dict[str, Any]]:
 
 
 def coverage_label(view: Mapping[str, Any]) -> str:
+    """Describe availability of recorded net P&L among closed trades."""
     trades = view.get("closed_trades")
     if not isinstance(trades, list):
         return "Closed trade count unavailable"
@@ -278,7 +284,7 @@ def build_dashboard_view(
     try:
         validate_snapshot(snapshot)
         generated = _timestamp(snapshot.get("generated_at"))
-    except (SnapshotError, TypeError, ValueError):
+    except (SnapshotError, TypeError, ValueError, OverflowError):
         return _unavailable("missing_or_invalid_snapshot")
 
     age_seconds = (current - generated.astimezone(timezone.utc)).total_seconds()
@@ -359,3 +365,32 @@ def load_dashboard_snapshot(
     if not isinstance(payload, Mapping):
         return _unavailable("snapshot_not_object")
     return build_dashboard_view(payload, now=now, stale_after_minutes=stale_after_minutes)
+
+
+def load_staging_snapshot(
+    path: str | Path = DEFAULT_SNAPSHOT_PATH,
+    *,
+    previous_good: str | Path | None = None,
+    now: datetime | None = None,
+    stale_after_minutes: int = DEFAULT_STALE_MINUTES,
+) -> dict[str, Any]:
+    """Opt-in staging-only previous-good fallback; never writes or repairs a file.
+
+    Valid current data always wins. If the current pointer is unavailable, an
+    explicitly supplied and independently validated previous-good snapshot can
+    be displayed as stale regardless of timestamp age, with current failure
+    reason and source metadata. The legacy dashboard loader is unchanged.
+    """
+    primary = load_dashboard_snapshot(path, now=now, stale_after_minutes=stale_after_minutes)
+    if primary["status"] != "unavailable" or previous_good is None:
+        return primary
+    backup = load_dashboard_snapshot(previous_good, now=now, stale_after_minutes=stale_after_minutes)
+    if backup["status"] == "unavailable":
+        return {**primary, "fallback_used": False, "fallback_reason": backup["reason"]}
+    return {
+        **backup,
+        "status": "stale",
+        "reason": "previous_good_fallback",
+        "fallback_used": True,
+        "fallback_reason": primary["reason"],
+    }

@@ -1,6 +1,7 @@
 """Raking the Trader - central settings.
 
-All settings live here. To change any strategy number, edit only this file.
+Central live settings and unchanged quality calibration. Research experiment
+parameters are separate from the production rules.
 """
 from __future__ import annotations
 
@@ -27,10 +28,12 @@ RULES_VERSION = "2026-12-21a"
 
 
 def env(name: str, default: str = "") -> str:
+    """Read a configuration variable, using its supplied default when unset."""
     return os.getenv(name, default).strip()
 
 
 def reload_env() -> None:
+    """Reload local environment configuration for subsequent reads."""
     load_dotenv(ENV_FILE, override=True)
 
 
@@ -127,6 +130,7 @@ def label(name: str) -> str:
 
 
 def stock_spec(symbol: str, underlying_key: str) -> dict:
+    """Return the configured instrument specification for an eligible stock."""
     return {"label": symbol, "spot_key": underlying_key, "fut_symbol": symbol,
             "master": "NSE", "segment": "NSE_FO", "step": None}
 
@@ -138,6 +142,9 @@ STRATEGY = {
     # 1. Trend
     "ema_fast": 20,
     "ema_slow": 50,
+    "htf_ema_multiplier": 3,     # existing 15-minute equivalent on 5-minute bars
+    "market_open": "09:15",       # existing opening-range anchor
+    "price_tick": 0.05,           # existing strategy price rounding tick
     # 2. OI confirmation (ATM option long build-up + writing on the other side)
     "oi_lookback_candles": 3,      # "rising" = compared with 3 candles (15 min) earlier
     "atm_oi_min_pct": 1.0,         # ATM option OI must rise at least this %
@@ -196,6 +203,27 @@ STRATEGY = {
     #     Signals stopped by these are logged as blocked, never alerted. Turn on before trading real money.
     "daily_loss_limit_r": 0,       # e.g. 3 = no new entries once today's closed trades total -3R (0 = off)
     "max_open_trades": 0,          # e.g. 3 = no new entry while 3 alerted trades are open (0 = off)
+}
+
+# Quality scoring calibration: values moved verbatim from quality.py.
+# These are not candidate research settings; changing any value changes behaviour.
+QUALITY_VIX_KEY = "NSE_INDEX|India VIX"
+QUALITY_GRADES = (("A", 80), ("B", 65), ("C", 40), ("D", 0))
+QUALITY_WEIGHTS = {
+    "Trend strength": 15, "Breakout candle": 15, "Volume": 10, "OI build-up": 15,
+    "PCR": 10, "Room to OI wall": 15, "Option IV": 10, "India VIX": 5, "Market alignment": 5,
+}
+QUALITY = {
+    "positive_note_min": 0.7, "negative_note_max": 0.3,
+    "trend_distance_scale": 1.0, "trend_gap_scale": 0.5,
+    "trend_stretched_atr": 3, "trend_stretched_penalty": 0.5,
+    "volume_score_scale": 1.5, "oi_score_scale_pct": 5,
+    "pcr_low": 0.7, "pcr_high": 1.3, "pcr_range": 0.6,
+    "oi_wall_strike_count": 10, "oi_wall_risk_multiple": 2,
+    "index_iv_ratio_ceiling": 1.5, "index_iv_ratio_range": 0.4,
+    "stock_iv_ceiling": 70, "stock_iv_range": 35,
+    "vix_low": 11, "vix_high": 20, "vix_very_high": 25,
+    "max_score_notes": 3,
 }
 
 UPSTOX_BASE = "https://api.upstox.com"

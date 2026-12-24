@@ -51,10 +51,12 @@ def context_block(rec: dict) -> str | None:
 
 
 def now_ist() -> datetime:
+    """Return the current time in the configured exchange timezone."""
     return pd.Timestamp.now(tz=config.TZ).to_pydatetime()
 
 
 def market_open(t: datetime | None = None) -> bool:
+    """Return whether the supplied time is inside the current scanner session."""
     t = t or now_ist()
     if t.weekday() >= 5:
         return False
@@ -294,62 +296,167 @@ def _store_new(trades: list, saved: dict, tday: str, group: str, max_total: int,
             _deliver(saved, rec, "signal")
 
 
-RETRY_MAX = 3   # RETRIES per alert after the first send, so at most 4 sends in total; only today's alerts are retried (an old alert must not look new)
+RETRY_MAX = 3   # retries after the first send; only today's alerts are eligible
+RETRY_COOLDOWN_SECONDS = 60   # throttle repeated delivery attempts, never initial signals
 _KEYS = {"signal": ("sent_tg", "tg_state", "sig_tries"), "result": ("result_sent", "result_state", "res_tries")}
 
 
-def _deliver(saved: dict, s: dict, kind: str, repeat: bool = False) -> bool:
-    """Send one Telegram alert with a write-ahead record.
+def _confirmed(s: dict, kind: str) -> bool:
+    sent, state, _ = _KEYS[kind]
+    return s.get(sent) is True or s.get(state) == "sent"
 
-    The record is marked `pending` and saved BEFORE the send, so a crash between send and save is visible afterwards.
-    State after the send: sent (delivered), failed (Telegram refused or no credentials: nothing arrived),
-    unconfirmed (timeout or network error: it may have arrived). `pending` left behind means the process died mid-send.
-    Pending and unconfirmed alerts are retried with a Repeat line, failed ones as normal messages."""
-    sent_key, state_key, _ = _KEYS[kind]
-    if kind == "signal" and not notify.wants_signal_alert(s):
-        s[sent_key] = None              # never sent by design (Weak tier)
-        return False
-    s[state_key] = "pending"
-    store.save(saved)
-    with notify.repeating(repeat):
-        ok = bool(notify.signal_alert(s) if kind == "signal" else notify.result_alert(s))
-    s[sent_key] = ok
-    out = notify.OUTCOME["last"]
-    s[state_key] = "sent" if ok else ("unconfirmed" if out == "unknown" else "failed")
-    return ok
+
+def _eligible(s: dict, kind: str) -> bool:
+    return not s.get("blocked") and (s.get("result") == "OPEN" if kind == "signal"
+                                     else s.get("result") not in (None, "OPEN"))
+
+
+def _retry_scope(s: dict) -> tuple | None:
+    # Do not infer strategy identity from rules version, tier, or symbol.
+    sym, strategy = s.get("index"), s.get("strategy_id")
+    if not isinstance(sym, str) or not sym.strip():
+        return None
+    return (str(s.get("day")), sym, strategy if isinstance(strategy, str) and strategy.strip() else None)
+
+
+def _retry_wait(saved: dict, s: dict, kind: str, now: datetime) -> bool:
+    """Throttle retry traffic by symbol/explicit strategy and alert kind; unknown identity stays unknown."""
+    scope = _retry_scope(s)
+    for other in saved.values():
+        if not isinstance(other, dict):
+            continue
+        if other is not s and (scope is None or _retry_scope(other) != scope):
+            continue
+        # A distinct signal's first alert is never throttled by another alert's retry;
+        # only repeat attempts consult the durable timestamps.
+        stamp = other.get(f"{kind}_attempt_at")
+        if not stamp:
+            continue
+        try:
+            previous = datetime.fromisoformat(stamp)
+            if previous.tzinfo is not None and (now - previous).total_seconds() < RETRY_COOLDOWN_SECONDS:
+                return True
+        except (TypeError, ValueError, OverflowError):
+            continue   # malformed legacy timestamps do not invent a cooldown
+    return False
 
 
 def _needs_retry(s: dict, kind: str) -> bool:
-    sent_key, state_key, tries_key = _KEYS[kind]
-    if int(s.get(tries_key) or 0) >= RETRY_MAX or s.get(sent_key) is True or s.get(sent_key, "x") is None:
+    sent, state, tries = _KEYS[kind]
+    try:
+        count = int(s.get(tries) or 0)
+    except (TypeError, ValueError, OverflowError):
+        return False   # unknown budget cannot justify resending
+    if count < 0 or count >= RETRY_MAX or _confirmed(s, kind):
         return False
-    return s.get(sent_key) is False or s.get(state_key) == "pending"
+    return s.get(sent) is False or s.get(state) in ("pending", "failed", "unconfirmed")
+
+
+def _delivery_save(saved: dict) -> bool:
+    try:
+        store.save(saved)
+        return True
+    except Exception:
+        # Never log exception contents (transport/storage configuration can contain secrets).
+        print("  WARN alert state persistence failed", file=sys.stderr)
+        return False
+
+
+def _deliver(saved: dict, s: dict, kind: str, repeat: bool = False, *, retry: bool = False) -> bool:
+    """Persist attempt before transport and terminal outcome immediately afterward.
+
+    The store's serialized scan transaction owns the stable signal identity. Confirmed
+    sends never repeat; an ambiguous crash can only be retried as an explicit Repeat
+    because Telegram does not provide a caller-supplied idempotency key.
+    """
+    sent, state, tries = _KEYS[kind]
+    record_id = s.get("id")
+    if isinstance(record_id, str) and record_id in saved and saved[record_id] is not s:
+        return False   # stale record copy cannot create a second delivery
+    if not _eligible(s, kind) or _confirmed(s, kind):
+        return False
+    if kind == "signal" and not notify.wants_signal_alert(s):
+        s[sent] = None   # intentional Weak entry suppression, not transport failure
+        s[state] = "skipped"
+        _delivery_save(saved)
+        return False
+    now = now_ist()
+    if retry:
+        if not _needs_retry(s, kind):
+            return False
+        if _retry_wait(saved, s, kind, now):
+            field = f"{kind}_retry_deferred"
+            if s.get(field) != "delivery cooldown":
+                s[field] = "delivery cooldown"
+                _delivery_save(saved)
+            return False
+        s[tries] = int(s.get(tries) or 0) + 1
+    elif s.get(state) in ("pending", "failed", "unconfirmed") or s.get(sent) is False:
+        return False   # repeated call must use the bounded retry path
+    repeat = repeat or s.get(state) in ("pending", "unconfirmed")
+    s.pop(f"{kind}_retry_deferred", None)
+    s[f"{kind}_attempt_at"] = now.isoformat()
+    s[state] = "pending"
+    if not _delivery_save(saved):
+        s[state], s[sent] = "failed", False  # transport was never invoked
+        return False
+    notify.OUTCOME["last"] = "unknown"   # never reuse previous delivery's outcome
+    try:
+        with notify.repeating(repeat):
+            ok = bool(notify.signal_alert(s) if kind == "signal" else notify.result_alert(s))
+    except Exception:
+        ok = False
+        print("  WARN alert formatting or transport failed", file=sys.stderr)
+    out = notify.OUTCOME.get("last")
+    s[sent] = ok
+    s[state] = "sent" if ok else ("failed" if out in ("rejected", "skipped") else "unconfirmed")
+    _delivery_save(saved)   # do not wait for the rest of the scan to finish
+    return ok
 
 
 def retry_unsent(saved: dict, send_alerts: bool = True, today: str | None = None) -> int:
-    """Send again today's alerts that failed, were unconfirmed or were left pending. Returns how many were delivered now."""
+    """Retry today's eligible alerts independently, without delaying new paper signals."""
     if not send_alerts:
         return 0
     today = today or str(now_ist().date())
     n = 0
-    for s in saved.values():
-        if s.get("blocked") or str(s.get("day")) != today:
-            continue
-        try:   # signal and result alerts have separate attempt counters
-            if s.get("result") == "OPEN" and _needs_retry(s, "signal"):
-                s["sig_tries"] = int(s.get("sig_tries") or 0) + 1
-                n += _deliver(saved, s, "signal", repeat=s.get("tg_state") in ("pending", "unconfirmed"))
-            if s.get("result") not in (None, "OPEN") and _needs_retry(s, "result"):
-                s["res_tries"] = int(s.get("res_tries") or 0) + 1
-                n += _deliver(saved, s, "result", repeat=s.get("result_state") in ("pending", "unconfirmed"))
-        except Exception as e:
-            _warn("retry_unsent", e)
+    candidates = [s for s in saved.values() if isinstance(s, dict) and not s.get("blocked")
+                  and str(s.get("day")) == today]
+    for kind in ("signal", "result"):
+        def last_attempt(s: dict) -> float:
+            try:
+                stamp = datetime.fromisoformat(s.get(f"{kind}_attempt_at"))
+                return stamp.timestamp() if stamp.tzinfo is not None else float("-inf")
+            except (TypeError, ValueError, OverflowError, OSError):
+                return float("-inf")
+        # Oldest attempt first within each delivery kind: repeated failures on one
+        # record cannot exhaust all available retry windows ahead of its peers.
+        for s in sorted(candidates, key=last_attempt):
+            try:
+                if _eligible(s, kind) and _needs_retry(s, kind):
+                    n += _deliver(saved, s, kind, retry=True)
+            except Exception:
+                print("  WARN alert retry failed", file=sys.stderr)
     return n
 
 
-def _load(api, idx, today, demo_mode, status, days):
+def _load(api, idx, today, demo_mode, status, days, *, session_windows=None, calendar_checked=False):
+    if not demo_mode:
+        now = now_ist()
+        if calendar_checked:
+            known_closed = session_windows is not None and not any(a <= now <= b for a, b in session_windows)
+        else:
+            known_closed = idx == "SENSEX" and bool(holidays.closed("BSE", now))
+        if known_closed:
+            status[idx] = holidays.EXCHANGE_CLOSED_STATUS
+            return
     try:
-        d = demo.live_day(idx, today) if demo_mode else data.live_day(api, idx, today)
+        if demo_mode:
+            d = demo.live_day(idx, today)
+        elif session_windows is not None:
+            d = data.live_day(api, idx, today, session_windows=session_windows)
+        else:
+            d = data.live_day(api, idx, today)
         if d is None:
             status[idx] = ("OK (waiting for first candle)" if now_ist().strftime("%H:%M") < "09:35" else "No candles after 9:35 - Upstox data delayed (or exchange holiday)")
             return
@@ -368,6 +475,7 @@ def _scan_state_path(args, kwargs):
 
 @store.serialized(_scan_state_path)
 def scan(api: Upstox | None = None, send_alerts: bool = True, demo_mode: bool = False) -> dict:
+    """Run the existing scanner cycle and return its resulting state summary."""
     api = api or (None if demo_mode else Upstox())
     spath, xpath = (store.DEMO_STORE, store.DEMO_XLSX) if demo_mode else (None, None)
     if demo_mode:
@@ -378,9 +486,13 @@ def scan(api: Upstox | None = None, send_alerts: bool = True, demo_mode: bool = 
     tday = str(today)
     status, days = {}, {}
 
+    # Resolve exchange windows once per cycle; unknown retains existing regular-session behavior.
+    sessions = {} if demo_mode else holidays.calendar_sessions_map(("NSE", "BSE"), now_ist())
     # ---------------- index options
     for idx in config.INDICES:
-        _load(api, idx, today, demo_mode, status, days)
+        _load(api, idx, today, demo_mode, status, days,
+              session_windows=sessions.get("BSE" if idx == "SENSEX" else "NSE"),
+              calendar_checked=not demo_mode)
     charts = {k: d.fut[d.fut["day"] == today].copy() for k, d in days.items()}
     checks = {}
     ctx = {"market": {k: quality.bias(d) for k, d in days.items()}}
@@ -415,7 +527,8 @@ def scan(api: Upstox | None = None, send_alerts: bool = True, demo_mode: bool = 
             for sym in dict.fromkeys(open_stocks + cands):   # open trades first, then strongest first
                 if sym not in open_stocks and (now_ist() - t0).total_seconds() > budget:
                     continue   # time budget used: weaker movers wait for the next scan, alerts stay on time
-                _load(api, sym, today, demo_mode, status, stock_days)
+                _load(api, sym, today, demo_mode, status, stock_days,
+                      session_windows=sessions.get("NSE"), calendar_checked=not demo_mode)
             done = [c for c in cands if c in stock_days]
             status["STOCKS"] = (f"OK ({len(cands)} stocks past their range, {len(done)} fully checked: "
                                 f"{', '.join(done) or '-'})")
@@ -572,6 +685,9 @@ def fast_exits(api: Upstox | None = None, send_alerts: bool = True) -> list[dict
     tday = str(now.date())
     open_ = [s for s in store.today_signals(saved, tday, include_blocked=True)
              if s.get("result") == "OPEN" and s.get("opt_entry") and (s.get("opt_sl") or s.get("opt_tp"))]
+    if any(s.get("index") == "SENSEX" for s in open_) and holidays.closed("BSE", now):
+        # Do not interpret stale holiday quotations as an intraday exit.
+        open_ = [s for s in open_ if s.get("index") != "SENSEX"]
     if not open_:
         return []
     api = api or Upstox()

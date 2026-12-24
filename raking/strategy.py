@@ -20,12 +20,13 @@ from __future__ import annotations
 import math
 
 from dataclasses import dataclass, field
-from datetime import time, timedelta
+from datetime import date, time, timedelta
+from typing import Iterable
 
 import numpy as np
 import pandas as pd
 
-from .config import STOCKS, STRATEGY as S
+from .config import INDICES, STOCKS, STRATEGY as S
 
 
 def _t(s: str) -> time:
@@ -34,10 +35,13 @@ def _t(s: str) -> time:
 
 
 def r05(x: float) -> float:
-    return round(round(float(x) / 0.05) * 0.05, 2)
+    """Round a price to the nearest 0.05 tick."""
+    tick = S["price_tick"]
+    return round(round(float(x) / tick) * tick, 2)
 
 
 def bar() -> timedelta:
+    """Return the configured candle duration."""
     return timedelta(minutes=S["candle_minutes"])
 
 
@@ -53,8 +57,8 @@ def prepare_fut(df: pd.DataFrame) -> pd.DataFrame:
     d["vwap"] = ((tp * vol).groupby(d["day"]).cumsum() / cum_v.replace(0, np.nan)).fillna(tp)
     d["ema_f"] = d["close"].ewm(span=S["ema_fast"], adjust=False).mean()
     d["ema_s"] = d["close"].ewm(span=S["ema_slow"], adjust=False).mean()
-    d["ema_hf"] = d["close"].ewm(span=3 * S["ema_fast"], adjust=False).mean()   # = 15-min EMA20
-    d["ema_hs"] = d["close"].ewm(span=3 * S["ema_slow"], adjust=False).mean()   # = 15-min EMA50
+    d["ema_hf"] = d["close"].ewm(span=S["htf_ema_multiplier"] * S["ema_fast"], adjust=False).mean()   # = 15-min EMA20
+    d["ema_hs"] = d["close"].ewm(span=S["htf_ema_multiplier"] * S["ema_slow"], adjust=False).mean()   # = 15-min EMA50
     d["vol_avg"] = vol.shift(1).rolling(S["volume_avg_candles"], min_periods=S["volume_avg_candles"]).mean()
     pc = d["close"].shift(1)
     tr = np.maximum(d["high"] - d["low"], np.maximum((d["high"] - pc).abs(), (d["low"] - pc).abs()))
@@ -83,10 +87,18 @@ def _asof(df: pd.DataFrame | None, ts, col: str):
     i = int(df["ts"].array.searchsorted(pd.Timestamp(ts), side="right")) - 1
     if i < 0:
         return None
+    # Provider-validated option series may be sparse. A requested price/OI
+    # cannot be carried forward from an earlier candle or inferred from a
+    # zero-volume bar. Legacy/research fixtures without that marker retain
+    # their existing behavior.
+    if df.attrs.get("validated_option_exact") is True:
+        if df["ts"].iat[i] != pd.Timestamp(ts) or df["volume"].iat[i] <= 0:
+            return None
     return float(df[col].iat[i])
 
 
-def atm_strike(d: IndexDay, ts):
+def atm_strike(d: IndexDay, ts: pd.Timestamp) -> int | float | None:
+    """Select the nearest available strike using the as-of spot close."""
     px = _asof(d.spot, ts, "close")
     if px is None:
         return None
@@ -95,7 +107,7 @@ def atm_strike(d: IndexDay, ts):
     return int(round(px / d.step) * d.step)
 
 
-def neighbours(d: IndexDay, atm, side: str, n: int) -> list:
+def neighbours(d: IndexDay, atm: int | float, side: str, n: int) -> list:
     """ATM plus the next n-1 strikes below (puts, for CE side) or above (calls, for PE side)."""
     if d.strikes:
         ks = sorted(d.strikes)
@@ -105,7 +117,8 @@ def neighbours(d: IndexDay, atm, side: str, n: int) -> list:
     return [atm + sign * i * d.step for i in range(n)]
 
 
-def fmt_strike(k) -> str:
+def fmt_strike(k: int | float) -> str:
+    """Format the strike without unnecessary trailing decimal zeros."""
     return f"{k:g}"
 
 
@@ -119,7 +132,7 @@ def _change(df, ts, col):
     return now, before, pct
 
 
-def oi_check(d: IndexDay, ts, side: str) -> dict:
+def oi_check(d: IndexDay, ts: pd.Timestamp, side: str) -> dict:
     """side CE -> ATM call long build-up + put writing (ATM and below).
        side PE -> ATM put long build-up + call writing (ATM and above)."""
     atm = atm_strike(d, ts)
@@ -153,16 +166,18 @@ def oi_check(d: IndexDay, ts, side: str) -> dict:
     return out
 
 
-def orb_levels(day_fut: pd.DataFrame):
+def orb_levels(day_fut: pd.DataFrame) -> tuple[float, float] | None:
+    """Return the opening-range high and low when sufficient bars exist."""
     first = day_fut["ts"].iloc[0]
-    start = first.replace(hour=9, minute=15, second=0, microsecond=0)
+    market_open = _t(S["market_open"])
+    start = first.replace(hour=market_open.hour, minute=market_open.minute, second=0, microsecond=0)
     orb = day_fut[day_fut["bar_close"] <= start + timedelta(minutes=S["orb_minutes"])]
     if len(orb) < S["orb_minutes"] // S["candle_minutes"]:
         return None
     return float(orb["high"].max()), float(orb["low"].min())
 
 
-def evaluate(d: IndexDay, pos: int, orb, full: bool = True) -> dict:
+def evaluate(d: IndexDay, pos: int, orb: tuple[float, float], full: bool = True) -> dict:
     """All conditions on candle `pos` of d.fut for both sides."""
     row = d.fut.loc[pos]
     oh, ol = orb
@@ -224,7 +239,8 @@ def evaluate(d: IndexDay, pos: int, orb, full: bool = True) -> dict:
 
 
 # ------------------------------------------------------------------ trades
-def make_signal(d: IndexDay, pos: int, side: str, ev: dict, orb, setup: str = "Breakout") -> dict | None:
+def make_signal(d: IndexDay, pos: int, side: str, ev: dict, orb: tuple[float, float], setup: str = "Breakout") -> dict | None:
+    """Construct an option-buy signal from the existing candle and evaluation results."""
     f = d.fut
     row, prev = f.loc[pos], f.loc[pos - 1]
     entry = r05(row["close"])
@@ -282,6 +298,22 @@ def make_signal(d: IndexDay, pos: int, side: str, ev: dict, orb, setup: str = "B
         if opt_px < S["min_premium"]:
             return None
         sig["opt_sl"], sig["opt_tp"] = opt_levels(opt_px, S["assumed_delta"], risk)
+    # Add provenance from the exact, already-computed signal candle only.
+    # These fields do not participate in eligibility, sizing, alerts or exits.
+    evidence = ev[side]
+    sig["strategy_id"] = ("index" if d.idx in INDICES else "stock") + "-option-" + setup.lower()
+    sig["strategy"] = f"Long option {setup}"
+    sig["conditions"] = {
+        label: evidence.get(key) if type(evidence.get(key)) is bool else None
+        for label, key in (("Trend", "trend"), ("Breakout", "breakout"),
+                           ("Pullback", "pullback"), ("Volume", "volume"),
+                           ("ATM long build-up", "atm_buildup"), ("Opposite-side writing", "writing"))
+    }
+    if oi.get("skipped"):
+        sig["conditions"]["ATM long build-up"] = None
+        sig["conditions"]["Opposite-side writing"] = None
+    sig["conditions"]["Underlying risk acceptable"] = True
+    sig["conditions"]["Option premium floor"] = True if opt_px else None
     return sig
 
 
@@ -371,7 +403,7 @@ def simulate_option(sig: dict, d: IndexDay) -> dict:
             "alt_exit_time": None, "alt_risk_premium": r05(risk)}
 
 
-def day_trades(day, days: dict[str, IndexDay], max_total: int | None = None,
+def day_trades(day: date, days: dict[str, IndexDay], max_total: int | None = None,
                full_check: bool = True, pullback: bool = True) -> tuple[list[dict], dict]:
     """Stocks (full_check=False) run with their own settings from config.STOCKS["strategy"]."""
     over = {} if full_check else dict(STOCKS.get("strategy") or {})
@@ -442,11 +474,12 @@ def _day_trades(day, days: dict[str, IndexDay], max_total: int | None = None,
 
 
 def public(sig: dict) -> dict:
+    """Return the serializable public fields of a signal."""
     return {k: v for k, v in sig.items() if not k.startswith("_")}
 
 
 # ---------------------------------------------------------------- stock context filters (5 Dec 2026 research)
-def stock_context(closes, side: str) -> dict:
+def stock_context(closes: Iterable[float], side: str) -> dict:
     """Previous-day move and distance from the 50-day average, signed so + means 'in the trade direction'.
     `closes` = daily closes up to YESTERDAY (oldest first). Missing history -> None values."""
     sg = 1 if side == "CE" else -1
@@ -463,7 +496,7 @@ def stock_context(closes, side: str) -> dict:
     return out
 
 
-def nifty_or_side(nifty_bars, hhmm: str, side: str, orb_end: str = "09:30") -> int | None:
+def nifty_or_side(nifty_bars: pd.DataFrame, hhmm: str, side: str, orb_end: str = "09:30") -> int | None:
     """Where Nifty is versus its 9:15-9:30 range at the signal: +1 broken in the trade direction,
     -1 broken against it, 0 inside. `nifty_bars` = today's 5-min bars (bar_close, high, low, close)."""
     try:
@@ -479,7 +512,7 @@ def nifty_or_side(nifty_bars, hhmm: str, side: str, orb_end: str = "09:30") -> i
         return None
 
 
-def daily_atr(bars, n: int = 14) -> float | None:
+def daily_atr(bars: pd.DataFrame, n: int = 14) -> float | None:
     """Average true range of the last n daily candles (`bars`: high, low, close, oldest first)."""
     try:
         h, l, c = (list(map(float, bars[k])) for k in ("high", "low", "close"))
