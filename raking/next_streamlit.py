@@ -186,10 +186,11 @@ def _section(section: Mapping[str, Any], *, section_id: str, color: str) -> None
             _chart(chart, color=color)
 
 
-def render_view(view: Mapping[str, Any], *, phase2: dict[str, Any] | None = None) -> None:
+def render_view(view: Mapping[str, Any], *, phase2: dict[str, Any] | None = None, live: bool = False) -> None:
     """Render a prevalidated common model; only local design tokens are read."""
-    st.title("Next dashboard · STAGING")
-    st.caption("Paper research only. This separate page does not replace the live dashboard.")
+    st.title("Raking Trading Dashboard" if live else "Next dashboard · STAGING")
+    st.caption("Paper research only. No orders are placed." if live else
+               "Paper research only. This separate page does not replace the live dashboard.")
     theme = st.selectbox("Theme", ("Dark", "Light"), key="next-theme")
     try:
         st.html(_theme_css(theme))
@@ -204,9 +205,9 @@ def render_view(view: Mapping[str, Any], *, phase2: dict[str, Any] | None = None
     status = meta.get("status", meta.get("snapshot_status", "unavailable"))
     freshness = meta.get("freshness", "unknown")
     if status in {"unavailable", "error", "invalid"}:
-        st.error("Staging data unavailable. No live data is used as fallback.")
+        st.error("Validated data unavailable. No unverified data is used as fallback." if live else "Staging data unavailable. No live data is used as fallback.")
     elif status == "stale" or freshness == "stale":
-        st.warning("Stale staging snapshot. Values are not fresh; review source timestamps.")
+        st.warning("Stale dashboard snapshot. Values are not fresh; review source timestamps." if live else "Stale staging snapshot. Values are not fresh; review source timestamps.")
     else:
         st.caption(f"Snapshot status: {_display(status)}")
     st.caption(f"Source freshness: {_display(freshness)}")
@@ -241,7 +242,7 @@ def render_view(view: Mapping[str, Any], *, phase2: dict[str, Any] | None = None
             from .next_static import render_html
 
             st.caption("Same validated Phase 2 projection as the static dashboard. Interactive inputs stay in the browser component.")
-            source = render_html({"meta": dict(meta), "sections": []}, phase2=phase2, include_manifest=False)
+            source = render_html({"meta": dict(meta), "sections": []}, phase2=phase2, include_manifest=False, live=live)
             if hasattr(st, "iframe"):
                 st.iframe(source, height=950, alt="Phase 2 offline trader workbench")
             else:
@@ -250,9 +251,51 @@ def render_view(view: Mapping[str, Any], *, phase2: dict[str, Any] | None = None
                 component_html(source, height=950, scrolling=True)
 
 
-def main() -> None:
+@st.cache_data(ttl=60, show_spinner=False)
+def _remote_pair() -> tuple[str, dict, dict]:
+    from .live_dashboard import fetch_pair
+
+    return fetch_pair()
+
+
+def _live() -> None:
+    from datetime import datetime, timezone
+    import requests
+    from streamlit_autorefresh import st_autorefresh
+    from .live_dashboard import read_pair
+    from .next_dashboard_data import build_view
+
+    # Only fetch the already validated public presentation pair, not arbitrary
+    # files, market endpoints, raw orders or credentials.
+    st_autorefresh(interval=60_000, key="live-pair-refresh")
+    st.button("Refresh data", on_click=_remote_pair.clear)
+    st.caption("Automatically checks the paired public dashboard every minute; source times remain authoritative.")
+    now = datetime.now(timezone.utc)
+    try:
+        rev, stage, phase = _remote_pair()
+        view = build_view(stage, now=now, research_dir=RESEARCH)
+        if view["meta"]["status"] != "ok":
+            raise ValueError("Invalid current view")
+        st.caption(f"Public repository revision: {rev[:12]}")
+    except (OSError, ValueError, TypeError, KeyError, OverflowError, RecursionError, requests.RequestException):
+        st.warning("Latest public pair unavailable. Showing only a validated bundled capture, if present; not a fresh live update.")
+        try:
+            stage, phase = read_pair(SNAPSHOT.parent)
+            view = build_view(stage, now=now, research_dir=RESEARCH, status="stale",
+                              reason="previous_good_staging_fallback")
+            if view["meta"]["status"] != "ok":
+                phase = None
+        except (OSError, ValueError, TypeError, KeyError, OverflowError, RecursionError):
+            view, phase = build_view(None, now=now, research_dir=RESEARCH), None
+    render_view(view, phase2=phase, live=True)
+
+
+def main(*, live: bool = False) -> None:
     """Load only the fixed staging snapshot and allowlisted shared research."""
-    st.set_page_config(page_title="Next dashboard · staging", layout="wide")
+    st.set_page_config(page_title="Raking Trading Dashboard" if live else "Next dashboard · staging", layout="wide")
+    if live:
+        _live()
+        return
     try:
         from .next_dashboard_data import load_view
 

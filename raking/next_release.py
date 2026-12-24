@@ -15,7 +15,7 @@ import tempfile
 from .staging_snapshot import build_from_files, read_staging_snapshot, write_staging_snapshot
 
 
-def build_pair(root: Path, *, now: datetime) -> tuple[Path, Path]:
+def build_pair(root: Path, *, now: datetime, live: bool = False) -> tuple[Path, Path]:
     """Build under root/docs/next; finish all validation before replacing artifacts."""
     from .next_dashboard_data import build_view
     from .next_static import render_html
@@ -43,9 +43,11 @@ def build_pair(root: Path, *, now: datetime) -> tuple[Path, Path]:
         legacy_snapshot_path=docs / "snapshot.json",
         generated_at=now,
     )
+    if live and snapshot["source_observed_at"] is None:
+        raise ValueError("Live dashboard requires a matched source observation")
     view = build_view(snapshot, now=now, research_dir=docs / "research")
     phase = build_phase2(snapshot, root, now=now)
-    html = render_html(view, phase2=phase)
+    html = render_html(view, phase2=phase, live=live)
     # Hash marker is safe hex emitted by the validated staging contract.
     marker = f'<!-- staging snapshot content_sha256: {snapshot["content_sha256"]} -->\n<!-- phase2 snapshot content_sha256: {phase["content_sha256"]} -->\n'
     html = html.rstrip() + "\n" + marker
@@ -74,6 +76,7 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output-dir", type=Path, default=Path("docs/next"))
     parser.add_argument("--generated-at", help="Optional explicit reproducibility timestamp (UTC offset required).")
+    parser.add_argument("--live", action="store_true", help="Render the approved live presentation; source stores remain read-only.")
     args = parser.parse_args(argv)
     root = Path(__file__).resolve().parents[1]
     if args.output_dir.resolve() != (root / "docs/next").resolve():
@@ -81,7 +84,7 @@ def main(argv: list[str] | None = None) -> int:
     try:
         now = (datetime.fromisoformat(args.generated_at.replace("Z", "+00:00"))
                if args.generated_at else datetime.now(timezone.utc))
-        html, snapshot = build_pair(root, now=now)
+        html, snapshot = build_pair(root, now=now, live=args.live)
     except (OSError, TypeError, ValueError, OverflowError):
         parser.exit(1, "Staging dashboard build failed; no live files changed.\n")
     print(f"Staging pair built: {html.relative_to(root)}, {snapshot.relative_to(root)}")

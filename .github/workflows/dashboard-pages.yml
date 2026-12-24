@@ -1,11 +1,13 @@
-name: Publish paired dashboard Pages
+name: Publish switched dashboard Pages (manual)
 
 # The live scanner remains the only snapshot writer. Its GITHUB_TOKEN commits
 # do not trigger other workflows reliably, so poll the approved main snapshot.
 on:
   workflow_dispatch:
 
-# Disabled by lead on 24 Dec 2026: original dashboard restored; automatic Pages publishing of the paired snapshot page is off.
+# Keep automatic Pages publishing off. Use this only if Claude verifies
+# that the already-configured hosting source is GitHub Actions; branch-based
+# Pages consumes docs/ directly and must not be switched by this workflow.
 
 concurrency:
   group: dashboard-pages
@@ -32,9 +34,11 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Build and validate only the public pair
+      - name: Install reviewed read-only renderer
+        run: pip install -r requirements-scan.txt
+      - name: Build and validate only the public presentation
         run: |
-          python -m raking.dashboard_release "$RUNNER_TEMP/dashboard-pages"
+          python -m raking.live_pages_release "$RUNNER_TEMP/dashboard-pages"
           cmp docs/snapshot.json "$RUNNER_TEMP/dashboard-pages/snapshot.json"
       - name: Check for a newer main revision before deploying
         id: current
@@ -45,7 +49,7 @@ jobs:
             echo 'publish=true' >> "$GITHUB_OUTPUT"
           else
             echo 'publish=false' >> "$GITHUB_OUTPUT"
-            echo 'A newer main revision exists; the scheduled follow-up will publish it.'
+            echo 'A newer main revision exists; retry publication from the current revision.'
           fi
       - uses: actions/configure-pages@v5
         if: steps.current.outputs.publish == 'true'
