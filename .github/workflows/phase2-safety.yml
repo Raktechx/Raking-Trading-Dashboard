@@ -1,0 +1,62 @@
+name: Offline source and dependency safety
+
+on:
+  pull_request:
+    paths:
+      - '**.py'
+      - '**.js'
+      - '**.html'
+      - '**.json'
+      - '**.md'
+      - '**.css'
+      - '**.svg'
+      - '**.sh'
+      - '**.yml'
+      - '**.yaml'
+      - 'requirements*.txt'
+      - '.github/workflows/**'
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: phase2-offline-safety-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: requirements.txt
+      - name: Install normal test dependencies and audit tool
+        run: python -m pip install -r requirements.txt pip-audit==2.9.0 PyYAML
+      - name: Audit source patterns, workflow grants and offline dependency inventory
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PIP_NO_INDEX: '1'
+          PIP_DISABLE_PIP_VERSION_CHECK: '1'
+        run: |
+          set -euo pipefail
+          if [ -n "${BASE_SHA:-}" ]; then
+            python -m tools.phase2_safety --base "$BASE_SHA" --output safety-offline.json
+          else
+            python -m tools.phase2_safety --output safety-offline.json
+          fi
+      - name: Upload non-secret safety status
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: phase2-offline-safety
+          path: safety-offline.json
+          if-no-files-found: warn
+          retention-days: 14

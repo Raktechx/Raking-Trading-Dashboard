@@ -1,0 +1,36 @@
+.p2-content{display:grid;gap:1rem;margin-top:1rem}
+.p2-fresh{color:var(--muted);font-size:var(--type-small);padding:.6rem 0;border-bottom:1px solid var(--border)}
+.p2-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:.75rem}
+.p2-card{border:1px solid var(--border);background:var(--surface);padding:1rem;border-radius:12px;min-width:0;overflow-wrap:anywhere}
+.p2-card h3{margin:0 0 .6rem;color:var(--text)}
+.p2-sub{color:var(--muted);font-size:var(--type-small)}
+.p2-controls{display:flex;flex-wrap:wrap;gap:.6rem;align-items:end;margin:.6rem 0}
+.p2-controls label{display:flex;flex-direction:column;gap:.2rem;min-width:min(160px,100%)}
+.p2-kv{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.35rem .65rem;margin:.5rem 0}
+.p2-kv dt{color:var(--muted);font-size:var(--type-small)}.p2-kv dd{margin:0;text-align:right;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.p2-result{display:grid;gap:.4rem;margin:.5rem 0}
+.p2-table td,.p2-table th{font-size:var(--type-small)}
+.p2-table tr[data-insufficient=true]{color:var(--muted);background:var(--background)}
+.p2-table tr[data-insufficient=true] td{color:var(--muted)}
+.p2-table .tablewrap{max-height:610px}
+.p2-card svg{display:block;width:100%;max-height:280px}
+.p2-card textarea{font:inherit;min-height:90px;padding:.6rem;max-width:100%;color:var(--text);background:var(--surface);border:1px solid var(--border);border-radius:8px}
+.p2-value{font-size:1.3rem;font-weight:700;color:var(--accent)}
+.p2-card .p2-warning{color:var(--warning)}
+.p2-content details summary{cursor:pointer;color:var(--accent);padding:.5rem 0;overflow-wrap:anywhere}
+@media(max-width:450px){.p2-kv{grid-template-columns:1fr}.p2-kv dd{text-align:left;margin-bottom:.3rem}.p2-controls>*{max-width:100%}}
+@media print{.p2-controls,.p2-local,.p2-print-hide{display:none!important}.p2-table .tablewrap{max-height:none;overflow:visible}}
+
+.p2-card td[data-insufficient=true]{background:var(--background);color:var(--muted)}
+.p2-card td[data-sign=positive]{border-left:3px solid var(--success)}.p2-card td[data-sign=negative]{border-left:3px solid var(--danger)}
+
+/* Constrain intrinsic option labels/tables inside narrow grid and flex tracks. */
+.p2-content{grid-template-columns:minmax(0,1fr);min-width:0;max-width:100%}
+.p2-content>*{min-width:0;max-width:100%}
+.p2-content label{min-width:0;max-width:100%;overflow-wrap:anywhere}
+.p2-content>label{display:block}
+.p2-content select{display:block;width:100%;min-width:0;max-width:100%}
+.p2-content .p2-controls>*{min-width:0;max-width:100%}
+.p2-content .p2-controls label{flex:1 1 160px;min-width:0}
+.p2-content .p2-card,.p2-content .p2-grid,.p2-content details{min-width:0;max-width:100%;overflow-wrap:anywhere}
+.p2-content .tablewrap{width:100%;min-width:0;max-width:100%}
