@@ -1,0 +1,49 @@
+# New dashboard (staging only)
+
+The original `app.py`, `raking/site.py` and `docs/index.html` remain untouched.
+This preview is not an approved live replacement. Build at an immutable
+checkout to get both artifacts from exactly one validated paper ledger:
+
+```sh
+python -m raking.next_release --output-dir docs/next
+python -m http.server 8000 --directory docs/next
+# Open http://127.0.0.1:8000/
+streamlit run pages/next.py
+```
+
+The read-only Next Streamlit page loads only the validated staging JSON and
+explicitly named, bounded aggregate research CSVs. Both renderers share
+`next_dashboard_data` and `next_tokens.json`; the static HTML is self-contained
+(no CDN, tracking, runtime raw-data fetch or API secrets). The HTML carries the
+checksum of the adjacent JSON. The checked-in pair is an immutable preview.
+Rebuild from current verified data before judging freshness. A generation
+timestamp cannot make the source fresh. Static browser display degrades a
+previously current source after the 15-minute age window; Streamlit recomputes
+on render. No live fill is represented.
+
+Seven sections: Today (recorded status and known condition evidence), Signals,
+Paper Trades (modeled costed net, separated counterfactuals, drawdown),
+Strategies (sample limits explicit), Swing, Research (fixed train/holdout and
+shadow-only), System (recorded health). Search and filters are presentation-only;
+CSV export is protected against formula injection; print is local.
+
+The current committed source contained 224 records, including 210 closed
+(203 closed options with modeled net; 7 equity closes without verified dated
+costs), 13 open, one pending. The source observation was 05:45 UTC on 24 Dec
+2026 and is stale, not a current market claim. Historical per-attempt conditions,
+workflow runs, verified swing net costs, and prospective shadow evidence are
+not fabricated. For a stale/invalid input the dashboard labels the state;
+it never substitutes raw live stores or invented zeroes.
+
+Browser verification is in `.github/workflows/next-dashboard-checks.yml`:
+360/768/1280 px dark and light screenshots, navigation, contrast samples,
+viewport containment, CSV, print, no external requests, and local loopback
+load timings. The <1 s goal is a measured **local** target, not a guarantee
+of mobile network performance. Browser results are attached to the CI run.
+Actual local Chromium is absent and downloads blocked in the build executor;
+do not claim a browser pass before CI returns it. WCAG contrast checks are
+not a full independent accessibility audit.
+
+Rollback: reject/revert WP-F; no production URL, live publisher, scheduled
+scanner or trading threshold changes are required. Muse independently
+checks this stage before Claude's separate SWITCH LIVE DASHBOARD PR.

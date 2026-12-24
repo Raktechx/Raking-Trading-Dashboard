@@ -1,0 +1,58 @@
+name: Staging dashboard browser checks
+
+on:
+  pull_request:
+    paths:
+      - "raking/**"
+      - "docs/next/**"
+      - "pages/**"
+      - "tools/next_browser_check.py"
+      - "requirements*.txt"
+      - ".github/workflows/next-dashboard-checks.yml"
+  push:
+    branches: ["ai/**"]
+    paths:
+      - "raking/**"
+      - "docs/next/**"
+      - "pages/**"
+      - "tools/next_browser_check.py"
+      - "requirements*.txt"
+      - ".github/workflows/next-dashboard-checks.yml"
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: staging-dashboard-browser-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements.txt
+      - name: Install offline renderer and browser checker
+        run: python -m pip install -r requirements.txt playwright==1.57.0
+      - name: Install Chromium
+        run: python -m playwright install --with-deps chromium
+      - name: Generate staging dashboard only
+        run: python -m raking.next_release --output-dir docs/next
+      - name: Responsive browser, accessibility and export smoke checks
+        run: python -m tools.next_browser_check --site-dir docs/next --artifacts-dir browser-artifacts
+      - name: Upload screenshots and measured local-load report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: staging-dashboard-browser
+          path: browser-artifacts/
+          if-no-files-found: warn
+          retention-days: 14

@@ -125,3 +125,10 @@ order APIs belong anywhere in this architecture.
 - `raking/telegram_format.py`: pure paper-signal/result formatting; no transport.
 - `raking/daily_close.py`: evidence-based daily close summary.
 - `raking/live.py`: serialized durable attempt/outcome and bounded retries; see [ALERT_DELIVERY.md](ALERT_DELIVERY.md).
+
+### Versioned staging cockpit (WP-F)
+
+- `raking/next_dashboard_data.py`: strict snapshot and named aggregate readers, shared seven-section presentation model.
+- `raking/next_static.py` and `raking/next_streamlit.py`: independent renderers using shared `next_tokens.json`.
+- `raking/next_release.py`: explicit local staging artifact generator; not a live publisher.
+- `pages/next.py`: separate read-only Streamlit page. See [NEXT_DASHBOARD.md](NEXT_DASHBOARD.md).
