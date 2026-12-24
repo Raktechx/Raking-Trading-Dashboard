@@ -46,7 +46,7 @@
   function generic(parent,data,omit=[]){const flat={};Object.entries(data||{}).forEach(([k,v])=>{if(omit.includes(k))return;if(!isObj(v)&&!Array.isArray(v))flat[k]=v;else fieldGroup(parent,label(k),v)});if(Object.keys(flat).length)list(card(parent,"Evidence and limits"),flat);}
   function market(parent,d){
     const grid=el("div",null,"p2-grid");parent.append(grid);
-    (d.indices||[]).forEach(row=>{const b=card(grid,row.symbol||"Index");b.append(el("p",fmt(row.price),"p2-value"));list(b,Object.fromEntries(Object.entries(row).filter(([k])=>!["symbol","price"].includes(k))));});
+    (d.indices||[]).forEach(row=>{const b=card(grid,row.symbol||"Index");b.append(el("p",fmt(row.price),"p2-value"));const badge=el("p",null,"p2-sub p2-source-row");badge.dataset.recorded=row.freshness||"unavailable";badge.dataset.observed=row.observed_at||"";b.dataset.p2Source=row.source||"Recorded index";b.dataset.p2Observed=row.observed_at||"";b.dataset.p2Threshold="900";b.dataset.p2Status=row.freshness||"unavailable";b.append(badge);list(b,Object.fromEntries(Object.entries(row).filter(([k])=>!["symbol","price","freshness","age_seconds"].includes(k))));});
     generic(parent,d,["indices"]);
   }
   const locals=(function(){try{const k="raking.phase2.test";localStorage.setItem(k,"1");localStorage.removeItem(k);return localStorage;}catch{return null}})();
@@ -58,13 +58,20 @@
   // own reviewed handlers as their packages land.
   const helpers={el,card,list,action,input,select,table,generic,fieldGroup,fmt,label,download,getLocal,setLocal,localNotice,isObj};
   window.RakingPhase2UI={custom,helpers};
-  function fresh(panel){
+  function freshRows(panel){
+    panel.querySelectorAll(".p2-source-row").forEach(b=>{
+      const a=Date.now()-Date.parse(b.dataset.observed), prior=b.dataset.recorded;
+      const state=prior==="current"?(!Number.isFinite(a)||a<0?"unknown":a>900000?"stale":"current"):prior;
+      b.textContent="Index source: "+state+(Number.isFinite(a)&&a>=0?" · "+Math.floor(a/60000)+" min old":"");
+    });
+  }
+  function fresh(panel){freshRows(panel);
     const badge=panel.querySelector(".p2-fresh"), ts=model.source_observed_at, age=Date.now()-Date.parse(ts);
     const status=!ts||!Number.isFinite(age)||age<0?"Unknown":age>900000?"Stale":"Current";
     badge.textContent="Source: "+status+" · "+(ts||"Observation unavailable")+(Number.isFinite(age)&&age>=0?" · "+Math.floor(age/60000)+" min old":"")+" · source window 15 min";
   }
   function drawPanel(panel){fresh(panel);if(panel.dataset.p2Rendered)return;panel.dataset.p2Rendered="yes";const parent=panel.querySelector(".p2-content"),key=panel.dataset.p2;
-    (custom[key]||generic)(parent,P[key]);
+    (custom[key]||generic)(parent,P[key]);freshRows(panel);
     parent.append(action("Export "+label(key)+" JSON",()=>download("raking-"+key+".json",JSON.stringify(P[key],null,2),"application/json")));
   }
   function active(){panels.filter(p=>!p.hidden).forEach(drawPanel);}
