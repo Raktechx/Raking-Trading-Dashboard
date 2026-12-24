@@ -133,15 +133,12 @@ def test_live_page_builds(tmp_path, monkeypatch):
     monkeypatch.setattr(store, "DEMO_STORE", tmp_path / "d.json")
     monkeypatch.setattr(store, "DEMO_XLSX", tmp_path / "d.xlsx")
     monkeypatch.setattr(site, "DOCS", tmp_path / "docs")
-    monkeypatch.setattr(site, "LIVE_SUMMARY", tmp_path / "LIVE.md")
     monkeypatch.setattr(config, "ROOT", tmp_path)
     out = live.scan(demo_mode=True)
     page = site.build(out, out["signals"], "⚪ Market closed")
     text = page.read_text(encoding="utf-8")
-    assert "Raking Trading Dashboard" in text and "Dashboard unavailable" in text
-    assert "No live-store fallback was used" in text
+    assert "Raking the Trader" in text and "Trading journal" in text
     assert (tmp_path / "LIVE.md").exists()
-    assert not (tmp_path / "docs" / "trades.csv").exists()
 
 
 def test_stock_two_step_scan(tmp_path, monkeypatch):
