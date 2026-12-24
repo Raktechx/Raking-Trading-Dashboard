@@ -88,7 +88,9 @@ def _assert_accessible_structure(page):
     assert page.get_by_role("heading", level=1).count() == 1, "Expected a single page heading"
     assert page.get_by_role("navigation").count() >= 1, "Missing navigation landmark"
     assert page.get_by_role("main").count() == 1, "Missing main landmark"
-    for section in SECTIONS:
+    declared = page.locator("main section[data-section]").evaluate_all("(els) => els.map(el => el.dataset.section)")
+    assert len(declared) == len(set(declared)) and set(SECTIONS) <= set(declared)
+    for section in declared:
         target = page.locator(f'[data-section="{section}"]')
         assert target.count() == 1, f"Missing/duplicate section {section}"
         link = _nav(page, section)
@@ -98,7 +100,8 @@ def _assert_accessible_structure(page):
 
 
 def _assert_navigation(page, width: int):
-    for section in SECTIONS:
+    declared = page.locator("main section[data-section]").evaluate_all("(els) => els.map(el => el.dataset.section)")
+    for section in declared:
         link = _nav(page, section)
         link.focus()
         assert link.evaluate("(el) => document.activeElement === el"), f"Link {section} not focusable"
@@ -106,6 +109,8 @@ def _assert_navigation(page, width: int):
         target = page.locator(f'[data-section="{section}"]')
         page.wait_for_function("(id) => location.hash === '#' + id", arg=target.get_attribute("id"))
         target.wait_for(state="visible")
+        if section.startswith("phase2-"):
+            page.wait_for_function("(el) => el.dataset.p2Rendered === 'yes'", arg=target.element_handle())
         page.wait_for_function("(link) => link.getAttribute('aria-current') === 'page'", arg=link.element_handle())
         assert page.locator("[data-section]:visible").count() == 1, f"Multiple tabs visible at once: {section}"
         _assert_viewport(page, width)
@@ -242,24 +247,28 @@ def run(site_dir: Path, artifacts: Path, chromium_executable: str | None = None)
                                     return [...document.querySelectorAll('[data-section="signals"] .table-card')]
                                       .some(t => t.querySelector('tr[data-row][hidden]'));
                                 }""")
-                                print_rows = page.locator("tr[data-row]").count()
-                                visible_before_print = page.locator("tr[data-row]:visible").count()
+                                # Preserve the exact Phase 1 full-report contract while
+                                # additionally verifying every newly declared Phase 2 section.
+                                # Phase 2 lazily builds its own selected-data tables on print.
+                                phase1_rows = "main section:not([data-p2]) tr[data-row]"
+                                print_rows = page.locator(phase1_rows).count()
+                                visible_before_print = page.locator(phase1_rows + ":visible").count()
+                                planned_sections = page.locator("main section[data-section]").count()
                                 page.emulate_media(media="print")
                                 assert page.get_by_role("main").is_visible(), "Main hidden in print"
-                                for section in SECTIONS:
-                                    page.locator(f'[data-section="{section}"]').wait_for(state="visible")
-                                assert page.locator("[data-section]:visible").count() == len(SECTIONS), "Print omits sections"
-                                page.wait_for_function("""expected => [...document.querySelectorAll('tr[data-row]')]
+                                page.wait_for_function("n => [...document.querySelectorAll('[data-section]')].filter(e => e.getBoundingClientRect().height>0).length === n", arg=planned_sections)
+                                assert page.locator("[data-section]:visible").count() == planned_sections, "Print omits declared sections"
+                                page.wait_for_function("""expected => [...document.querySelectorAll('main section:not([data-p2]) tr[data-row]')]
                                     .filter(row => !row.hidden && row.getBoundingClientRect().height > 0).length === expected
                                     """, arg=print_rows)
-                                assert page.locator("tr[data-row]:visible").count() == print_rows, "Print omits filtered rows"
+                                assert page.locator(phase1_rows + ":visible").count() == print_rows, "Print omits filtered rows"
                                 page.pdf(path=artifacts / "print-preview.pdf", format="A4", print_background=True)
                                 page.emulate_media(media="screen")
                                 page.wait_for_function("""expected => [...document.querySelectorAll('[data-section]')]
                                     .filter(section => !section.hidden && section.getBoundingClientRect().height > 0).length === expected
                                     """, arg=1)
                                 signals.wait_for(state="visible")
-                                page.wait_for_function("""expected => [...document.querySelectorAll('tr[data-row]')]
+                                page.wait_for_function("""expected => [...document.querySelectorAll('main section:not([data-p2]) tr[data-row]')]
                                     .filter(row => row.getBoundingClientRect().height > 0).length === expected
                                     """, arg=visible_before_print)
                                 assert search.input_value() == "zzzz-no-matching-paper-row-zzzz"
