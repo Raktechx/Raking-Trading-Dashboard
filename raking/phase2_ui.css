@@ -20,3 +20,14 @@
 .p2-content details summary{cursor:pointer;color:var(--accent);padding:.5rem 0;overflow-wrap:anywhere}
 @media(max-width:450px){.p2-kv{grid-template-columns:1fr}.p2-kv dd{text-align:left;margin-bottom:.3rem}.p2-controls>*{max-width:100%}}
 @media print{.p2-controls,.p2-local,.p2-print-hide{display:none!important}.p2-table .tablewrap{max-height:none;overflow:visible}}
+
+/* Constrain intrinsic option labels/tables inside narrow grid and flex tracks. */
+.p2-content{grid-template-columns:minmax(0,1fr);min-width:0;max-width:100%}
+.p2-content>*{min-width:0;max-width:100%}
+.p2-content label{min-width:0;max-width:100%;overflow-wrap:anywhere}
+.p2-content>label{display:block}
+.p2-content select{display:block;width:100%;min-width:0;max-width:100%}
+.p2-content .p2-controls>*{min-width:0;max-width:100%}
+.p2-content .p2-controls label{flex:1 1 160px;min-width:0}
+.p2-content .p2-card,.p2-content .p2-grid,.p2-content details{min-width:0;max-width:100%;overflow-wrap:anywhere}
+.p2-content .tablewrap{width:100%;min-width:0;max-width:100%}
