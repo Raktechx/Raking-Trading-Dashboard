@@ -210,6 +210,37 @@ def coverage_label(view: Mapping[str, Any]) -> str:
     return f"{covered} of {len(trades)} closed trades have net P&L"
 
 
+def data_readiness_label(view: Mapping[str, Any]) -> str | None:
+    """Distinguish a loaded snapshot from absent fields and absent records."""
+    if view.get("status") not in {"ok", "stale"}:
+        return None
+    records = view.get("option_records")
+    if not isinstance(records, list):
+        return None
+    swing = view.get("swing")
+    if isinstance(swing, Mapping) and swing.get("available") and isinstance(swing.get("records"), list):
+        swing_label = f"{len(swing['records'])} swing records"
+    else:
+        swing_label = "swing records not supplied"
+    return f"Data loaded: {len(records)} option records · {swing_label}."
+
+
+def pnl_readiness_label(view: Mapping[str, Any]) -> str | None:
+    """Explain the monetary source gap without interpreting missing values as zero."""
+    if view.get("status") not in {"ok", "stale"}:
+        return None
+    trades = view.get("closed_trades")
+    if not isinstance(trades, list):
+        return None
+    if not trades:
+        return "No closed option records yet; monetary results are not available."
+    covered = sum(complete_monthly_pnl([row.get("pnl_net")]) for row in trades)
+    if covered == len(trades):
+        return None
+    return (f"Net P&L not supplied for {len(trades) - covered} of {len(trades)} closed option records. "
+            "Net-based win rate and profit factor are withheld; recorded outcomes below remain available.")
+
+
 def complete_monthly_pnl(values: list[Any]) -> bool:
     """Only display a monthly total when every value is a finite number."""
     return bool(values) and all(

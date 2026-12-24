@@ -77,3 +77,24 @@ def recorded_outcome_rows(view: Mapping[str, Any]) -> list[dict[str, Any]] | Non
             counts["Other/unknown"], len(values), r_sum, unknown_rules,
         ))))
     return result_rows
+
+
+def recorded_cohort_summary(view: Mapping[str, Any]) -> list[dict[str, Any]] | None:
+    """Compact counts across months; never combine blocked and unblocked outcomes."""
+    rows = recorded_outcome_rows(view)
+    if rows is None:
+        return None
+    columns = ("Closed records", "TP", "SL", "TIME", "Other/unknown", "With recorded R")
+    return [
+        {"Cohort": cohort, **{key: sum(row[key] for row in rows if row["Cohort"] == cohort)
+                              for key in columns}}
+        for cohort in ("Unblocked", "Blocked")
+        if any(row["Cohort"] == cohort for row in rows)
+    ]
+
+
+def cohort_count_detail(row: Mapping[str, Any]) -> str:
+    """A compact, phone-readable descriptive outcome breakdown."""
+    return (f"TP {row['TP']} · SL {row['SL']} · TIME {row['TIME']} · "
+            f"Other/unknown {row['Other/unknown']} · "
+            f"R recorded {row['With recorded R']}/{row['Closed records']}")
