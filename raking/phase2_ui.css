@@ -23,3 +23,14 @@
 
 .p2-card td[data-insufficient=true]{background:var(--background);color:var(--muted)}
 .p2-card td[data-sign=positive]{border-left:3px solid var(--success)}.p2-card td[data-sign=negative]{border-left:3px solid var(--danger)}
+
+/* Constrain intrinsic option labels/tables inside narrow grid and flex tracks. */
+.p2-content{grid-template-columns:minmax(0,1fr);min-width:0;max-width:100%}
+.p2-content>*{min-width:0;max-width:100%}
+.p2-content label{min-width:0;max-width:100%;overflow-wrap:anywhere}
+.p2-content>label{display:block}
+.p2-content select{display:block;width:100%;min-width:0;max-width:100%}
+.p2-content .p2-controls>*{min-width:0;max-width:100%}
+.p2-content .p2-controls label{flex:1 1 160px;min-width:0}
+.p2-content .p2-card,.p2-content .p2-grid,.p2-content details{min-width:0;max-width:100%;overflow-wrap:anywhere}
+.p2-content .tablewrap{width:100%;min-width:0;max-width:100%}
