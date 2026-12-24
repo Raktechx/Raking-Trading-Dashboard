@@ -1,5 +1,13 @@
-# Raking Trading Dashboard
+# 📈 Raking the Trader — Live
 
-The snapshot-backed dashboard is published at [docs/index.html](docs/index.html).
+**Last update:** 24 Dec 2026, 09:20:24 IST · 🟢 Market open
 
-The page reads only [docs/snapshot.json](docs/snapshot.json); if the snapshot is missing, corrupt or stale, its status is shown explicitly.
+## Today's signals
+
+No signal yet today.
+
+## Paper trading record
+
+Signals 51 · closed 51 · win rate 51.0% · total 24.16 R · max drawdown -2.94 R · since 2026-11-16
+
+_Updated about every 5 minutes during market hours. Full page: `docs/index.html`._
