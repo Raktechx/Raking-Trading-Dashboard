@@ -1,5 +1,7 @@
 """Offline checks for the rollback-only public Pages artifact; no deployment."""
 import json
+import os
+import subprocess
 from pathlib import Path
 
 import pytest
@@ -59,3 +61,15 @@ def test_actual_current_legacy_preflight_is_read_only():
     pair = capture(ROOT, original="legacy.html")
     assert pair["index.html"] == (ROOT / "docs/legacy.html").read_bytes()
     assert pair["snapshot.json"] == (ROOT / "docs/snapshot.json").read_bytes()
+
+
+def test_rollback_missing_python_reports_clear_error_before_git(tmp_path):
+    result = subprocess.run(
+        ["/bin/bash", str(ROOT / "tools/rollback_live_dashboard.sh"),
+         "a" * 40, "b" * 40],
+        cwd=tmp_path, env={**os.environ, "PATH": str(tmp_path)},
+        capture_output=True, text=True, check=False,
+    )
+    assert result.returncode == 1
+    assert "Python 3 is required" in result.stderr
+    assert not list(tmp_path.iterdir())

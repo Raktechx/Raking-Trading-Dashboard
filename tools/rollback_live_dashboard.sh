@@ -6,6 +6,15 @@ if [ "$#" -ne 2 ] || ! [[ "$1" =~ ^[0-9a-f]{40}$ && "$2" =~ ^[0-9a-f]{40}$ ]]; t
   echo "Usage: bash tools/rollback_live_dashboard.sh PRE_SWITCH_MAIN_SHA SWITCH_MERGE_SHA" >&2
   exit 2
 fi
+# Resolve one interpreter for both validation and routing; many systems
+# intentionally provide python3 but no unversioned python command.
+if ! PYTHON_BIN="$(command -v python3 || command -v python)"; then
+  echo "Python 3 is required (python3 or python must be on PATH)." >&2
+  exit 1
+fi
+"$PYTHON_BIN" -c 'import sys; sys.exit(sys.version_info.major != 3)' || {
+  echo "Python 3 is required for rollback." >&2; exit 1;
+}
 pre="$1"; switched="$2"
 test -z "$(git status --porcelain)" || { echo "Clean checkout required." >&2; exit 1; }
 git merge-base --is-ancestor "$pre" "$switched"
@@ -45,7 +54,7 @@ test -s docs/legacy.html
 grep -q 'Trading journal' docs/legacy.html || { echo "Original page not verified." >&2; exit 1; }
 # Validate the scheduled workflow replacement and current public legacy files
 # before modifying any tracked source. The legacy artifact builder stays.
-python - <<'PREFLIGHT'
+"$PYTHON_BIN" - <<'PREFLIGHT'
 from pathlib import Path
 from raking.legacy_pages_release import capture
 capture(Path('.'), original='legacy.html')
@@ -59,7 +68,7 @@ git rm -- "${added[@]}"
 cp docs/legacy.html docs/index.html
 # Keep the exact reviewed schedule, permissions, concurrency, main-revision
 # guard and upload/deploy steps. Replace only the artifact builder and name.
-python - <<'ROUTE'
+"$PYTHON_BIN" - <<'ROUTE'
 from pathlib import Path
 path = Path('.github/workflows/dashboard-pages.yml')
 source = path.read_text()
