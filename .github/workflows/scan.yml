@@ -81,9 +81,7 @@ jobs:
                 if python -m raking.snapshot_source --market-closed; then
                   python -m raking.health --started-at "$close_started" --scan skipped \
                     --swing skipped --snapshot ok --market-closed || echo "::warning::Close health telemetry unavailable."
-                  # Presentation-only refresh; failure leaves the previously validated pair.
-                  timeout 30s python -m raking.next_release --live || echo "::warning::Dashboard pair refresh failed; prior capture retained."
-                  git add docs/snapshot.json data/snapshots docs/next/index.html docs/next/staging_snapshot.json docs/next/phase2_snapshot.json
+                  git add docs/snapshot.json data/snapshots
                   if [ -f data/health.json ]; then git add data/health.json; fi
                   if ! git diff --cached --quiet; then
                     git commit -q -m "publish market-close dashboard snapshot"
@@ -119,9 +117,6 @@ jobs:
             # Best effort telemetry only: failure cannot stop scanning, alerts or publication.
             python -m raking.health --started-at "$cycle_started" --scan "$scan_status" \
               --swing "$swing_status" --snapshot "$snapshot_status" || echo "::warning::Health telemetry unavailable."
-            if [ "$snapshot_status" = ok ]; then
-              timeout 30s python -m raking.next_release --live || echo "::warning::Dashboard pair refresh failed; prior capture retained."
-            fi
             if [ $(( $(date +%s) - last_wake )) -gt 3600 ]; then python wake_app.py; last_wake=$(date +%s); fi
             git add -A data docs LIVE.md
             if ! git diff --cached --quiet; then
@@ -137,12 +132,8 @@ jobs:
               sleep $(( 60 - $(date +%s) % 60 ))
               python scan_once.py exits || echo "Exit check failed."
               if ! git diff --quiet -- data/signals.json; then
-                if python -m raking.snapshot_source; then
-                  timeout 30s python -m raking.next_release --live || echo "::warning::Dashboard pair refresh failed; prior capture retained."
-                else
-                  snapshot_publish_failed=1
-                fi
-                git add -A data docs/snapshot.json docs/next/index.html docs/next/staging_snapshot.json docs/next/phase2_snapshot.json
+                if ! python -m raking.snapshot_source; then snapshot_publish_failed=1; fi
+                git add -A data docs/snapshot.json
               else
                 git add -A data
               fi
