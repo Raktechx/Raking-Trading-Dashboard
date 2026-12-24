@@ -1,68 +1,47 @@
 {
- "updated": "2026-12-23 15:45",
+ "updated": "2026-12-24 09:15",
  "prices": {
   "ABDL": {
-   "ltp": 839.1,
-   "open": 803.55,
-   "high": 847.0,
-   "low": 797.25,
-   "chg_pct": 4.11
+   "ltp": 838.8,
+   "open": 841.3,
+   "high": 848.95,
+   "low": 835.9,
+   "chg_pct": -0.3
   },
   "DELTACORP": {
-   "ltp": 74.0,
-   "open": 73.8,
-   "high": 74.49,
-   "low": 72.51,
-   "chg_pct": 0.03
+   "ltp": 73.77,
+   "open": 74.27,
+   "high": 74.27,
+   "low": 73.52,
+   "chg_pct": -0.5
   },
   "DHAMPURSUG": {
-   "ltp": 170.53,
-   "open": 174.01,
-   "high": 174.88,
+   "ltp": 170.5,
+   "open": 170.5,
+   "high": 172.0,
    "low": 170.1,
-   "chg_pct": -1.87
+   "chg_pct": -0.09
   },
   "GLAXO": {
-   "ltp": 2731.2,
-   "open": 2750.0,
-   "high": 2777.3,
-   "low": 2720.0,
-   "chg_pct": -0.77
+   "ltp": 2738.9,
+   "open": 2734.0,
+   "high": 2738.9,
+   "low": 2724.0,
+   "chg_pct": 0.17
   },
   "MANINDS": {
-   "ltp": 633.6,
-   "open": 632.25,
-   "high": 642.6,
-   "low": 621.0,
-   "chg_pct": -1.17
-  },
-  "NEOGEN": {
-   "ltp": 2540.0,
-   "open": 2519.8,
-   "high": 2547.2,
-   "low": 2482.0,
-   "chg_pct": 1.02
-  },
-  "PAISALO": {
-   "ltp": 70.85,
-   "open": 70.25,
-   "high": 71.23,
-   "low": 69.35,
-   "chg_pct": 0.84
+   "ltp": 635.9,
+   "open": 637.0,
+   "high": 637.0,
+   "low": 632.65,
+   "chg_pct": 0.07
   },
   "RATNAVEER": {
-   "ltp": 329.35,
-   "open": 329.35,
-   "high": 329.35,
-   "low": 329.35,
-   "chg_pct": -19.99
-  },
-  "RPEL": {
-   "ltp": 1980.0,
-   "open": 1800.0,
-   "high": 2075.0,
-   "low": 1800.0,
-   "chg_pct": 14.04
+   "ltp": 296.45,
+   "open": 296.45,
+   "high": 296.45,
+   "low": 296.45,
+   "chg_pct": -9.99
   }
  },
  "keys": {
@@ -71,9 +50,6 @@
   "DHAMPURSUG": "NSE_EQ|INE041A01016",
   "DELTACORP": "NSE_EQ|INE124G01033",
   "GLAXO": "NSE_EQ|INE159A01016",
-  "RPEL": "NSE_EQ|INE912T01018",
-  "NEOGEN": "NSE_EQ|INE136S01016",
-  "PAISALO": "NSE_EQ|INE420C01059",
   "RATNAVEER": "NSE_EQ|INE05CZ01011"
  }
 }
