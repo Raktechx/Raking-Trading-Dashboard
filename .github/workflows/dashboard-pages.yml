@@ -3,17 +3,9 @@ name: Publish paired dashboard Pages
 # The live scanner remains the only snapshot writer. Its GITHUB_TOKEN commits
 # do not trigger other workflows reliably, so poll the approved main snapshot.
 on:
-  push:
-    branches: [main]
-    paths:
-      - 'docs/snapshot.json'
-      - 'raking/dashboard_*.py'
-      - 'raking/snapshot.py'
-      - '.github/workflows/dashboard-pages.yml'
   workflow_dispatch:
-  schedule:
-    - cron: '*/10 3-11 * * 1-5'
-    - cron: '0 12,15,18,21 * * 1-5'
+
+# Disabled by lead on 24 Dec 2026: original dashboard restored; automatic Pages publishing of the paired snapshot page is off.
 
 concurrency:
   group: dashboard-pages
