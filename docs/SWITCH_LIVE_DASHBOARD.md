@@ -72,6 +72,8 @@ The script validates the exact parent/ancestry and refuses later routing
 edits, except the known lead-reviewed Pages-only #150 workflow revision
 `e838f9e5523be691395b299c9f61e63554238efa`. It checks that workflow against
 this exact revision and fails closed on any further routing changes.
+It also hash-checks the test-only browser workflow that uses one historical
+matched capture, and restores the pre-switch browser workflow on rollback.
 It restores the exact prior app, site builder and renderer, removes only
 switch additions, and copies the **current** original HTML from
 `docs/legacy.html` to root. The actual Pages source is Actions, so rollback

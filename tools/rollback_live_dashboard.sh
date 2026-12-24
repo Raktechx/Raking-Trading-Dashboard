@@ -28,12 +28,19 @@ case "$(git branch --show-current)" in
 esac
 # Revert only reviewed routing source, not bot-generated historical captures.
 changed=(app.py raking/site.py raking/next_release.py raking/next_static.py raking/next_streamlit.py
-  .github/workflows/scan.yml .github/workflows/next-dashboard-checks.yml
+  .github/workflows/scan.yml
   tests/test_data_layer.py)
 added=(app_legacy.py raking/live_dashboard.py raking/live_pages_release.py
   tools/check_live_switch.py tests/test_live_dashboard_switch.py)
 git diff --quiet "$switched" -- "${changed[@]}" "${added[@]}" || {
   echo "Later routing changes exist; Claude must review them before rollback." >&2; exit 1;
+}
+# The live-browser CI uses a real immutable matched capture instead of
+# racing the independently moving raw stores. Protect that exact test-only
+# revision too; the rollback restores the pre-switch browser workflow.
+browser_workflow=.github/workflows/next-dashboard-checks.yml
+test "$(git hash-object "$browser_workflow")" = "f6c29bcdde15380e80843c9374f6ee863e07f560" || {
+  echo "Later browser workflow changes exist; Claude must review them before rollback." >&2; exit 1;
 }
 # Claude's post-switch #150 approved a Pages-only schedule on the already
 # configured Actions host. Allow exactly that reviewed workflow revision;
@@ -63,7 +70,7 @@ if (workflow.count('name: Publish switched dashboard Pages') != 1
         or workflow.count('python -m raking.live_pages_release "$RUNNER_TEMP/dashboard-pages"') != 1):
     raise ValueError("Reviewed Pages publishing command not found")
 PREFLIGHT
-git restore --source="$pre" -- "${changed[@]}"
+git restore --source="$pre" -- "${changed[@]}" "$browser_workflow"
 git rm -- "${added[@]}"
 cp docs/legacy.html docs/index.html
 # Keep the exact reviewed schedule, permissions, concurrency, main-revision
@@ -77,7 +84,7 @@ source = source.replace('python -m raking.live_pages_release "$RUNNER_TEMP/dashb
                         'python -m raking.legacy_pages_release "$RUNNER_TEMP/dashboard-pages"')
 path.write_text(source)
 ROUTE
-git add -- "${changed[@]}" "$pages_workflow" docs/index.html
+git add -- "${changed[@]}" "$browser_workflow" "$pages_workflow" docs/index.html
 # Keep the latest staged artifacts, legacy page and raw data/history untouched.
 # The original app already has one trailing-space blank line. Require its
 # byte-for-byte restoration; apply whitespace checks to every other path.
