@@ -219,7 +219,7 @@ def _chart(chart: dict[str, Any]) -> str:
     return "".join(result) + "</article>"
 
 
-def render_html(view: dict[str, Any], *, phase2: dict[str, Any] | None = None, include_manifest: bool = True) -> str:
+def render_html(view: dict[str, Any], *, phase2: dict[str, Any] | None = None, include_manifest: bool = True, live: bool = False) -> str:
     """Render accessible, offline staging HTML from one shared dashboard view."""
     tokens = get_tokens()
     theme = (
@@ -277,6 +277,27 @@ def render_html(view: dict[str, Any], *, phase2: dict[str, Any] | None = None, i
     metadata = "".join(f'<span data-meta="{_escape(key)}">{_escape(key.replace("_", " ").capitalize())}: {_escape(value)}</span>'
                        for key, value in meta.items() if key not in {"status", "reason", "freshness"})
     script_body = _JS + "\n" + phase_script
+    if live and include_manifest:
+        # Refresh the default Today panel while idle; never interrupt edits on
+        # journal, calculator, watchlist, or other research panels.
+        script_body += """
+document.getElementById('refresh-live').addEventListener('click',()=>location.reload());
+let lastInteraction = Date.now();
+['pointerdown','keydown','input'].forEach(event=>document.addEventListener(event,()=>{lastInteraction=Date.now();}));
+setInterval(()=>{
+  if (navigator.onLine && !document.hidden && !printMedia.matches && !printingEvent &&
+      ['', '#section-0'].includes(location.hash) && Date.now()-lastInteraction>=60000 &&
+      (document.activeElement===document.body || document.activeElement===document.documentElement)) location.reload();
+},60000);
+"""
+    title = "Raking | Paper dashboard" if live else "Raking | Staging paper dashboard"
+    eyebrow = "Paper dashboard · observations only" if live else "Staging · Paper only"
+    footer = ("Paper dashboard · no order execution · no external data requests" if live
+              else "Staging preview only · no order execution · no external data requests")
+    refresh = ('<button type="button" id="refresh-live">Refresh data</button>'
+               '<a href="../legacy.html">Original dashboard</a>') if live and include_manifest else ""
+    refresh_note = ('<p class="subtitle">Today refreshes while idle. Other panels preserve your work; use Refresh data for a new capture.</p>'
+                    if live and include_manifest else "")
     csp = ""
     if phase2 is not None:
         digest = base64.b64encode(hashlib.sha256(script_body.encode("utf-8")).digest()).decode("ascii")
@@ -288,16 +309,16 @@ def render_html(view: dict[str, Any], *, phase2: dict[str, Any] | None = None, i
     return (
         f'<!doctype html><html lang="en" data-theme="dark"{cache_attribute}><head><meta charset="utf-8">'
         '<meta name="viewport" content="width=device-width,initial-scale=1">'
-        '<meta name="color-scheme" content="dark light"><title>Raking | Staging paper dashboard</title>'
+        f'<meta name="color-scheme" content="dark light"><title>{title}</title>'
         f'{csp}{phase_head}<style>{theme}{_CSS}{phase_css}</style></head><body><a class="skip" href="#main">Skip to dashboard</a>'
-        '<header><p class="eyebrow">Staging · Paper only</p><div class="headline"><h1>Raking Trading Dashboard</h1>'
+        f'<header><p class="eyebrow">{eyebrow}</p><div class="headline"><h1>Raking Trading Dashboard</h1>'
         '<div class="controls"><button type="button" id="theme-toggle" aria-pressed="false">Light theme</button>'
-        '<button type="button" id="print">Print</button></div></div>'
-        '<p class="subtitle">Recorded and modeled paper data, not actual fills or investment advice.</p>'
+        f'<button type="button" id="print">Print</button>{refresh}</div></div>'
+        f'<p class="subtitle">Recorded and modeled paper data, not actual fills or investment advice.</p>{refresh_note}'
         f'<div class="banner" role="status" data-status="{_escape(status)}" data-read-status="{_escape(read_status)}" data-observed="{_escape(meta.get("source_observed_at"))}" data-ops-checked="{_escape(meta.get("operations_checked_at"))}" data-ops-freshness="{_escape(meta.get("operations_freshness"))}" data-index-observed="{_escape(meta.get("index_checks_observed_at"))}" data-index-freshness="{_escape(meta.get("index_checks_freshness"))}"><strong>Data: {_escape(status)}</strong>'
         f'<p>{_escape(meta.get("reason") or "No additional status information.")}</p>'
         f'<p class="freshness-check" aria-live="polite"></p><div class="meta">{metadata}</div></div><nav id="dashboard-nav" aria-label="Dashboard sections">{"".join(nav)}</nav></header>'
         '<main id="main">' + ("".join(content) if content else '<p class="empty">Dashboard data unavailable.</p>')
-        + '</main><footer>Staging preview only · no order execution · no external data requests</footer>'
+        + f'</main><footer>{footer}</footer>'
         f'<script>{script_body}</script></body></html>'
     )

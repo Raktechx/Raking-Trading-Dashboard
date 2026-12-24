@@ -50,6 +50,10 @@ jobs:
         run: python -m tools.next_browser_check --site-dir docs/next --artifacts-dir browser-artifacts
       - name: Phase 2 responsive PWA and emulated mobile performance
         run: python -m tools.phase2_experience_check --site-dir docs/next --artifacts-dir browser-artifacts/phase2
+      - name: Build and verify switched public root and historical bookmarks
+        run: |
+          python -m raking.next_release --live
+          python -m tools.check_live_switch
       - name: Upload screenshots and measured local-load report
         if: always()
         uses: actions/upload-artifact@v4

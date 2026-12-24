@@ -380,8 +380,12 @@ try{{history.replaceState(null,'','#'+t)}}catch(e){{}}if(sc)window.scrollTo(0,0)
 (function(){{var e=document.getElementById('pg-age');if(!e)return;function u(){{var m=Math.round((Date.now()/1000-(+e.dataset.ts))/60);e.textContent=m>=1?' · page built '+m+' min ago':''}}u();setInterval(u,30000)}})();
 var _t=location.hash.slice(1);show(['ov','idx','stk','swg','trd','jrn','rep','flt','pbk'].indexOf(_t)>=0?_t:'ov',0);
 </script></body></html>"""
-    path = DOCS / "index.html"
+    # The legacy renderer remains intact; only its output route changes.
+    from .live_dashboard import route_html
+
+    path = DOCS / "legacy.html"
     path.write_text(page, encoding="utf-8")
+    (DOCS / "index.html").write_text(route_html(), encoding="utf-8")
     md = [f"# 📈 {config.APP_NAME} — Live", "", f"**Last update:** {upd} IST · {market_status}", "",
           "## Today's signals", ""]
     if md_today:
