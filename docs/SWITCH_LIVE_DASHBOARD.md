@@ -65,15 +65,26 @@ rollback topic (e.g. `git switch -c ai/chatgpt/rollback-live-dashboard`). Run:
 bash tools/rollback_live_dashboard.sh PRE_SWITCH_MAIN_SHA SWITCH_MERGE_SHA
 ```
 
-Use the real 40-character hashes. The script validates ancestry and refuses
-later source-routing edits, restores the exact prior app, original site
-builder, publication workflow and renderer, removes only switch additions,
-and copies the **current** original HTML from `docs/legacy.html` to root.
-It intentionally preserves moving records, snapshots, archives and the
-latest generated staging artifacts; no old data is restored. One reviewed
-rollback PR, not a reset or force-push. The original scanner will regenerate
-the original root on the next cycle. The latest original HTML must be
-present and verified; do not deploy a historical stale root instead.
+Use the real 40-character hashes: for the released #147 switch,
+`d88d97b63c6170bcef31e65142daeabb7cb4a4c2` (its actual first parent)
+and `dea4eae5ccdf57740b75ef4d26c0c5156a273a9c` (merge).
+The script validates the exact parent/ancestry and refuses later routing
+edits, except the known lead-reviewed Pages-only #150 workflow revision
+`e838f9e5523be691395b299c9f61e63554238efa`. It checks that workflow against
+this exact revision and fails closed on any further routing changes.
+It restores the exact prior app, site builder and renderer, removes only
+switch additions, and copies the **current** original HTML from
+`docs/legacy.html` to root. The actual Pages source is Actions, so rollback
+preserves the approved #150 schedule, permissions, concurrency and
+current-main race guard, switching its artifact command to the read-only
+`raking.legacy_pages_release`. The latter packages current original
+`docs/index.html`, validated `docs/snapshot.json` and `docs/trades.csv`
+only, never a historical paired replacement or raw records. It intentionally
+preserves moving records, snapshots, archives and the latest generated
+staging artifacts; no old data is restored. One reviewed rollback PR,
+not a reset or force-push. The original scanner will regenerate its original
+root on the next cycle. The latest original HTML must be present and
+verified; do not deploy a historical stale root instead.
 After Claude's rollback merge, verify both original hosted routes and next
 scan timestamps. Do not change hosting settings, dispatch production, or
 touch strategy to roll back this presentation release.
