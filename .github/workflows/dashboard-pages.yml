@@ -1,13 +1,18 @@
-name: Publish switched dashboard Pages (manual)
+name: Publish switched dashboard Pages
 
 # The live scanner remains the only snapshot writer. Its GITHUB_TOKEN commits
 # do not trigger other workflows reliably, so poll the approved main snapshot.
 on:
   workflow_dispatch:
+  schedule:
+    # Hosting source is GitHub Actions (confirmed 24 Dec: deploy succeeded), so
+    # branch pushes do not publish. Every 15 min 09:20-16:05 IST on weekdays,
+    # plus a final post-close publish; weekends once a day.
+    - cron: '*/15 3-10 * * 1-5'
+    - cron: '40 11 * * *'
 
-# Keep automatic Pages publishing off. Use this only if Claude verifies
-# that the already-configured hosting source is GitHub Actions; branch-based
-# Pages consumes docs/ directly and must not be switched by this workflow.
+# Hosting source verified as GitHub Actions on 24 Dec 2026 (lead). Schedules above
+# keep the public page fresh; read-only contents, no secrets.
 
 concurrency:
   group: dashboard-pages
