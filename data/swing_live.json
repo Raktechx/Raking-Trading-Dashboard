@@ -1,26 +1,26 @@
 {
- "updated": "2026-12-24 12:50",
+ "updated": "2026-12-24 12:55",
  "prices": {
   "ABDL": {
-   "ltp": 841.1,
+   "ltp": 839.15,
    "open": 841.3,
    "high": 848.95,
    "low": 832.6,
-   "chg_pct": -0.02
+   "chg_pct": -0.26
   },
   "DELTACORP": {
-   "ltp": 75.28,
+   "ltp": 75.31,
    "open": 74.27,
    "high": 78.0,
    "low": 73.16,
-   "chg_pct": 1.54
+   "chg_pct": 1.58
   },
   "DHAMPURSUG": {
-   "ltp": 170.28,
+   "ltp": 170.34,
    "open": 170.5,
    "high": 172.36,
    "low": 169.5,
-   "chg_pct": -0.22
+   "chg_pct": -0.18
   },
   "GLAXO": {
    "ltp": 2707.6,
@@ -30,11 +30,11 @@
    "chg_pct": -0.98
   },
   "MANINDS": {
-   "ltp": 640.65,
+   "ltp": 640.85,
    "open": 637.0,
    "high": 644.35,
    "low": 631.25,
-   "chg_pct": 0.82
+   "chg_pct": 0.85
   },
   "RATNAVEER": {
    "ltp": 296.45,
