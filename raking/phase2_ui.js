@@ -21,6 +21,7 @@
     const fields=keys?.length?keys:[...new Set(records.flatMap(r=>Object.keys(r)))];
     if(!records.length||!fields.length){box.append(el("p","No recorded rows available.","p2-sub"));return box;}
     const slug=title.toLowerCase().replace(/[^a-z0-9]+/g,"-").slice(0,80)||"data";
+    box.dataset.p2Export=slug;
     const tools=el("div",null,"p2-controls"),[sl,s]=input("Search "+title,"search"),count=el("span",null,"p2-sub");
     count.setAttribute("aria-live","polite");let offset=0;const pageSize=25;
     const wrap=el("div",null,"tablewrap");wrap.tabIndex=0;wrap.setAttribute("role","region");wrap.setAttribute("aria-label",title);
@@ -29,7 +30,7 @@
     const matches=()=>{const q=s.value.trim().toLowerCase();return records.filter(r=>!q||fields.some(k=>fmt(r[k]).toLowerCase().includes(q)));};
     const previous=action("Previous",()=>{offset=Math.max(0,offset-pageSize);draw()}),next=action("Next",()=>{offset+=pageSize;draw()});
     function draw(all=false){const filtered=matches();if(offset>=filtered.length)offset=Math.max(0,Math.floor((filtered.length-1)/pageSize)*pageSize);
-      body.replaceChildren();(all?filtered:filtered.slice(offset,offset+pageSize)).forEach(r=>{const tr=el("tr");tr.dataset.row="";if(r.insufficient_data===true||String(r.status||"").toLowerCase().includes("insufficient")||String(r.evidence||"").toLowerCase().includes("insufficient"))tr.dataset.insufficient="true";fields.forEach(k=>tr.append(el("td",fmt(r[k]))));body.append(tr)});
+      body.replaceChildren();(all?records:filtered.slice(offset,offset+pageSize)).forEach(r=>{const tr=el("tr");tr.dataset.row="";if(r.insufficient_data===true||String(r.status||"").toLowerCase().includes("insufficient")||String(r.evidence||"").toLowerCase().includes("insufficient"))tr.dataset.insufficient="true";fields.forEach(k=>tr.append(el("td",fmt(r[k]))));body.append(tr)});
       count.textContent=filtered.length?String(offset+1)+"–"+Math.min(offset+pageSize,filtered.length)+" of "+filtered.length:"0 matching records";
       previous.disabled=offset===0;next.disabled=offset+pageSize>=filtered.length;
     }
@@ -73,6 +74,7 @@
   function drawPanel(panel){fresh(panel);if(panel.dataset.p2Rendered)return;panel.dataset.p2Rendered="yes";const parent=panel.querySelector(".p2-content"),key=panel.dataset.p2;
     (custom[key]||generic)(parent,P[key]);freshRows(panel);
     parent.append(action("Export "+label(key)+" JSON",()=>download("raking-"+key+".json",JSON.stringify(P[key],null,2),"application/json")));
+    window.dispatchEvent(new Event("rakingPhase2Rendered"));
   }
   function active(){panels.filter(p=>!p.hidden).forEach(drawPanel);}
   // Deferred so optional package helpers can register in the same script.

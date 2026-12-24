@@ -48,6 +48,8 @@ jobs:
         run: python -m raking.next_release --output-dir docs/next
       - name: Responsive browser, accessibility and export smoke checks
         run: python -m tools.next_browser_check --site-dir docs/next --artifacts-dir browser-artifacts
+      - name: Phase 2 responsive PWA and emulated mobile performance
+        run: python -m tools.phase2_experience_check --site-dir docs/next --artifacts-dir browser-artifacts/phase2
       - name: Upload screenshots and measured local-load report
         if: always()
         uses: actions/upload-artifact@v4

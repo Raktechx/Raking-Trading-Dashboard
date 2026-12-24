@@ -242,7 +242,7 @@ def render_view(view: Mapping[str, Any], *, phase2: dict[str, Any] | None = None
             from .next_static import render_html
 
             st.caption("Same validated Phase 2 projection as the static dashboard. Interactive inputs stay in the browser component.")
-            component_html(render_html({"meta": dict(meta), "sections": []}, phase2=phase2), height=950, scrolling=True)
+            component_html(render_html({"meta": dict(meta), "sections": []}, phase2=phase2, include_manifest=False), height=950, scrolling=True)
 
 
 def main() -> None:

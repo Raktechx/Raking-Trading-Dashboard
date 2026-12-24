@@ -78,3 +78,4 @@ Owner approved [MASTER_WORK_ORDER_PHASE2.md](MASTER_WORK_ORDER_PHASE2.md). Stagi
 - **P2-F — IN REVIEW:** local paper watchlist and bounded offline indicator comparisons, validated JSON import/export, stale/unknown results fail closed; no production alerts.
 - **P2-G — IN REVIEW:** recorded-day replay, costed 0/0.5/1% sensitivity and fixed train/holdout heatmap; insufficient and unavailable evidence explicit, research only.
 - **P2-H — IN REVIEW:** source trust and per-widget provenance, ledger reconciliation, recorded archive validator replay and explicit missing live quality log, safe build/changelog/rollback link.
+- **P2-I — IN REVIEW:** mobile-first public staging PWA, bounded cache, browser-local view preferences/global search, keyboard/large text/density/theme, accessible widget provenance, CSV/JSON and daily report print; emulated 4G/browser checks and clear bundle budget.

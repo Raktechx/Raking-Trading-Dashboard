@@ -42,7 +42,10 @@ def _payoff(signal: Mapping[str, Any]) -> dict[str, Any]:
         # Include strike and attainable break-even; show both sides of each kink.
         span = max(premium * 2, strike * .025, needed * 1.2)
         lo, hi = max(0., strike - span), strike + span
-        levels = {lo + (hi-lo)*i/40 for i in range(41)} | {float(strike)}
+        # Both curves are piecewise affine; endpoints and strike are exact
+        # vertices. Break-even points annotate the same lines without dense
+        # redundant samples (keeps phone/offline payload bounded).
+        levels = {lo, hi, float(strike)}
         levels |= {v for v in (gross_be, net_be) if lo <= v <= hi}
         points = []
         for s in sorted(levels):

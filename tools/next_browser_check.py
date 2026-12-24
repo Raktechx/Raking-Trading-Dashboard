@@ -66,7 +66,8 @@ def browser_page(context, origin: str):
 def _assert_viewport(page, width: int):
     layout = page.evaluate("""() => ({
       viewport: document.documentElement.clientWidth,
-      actual: Math.max(document.documentElement.scrollWidth, document.body.scrollWidth)
+      actual: Math.max(document.documentElement.scrollWidth, document.body.scrollWidth),
+      overflowing: [...document.querySelectorAll("main *,header *")].filter(e => e.getClientRects().length && e.getBoundingClientRect().right > document.documentElement.clientWidth + 1 && !e.closest(".tablewrap")).slice(0,6).map(e=>[e.tagName,e.className?.baseVal||e.className,e.getBoundingClientRect().right])
     })""")
     assert layout["actual"] <= layout["viewport"] + 1, f"{width}px: horizontal viewport overflow {layout}"
 
