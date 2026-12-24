@@ -75,3 +75,4 @@ Owner approved [MASTER_WORK_ORDER_PHASE2.md](MASTER_WORK_ORDER_PHASE2.md). Stagi
 - **P2-C — IN REVIEW:** browser-local paper sizing, dated cost coefficients, full-premium loss and integer whole-lot budget; no orders or operational size changes.
 - **P2-D — IN REVIEW:** paper journal, exact recorded MFE/MAE/cost/exit fields, defensible mistake taxonomy, prior-session replay availability, browser-private notes and tag JSON import/export.
 - **P2-E — IN REVIEW:** net-of-cost analytics explorer with distinct cohorts, evidence/denominators, day-block intervals, chart/data alternatives, and insufficient/unknown dimension suppression.
+- **P2-F — IN REVIEW:** local paper watchlist and bounded offline indicator comparisons, validated JSON import/export, stale/unknown results fail closed; no production alerts.

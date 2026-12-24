@@ -21,6 +21,7 @@ BUILDERS: tuple[tuple[str, str, str, str], ...] = (
     ("sizing", "phase2_sizing", "build_sizing_context", "snapshot"),
     ("journal", "phase2_journal", "build_journal", "both"),
     ("analytics", "phase2_analytics", "build_analytics", "both"),
+    ("watchlist", "phase2_watchlist", "build_watchlist", "both"),
 )
 _FIELDS = {"schema_version", "generated_at", "source_observed_at", "stage_sha256", "packages", "content_sha256"}
 _HASH = re.compile(r"[a-f0-9]{64}")
