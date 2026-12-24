@@ -1,4 +1,4 @@
-name: Publish switched dashboard Pages
+name: Publish original dashboard Pages
 
 # The live scanner remains the only snapshot writer. Its GITHUB_TOKEN commits
 # do not trigger other workflows reliably, so poll the approved main snapshot.
@@ -43,7 +43,7 @@ jobs:
         run: pip install -r requirements-scan.txt
       - name: Build and validate only the public presentation
         run: |
-          python -m raking.live_pages_release "$RUNNER_TEMP/dashboard-pages"
+          python -m raking.legacy_pages_release "$RUNNER_TEMP/dashboard-pages"
           cmp docs/snapshot.json "$RUNNER_TEMP/dashboard-pages/snapshot.json"
       - name: Check for a newer main revision before deploying
         id: current

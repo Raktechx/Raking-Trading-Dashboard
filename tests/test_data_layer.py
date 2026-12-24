@@ -139,9 +139,6 @@ def test_live_page_builds(tmp_path, monkeypatch):
     text = page.read_text(encoding="utf-8")
     assert "Raking the Trader" in text and "Trading journal" in text
     assert (tmp_path / "LIVE.md").exists()
-    from raking.live_dashboard import route_html
-    assert page.name == "legacy.html"
-    assert (page.parent / "index.html").read_text(encoding="utf-8") == route_html()
 
 
 def test_stock_two_step_scan(tmp_path, monkeypatch):

@@ -50,34 +50,6 @@ jobs:
         run: python -m tools.next_browser_check --site-dir docs/next --artifacts-dir browser-artifacts
       - name: Phase 2 responsive PWA and emulated mobile performance
         run: python -m tools.phase2_experience_check --site-dir docs/next --artifacts-dir browser-artifacts/phase2
-      # A scanner or independent swing update can advance raw records before
-      # the matching public snapshot is captured. The live builder must reject
-      # that state. Exercise the complete live build on one real immutable
-      # matched capture instead, only in this disposable browser-test checkout.
-      - name: Checkout matched historical browser fixture
-        uses: actions/checkout@v4
-        with:
-          ref: afe7eafcb7d4bb8c3dc23e244f72804a5ca78a38
-          path: .browser-fixture
-          persist-credentials: false
-          sparse-checkout-cone-mode: false
-          sparse-checkout: |
-            /data/signals.json
-            /data/pullback_signals.json
-            /data/health.json
-            /data/live_state.json
-            /docs/snapshot.json
-            /docs/legacy.html
-      - name: Build and verify switched public root and historical bookmarks
-        run: |
-          for source in data/signals.json data/pullback_signals.json data/health.json data/live_state.json docs/snapshot.json docs/legacy.html; do
-            cp ".browser-fixture/$source" "$source"
-          done
-          # This historical capture predates operations telemetry. Do not mix
-          # a later observation with it. The checkout is never published.
-          rm -f data/staging_operations.json
-          python -m raking.next_release --live
-          python -m tools.check_live_switch
       - name: Upload screenshots and measured local-load report
         if: always()
         uses: actions/upload-artifact@v4
