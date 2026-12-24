@@ -17,11 +17,12 @@ import tempfile
 from typing import Any, Mapping, NoReturn
 
 from .costs import lot_size, opt_charges
+from .operations_health import validate_operations
 from .paper_signal import PUBLIC_PAPER_SIGNAL_FIELDS, project_paper_signals
 from .paper_ledger import PUBLIC_PAPER_LEDGER_FIELDS, build_paper_ledger, reconcile_totals
 
-SCHEMA_VERSION = 1
-CONTRACT_VERSION = "staging-paper-1.0"
+SCHEMA_VERSION = 2
+CONTRACT_VERSION = "staging-paper-2.0"
 STALE_AFTER_MINUTES = 15
 GROUPS = ("INDEX", "STOCK", "SWING", "UNKNOWN")
 COHORTS = ("unblocked-recorded", "blocked-counterfactual", "unknown")
@@ -32,7 +33,7 @@ COMPONENT_STATES = {"ok", "error", "skipped", "unavailable"}
 TOP_FIELDS = {
     "schema_version", "contract_version", "generated_at", "source_observed_at",
     "source_id", "source_time_basis", "source_freshness_at_build", "health", "signals", "ledger",
-    "counts", "reconciliation", "content_sha256",
+    "counts", "reconciliation", "content_sha256", "operations",
 }
 LEDGER_FIELDS = PUBLIC_PAPER_LEDGER_FIELDS
 _PROHIBITED = re.compile(
@@ -426,6 +427,7 @@ def build_staging_snapshot(
     *, generated_at: datetime, source_observed_at: datetime | None = None,
     health: Mapping[str, Any] | None = None,
     source_time_basis: str = "explicit_observation",
+    operations: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Build and validate an independent staging-only signal/ledger contract."""
     generated = _stamp(generated_at, "generated_at")
@@ -443,7 +445,7 @@ def build_staging_snapshot(
         "source_id": _digest({"signals": signals, "ledger": ledger}),
         "source_freshness_at_build": freshness,
         "source_time_basis": source_time_basis if observed is not None else "unavailable",
-        "health": _public_health(health, generated_at=generated),
+        "health": _public_health(health, generated_at=generated), "operations": operations,
         "signals": signals, "ledger": ledger, "counts": counts, "reconciliation": rows,
     }
     payload["content_sha256"] = _digest(payload)
@@ -465,6 +467,11 @@ def validate_staging_snapshot(snapshot: object) -> None:
     if freshness == "unavailable" or freshness != data["source_freshness_at_build"]:
         _fail("source freshness")
     _validate_health(data["health"], data["generated_at"])
+    if data["operations"] is not None:
+        try:
+            validate_operations(data["operations"], generated_at=_when(data["generated_at"]))
+        except (ValueError, TypeError, OverflowError) as exc:
+            raise StagingSnapshotError("invalid staging operations health") from exc
     signals, ledger = data["signals"], data["ledger"]
     if not isinstance(signals, dict) or not isinstance(ledger, dict) or set(signals) != set(ledger):
         _fail("signal/ledger identity set")
@@ -525,17 +532,27 @@ def _legacy_observation(
 def build_from_files(
     options_path: Path, *, generated_at: datetime, swing_path: Path | None = None,
     health_path: Path | None = None, source_observed_at: datetime | None = None,
-    legacy_snapshot_path: Path | None = None,
+    legacy_snapshot_path: Path | None = None, operations_path: Path | None = None,
 ) -> dict[str, Any]:
     """Read explicit source files; reject changes detected while building."""
     if source_observed_at is not None and legacy_snapshot_path is not None:
         raise StagingSnapshotError("provide an explicit source time or legacy snapshot, not both")
-    paths = [path for path in (options_path, swing_path, health_path, legacy_snapshot_path) if path is not None]
+    paths = [path for path in (options_path, swing_path, health_path, legacy_snapshot_path, operations_path) if path is not None]
     before = {path: path.read_bytes() for path in paths}
     options = _decode(before[options_path])
     swing = _decode(before[swing_path]) if swing_path is not None else None
     time_basis = "explicit_observation"
     health = _decode(before[health_path]) if health_path is not None else None
+    operations = None
+    if operations_path is not None:
+        try:
+            candidate = _decode(before[operations_path])
+            validate_operations(candidate, generated_at=generated_at)
+            operations = candidate
+        except (StagingSnapshotError, ValueError, TypeError, OverflowError, RecursionError):
+            # Operations-only failure cannot erase a valid ledger. Do not expose
+            # invalid raw metadata; display explicit unavailable instead.
+            operations = None
     if legacy_snapshot_path is not None:
         # An invalid/mismatching legacy file is never evidence of source time.
         try:
@@ -562,7 +579,7 @@ def build_from_files(
             }
     result = build_staging_snapshot(
         options, swing, generated_at=generated_at, source_observed_at=source_observed_at,
-        health=health,
+        health=health, operations=operations,
         source_time_basis=time_basis,
     )
     if any(path.read_bytes() != before[path] for path in paths):
@@ -629,6 +646,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--options", required=True, type=Path)
     parser.add_argument("--swing", type=Path)
     parser.add_argument("--health", type=Path)
+    parser.add_argument("--operations", type=Path)
     parser.add_argument("--legacy-snapshot", type=Path)
     parser.add_argument("--source-observed-at")
     parser.add_argument("--generated-at", required=True)
@@ -637,11 +655,11 @@ def main(argv: list[str] | None = None) -> int:
     try:
         snapshot = build_from_files(
             args.options, generated_at=datetime.fromisoformat(args.generated_at.replace("Z", "+00:00")),
-            swing_path=args.swing, health_path=args.health, legacy_snapshot_path=args.legacy_snapshot,
+            swing_path=args.swing, health_path=args.health, legacy_snapshot_path=args.legacy_snapshot, operations_path=args.operations,
             source_observed_at=(datetime.fromisoformat(args.source_observed_at.replace("Z", "+00:00"))
                                 if args.source_observed_at is not None else None),
         )
-        inputs = [p for p in (args.options, args.swing, args.health, args.legacy_snapshot) if p is not None]
+        inputs = [p for p in (args.options, args.swing, args.health, args.legacy_snapshot, args.operations) if p is not None]
         if args.output.resolve() in {p.resolve() for p in inputs}:
             raise StagingSnapshotError("destination overlaps a source file")
         write_staging_snapshot(args.output, snapshot)

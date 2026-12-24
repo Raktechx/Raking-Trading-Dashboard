@@ -31,9 +31,11 @@ def build_pair(root: Path, *, now: datetime) -> tuple[Path, Path]:
     if now.tzinfo is None or now.utcoffset() is None:
         raise ValueError("build time must be timezone aware")
     health = root / "data/health.json"
+    operations = root / "data/staging_operations.json"
     snapshot = build_from_files(
         root / "data/signals.json", swing_path=root / "data/pullback_signals.json",
         health_path=health if health.is_file() else None,
+        operations_path=operations if operations.is_file() else None,
         legacy_snapshot_path=docs / "snapshot.json",
         generated_at=now,
     )

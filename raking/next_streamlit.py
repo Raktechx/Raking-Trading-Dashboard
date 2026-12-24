@@ -216,7 +216,8 @@ def render_view(view: Mapping[str, Any]) -> None:
     for key, label in (("snapshot_id", "Snapshot ID"), ("generated_at", "Generated"),
                        ("source_observed_at", "Source observed"), ("market_date", "Market date"),
                        ("rules_version", "Rules version"), ("version", "Contract version"),
-                       ("schema_version", "Schema version")):
+                       ("schema_version", "Schema version"), ("operations_checked_at", "Operations checked"),
+                       ("operations_freshness", "Operations freshness")):
         if key in meta:
             st.caption(f"{label}: {_display(meta[key])}")
     st.caption("Print the selected section using browser print. CSV exports contain the current table filter.")

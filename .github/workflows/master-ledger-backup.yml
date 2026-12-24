@@ -1,0 +1,30 @@
+name: Weekly public paper ledger backup
+
+on:
+  schedule:
+    # Saturday 10:00 IST, after 09:00 weekly research.
+    - cron: '30 4 * * 6'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: master-paper-ledger-backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install offline projection dependencies
+        run: python -m pip install -r requirements.txt
+      - name: Publish validated public-only ledger on dedicated branch
+        run: bash tools/publish_ledger_backup.sh

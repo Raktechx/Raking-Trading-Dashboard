@@ -4,9 +4,16 @@ name: Code checks (unit tests + lint)
 # before the live scanner picks it up. Skips the bot's own data commits.
 on:
   push:
-    paths: ["**.py", "requirements.txt", ".github/workflows/ci.yml"]
+    paths: ["**.py", "requirements.txt", ".github/workflows/**", "tools/validate_backtest_input.sh"]
   pull_request:
   workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: code-checks-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   test:
@@ -14,6 +21,8 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"

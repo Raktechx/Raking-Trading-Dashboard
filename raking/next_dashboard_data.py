@@ -10,6 +10,7 @@ import re
 from typing import Any
 from zoneinfo import ZoneInfo
 
+from .operations_health import WATCHDOG_SECONDS
 from .paper_risk import daily_risk
 from .paper_scorecards import build_scorecards
 from .staging_snapshot import (CONTRACT_VERSION, StagingSnapshotError,
@@ -148,7 +149,7 @@ def build_view(snapshot: dict[str, Any] | None, *, now: datetime | None = None,
     tabs = {section["id"]: section for section in sections}
     meta = {"status": "unavailable", "reason": "staging_snapshot_invalid_or_missing",
             "freshness": "unavailable", "generated_at": None, "source_observed_at": None,
-            "version": CONTRACT_VERSION}
+            "version": CONTRACT_VERSION, "operations_checked_at": None, "operations_freshness": "unavailable"}
     view = {"meta": meta, "sections": sections}
     _research(tabs["research"], research_dir)
     try:
@@ -233,7 +234,29 @@ def build_view(snapshot: dict[str, Any] | None, *, now: datetime | None = None,
     system["tables"].append(_table("Source health", ("Source", "Status", "Last recorded check", "Last good check", "Fallback"),
                                    [[name, r["status"], r["last_recorded_check"], r["last_good_check"], "Yes" if r["stale_fallback"] else "No"] for name, r in sorted(health["sources"].items())]))
     system["tables"].append(_table("Component health", ("Component", "Status"), sorted(health["components"].items())))
-    system["notes"].append("Workflow run history is not present in the staging contract.")
+    operations = snapshot["operations"]
+    if operations is None:
+        for section in (today, system):
+            section["metrics"].append(_metric("Operations check", "Unavailable"))
+        system["notes"].append("No validated operations health or workflow run history was supplied.")
+    else:
+        checked = operations["checked_at"]
+        age = (now - datetime.fromisoformat(checked)).total_seconds()
+        ops_freshness = "current" if 0 <= age <= WATCHDOG_SECONDS else "stale"
+        meta.update(operations_checked_at=checked, operations_freshness=ops_freshness)
+        scan = operations["scan"]
+        recorded = scan["status"].replace("_", " ")
+        display = f"{recorded} (recorded; {ops_freshness})"
+        for section in (today, system):
+            section["metrics"].append(_metric("Operations check", display, checked))
+        system["metrics"] += [_metric("Operations market state (recorded)", operations["market_state"]),
+                              _metric("Operations last scan", scan["last_scan_at"]),
+                              _metric("Scan age at operations check (seconds)", scan["age_seconds"])]
+        system["tables"].append(_table("Recorded workflow runs (as of operations check)",
+                                       ("Workflow", "Status", "Conclusion", "Created at", "Updated at"),
+                                       [[name, r["status"], r["conclusion"], r["created_at"], r["updated_at"]]
+                                        for name, r in sorted(operations["runs"].items())]))
+        system["notes"].append("Operations status is historical telemetry, not a live health guarantee. No alerts or restarts are performed.")
     for section in sections:
         if not ledger:
             section["notes"].append("No paper records in snapshot; this is not proof of no scan opportunities.")

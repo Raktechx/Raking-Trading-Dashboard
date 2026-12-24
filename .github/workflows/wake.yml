@@ -13,12 +13,15 @@ on:
     - cron: "47 22 * * *"     # 04:17 IST (keeps the app awake overnight so the first open of the day is fast)
   workflow_dispatch: {}
 
-permissions:
-  contents: read
+permissions: {}
+
+concurrency:
+  group: wake-dashboard
+  cancel-in-progress: false
 
 jobs:
   wake:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04 # Browser installation uses the supported Noble runner.
     timeout-minutes: 10
     steps:
       - run: pip install -q playwright && python -m playwright install --with-deps chromium

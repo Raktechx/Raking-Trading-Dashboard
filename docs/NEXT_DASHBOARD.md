@@ -31,7 +31,7 @@ The current committed source contained 224 records, including 210 closed
 (203 closed options with modeled net; 7 equity closes without verified dated
 costs), 13 open, one pending. The source observation was 05:45 UTC on 24 Dec
 2026 and is stale, not a current market claim. Historical per-attempt conditions,
-workflow runs, verified swing net costs, and prospective shadow evidence are
+workflow runs before the operations workflow actually records them, verified swing net costs, and prospective shadow evidence are
 not fabricated. For a stale/invalid input the dashboard labels the state;
 it never substitutes raw live stores or invented zeroes.
 
@@ -47,3 +47,17 @@ not a full independent accessibility audit.
 Rollback: reject/revert WP-F; no production URL, live publisher, scheduled
 scanner or trading threshold changes are required. Muse independently
 checks this stage before Claude's separate SWITCH LIVE DASHBOARD PR.
+
+WP-G moves the separate staging contract to schema 2; build-time operations
+health is independently marked stale after 10 minutes. The current preview
+has no verified operations observation yet; absence remains unavailable, not
+healthy. The original routes remain unchanged.
+
+Hosted browser check after pinning Ubuntu 24.04: actual loopback-ready
+times were 376.6 ms (360 light), 385.8 ms (360 dark), 528.0 ms (768 light),
+518.5 ms (768 dark), and 381.2 ms (1280 light). Navigation, viewport
+containment, sampled contrast and CSV passed to the print test, which exposed
+a hidden-section print bug. The follow-up explicitly reveals all sections and
+filtered rows for print, then restores screen state. Only the rerun can
+confirm the fix and full 1280 dark/error-state checks. This is not a physical
+phone/network performance measurement.

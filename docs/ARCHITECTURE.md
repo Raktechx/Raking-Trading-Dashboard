@@ -132,3 +132,9 @@ order APIs belong anywhere in this architecture.
 - `raking/next_static.py` and `raking/next_streamlit.py`: independent renderers using shared `next_tokens.json`.
 - `raking/next_release.py`: explicit local staging artifact generator; not a live publisher.
 - `pages/next.py`: separate read-only Streamlit page. See [NEXT_DASHBOARD.md](NEXT_DASHBOARD.md).
+
+### Operations and recovery (WP-G)
+
+- `raking/operations_health.py`: read-only calendar-aware operational telemetry and fixed run metadata; no scan/restart/alert.
+- `raking/ledger_backup.py`: validated ledger-only backup/verify; dedicated bot branch, never main or raw-store replay.
+- [WORKFLOW_AUDIT.md](WORKFLOW_AUDIT.md) and [RUNBOOK.md](RUNBOOK.md): minimized scopes, operational checks, owner-only credentials, rollback.

@@ -8,6 +8,10 @@ on:
   workflow_dispatch: {}
 permissions:
   contents: read
+concurrency:
+  group: typing-migration-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   typing:
     runs-on: ubuntu-latest

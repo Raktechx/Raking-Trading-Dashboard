@@ -26,3 +26,17 @@ and does not stop alerts, the scan, or snapshot publishing.
 Rollback: revert the WP-A5 scan workflow hunk to restore its previous invocation;
 the optional health file does not drive scanner decisions. No secret rotation or
 live dashboard switch is required.
+
+## Staging-only operations observation (WP-G)
+
+`data/staging_operations.json` is a separate atomic allowlisted record. The
+main-only operations workflow checks the last stored scan update during known
+NSE/BSE regular or shortened hours: >600 seconds is stalled, unknown calendar
+can only say possible stall, and missing/future timestamps remain explicit.
+At opening there is a 10-minute grace for prior-session updates. The workflow
+records fixed latest run statuses and timestamps; no broker credentials,
+Telegram sends or scanner dispatches. It commits only this telemetry on normal
+fast-forward, separately from scanner `health.json`. The stage snapshot v2
+presents the observation with a separate 10-minute freshness and recorded
+status; old observations are not current. No automatic dashboard release or
+actual runs are implied before Claude merges this work.

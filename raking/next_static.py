@@ -111,7 +111,16 @@ function checkFreshness(){
   }
   document.querySelectorAll('[data-metric="Source freshness"] .metric-value').forEach(el=>el.textContent=banner.dataset.status);
 }
-checkFreshness();setInterval(checkFreshness,15000);
+function checkOperations(){
+  if(banner.dataset.opsFreshness!=='current')return;
+  const age=Date.now()-Date.parse(banner.dataset.opsChecked);
+  if(Number.isFinite(age)&&age>=0&&age<=10*60*1000)return;
+  banner.dataset.opsFreshness='stale';
+  document.querySelectorAll('[data-metric="Operations check"] .metric-value').forEach(el=>el.textContent=el.textContent.replace('(recorded; current)','(recorded; stale)'));
+  const meta=document.querySelector('[data-meta="operations_freshness"]');
+  if(meta)meta.textContent='Operations freshness: stale';
+}
+checkFreshness();checkOperations();setInterval(()=>{checkFreshness();checkOperations();},15000);
 document.getElementById('print').addEventListener('click',()=>window.print());
 function csvCell(s){if(typeof s==='number'&&Number.isFinite(s))return String(s);s=String(s);if(/^[\s\u0000-\u001f]*[=+@＝＋－＠-]/.test(s)||/^[\t\r\n]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"';}
 document.querySelectorAll('.table-card').forEach(card=>{
@@ -238,7 +247,7 @@ def render_html(view: dict[str, Any]) -> str:
             + ('<p class="empty">No data available.</p>' if not (metrics or charts or tables or notes) else "")
             + '<p><a href="#dashboard-nav">Back to sections</a></p></section>'
         )
-    metadata = "".join(f'<span>{_escape(key.replace("_", " ").capitalize())}: {_escape(value)}</span>'
+    metadata = "".join(f'<span data-meta="{_escape(key)}">{_escape(key.replace("_", " ").capitalize())}: {_escape(value)}</span>'
                        for key, value in meta.items() if key not in {"status", "reason", "freshness"})
     return (
         '<!doctype html><html lang="en" data-theme="dark"><head><meta charset="utf-8">'
@@ -249,7 +258,7 @@ def render_html(view: dict[str, Any]) -> str:
         '<div class="controls"><button type="button" id="theme-toggle" aria-pressed="false">Light theme</button>'
         '<button type="button" id="print">Print</button></div></div>'
         '<p class="subtitle">Recorded and modeled paper data, not actual fills or investment advice.</p>'
-        f'<div class="banner" role="status" data-status="{_escape(status)}" data-read-status="{_escape(read_status)}" data-observed="{_escape(meta.get("source_observed_at"))}"><strong>Data: {_escape(status)}</strong>'
+        f'<div class="banner" role="status" data-status="{_escape(status)}" data-read-status="{_escape(read_status)}" data-observed="{_escape(meta.get("source_observed_at"))}" data-ops-checked="{_escape(meta.get("operations_checked_at"))}" data-ops-freshness="{_escape(meta.get("operations_freshness"))}"><strong>Data: {_escape(status)}</strong>'
         f'<p>{_escape(meta.get("reason") or "No additional status information.")}</p>'
         f'<p class="freshness-check" aria-live="polite"></p><div class="meta">{metadata}</div></div><nav id="dashboard-nav" aria-label="Dashboard sections">{"".join(nav)}</nav></header>'
         '<main id="main">' + ("".join(content) if content else '<p class="empty">Dashboard data unavailable.</p>')
