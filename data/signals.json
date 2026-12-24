@@ -16848,6 +16848,8 @@
     "alt_r": null,
     "alt_exit_premium": null,
     "alt_exit_time": null,
-    "alt_risk_premium": 89.6
+    "alt_risk_premium": 89.6,
+    "ltp": 499.4,
+    "ltp_time": "09:51"
   }
 }
