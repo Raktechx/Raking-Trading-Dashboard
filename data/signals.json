@@ -16771,5 +16771,83 @@
     "h2_exit_time": "10:07",
     "h2_opt_exit": 6.0,
     "h2_pnl": -1084.83
+  },
+  "2026-12-24|SENSEX|09:50": {
+    "id": "2026-12-24|SENSEX|09:50",
+    "index": "SENSEX",
+    "day": "2026-12-24",
+    "side": "PE",
+    "setup": "Breakout",
+    "signal_time": "09:50",
+    "future": "SENSEX FUT 31 DEC 26",
+    "entry": 82740.0,
+    "sl": 82900.0,
+    "tp": 82100.0,
+    "risk_pts": 160.0,
+    "strike": 82600.0,
+    "expiry": "2026-12-31",
+    "option": "SENSEX 82600 PE",
+    "opt_entry": 490.0,
+    "opt_sl": 416.95,
+    "opt_tp": 782.15,
+    "orb_high": 83118.4,
+    "orb_low": 82818.8,
+    "vwap": 82913.55,
+    "volume_x": 1.74,
+    "atm_oi_pct": 28.73,
+    "writing_oi_pct": 56.72,
+    "lot_size": 20,
+    "reasons": [
+      "Trend: price below VWAP 82913.6, EMA20 < EMA50",
+      "ATM 82600 PE long build-up: premium +19.8%, OI +28.7%",
+      "Call writing (82600, 82700, 82800): OI +56.7%",
+      "Opening range low 82818.8 broken, volume 1.7x (vs 20-candle avg)",
+      "SL = previous candle high, target 1:4"
+    ],
+    "result": "OPEN",
+    "exit": null,
+    "exit_time": null,
+    "r": null,
+    "points": null,
+    "opt_exit": null,
+    "opt_points": null,
+    "group": "INDEX",
+    "delta": 0.46,
+    "opt_key": "BSE_FO|821751",
+    "score": 78,
+    "grade": "B",
+    "score_parts": {
+      "Trend strength": 10.1,
+      "Breakout candle": 9.3,
+      "Volume": 4.9,
+      "OI build-up": 15.0,
+      "PCR": 8.9,
+      "Room to OI wall": 15.0,
+      "Option IV": 10.0,
+      "India VIX": 5.0,
+      "Market alignment": 0.0
+    },
+    "score_notes": {
+      "plus": [
+        "heavy fresh OI build-up and writing",
+        "PCR 0.83 falling in your favour",
+        "no big OI wall before target (next at 82000)"
+      ],
+      "minus": [
+        "broader market against the trade"
+      ]
+    },
+    "vix_at": 13.1,
+    "low_vix": false,
+    "rules_version": "2026-12-21a",
+    "created_at": "2026-12-24 09:50:23",
+    "or_width_atr": 0.33,
+    "blocked": true,
+    "block_reason": "narrow opening range: 0.33 x daily ATR (need 0.43+)",
+    "alt_result": "OPEN",
+    "alt_r": null,
+    "alt_exit_premium": null,
+    "alt_exit_time": null,
+    "alt_risk_premium": 89.6
   }
 }
