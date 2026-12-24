@@ -19,6 +19,7 @@ from .snapshot import SnapshotError, build_snapshot, validate_snapshot
 IST = ZoneInfo(config.TZ)
 CURRENT_RELATIVE_PATH = Path("docs") / "snapshot.json"
 ARCHIVE_RELATIVE_PATH = Path("data") / "snapshots"
+PREVIOUS_GOOD_RELATIVE_PATH = ARCHIVE_RELATIVE_PATH / "previous-good.json"
 RETENTION_DAYS = 60
 
 
@@ -48,16 +49,49 @@ def _atomic_write(path: Path, payload: bytes) -> None:
 
 
 def _read_current(path: Path) -> dict | None:
-    if not path.exists():
-        return None
+    """Validate the existing file before using it or replacing either pointer."""
     try:
         value = json.loads(path.read_text(encoding="utf-8"))
         if not isinstance(value, dict):
-            raise SnapshotError("existing dashboard snapshot is not an object")
+            raise SnapshotError("snapshot is not an object")
         validate_snapshot(value)
         return value
-    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
-        raise SnapshotError("existing dashboard snapshot is unreadable; refusing to overwrite it") from exc
+    except FileNotFoundError:
+        if not path.is_symlink():
+            return None
+        raise SnapshotError("snapshot pointer is a broken link; refusing to overwrite it")
+    except (OSError, UnicodeDecodeError, ValueError, TypeError, OverflowError) as exc:
+        raise SnapshotError(f"{path.name} is invalid; refusing to overwrite it") from exc
+
+
+def _encode(snapshot: dict) -> bytes:
+    """Canonical encoding for a previously validated public snapshot."""
+    return (json.dumps(snapshot, ensure_ascii=False, sort_keys=True, separators=(",", ":")) + "\n").encode("utf-8")
+
+
+def _generated(snapshot: dict) -> datetime:
+    """Parse the immutable source timestamp in an already validated snapshot."""
+    return datetime.fromisoformat(snapshot["generated_at"].replace("Z", "+00:00"))
+
+
+def _check_pointer_order(current: dict | None, backup: dict | None, stamp: datetime) -> None:
+    """Prevent a lost current pointer or rollback from silently reusing a sequence."""
+    if current is None:
+        if backup is not None:
+            raise SnapshotError("current snapshot is missing but previous-good exists; refusing to restart sequence")
+        return
+    if stamp < _generated(current):
+        raise SnapshotError("new timestamp precedes the current snapshot")
+    if backup is None:
+        return
+    if _generated(backup) > _generated(current):
+        raise SnapshotError("previous-good snapshot is newer than the current pointer")
+    current_id = current["snapshot_id"].rsplit("|", 1)
+    backup_id = backup["snapshot_id"].rsplit("|", 1)
+    if current_id[0] == backup_id[0]:
+        backup_seq, current_seq = int(backup_id[1]), int(current_id[1])
+        if backup_seq > current_seq or (backup_seq == current_seq and backup != current):
+            raise SnapshotError("previous-good sequence conflicts with current pointer")
 
 
 def _read_swing_state(root: Path) -> dict | None:
@@ -112,12 +146,13 @@ def publish_current_snapshot(
     """Publish the current store as docs/snapshot.json; archive and prune at close.
 
     The caller is the live-scan job. Swing and renderer processes must not call
-    this function. Missing or corrupt prior snapshots fail closed rather than
-    silently replacing the public pointer.
+    this function. Corrupt pointers or a missing current pointer with a
+    previous-good copy fail closed; normal first publication starts at one.
     """
     root = Path(root or config.ROOT)
     current_path = root / CURRENT_RELATIVE_PATH
     archive_dir = root / ARCHIVE_RELATIVE_PATH
+    backup_path = root / PREVIOUS_GOOD_RELATIVE_PATH
     stamp = generated_at or datetime.now(tz=IST)
     if stamp.tzinfo is None or stamp.utcoffset() is None:
         raise SnapshotError("generated_at must be timezone-aware")
@@ -130,6 +165,8 @@ def publish_current_snapshot(
     with store.locked():
         saved = store.load()
         previous = _read_current(current_path)
+        backup = _read_current(backup_path)
+        _check_pointer_order(previous, backup, stamp)
         sequence = _next_sequence(previous, config.RULES_VERSION, snapshot_day.isoformat())
         snapshot = build_snapshot(
             saved,
@@ -141,7 +178,13 @@ def publish_current_snapshot(
             swing_state=_read_swing_state(root),
         )
         validate_snapshot(snapshot)
-        encoded = (json.dumps(snapshot, ensure_ascii=False, sort_keys=True, separators=(",", ":")) + "\n").encode("utf-8")
+        encoded = _encode(snapshot)
+        # Save only a previously published, validated current snapshot. If the
+        # next current write fails, both readable pointers still identify that
+        # prior publication (never an unpublished candidate). First publication
+        # has no previous-good snapshot.
+        if previous is not None:
+            _atomic_write(backup_path, _encode(previous))
         _atomic_write(current_path, encoded)
 
         if market_closed:

@@ -15,3 +15,9 @@ coverage; overall 85% is not achieved. The planned paper ledger is WP-D, not
 the existing research observation ledger; add reconciliation and coverage
 tests when it exists. WP-B/C/D should improve their modules directly.
 The target is visible rather than used to silently weaken an existing gate.
+
+WP-B integrated coverage run before the final focused request-budget regression:
+420 tests passed, package 77.58% line / 67.19% branch. Costs 98.51%,
+strategy 91.25%, store 86.75%, observation ledger 98.04%, holiday calendar
+82.42%, candle validator 83.19%. Coverage remains a quality target, not
+evidence of live latency or trading profitability.

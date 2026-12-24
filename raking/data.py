@@ -2,12 +2,14 @@
 from __future__ import annotations
 
 import json
+import logging
 import re
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 from typing import Any, Callable
 
 import pandas as pd
 
+from .candle_validation import CandleValidationError, require_candles, through_cutoff
 from .contracts import (
     ContractDataError,
     contract_lot_size,
@@ -66,6 +68,7 @@ def _opts_slice(opts_full: dict, day: date) -> dict:
         s = f[f["ts"].dt.date == day]
         if not s.empty:
             out[k] = s.reset_index(drop=True)
+            out[k].attrs.update(f.attrs)
     return out
 
 
@@ -77,34 +80,66 @@ class LazyOpts(dict):
     def __init__(self, api: Upstox, keys: dict, cutoff, mins: int):
         super().__init__()
         self.api, self.keys, self.cutoff, self.mins = api, keys, cutoff, mins
+        self.validation_issues: dict = {}
 
     def get(self, k: Any, default: Any = None) -> Any:
         """Fetch and cache missing option candles for a listed key on demand."""
         if k not in self and k in self.keys:
             try:
                 o = self.api.intraday(self.keys[k], self.mins)
-                o = o[o["ts"] <= self.cutoff].reset_index(drop=True)
+                # Quarantine malformed option rows independently; valid sparse
+                # observations remain usable only via exact timestamp lookup.
+                o = require_candles(o, "option", interval_minutes=self.mins)
+                issues = o.attrs.get("candle_quality_issues", {})
+                warnings = o.attrs.get("candle_quality_warnings", {})
+                if issues or warnings:
+                    self.validation_issues[k] = f"issues={issues}, warnings={warnings}"
+                    logging.getLogger(__name__).warning("option candle quality %s", self.validation_issues[k])
+                o = through_cutoff(o, self.cutoff).reset_index(drop=True)
+            except CandleValidationError as exc:
+                self.validation_issues[k] = str(exc)
+                logging.getLogger(__name__).warning("%s", exc)
+                o = pd.DataFrame(columns=COLS)
             except UpstoxError:
                 o = pd.DataFrame(columns=COLS)
             self[k] = o
         return super().get(k, default)
 
 
-def live_day(api: Upstox, idx: str, today: date) -> IndexDay | None:
+def _session_windows(cutoff: pd.Timestamp, windows) -> tuple[tuple[pd.Timestamp, pd.Timestamp], ...]:
+    """Convert trusted calendar bounds; unknown falls back to existing regular session."""
+    if windows is None:
+        day = cutoff.normalize()
+        return ((day + pd.Timedelta(hours=9, minutes=15),
+                 day + pd.Timedelta(hours=15, minutes=30)),)
+    return tuple((pd.Timestamp(start), pd.Timestamp(end)) for start, end in windows)
+
+
+def _last_closed(cutoff: pd.Timestamp, mins: int, windows) -> pd.Timestamp | None:
+    """Latest fully elapsed candle start within the applicable session windows."""
+    interval = pd.Timedelta(minutes=mins)
+    candidates = []
+    for start, end in windows:
+        latest = min(cutoff, end - interval)
+        if latest >= start:
+            candidates.append(start + ((latest - start) // interval) * interval)
+    return max(candidates) if candidates else None
+
+
+def live_day(api: Upstox, idx: str, today: date, *, session_windows: tuple[tuple[datetime, datetime], ...] | None = None) -> IndexDay | None:
     """Assemble closed-candle inputs for the current trading day."""
     c = api.spec(idx)
     mins = S["candle_minutes"]
     cutoff = pd.Timestamp.now(tz=config.TZ) - pd.Timedelta(minutes=mins)   # closed candles only
     spot = api.intraday(c["spot_key"], mins)
-    spot = spot[spot["ts"] <= cutoff]
+    spot = through_cutoff(spot, cutoff)
     if spot.empty:
         return None
     fut = api.near_future(idx, today)
     hist = api.historical(fut["instrument_key"], today - timedelta(days=8), today - timedelta(days=1), mins)
     intra = api.intraday(fut["instrument_key"], mins)
-    f = pd.concat([x for x in (hist, intra) if not x.empty])
-    f = f.sort_values("ts").drop_duplicates("ts")
-    f = f[f["ts"] <= cutoff].reset_index(drop=True)
+    hist = through_cutoff(hist, cutoff)
+    intra = through_cutoff(intra, cutoff)
     expiries = api.listed_option_expiries(idx)
     exp = validated_option_expiry(
         idx, today, expiries, option_expiry_for(today, expiries)
@@ -135,6 +170,21 @@ def live_day(api: Upstox, idx: str, today: date) -> IndexDay | None:
             )
         lot = option_lots.pop()
         lot = crosscheck_lot_history(idx, exp, lot)
+    windows = _session_windows(cutoff, session_windows)
+    expected_last = _last_closed(cutoff, mins, windows)
+    # No prior-session or incomplete data may become the current signal inputs.
+    if expected_last is None:
+        return None
+    spot = require_candles(spot, "spot", interval_minutes=mins,
+                          expected_last=expected_last, session_windows=windows)
+    intra = require_candles(intra, "future", interval_minutes=mins,
+                           expected_last=expected_last, session_windows=windows)
+    hist = require_candles(hist, "future", interval_minutes=mins)
+    # Warm-up and live ranges must not overlap. Valid special-session gaps in
+    # the current day are already checked above using the supplied windows.
+    if not hist.empty and hist["ts"].iloc[-1] >= intra["ts"].iloc[0]:
+        raise CandleValidationError("future candles quarantined (overlapping warmup)")
+    f = pd.concat([hist, intra], ignore_index=True)
     return IndexDay(idx, c["step"] or 1, str(exp), prepare_fut(f), spot.reset_index(drop=True),
                     LazyOpts(api, keys, cutoff, mins), fut.get("trading_symbol", ""), lot,
                     strikes=strikes or None)
@@ -145,7 +195,7 @@ def daily_bars(api: Upstox, key: str, today: date) -> pd.DataFrame:
     """Daily candles up to yesterday (about 100 calendar days), cached on disk once a day."""
     start, end = today - timedelta(days=110), today - timedelta(days=1)
     df = cached(f"daily_{key}", start, end, lambda: api.daily(key, start, end))
-    return df.sort_values("ts").reset_index(drop=True)
+    return require_candles(df, "spot")
 
 
 def daily_closes(api: Upstox, key: str, today: date) -> pd.Series:
@@ -170,7 +220,14 @@ def stock_orbs(api: Upstox, today: date) -> dict:
             c = api.intraday(row["instrument_key"], S["candle_minutes"])
         except UpstoxError:
             return None
-        c = c[c["ts"] < end]
+        try:
+            c = through_cutoff(c, end - pd.Timedelta(minutes=S["candle_minutes"]))
+            c = require_candles(c, "future", interval_minutes=S["candle_minutes"],
+                                expected_first=end.normalize() + pd.Timedelta(hours=9, minutes=15),
+                                expected_last=end - pd.Timedelta(minutes=S["candle_minutes"]))
+        except CandleValidationError as exc:
+            logging.getLogger(__name__).warning("%s", exc)
+            return None
         if len(c) < S["orb_minutes"] // S["candle_minutes"]:
             return None
         return row["underlying_symbol"], [float(c["high"].max()), float(c["low"].min()), row["instrument_key"]]
@@ -231,6 +288,7 @@ def backtest_days(api: Upstox, idx: str, start: date, end: date, progress: Progr
     warm = start - timedelta(days=10)
     spot = cached(f"spot_{idx}", warm, end, lambda: api.historical(c["spot_key"], warm, end, mins))
 
+    spot = require_candles(spot, "spot", interval_minutes=mins)
     # ---------------- futures (continuous)
     listed_f = api.futures(idx)
     fut_exp = {e: ("listed", r["instrument_key"]) for e, r in zip(listed_f["expiry_date"], listed_f.to_dict("records"))}
@@ -262,6 +320,7 @@ def backtest_days(api: Upstox, idx: str, start: date, end: date, progress: Progr
             _say(progress, f"  skip {e}: {err}")
             continue
         if not df.empty:
+            df = require_candles(df, "future", interval_minutes=mins)
             parts.append(df[(df["ts"].dt.date >= s) & (df["ts"].dt.date <= t)])
         if e >= end:
             break
@@ -311,7 +370,16 @@ def backtest_days(api: Upstox, idx: str, start: date, end: date, progress: Progr
                     except UpstoxError:
                         continue
                     if not df.empty:
-                        opts_full[(k, typ)] = df
+                        try:
+                            clean = require_candles(df, "option", interval_minutes=mins)
+                            opts_full[(k, typ)] = clean
+                            issues = clean.attrs.get("candle_quality_issues", {})
+                            warnings = clean.attrs.get("candle_quality_warnings", {})
+                            if issues or warnings:
+                                _say(progress, f"option candle quality issues={issues}, warnings={warnings}")
+                        except CandleValidationError as exc:
+                            _say(progress, str(exc))
+                            logging.getLogger(__name__).warning("%s", exc)
         for d in ds:
             sd = sp[sp["ts"].dt.date == d].reset_index(drop=True)
             od = _opts_slice(opts_full, d)

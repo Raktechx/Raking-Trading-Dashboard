@@ -67,6 +67,7 @@ Paths below are relative to the repository root.
 | `raking/__init__.py` | Package marker. |
 | `raking/config.py` | Central index, stock, trading and path settings; existing rules version. Some thresholds still reside in individual strategy/alert modules. |
 | `raking/upstox.py`, `raking/data.py` | Read-only market-data client; fetch/caching, instrument and per-day input assembly. |
+| `raking/candle_validation.py`, `raking/source_fallback.py` | Validate candle quality, quarantine malformed inputs and label cached data stale; no synthetic prices. |
 | `raking/contracts.py`, `raking/holidays.py`, `raking/demo.py` | Dated contract checks, exchange holiday lookup/cache, and deterministic simulated data. |
 | `raking/strategy.py`, `raking/quality.py`, `raking/live.py` | Indicator preparation, CE/PE signal conditions, score/eligibility checks, orchestration and paper exits. |
 | `raking/hold2.py`, `raking/tier.py`, `raking/tiertrack.py` | Additional hold and tier results/fields; not evidence of independently validated live improvement. |
@@ -76,7 +77,7 @@ Paths below are relative to the repository root.
 | `raking/backtest.py`, `raking/research.py`, `raking/analysis.py` | Historical simulations, filter helpers and reporting/Excel analysis. Analysis also serves the original dashboards. |
 | `raking/health.py` | Allowlisted, best-effort scan-cycle telemetry; atomically writes health.json without driving trading decisions. |
 | `raking/observation_ledger.py`, `raking/run_registry.py` | Append-only research observations and run manifests. These are not the operational paper trade ledger. |
-| `raking/snapshot.py`, `raking/snapshot_publish.py`, `raking/snapshot_source.py` | Allowlisted deterministic snapshot schema/checksum; locked single-writer atomic publication; source freshness metadata and scanner-side adapter. Snapshot writes are not dashboard responsibilities. |
+| `raking/snapshot.py`, `raking/snapshot_publish.py`, `raking/snapshot_source.py` | Allowlisted deterministic snapshot schema/checksum; locked single-writer atomic publication; source freshness metadata, validated previous-good fallback and scanner-side adapter. Snapshot writes are not dashboard responsibilities. |
 | `raking/site.py`, `raking/journal.py`, `raking/reports.py`, `raking/swing_tab.py` | Existing static/dashboard HTML, reports, journal and local browser notes. |
 | `raking/dashboard_data.py`, `raking/dashboard_recorded.py`, `raking/dashboard_bookmarks.py` | Validated snapshot aggregation, descriptive outcomes and legacy destination helpers, shared by paired renderers. They must not fetch data, alert or change any trade. |
 | `raking/dashboard_static.py`, `raking/dashboard_streamlit.py`, `raking/dashboard_release.py` | Snapshot-only renderers and a two-file offline output builder. Present in code but not the original live app/site builder. |

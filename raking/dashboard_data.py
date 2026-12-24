@@ -284,7 +284,7 @@ def build_dashboard_view(
     try:
         validate_snapshot(snapshot)
         generated = _timestamp(snapshot.get("generated_at"))
-    except (SnapshotError, TypeError, ValueError):
+    except (SnapshotError, TypeError, ValueError, OverflowError):
         return _unavailable("missing_or_invalid_snapshot")
 
     age_seconds = (current - generated.astimezone(timezone.utc)).total_seconds()
@@ -365,3 +365,32 @@ def load_dashboard_snapshot(
     if not isinstance(payload, Mapping):
         return _unavailable("snapshot_not_object")
     return build_dashboard_view(payload, now=now, stale_after_minutes=stale_after_minutes)
+
+
+def load_staging_snapshot(
+    path: str | Path = DEFAULT_SNAPSHOT_PATH,
+    *,
+    previous_good: str | Path | None = None,
+    now: datetime | None = None,
+    stale_after_minutes: int = DEFAULT_STALE_MINUTES,
+) -> dict[str, Any]:
+    """Opt-in staging-only previous-good fallback; never writes or repairs a file.
+
+    Valid current data always wins. If the current pointer is unavailable, an
+    explicitly supplied and independently validated previous-good snapshot can
+    be displayed as stale regardless of timestamp age, with current failure
+    reason and source metadata. The legacy dashboard loader is unchanged.
+    """
+    primary = load_dashboard_snapshot(path, now=now, stale_after_minutes=stale_after_minutes)
+    if primary["status"] != "unavailable" or previous_good is None:
+        return primary
+    backup = load_dashboard_snapshot(previous_good, now=now, stale_after_minutes=stale_after_minutes)
+    if backup["status"] == "unavailable":
+        return {**primary, "fallback_used": False, "fallback_reason": backup["reason"]}
+    return {
+        **backup,
+        "status": "stale",
+        "reason": "previous_good_fallback",
+        "fallback_used": True,
+        "fallback_reason": primary["reason"],
+    }

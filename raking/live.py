@@ -349,9 +349,23 @@ def retry_unsent(saved: dict, send_alerts: bool = True, today: str | None = None
     return n
 
 
-def _load(api, idx, today, demo_mode, status, days):
+def _load(api, idx, today, demo_mode, status, days, *, session_windows=None, calendar_checked=False):
+    if not demo_mode:
+        now = now_ist()
+        if calendar_checked:
+            known_closed = session_windows is not None and not any(a <= now <= b for a, b in session_windows)
+        else:
+            known_closed = idx == "SENSEX" and bool(holidays.closed("BSE", now))
+        if known_closed:
+            status[idx] = holidays.EXCHANGE_CLOSED_STATUS
+            return
     try:
-        d = demo.live_day(idx, today) if demo_mode else data.live_day(api, idx, today)
+        if demo_mode:
+            d = demo.live_day(idx, today)
+        elif session_windows is not None:
+            d = data.live_day(api, idx, today, session_windows=session_windows)
+        else:
+            d = data.live_day(api, idx, today)
         if d is None:
             status[idx] = ("OK (waiting for first candle)" if now_ist().strftime("%H:%M") < "09:35" else "No candles after 9:35 - Upstox data delayed (or exchange holiday)")
             return
@@ -381,9 +395,13 @@ def scan(api: Upstox | None = None, send_alerts: bool = True, demo_mode: bool = 
     tday = str(today)
     status, days = {}, {}
 
+    # Resolve exchange windows once per cycle; unknown retains existing regular-session behavior.
+    sessions = {} if demo_mode else holidays.calendar_sessions_map(("NSE", "BSE"), now_ist())
     # ---------------- index options
     for idx in config.INDICES:
-        _load(api, idx, today, demo_mode, status, days)
+        _load(api, idx, today, demo_mode, status, days,
+              session_windows=sessions.get("BSE" if idx == "SENSEX" else "NSE"),
+              calendar_checked=not demo_mode)
     charts = {k: d.fut[d.fut["day"] == today].copy() for k, d in days.items()}
     checks = {}
     ctx = {"market": {k: quality.bias(d) for k, d in days.items()}}
@@ -418,7 +436,8 @@ def scan(api: Upstox | None = None, send_alerts: bool = True, demo_mode: bool = 
             for sym in dict.fromkeys(open_stocks + cands):   # open trades first, then strongest first
                 if sym not in open_stocks and (now_ist() - t0).total_seconds() > budget:
                     continue   # time budget used: weaker movers wait for the next scan, alerts stay on time
-                _load(api, sym, today, demo_mode, status, stock_days)
+                _load(api, sym, today, demo_mode, status, stock_days,
+                      session_windows=sessions.get("NSE"), calendar_checked=not demo_mode)
             done = [c for c in cands if c in stock_days]
             status["STOCKS"] = (f"OK ({len(cands)} stocks past their range, {len(done)} fully checked: "
                                 f"{', '.join(done) or '-'})")
@@ -575,6 +594,9 @@ def fast_exits(api: Upstox | None = None, send_alerts: bool = True) -> list[dict
     tday = str(now.date())
     open_ = [s for s in store.today_signals(saved, tday, include_blocked=True)
              if s.get("result") == "OPEN" and s.get("opt_entry") and (s.get("opt_sl") or s.get("opt_tp"))]
+    if any(s.get("index") == "SENSEX" for s in open_) and holidays.closed("BSE", now):
+        # Do not interpret stale holiday quotations as an intraday exit.
+        open_ = [s for s in open_ if s.get("index") != "SENSEX"]
     if not open_:
         return []
     api = api or Upstox()

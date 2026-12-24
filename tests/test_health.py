@@ -75,3 +75,27 @@ def test_fresh_scan_explicit_closed_status_overrides_old_feed_health():
                           started_at=START, finished_at=END, components=OK)
     assert result["market_closed"] is True
     assert result["error_counts"]["total_source"] == 0
+
+
+def test_failed_source_keeps_only_stale_prior_good_timestamp():
+    previous = build_health(state(), started_at=START, finished_at=END, components=OK)
+    later = END + timedelta(minutes=5)
+    result = build_health(state(), started_at=later, finished_at=later + timedelta(seconds=1),
+                          components={**OK, "scan": "error"}, previous_health=previous)
+    row = result["sources"]["NIFTY"]
+    assert row["status"] == "unavailable"
+    assert row["last_recorded_check"] is None
+    assert row["last_good_check"] == previous["sources"]["NIFTY"]["last_good_check"]
+    assert row["stale_fallback"] is True
+    assert result["sources"]["BANKNIFTY"]["last_good_check"] is None
+    assert result["sources"]["BANKNIFTY"]["stale_fallback"] is False
+
+
+def test_prior_health_timestamp_is_not_trusted_if_future_or_malformed():
+    future = (END + timedelta(days=1)).isoformat()
+    prior = {"sources": {"NIFTY": {"last_good_check": future},
+                         "BANKNIFTY": {"last_good_check": "secret-value"}}}
+    result = build_health({}, started_at=START, finished_at=END,
+                          components={**OK, "scan": "error"}, previous_health=prior)
+    assert not any(row["stale_fallback"] for row in result["sources"].values())
+    assert "secret-value" not in json.dumps(result)

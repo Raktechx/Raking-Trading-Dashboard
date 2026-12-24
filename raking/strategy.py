@@ -87,6 +87,13 @@ def _asof(df: pd.DataFrame | None, ts, col: str):
     i = int(df["ts"].array.searchsorted(pd.Timestamp(ts), side="right")) - 1
     if i < 0:
         return None
+    # Provider-validated option series may be sparse. A requested price/OI
+    # cannot be carried forward from an earlier candle or inferred from a
+    # zero-volume bar. Legacy/research fixtures without that marker retain
+    # their existing behavior.
+    if df.attrs.get("validated_option_exact") is True:
+        if df["ts"].iat[i] != pd.Timestamp(ts) or df["volume"].iat[i] <= 0:
+            return None
     return float(df[col].iat[i])
 
 

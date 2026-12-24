@@ -8,12 +8,12 @@ page will consume this schema in WP-F; existing dashboards do not need it.
 
 | Field | Meaning |
 |---|---|
-| schema_version | Health contract version (1) |
+| schema_version | Health contract version (2) |
 | cycle_started_at / cycle_finished_at | UTC runner cycle timestamps |
 | last_scan_at | Last valid recorded scan timestamp (IST), or null |
 | market_closed | Explicit market-closure observation |
 | components | scan, swing, snapshot subprocess outcome: ok/error/skipped |
-| sources | Fixed NIFTY, BANKNIFTY, SENSEX, STOCKS status and last recorded check, not an independent feed timestamp |
+| sources | Fixed NIFTY, BANKNIFTY, SENSEX, STOCKS status and last recorded check, last good check and stale-fallback flag; not independent feed timestamps |
 | error_counts | Per-cycle source/component 0 or 1 and totals; not lifetime totals |
 
 Successful exit of a scanner subprocess alone does not imply fresh feeds.

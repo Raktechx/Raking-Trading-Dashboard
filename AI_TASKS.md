@@ -59,4 +59,5 @@ The owner-approved [MASTER_WORK_ORDER.md](MASTER_WORK_ORDER.md) controls this bu
 Status lines refer to implementation PRs, not final acceptance or permission to deploy.
 
 - **WP-A — IN REVIEW:** architecture map, public API typing/documentation (202/203; protected original `site.py` deliberately untouched), non-blocking mypy-lite, coverage artifact and regression tests, unchanged central strategy/quality constants, and best-effort scan-cycle health. Core costs/strategy/store/observation coverage improved; overall 85% is not yet met, and paper ledger coverage awaits WP-D. Original live page and rules unchanged.
-- **WP-B–H — TODO:** build in master-order sequence, with separate PRs. No live dashboard switch until BUILD COMPLETE, independent Muse verification and Claude approval.
+- **WP-B — IN REVIEW:** bounded retry, source quality and stale diagnostic fallback, NSE/BSE calendar/session restrictions, validated previous-good snapshot recovery; no alternate source or stale candles substituted into trading.
+- **WP-C–H — TODO:** build in master-order sequence, with separate PRs. No live dashboard switch until BUILD COMPLETE, independent Muse verification and Claude approval.

@@ -17,7 +17,7 @@ from typing import Any, Mapping
 from . import config
 from .snapshot_source import FEED_NAMES, _parse_ist_timestamp, health_and_feeds
 
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
 COMPONENTS = ("scan", "swing", "snapshot")
 RESULTS = frozenset({"ok", "error", "skipped"})
 
@@ -37,6 +37,7 @@ def build_health(
     finished_at: datetime,
     components: Mapping[str, str],
     market_closed: bool = False,
+    previous_health: Mapping[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Return allowlisted source states, timestamps and per-cycle error counts."""
     if any(t.tzinfo is None or t.utcoffset() is None for t in (started_at, finished_at)):
@@ -61,6 +62,22 @@ def build_health(
         health, feeds = health_and_feeds(live_state, now=finished_at, market_closed=market_closed)
     source_errors = {name: int(value not in {"ok", "market_closed"}) for name, value in health.items()}
     component_errors = {name: int(components[name] == "error") for name in COMPONENTS}
+    prior = previous_health.get("sources", {}) if isinstance(previous_health, Mapping) else {}
+    sources: dict[str, dict[str, Any]] = {}
+    for name in FEED_NAMES:
+        previous = prior.get(name, {}) if isinstance(prior, Mapping) else {}
+        # Keep only a validated timestamp as diagnostic fallback. Never reuse
+        # stale prices or label the current status healthy based on prior data.
+        last_good = _parse_ist_timestamp(previous.get("last_good_check")) if isinstance(previous, Mapping) else None
+        if last_good is not None and last_good > finished_at:
+            last_good = None
+        if health[name] == "ok":
+            last_good = _parse_ist_timestamp(feeds[name])
+        sources[name] = {
+            "status": health[name], "last_recorded_check": feeds[name],
+            "last_good_check": last_good.isoformat() if last_good else None,
+            "stale_fallback": health[name] not in {"ok", "market_closed"} and last_good is not None,
+        }
     return {
         "schema_version": SCHEMA_VERSION,
         "cycle_started_at": started_at.astimezone(timezone.utc).isoformat(),
@@ -68,8 +85,7 @@ def build_health(
         "last_scan_at": last_scan.isoformat() if last_scan else None,
         "market_closed": market_closed,
         "components": {name: components[name] for name in COMPONENTS},
-        "sources": {name: {"status": health[name], "last_recorded_check": feeds[name]}
-                    for name in FEED_NAMES},
+        "sources": sources,
         "error_counts": {"sources": source_errors, "components": component_errors,
                          "total_source": sum(source_errors.values()),
                          "total_component": sum(component_errors.values())},
@@ -107,6 +123,7 @@ def main(argv: list[str] | None = None) -> int:
             started_at=started_at, finished_at=datetime.now(timezone.utc),
             components={name: getattr(args, name) for name in COMPONENTS},
             market_closed=args.market_closed,
+            previous_health=_read_state(config.DATA_DIR / "health.json"),
         )
         write_health(config.DATA_DIR / "health.json", payload)
     except (OSError, ValueError, TypeError):
