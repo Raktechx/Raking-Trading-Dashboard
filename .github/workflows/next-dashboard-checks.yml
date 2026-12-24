@@ -29,7 +29,7 @@ concurrency:
 
 jobs:
   browser:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04 # Playwright 1.57 supports Noble; latest moved to 26.04.
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
