@@ -37,53 +37,26 @@ def lot_pnl(s: dict) -> float | None:
 LINE = "━━━━━━━━━━━━━━━━"
 
 
-def eod_text(saved: dict, today: str, everything: dict | None = None) -> str:
-    """Market-close report: today's trades, result of each, today's R and the running record."""
-    icon = {"TP": "🎯", "SL": "🛑", "TIME": "⏱️", "OPEN": "🟡"}
-    sigs = store.today_signals(saved, today)
-    lines = [f"📊 <b>MARKET CLOSE REPORT</b> · {pd.Timestamp(today):%a %d %b}", LINE]
-    if not sigs:
-        lines.append("No signal today.")
-    else:
-        tp = sum(s.get("result") == "TP" for s in sigs)
-        sl = sum(s.get("result") == "SL" for s in sigs)
-        lines.append(f"<b>Today</b> · {len(sigs)} signal{'s' * (len(sigs) != 1)} · 🎯 {tp} · 🛑 {sl}")
-        for s in sigs:
-            r, p = s.get("r"), lot_pnl(s)
-            lines.append(f"{icon.get(s.get('result'), '•')} {s['signal_time']} <b>{html.escape(s['option'])}</b>")
-            lines.append(f"     {notify._rs(s.get('opt_entry'))} → {notify._rs(s.get('opt_exit'))}"
-                         + (f" · {float(r):+.1f}R" if r is not None else "")
-                         + (f" · ₹{p:+,.0f}" if p is not None else ""))
-        rs = [float(s["r"]) for s in sigs if s.get("r") is not None]
-        ps = [lot_pnl(s) for s in sigs if lot_pnl(s) is not None]
-        if rs:
-            lines.append(f"💰 <b>{sum(rs):+.1f}R · ₹{sum(ps):+,.0f}</b> <i>(1 lot, after costs)</i>")
-    if everything:
-        blk = [s for s in store.today_signals(everything, today, include_blocked=True) if s.get("blocked")]
-        if blk:
-            lines += ["", f"🚫 <b>Skipped by filters</b> · {len(blk)}"]
-            for s in blk[:6]:
-                why = html.escape(str(s.get("block_reason") or "filter").split(" (")[0].split(":")[0][:38])
-                lines.append(f"{icon.get(s.get('result'), '•')} {html.escape(s['option'])} · {why}")
-            if len(blk) > 6:
-                lines.append(f"… and {len(blk) - 6} more")
-    done = [s for s in saved.values() if s.get("result") in ("TP", "SL", "TIME")]
-    if done:
-        r = pd.Series([float(s["r"]) for s in done])
-        p = sum(lot_pnl(s) or 0 for s in done)
-        lines += ["", LINE, f"📈 <b>All-time</b> · {len(done)} trades · win {(r > 0).mean() * 100:.0f}%",
-                  f"<b>{r.sum():+.1f}R · ₹{p:+,.0f}</b> <i>(1 lot, after costs)</i>"]
-        for name, grp in (("Index", [s for s in done if s["index"] in config.INDICES]),
-                          ("Stocks", [s for s in done if s["index"] not in config.INDICES])):
-            if grp:
-                lines.append(f"• {name}: {len(grp)} · ₹{sum(lot_pnl(s) or 0 for s in grp):+,.0f}")
-    tt = tiertrack.summary(saved)
-    if tt:
-        lines += ["", tt]
-    sw = swing_open()
-    if sw:
-        lines += ["", f"🔄 Swing: {sw} open"]
-    return "\n".join(lines)
+def eod_text(saved: dict, today: str, everything: dict | None = None, *,
+             swing: dict | None = None, options_available: bool = True) -> str:
+    """Market-close summary using only recorded paper source evidence."""
+    try:
+        from raking.daily_close import format_daily_close
+
+        options = (everything if everything is not None else saved) if options_available else None
+        return format_daily_close(options, today, swing=swing, all_options_supplied=everything is not None)
+    except Exception:
+        # Do not echo exception text or stop the scheduled scan on formatting.
+        return "MARKET CLOSE REPORT\nRecorded summary unavailable."
+
+
+def _summary_swing() -> dict | None:
+    """Read optional swing source without turning missing data into zero."""
+    try:
+        raw = json.loads((config.DATA_DIR / "pullback_signals.json").read_text(encoding="utf-8"))
+        return raw if isinstance(raw, dict) else None
+    except (OSError, ValueError):
+        return None
 
 
 def market_overview() -> dict:
@@ -293,7 +266,8 @@ def main() -> None:
     everything = store.load(store.DEMO_STORE if is_demo else None)
     saved = store.active(everything)
     if weekday and not is_demo and (now.hour, now.minute) > (15, 30) and not st["eod_sent"]:
-        notify.send(eod_text(saved, today, everything))
+        notify.send(eod_text(saved, today, everything, swing=_summary_swing(),
+                             options_available=store.STORE.is_file()))
         if now.weekday() == 4:   # Friday: weekly report
             notify.send(week_text(saved, today))
         days = token_days_left()

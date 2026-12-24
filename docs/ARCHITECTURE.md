@@ -119,3 +119,9 @@ outside the checkout. It validates the stored snapshot and stages only
 `index.html` and `snapshot.json`. Do not dispatch production workflows
 or run the live scanner to test documentation. No live orders or broker
 order APIs belong anywhere in this architecture.
+
+### Alert presentation and delivery (WP-E)
+
+- `raking/telegram_format.py`: pure paper-signal/result formatting; no transport.
+- `raking/daily_close.py`: evidence-based daily close summary.
+- `raking/live.py`: serialized durable attempt/outcome and bounded retries; see [ALERT_DELIVERY.md](ALERT_DELIVERY.md).
