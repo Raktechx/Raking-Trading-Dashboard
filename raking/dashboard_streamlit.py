@@ -14,7 +14,9 @@ import streamlit as st
 
 from .dashboard_data import closed_record_label, complete_monthly_pnl, coverage_label, feed_rows, feed_summary, journal_rows
 from .dashboard_data import DEFAULT_SNAPSHOT_PATH, load_dashboard_snapshot, open_summary, overview_rows, snapshot_time_ist
-from .dashboard_recorded import OUTCOME_COLUMNS, OUTCOME_NOTE, recorded_outcome_rows
+from .dashboard_recorded import (OUTCOME_COLUMNS, OUTCOME_NOTE, cohort_count_detail,
+                                 recorded_cohort_summary, recorded_outcome_rows)
+from .dashboard_data import data_readiness_label, pnl_readiness_label
 from .dashboard_bookmarks import (PLAYBOOK_NOTE, PLAYBOOK_URL, RECORD_COLUMNS, RECORD_NOTE,
                                   WORKBOOK_NOTE, WORKBOOK_URL, trade_record_rows, trade_record_summary)
 
@@ -90,6 +92,8 @@ def _status_banner(view: Mapping[str, Any]) -> None:
     else:
         st.info("Snapshot current")
     st.caption(feed_summary(view))
+    if label := data_readiness_label(view):
+        st.caption(label)
 
 
 def _overview(view: Mapping[str, Any]) -> None:
@@ -108,6 +112,8 @@ def _overview(view: Mapping[str, Any]) -> None:
         _metric("Win rate (%)", view.get("win_rate"), "Percentage of closed trades with positive net P&L.")
     st.caption(closed_record_label(view))
     st.caption(coverage_label(view))
+    if label := pnl_readiness_label(view):
+        st.info(label.replace("below", "in Reports"))
     cols2 = st.columns(4)
     with cols2[0]:
         _metric("Profit factor", view.get("profit_factor"))
@@ -207,6 +213,11 @@ def _reports(view: Mapping[str, Any]) -> None:
 def _recorded_outcomes(view: Mapping[str, Any]) -> None:
     st.subheader("Recorded outcomes (not net P&L)")
     st.caption(OUTCOME_NOTE)
+    if summary := recorded_cohort_summary(view):
+        for col, row in zip(st.columns(len(summary)), summary):
+            with col:
+                st.metric(f"{row['Cohort']} closed records", row["Closed records"])
+                st.caption(cohort_count_detail(row))
     outcomes = recorded_outcome_rows(view)
     if outcomes is None:
         st.info("Recorded outcomes unavailable.")
@@ -300,8 +311,10 @@ def render(snapshot_path: str = str(DEFAULT_SNAPSHOT_PATH)) -> None:
         st.text(f"Snapshot rules version: {view.get('rules_version') or 'Unknown'}")
         st.markdown(f"[Canonical strategy rules and change log]({PLAYBOOK_URL})")
     with tabs[6]:
-        _reports(view)
+        if label := pnl_readiness_label(view):
+            st.info(label)
         _recorded_outcomes(view)
+        _reports(view)
         st.markdown(f"[Open historical Excel report]({WORKBOOK_URL}): {WORKBOOK_NOTE}")
         _trade_records(view)
         st.subheader("Trading journal")

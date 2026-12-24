@@ -7,7 +7,9 @@ from typing import Any, Mapping
 
 from .dashboard_data import closed_record_label, complete_monthly_pnl, coverage_label, feed_rows, feed_summary, journal_rows
 from .dashboard_data import open_summary, overview_rows, snapshot_time_ist
-from .dashboard_recorded import OUTCOME_COLUMNS, OUTCOME_NOTE, recorded_outcome_rows
+from .dashboard_recorded import (OUTCOME_COLUMNS, OUTCOME_NOTE, cohort_count_detail,
+                                 recorded_cohort_summary, recorded_outcome_rows)
+from .dashboard_data import data_readiness_label, pnl_readiness_label
 from .dashboard_bookmarks import (PLAYBOOK_NOTE, PLAYBOOK_URL, RECORD_COLUMNS, RECORD_NOTE,
                                   WORKBOOK_NOTE, WORKBOOK_URL, trade_record_rows, trade_record_summary)
 
@@ -176,8 +178,11 @@ def _tab_sections(view: Mapping[str, Any]) -> dict[str, str]:
     open_count = str(len(open_rows)) if open_rows is not None else "Unavailable"
     eligible_label = "Unavailable" if summary.eligible_count is None else str(summary.eligible_count)
     blocked_label = "Unavailable" if summary.blocked_count is None else str(summary.blocked_count)
+    readiness = data_readiness_label(view)
+    pnl_readiness = pnl_readiness_label(view)
     overview = (
-        "<div class='metrics'>"
+        ("<p class='status-line'>" + _e(readiness) + "</p>" if readiness else "")
+        + "<div class='metrics'>"
         + _metric("Today's signals", eligible_label, str(date or "Date unavailable"))
         + _metric("Eligible open signals", open_count, open_detail)
         + _metric("Blocked today", blocked_label, "Snapshot date")
@@ -186,6 +191,7 @@ def _tab_sections(view: Mapping[str, Any]) -> dict[str, str]:
         + _metric("Profit factor", pf, "Based on net P&L")
         + "</div><div class='banner'>" + _e(health_label) + "</div>"
         + "<p class='explain'>" + _e(closed_record_label(view)) + "</p>"
+        + ("<p class='explain'>" + _e(pnl_readiness.replace("below", "in Reports")) + "</p>" if pnl_readiness else "")
         + "<p class='explain'>" + _e(summary.explanation) + "</p>"
         + ("<h3>Today's eligible signals</h3>" + _signal_rows(summary.eligible) if summary.eligible else "")
         + "<h3>Eligible open signals</h3>"
@@ -198,20 +204,26 @@ def _tab_sections(view: Mapping[str, Any]) -> dict[str, str]:
     outcomes = recorded_outcome_rows(view)
     outcome_table = (_empty("Recorded outcomes unavailable.") if outcomes is None else
                      _table(outcomes, tuple((key, key) for key in OUTCOME_COLUMNS)))
+    compact = recorded_cohort_summary(view)
+    compact_html = ("<div class='metrics'>" + "".join(
+        _metric(row["Cohort"] + " closed records", str(row["Closed records"]), cohort_count_detail(row))
+        for row in compact
+    ) + "</div>") if compact else ""
     records = trade_record_rows(view)
     records_html = _empty("Option records unavailable.") if records is None else _table(
         records, tuple((key, key) for key in RECORD_COLUMNS))
     reports = (
-        "<div class='metrics'>"
+        ("<p class='explain'>" + _e(pnl_readiness) + "</p>" if pnl_readiness else "")
+        + "<p class='jump-links'><a href='#trd'>Trade records</a> · <a href='#jrn'>Journal</a> · <a href='#pbk'>Playbook</a></p>"
+        + "<h3>Recorded outcomes (not net P&amp;L)</h3><p>" + _e(OUTCOME_NOTE) + "</p>"
+        + compact_html + outcome_table
+        + "<div class='metrics'>"
         + _metric("Closed records", str(len(view.get("closed_trades") or [])), coverage_label(view))
         + _metric("Win rate", win, "Net P&L based")
         + _metric("Profit factor", pf, "Net P&L based")
         + _metric("Maximum drawdown", "Unavailable", "Snapshot has no ordered equity curve")
         + "</div><p>" + _e(closed_record_label(view)) + "</p>"
-        + "<p class='jump-links'><a href='#trd'>Trade records</a> · <a href='#jrn'>Journal</a> · <a href='#pbk'>Playbook</a></p>"
         + "<h3>Monthly results</h3>" + _monthly_report(list(view.get("closed_trades") or []))
-        + "<h3>Recorded outcomes (not net P&amp;L)</h3><p>" + _e(OUTCOME_NOTE) + "</p>"
-        + outcome_table
         + "<p><a href='" + _e(WORKBOOK_URL) + "'>Open historical Excel report</a>: " + _e(WORKBOOK_NOTE) + "</p>"
         + "<h3 id='trades-heading' tabindex='-1'>Trade records</h3><p>" + _e(RECORD_NOTE) + "</p>"
         + "<p class='status-line'>" + _e(trade_record_summary(records)) + "</p>"
