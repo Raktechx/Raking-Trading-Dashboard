@@ -20,3 +20,6 @@
 .p2-content details summary{cursor:pointer;color:var(--accent);padding:.5rem 0;overflow-wrap:anywhere}
 @media(max-width:450px){.p2-kv{grid-template-columns:1fr}.p2-kv dd{text-align:left;margin-bottom:.3rem}.p2-controls>*{max-width:100%}}
 @media print{.p2-controls,.p2-local,.p2-print-hide{display:none!important}.p2-table .tablewrap{max-height:none;overflow:visible}}
+
+.p2-card td[data-insufficient=true]{background:var(--background);color:var(--muted)}
+.p2-card td[data-sign=positive]{border-left:3px solid var(--success)}.p2-card td[data-sign=negative]{border-left:3px solid var(--danger)}
