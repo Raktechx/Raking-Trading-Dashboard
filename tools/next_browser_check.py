@@ -234,10 +234,35 @@ def run(site_dir: Path, artifacts: Path, chromium_executable: str | None = None)
                                 _nav(page, "signals").click()
                                 page.locator('[data-section="signals"]').wait_for(state="visible")
                                 _assert_csv(page, artifacts)
+                                # Filtering on screen must not omit records from the full paper report.
+                                signals = page.locator('[data-section="signals"]')
+                                search = signals.locator('input[type="search"]').first
+                                search.fill("zzzz-no-matching-paper-row-zzzz")
+                                page.wait_for_function("""() => {
+                                    return [...document.querySelectorAll('[data-section="signals"] .table-card')]
+                                      .some(t => t.querySelector('tr[data-row][hidden]'));
+                                }""")
+                                print_rows = page.locator("tr[data-row]").count()
+                                visible_before_print = page.locator("tr[data-row]:visible").count()
                                 page.emulate_media(media="print")
                                 assert page.get_by_role("main").is_visible(), "Main hidden in print"
+                                for section in SECTIONS:
+                                    page.locator(f'[data-section="{section}"]').wait_for(state="visible")
                                 assert page.locator("[data-section]:visible").count() == len(SECTIONS), "Print omits sections"
+                                page.wait_for_function("""expected => [...document.querySelectorAll('tr[data-row]')]
+                                    .filter(row => !row.hidden && row.getBoundingClientRect().height > 0).length === expected
+                                    """, arg=print_rows)
+                                assert page.locator("tr[data-row]:visible").count() == print_rows, "Print omits filtered rows"
                                 page.pdf(path=artifacts / "print-preview.pdf", format="A4", print_background=True)
+                                page.emulate_media(media="screen")
+                                page.wait_for_function("""expected => [...document.querySelectorAll('[data-section]')]
+                                    .filter(section => !section.hidden && section.getBoundingClientRect().height > 0).length === expected
+                                    """, arg=1)
+                                signals.wait_for(state="visible")
+                                page.wait_for_function("""expected => [...document.querySelectorAll('tr[data-row]')]
+                                    .filter(row => row.getBoundingClientRect().height > 0).length === expected
+                                    """, arg=visible_before_print)
+                                assert search.input_value() == "zzzz-no-matching-paper-row-zzzz"
                                 assert not external and not errors, "Export triggered external network or browser error"
                         except Exception:
                             page.screenshot(path=artifacts / f"failed-{label}.png", full_page=True)

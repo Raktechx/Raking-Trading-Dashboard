@@ -54,7 +54,7 @@ th{color:var(--accent);font-weight:650}td{color:var(--text)}.empty{padding:var(-
 .notes{padding-left:20px;color:var(--muted)}footer{padding:var(--space-lg) 0;color:var(--muted);font-size:var(--type-small)}[hidden]{display:none!important}
 .skip{position:absolute;top:-80px;left:8px;background:var(--surface);padding:10px}.skip:focus{top:8px;z-index:99}
 @media(min-width:900px){.charts{grid-template-columns:repeat(auto-fit,minmax(340px,1fr))}}
-@media(print){:root{color-scheme:light}nav,.controls,.tabletools,.skip{display:none}header,main,footer{width:100%}.card,.banner{break-inside:avoid}.tablewrap{overflow:visible}table{font-size:9pt}th,td{min-width:0;padding:4px}body{background:white;color:black}section[hidden]{display:block!important}}
+@media(print){:root{color-scheme:light}nav,.controls,.tabletools,.skip{display:none}header,main,footer{width:100%}.card,.banner{break-inside:avoid}.table-card{break-inside:auto}.tablewrap{overflow:visible}thead{display:table-header-group}tr{break-inside:avoid}table{font-size:9pt}th,td{min-width:0;padding:4px}body{background:white;color:black}section[hidden]{display:block!important}tr[data-row][hidden]{display:table-row!important}.no-matches{display:none!important}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 """
 
@@ -71,6 +71,27 @@ function navigate(){
   navLinks.forEach(a=>{if(a.hash==='#'+active.id)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
 }
 window.addEventListener('hashchange',navigate);navigate();
+// Use both browser media changes (including headless PDF) and native print
+// events. CSS alone is not sufficient for every browser's hidden semantics.
+const printMedia=window.matchMedia('print');
+let printingEvent=false;
+let printOriginal=null;
+function syncPrint(){
+  if(printMedia.matches||printingEvent){
+    if(printOriginal===null){
+      const all=[...sections,...document.querySelectorAll('tr[data-row]')];
+      printOriginal=all.map(el=>[el,el.hidden]);
+    }
+    printOriginal.forEach(([el])=>{el.hidden=false;});
+  }else if(printOriginal!==null){
+    printOriginal.forEach(([el,hidden])=>{el.hidden=hidden;});
+    printOriginal=null;
+  }
+}
+printMedia.addEventListener('change',syncPrint);
+window.addEventListener('beforeprint',()=>{printingEvent=true;syncPrint();});
+window.addEventListener('afterprint',()=>{printingEvent=false;syncPrint();});
+syncPrint();
 const themeButton=document.getElementById('theme-toggle');
 function applyTheme(light){root.dataset.theme=light?'light':'dark';themeButton.textContent=light?'Dark theme':'Light theme';themeButton.setAttribute('aria-pressed',String(light));}
 applyTheme(window.matchMedia('(prefers-color-scheme: light)').matches);
@@ -185,7 +206,7 @@ def render_html(view: dict[str, Any]) -> str:
         _variables(tokens["spacing"], "space-") + ";" +
         _variables(tokens["type"], "type-") + "}"
         ":root[data-theme=light]{color-scheme:light;" + _variables(tokens["light"]) + "}"
-        "@media(print){:root{color-scheme:light;" + _variables(tokens["light"]) + "}}"
+        "@media(print){:root,:root[data-theme]{color-scheme:light;" + _variables(tokens["light"]) + "}}"
     )
     sections = view.get("sections", [])
     meta = view.get("meta", {})
