@@ -106,7 +106,7 @@ def _throttled_fcp(browser, origin):
         'downloadThroughput':4_000_000/8,'uploadThroughput':1_000_000/8,'connectionType':'cellular4g'})
     cdp.send('Emulation.setCPUThrottlingRate', {'rate':4})
     page.goto(origin+'/next/', wait_until='domcontentloaded', timeout=90000)
-    page.wait_for_function("performance.getEntriesByName('first-contentful-paint').length>0", timeout=20000)
+    page.wait_for_function("() => performance.getEntriesByName('first-contentful-paint').length>0", timeout=20000)
     fcp = page.evaluate("performance.getEntriesByName('first-contentful-paint')[0].startTime")
     assert not external and not errors, f'Unexpected request or runtime error: {external} {errors}'
     context.close()
@@ -117,7 +117,7 @@ def _pwa(browser, origin):
     context = browser.new_context(viewport={'width':360,'height':800}, service_workers='allow')
     page, external, errors = browser_page(context, origin)
     page.goto(origin+'/next/',wait_until='domcontentloaded')
-    page.wait_for_function('Boolean(navigator.serviceWorker.controller)', timeout=30000)
+    page.wait_for_function('() => Boolean(navigator.serviceWorker.controller)', timeout=30000)
     entries = page.evaluate("""async()=>{const result=[];for(const name of await caches.keys()){
       for(const key of await (await caches.open(name)).keys())result.push(new URL(key.url).pathname);
     }return result.sort();}""")
