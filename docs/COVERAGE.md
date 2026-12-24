@@ -38,3 +38,5 @@ mock all broker/alert calls, exercise real recovery and validation logic
 and use temporary stores; they do not claim production scan stability.
 Coverage may change when further staged modules are added; the final head
 report, not rounded combined coverage, governs independent verification.
+
+After supplementary actual index evidence and spot-price diagnostics (#127–128), full offline run passed **698 tests**: aggregate line coverage **85.21%** (7,177/8,423); live 90.34%, staging 98.17%, new index projection 86.55%, quiet study 92.44%. 297/298 public signatures typed/documented, with protected legacy site builder remaining. Final H adds three executable schema completeness checks without changing production code: **701 tests passed**, 85.23% aggregate line coverage, lint clean.

@@ -69,3 +69,5 @@ their recorded 0.43 ATR gate (0.26, 0.35, 0.33). This is evidence of that
 recorded scan, not a reconstructed full historical no-signal attempt log. The
 Research page also displays the allowlisted aggregate quiet-day price study
 with no held-out data or inferred option net.
+
+Final supplemental schema v3 [hosted Chromium run](https://github.com/Raktechx/Raking-Trading-Dashboard/actions/runs/51529796159) passed all seven exact-head checks and all browser smoke checks. Six loopback-ready measurements: 602.1 / 477.7 ms at 360 light/dark, 493.9 / 614.5 ms at 768, 511.2 / 565.9 ms at 1280. Screenshot/error/print artifacts available in the run (artifact 17744263828). These are local benchmarks, not measured mobile network conditions.
