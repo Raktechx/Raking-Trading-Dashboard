@@ -88,3 +88,12 @@ def test_research_invalid_or_secret_text_not_rendered(tmp_path):
     view = build_view(fixture(), now=NOW, research_dir=tmp_path)
     assert "owner@example.test" not in json.dumps(view)
     assert not check(view)["research"]["tables"]
+
+
+
+def test_quiet_archive_is_allowed_aggregate_only():
+    view = build_view(fixture(), now=NOW, research_dir=ROOT / "docs/research")
+    table = next(t for t in check(view)["research"]["tables"] if t["title"].startswith("Index quiet-day"))
+    assert len(table["rows"]) == 36
+    assert any(r[0] == "train" and r[1] == "NIFTY" and r[2] == "OR15" and r[3] == 0.43 for r in table["rows"])
+    assert all(r[4] == 0 and r[7] is None for r in table["rows"] if r[0] == "heldout")

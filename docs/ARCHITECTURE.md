@@ -138,3 +138,5 @@ order APIs belong anywhere in this architecture.
 - `raking/operations_health.py`: read-only calendar-aware operational telemetry and fixed run metadata; no scan/restart/alert.
 - `raking/ledger_backup.py`: validated ledger-only backup/verify; dedicated bot branch, never main or raw-store replay.
 - [WORKFLOW_AUDIT.md](WORKFLOW_AUDIT.md) and [RUNBOOK.md](RUNBOOK.md): minimized scopes, operational checks, owner-only credentials, rollback.
+
+- Supplemental F/C2: `raking/index_check_evidence.py` projects the latest fixed index checklist from the explicitly captured local state in the stage builder only; schema v3 and both displays preserve observation/check age independently. Raw stores are never read by either renderer.

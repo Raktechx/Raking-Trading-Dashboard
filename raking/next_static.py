@@ -120,7 +120,16 @@ function checkOperations(){
   const meta=document.querySelector('[data-meta="operations_freshness"]');
   if(meta)meta.textContent='Operations freshness: stale';
 }
-checkFreshness();checkOperations();setInterval(()=>{checkFreshness();checkOperations();},15000);
+function checkIndexEvidence(){
+  if(banner.dataset.indexFreshness!=='current')return;
+  const age=Date.now()-Date.parse(banner.dataset.indexObserved);
+  if(Number.isFinite(age)&&age>=0&&age<=15*60*1000)return;
+  banner.dataset.indexFreshness='stale';
+  document.querySelectorAll('[data-metric="Index checks freshness"] .metric-value').forEach(el=>el.textContent='stale');
+  const meta=document.querySelector('[data-meta="index_checks_freshness"]');
+  if(meta)meta.textContent='Index checks freshness: stale';
+}
+checkFreshness();checkOperations();checkIndexEvidence();setInterval(()=>{checkFreshness();checkOperations();checkIndexEvidence();},15000);
 document.getElementById('print').addEventListener('click',()=>window.print());
 function csvCell(s){if(typeof s==='number'&&Number.isFinite(s))return String(s);s=String(s);if(/^[\s\u0000-\u001f]*[=+@＝＋－＠-]/.test(s)||/^[\t\r\n]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"';}
 document.querySelectorAll('.table-card').forEach(card=>{
@@ -148,7 +157,7 @@ def _table(table: dict[str, Any], table_id: str) -> str:
     ) + "</tr>" for row in rows)
     selects = []
     for i, col in enumerate(columns):
-        if str(col).casefold().strip() not in {"asset", "asset class", "cohort", "group", "grade", "status", "side"}:
+        if str(col).casefold().strip() not in {"asset", "asset class", "cohort", "group", "grade", "status", "side", "index", "split", "window", "recorded evidence"}:
             continue
         options = sorted({str(row[i]) for row in rows if len(row) > i and row[i] is not None})
         if not options or len(options) > 100:
@@ -258,7 +267,7 @@ def render_html(view: dict[str, Any]) -> str:
         '<div class="controls"><button type="button" id="theme-toggle" aria-pressed="false">Light theme</button>'
         '<button type="button" id="print">Print</button></div></div>'
         '<p class="subtitle">Recorded and modeled paper data, not actual fills or investment advice.</p>'
-        f'<div class="banner" role="status" data-status="{_escape(status)}" data-read-status="{_escape(read_status)}" data-observed="{_escape(meta.get("source_observed_at"))}" data-ops-checked="{_escape(meta.get("operations_checked_at"))}" data-ops-freshness="{_escape(meta.get("operations_freshness"))}"><strong>Data: {_escape(status)}</strong>'
+        f'<div class="banner" role="status" data-status="{_escape(status)}" data-read-status="{_escape(read_status)}" data-observed="{_escape(meta.get("source_observed_at"))}" data-ops-checked="{_escape(meta.get("operations_checked_at"))}" data-ops-freshness="{_escape(meta.get("operations_freshness"))}" data-index-observed="{_escape(meta.get("index_checks_observed_at"))}" data-index-freshness="{_escape(meta.get("index_checks_freshness"))}"><strong>Data: {_escape(status)}</strong>'
         f'<p>{_escape(meta.get("reason") or "No additional status information.")}</p>'
         f'<p class="freshness-check" aria-live="polite"></p><div class="meta">{metadata}</div></div><nav id="dashboard-nav" aria-label="Dashboard sections">{"".join(nav)}</nav></header>'
         '<main id="main">' + ("".join(content) if content else '<p class="empty">Dashboard data unavailable.</p>')

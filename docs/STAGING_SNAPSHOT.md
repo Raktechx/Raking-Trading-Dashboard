@@ -1,7 +1,7 @@
 # Staging paper snapshot contract (WP-D2)
 
 The original live snapshot v1/v1.1, publishers, app and site remain untouched.
-The independent `staging-paper-2.0` contract (schema 2; WP-G adds nullable operations telemetry) can be generated manually:
+The independent `staging-paper-3.0` contract (schema 3; WP-G added nullable operations telemetry, supplemental F adds nullable index checks) can be generated manually:
 
 ```sh
 python -m raking.staging_snapshot \
@@ -12,7 +12,7 @@ python -m raking.staging_snapshot \
 ```
 
 Use the actual build timestamp rather than copying that example. Optionally
-pass `--health data/health.json` and `--operations data/staging_operations.json` when those validated sources exist. No source file
+pass `--health data/health.json`, `--operations data/staging_operations.json` and `--index-checks data/live_state.json` when those local sources exist. No source file
 is altered. Explicit inputs are read again after building to detect concurrent
 changes; this is not a guarantee of a transactionally consistent multi-file
 source capture, so prefer a single immutable repository revision.
@@ -35,8 +35,13 @@ source capture, so prefer a single immutable repository revision.
   external keys. Missing health yields unavailable statuses, not healthy.
 - `operations`: optional validated read-only watchdog observation and allowlisted workflow-run metadata;
   null if absent or invalid. This is independent from the source/build timestamps; older than 10 minutes
-  is historical/stale and cannot establish present system status. Stage schema 1 artifacts must be rebuilt
+  is historical/stale and cannot establish present system status. Stage schema 1/2 artifacts must be rebuilt
   from source or retained with their corresponding old reader; they are not silently upgraded.
+- `index_checks`: nullable fixed latest recorded index checklist (NIFTY/BANKNIFTY/SENSEX, CE/PE).
+  Preserves the independent actual observation `updated` and later check `checked_at` timestamps, bar time,
+  exact allowlisted recorded boolean conditions, and recorded rounded opening-range ratio/threshold.
+  Unknown conditions and missing entries are not false; a status poll does not refresh older evidence.
+  Invalid optional metadata is unavailable, not a failure of an otherwise valid ledger.
 - `signals` and `ledger`: exact C1/D1 public allowlists, stable IDs keyed
   one-to-one. Unknown source strategy ID/check evidence remains absent.
   D1 modeled option net is explicitly labeled same-session paper premium

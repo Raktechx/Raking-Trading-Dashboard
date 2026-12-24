@@ -121,7 +121,7 @@ def _table(table: Mapping[str, Any], *, section_id: str, index: int) -> None:
         return
     key = f"next-{section_id}-{index}"
     query = st.text_input(f"Search {title}", key=key + "-search", max_chars=200).strip().casefold()
-    filter_cols = [c for c in columns if c in {"Group", "Cohort", "Grade", "Status", "Split", "Evidence"}]
+    filter_cols = [c for c in columns if c in {"Group", "Cohort", "Grade", "Status", "Split", "Evidence", "Index", "Window", "Side", "Recorded evidence"}]
     field = st.selectbox(f"Filter {title} by", (None, *filter_cols), format_func=lambda v: v or "All columns",
                          key=key + "-filter") if filter_cols and rows else None
     field_index = columns.index(field) if field else None
@@ -217,7 +217,8 @@ def render_view(view: Mapping[str, Any]) -> None:
                        ("source_observed_at", "Source observed"), ("market_date", "Market date"),
                        ("rules_version", "Rules version"), ("version", "Contract version"),
                        ("schema_version", "Schema version"), ("operations_checked_at", "Operations checked"),
-                       ("operations_freshness", "Operations freshness")):
+                       ("operations_freshness", "Operations freshness"), ("index_checks_observed_at", "Index checklist observed"),
+                       ("index_checks_freshness", "Index checklist freshness")):
         if key in meta:
             st.caption(f"{label}: {_display(meta[key])}")
     st.caption("Print the selected section using browser print. CSV exports contain the current table filter.")

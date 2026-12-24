@@ -48,7 +48,7 @@ Rollback: reject/revert WP-F; no production URL, live publisher, scheduled
 scanner or trading threshold changes are required. Muse independently
 checks this stage before Claude's separate SWITCH LIVE DASHBOARD PR.
 
-WP-G moves the separate staging contract to schema 2; build-time operations
+WP-G introduced staging schema 2; build-time operations
 health is independently marked stale after 10 minutes. The current preview
 has no verified operations observation yet; absence remains unavailable, not
 healthy. The original routes remain unchanged.
@@ -61,3 +61,11 @@ a hidden-section print bug. The follow-up explicitly reveals all sections and
 filtered rows for print, then restores screen state. Only the rerun can
 confirm the fix and full 1280 dark/error-state checks. This is not a physical
 phone/network performance measurement.
+
+The supplemental F/C2 stage contract v3 also exposes the actual recorded
+11:10 IST 24 Dec checklist (36 known booleans, 6 met/30 not met); it remains
+stale, not the current market. All three recorded opening ranges are below
+their recorded 0.43 ATR gate (0.26, 0.35, 0.33). This is evidence of that
+recorded scan, not a reconstructed full historical no-signal attempt log. The
+Research page also displays the allowlisted aggregate quiet-day price study
+with no held-out data or inferred option net.

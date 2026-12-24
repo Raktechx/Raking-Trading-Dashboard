@@ -11,6 +11,7 @@ from typing import Any
 from zoneinfo import ZoneInfo
 
 from .operations_health import WATCHDOG_SECONDS
+from .index_check_evidence import INDEXES, SIDES
 from .paper_risk import daily_risk
 from .paper_scorecards import build_scorecards
 from .staging_snapshot import (CONTRACT_VERSION, StagingSnapshotError,
@@ -56,6 +57,26 @@ _SWING_FIELDS = (
     ("gross_mean_r_ci_low", "Gross CI low (R)", None), ("gross_mean_r_ci_high", "Gross CI high (R)", None),
     ("legacy_cost_proxy_inr", "Unverified cost proxy INR", None),
     ("promotion", "Promotion", {"shadow_only_no_verified_costs_or_universe"}),
+)
+
+
+_QUIET_FIELDS = (
+    ("split", "Split", {"train", "heldout"}),
+    ("index", "Index", {"NIFTY", "BANKNIFTY", "SENSEX"}),
+    ("window", "Window", {"OR15", "OR30"}),
+    ("threshold", "OR/ATR threshold", None),
+    ("observed", "Observed days", None),
+    ("full_session", "Complete sessions", None),
+    ("or_atr_known", "Prior ATR known", None),
+    ("below_threshold", "Below width", None),
+    ("morning_known", "Morning known", None),
+    ("price_break_days", "Price break days", None),
+    ("ema_known", "EMA known", None),
+    ("ema_break_days", "EMA-aligned break days", None),
+    ("joint_known", "Joint known", None),
+    ("passing_width", "Width passes (joint)", None),
+    ("passing_width_price_break_days", "Width + price break", None),
+    ("passing_width_ema_break_days", "Width + EMA break", None),
 )
 
 
@@ -110,7 +131,8 @@ def _read_research(directory, filename, title, fields):
 
 def _research(section, directory):
     section["notes"] += ["Frozen train Nov 16–Dec 10, 2026; held-out Dec 11 onward. Options use modeled charges and adverse slippage. Swing verified net costs unavailable; gross and legacy cost proxy are not verified net.",
-                         "No shadow promotion; sample size and confidence intervals are shown where available."]
+                         "No shadow promotion; sample size and confidence intervals are shown where available.",
+                         "Quiet-day price diagnostics are spot OHLC proxies, not complete scanner attempts or costed trades; archive coverage ends before holdout."]
     if directory is None:
         section["notes"].append("Research aggregates not supplied.")
         return
@@ -119,6 +141,7 @@ def _research(section, directory):
         ("weekly-swing.csv", "Weekly walk-forward: swing", _SWING_FIELDS),
         ("master-options.csv", "Parameter study: options", _OPTION_FIELDS),
         ("master-swing.csv", "Shadow variants: swing", _SWING_FIELDS),
+        ("index-quiet-days.csv", "Index quiet-day spot-price diagnostics (not trades)", _QUIET_FIELDS),
     ):
         try:
             table = _read_research(Path(directory), filename, title, fields)
@@ -149,7 +172,8 @@ def build_view(snapshot: dict[str, Any] | None, *, now: datetime | None = None,
     tabs = {section["id"]: section for section in sections}
     meta = {"status": "unavailable", "reason": "staging_snapshot_invalid_or_missing",
             "freshness": "unavailable", "generated_at": None, "source_observed_at": None,
-            "version": CONTRACT_VERSION, "operations_checked_at": None, "operations_freshness": "unavailable"}
+            "version": CONTRACT_VERSION, "operations_checked_at": None, "operations_freshness": "unavailable",
+            "index_checks_observed_at": None, "index_checks_freshness": "unavailable"}
     view = {"meta": meta, "sections": sections}
     _research(tabs["research"], research_dir)
     try:
@@ -178,7 +202,7 @@ def build_view(snapshot: dict[str, Any] | None, *, now: datetime | None = None,
     for index in ("NIFTY", "BANKNIFTY", "SENSEX"):
         records = [r for r in daily if r["group"] == "INDEX" and r["symbol"] == index]
         if not records:
-            evidence.append([index, None, None, "No recorded signal for observation date; attempted conditions unavailable."])
+            evidence.append([index, None, None, "No recorded signal for observation date; signal-linked conditions unavailable."])
         for row in records:
             cond = signals[row["id"]]["conditions"]
             if not cond:
@@ -186,6 +210,32 @@ def build_view(snapshot: dict[str, Any] | None, *, now: datetime | None = None,
             for item in cond:
                 evidence.append([index, row["cohort"], item["name"], item["status"]])
     today["tables"].append(_table("Index recorded conditions (not scan-attempt logs)", ("Index", "Cohort", "Condition", "Evidence"), evidence))
+    recorded_checks = snapshot["index_checks"]
+    latest_rows = []
+    checks_freshness = "unavailable"
+    observed_at = checked_at = None
+    if recorded_checks is not None:
+        observed_at = recorded_checks["observed_at"]
+        checked_at = recorded_checks["checked_at"]
+        checks_freshness = source_freshness(observed_at, now=now,
+            force_stale=status == "stale" and reason == "previous_good_staging_fallback")
+    meta.update(index_checks_observed_at=observed_at, index_checks_freshness=checks_freshness)
+    today["metrics"].append(_metric("Index checks freshness", checks_freshness, observed_at))
+    for index in INDEXES:
+        item = recorded_checks["indexes"][index] if recorded_checks else None
+        for side in SIDES:
+            conditions = item["sides"][side] if item else []
+            if not conditions:
+                latest_rows.append([index, side, None, "Unknown", None, None,
+                                    item["bar_time_ist"] if item else None, observed_at, checked_at])
+            for condition in conditions:
+                latest_rows.append([index, side, condition["name"], "Met" if condition["met"] else "Not met",
+                                    condition["measured_atr"], condition["threshold_atr"],
+                                    item["bar_time_ist"], observed_at, checked_at])
+    today["tables"].append(_table("Latest recorded index checklist (not full attempt history)",
+        ("Index", "Side", "Condition", "Recorded evidence", "Measured ATR ratio", "Threshold ATR ratio",
+         "Bar time IST", "Observed UTC", "Checked UTC"), latest_rows))
+    today["notes"].append("Checklist evidence describes only the recorded scan; missing checks and no recorded signal do not establish no opportunities. A later status check may retain older observations.")
     risk = daily_risk(ledger, market_day)
     today["tables"].append(_table("Daily paper risk (display only)", ("Cohort", "Coverage", "Closed", "Missing net", "Modeled daily net INR", "Modeled daily loss INR"),
                                   [[r.get(k) for k in ("label", "coverage", "closed_on_day", "closed_missing_net", "modeled_daily_net", "modeled_daily_loss")] for r in risk["cohorts"]]))

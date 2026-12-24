@@ -85,7 +85,7 @@ def test_staging_projection_and_historical_freshness(tmp_path):
     opts.write_text("{}")
     snapshot = build_from_files(opts, generated_at=NOW, operations_path=path)
     assert snapshot["operations"] == result
-    assert snapshot["schema_version"] == 2
+    assert snapshot["schema_version"] == 3
     view = build_view(snapshot, now=NOW)
     assert view["meta"]["operations_freshness"] == "current"
     assert view["meta"]["operations_checked_at"] == result["checked_at"]
