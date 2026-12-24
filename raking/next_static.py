@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import base64
+import hashlib
 import html
 import json
 import math
@@ -274,12 +276,20 @@ def render_html(view: dict[str, Any], *, phase2: dict[str, Any] | None = None, i
             phase_head = ""
     metadata = "".join(f'<span data-meta="{_escape(key)}">{_escape(key.replace("_", " ").capitalize())}: {_escape(value)}</span>'
                        for key, value in meta.items() if key not in {"status", "reason", "freshness"})
+    script_body = _JS + "\n" + phase_script
+    csp = ""
+    if phase2 is not None:
+        digest = base64.b64encode(hashlib.sha256(script_body.encode("utf-8")).digest()).decode("ascii")
+        policy = ("default-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; "
+                  f"script-src 'sha256-{digest}'; style-src 'unsafe-inline'; img-src 'self' data: blob:; "
+                  "connect-src 'self'; manifest-src 'self'; worker-src 'self'")
+        csp = f'<meta http-equiv="Content-Security-Policy" content="{html.escape(policy, quote=True)}">'
     cache_attribute = f' data-phase2-cache-version="{_escape(phase2["content_sha256"])}"' if phase2 is not None else ""
     return (
         f'<!doctype html><html lang="en" data-theme="dark"{cache_attribute}><head><meta charset="utf-8">'
         '<meta name="viewport" content="width=device-width,initial-scale=1">'
         '<meta name="color-scheme" content="dark light"><title>Raking | Staging paper dashboard</title>'
-        f'{phase_head}<style>{theme}{_CSS}{phase_css}</style></head><body><a class="skip" href="#main">Skip to dashboard</a>'
+        f'{csp}{phase_head}<style>{theme}{_CSS}{phase_css}</style></head><body><a class="skip" href="#main">Skip to dashboard</a>'
         '<header><p class="eyebrow">Staging · Paper only</p><div class="headline"><h1>Raking Trading Dashboard</h1>'
         '<div class="controls"><button type="button" id="theme-toggle" aria-pressed="false">Light theme</button>'
         '<button type="button" id="print">Print</button></div></div>'
@@ -289,5 +299,5 @@ def render_html(view: dict[str, Any], *, phase2: dict[str, Any] | None = None, i
         f'<p class="freshness-check" aria-live="polite"></p><div class="meta">{metadata}</div></div><nav id="dashboard-nav" aria-label="Dashboard sections">{"".join(nav)}</nav></header>'
         '<main id="main">' + ("".join(content) if content else '<p class="empty">Dashboard data unavailable.</p>')
         + '</main><footer>Staging preview only · no order execution · no external data requests</footer>'
-        f'<script>{_JS}\n{phase_script}</script></body></html>'
+        f'<script>{script_body}</script></body></html>'
     )

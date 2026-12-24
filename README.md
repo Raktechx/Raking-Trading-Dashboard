@@ -179,3 +179,7 @@ No final acceptance until independent review, approved switch, five actual
 stable trading days and the stated evidence gates are met.
 
 See [CHANGELOG](CHANGELOG.md) for actual staged test evidence and outstanding independent acceptance gates.
+
+### Phase 2 stage (review only)
+
+The separate `docs/next/` and Streamlit `next` page contain the Phase 2 trader research cockpit. Regenerate the paired public stage artifacts locally with `python -m raking.next_release`; `phase2_snapshot.json` is bound to the exact staging snapshot checksum and contains only derived public evidence. The public model renders offline; journal notes, paper what-if capital/risk, watchlists/rules, and saved views remain in the browser, never the repository. See [Phase 2 work order](MASTER_WORK_ORDER_PHASE2.md), [data dictionary](DATA_DICTIONARY.md), and [runbook](docs/RUNBOOK.md). No live route change or strategy promotion until independent review and Claude's authorized separate switch.

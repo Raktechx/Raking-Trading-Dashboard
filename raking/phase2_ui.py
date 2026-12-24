@@ -1,6 +1,8 @@
 """Shared, offline Phase 2 DOM for the staged static and Streamlit surfaces."""
 from __future__ import annotations
 
+import base64
+import gzip
 import html
 import json
 from pathlib import Path
@@ -41,11 +43,21 @@ def phase2_parts(payload: Mapping[str, Any]) -> tuple[str, str, str, str, str]:
     # No untrusted text is interpolated into script syntax. Escaping < prevents
     # script termination even if a source carries an HTML-like reason string.
     data = json.dumps(dict(payload), ensure_ascii=True, separators=(",", ":"), allow_nan=False).replace("<", "\\u003c").replace(">", "\\u003e").replace("&", "\\u0026")
-    script = "window.RakingPhase2Data=" + data + ";\n" + _asset("phase2_ui.js")
+    code = _asset("phase2_ui.js")
     for name in ("phase2_journal.js", "phase2_watchlist.js", "phase2_workbench_ui.js", "phase2_sizing_ui.js",
                  "phase2_journal_ui.js", "phase2_analytics_ui.js", "phase2_watchlist_ui.js", "phase2_lab_ui.js", "phase2_trust_ui.js",
                  "phase2_experience.js"):
-        script += "\n" + _asset(name)
+        code += "\n" + _asset(name)
+    if len(data.encode("utf-8")) > 100_000:
+        # Exact public model, losslessly compressed in the inline HTML. No
+        # request or external decompression library. Small fixtures stay plain.
+        encoded = base64.b64encode(gzip.compress(data.encode("utf-8"), mtime=0)).decode("ascii")
+        script = ("(async()=>{try{const bytes=Uint8Array.from(atob(" + json.dumps(encoded) +
+                  "),c=>c.charCodeAt(0));const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));"
+                  "window.RakingPhase2Data=JSON.parse(await new Response(stream).text());\n" + code +
+                  "\n}catch(_){document.querySelectorAll('[data-p2] .p2-content').forEach(el=>{el.textContent='Phase 2 data unavailable on this browser; no live fallback.';});}})();")
+    else:
+        script = "window.RakingPhase2Data=" + data + ";\n" + code
     css = _asset("phase2_ui.css") + "\n" + _asset("phase2_experience.css")
     head = ('<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#101827">'
             if (_ROOT.parent / "docs/next/manifest.webmanifest").is_file() else "")

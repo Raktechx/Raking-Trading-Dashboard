@@ -70,3 +70,31 @@ def test_unsafe_payload_is_data_not_script():
     assert "Market context" in nav and "phase2-market" in panels
     assert "</script><img" not in script
     assert "\\u003c/script\\u003e" in script
+
+
+def test_large_public_model_losslessly_embedded_and_csp(tmp_path):
+    import base64
+    import gzip
+    import hashlib
+    import re
+    from html.parser import HTMLParser
+    from raking.next_static import render_html
+
+    html, path, stage = _stage(tmp_path)
+    phase = read_phase2(path.with_name(FILENAME), stage)
+    phase["packages"]["market"]["test_payload"] = "<unsafe>" * 16000
+    _, _, _, script, _ = phase2_parts(phase)
+    encoded = re.search(r'atob\("([A-Za-z0-9+/=]+)"\)', script).group(1)
+    assert json.loads(gzip.decompress(base64.b64decode(encoded))) == phase
+    output = render_html({"meta": {}, "sections": []}, phase2=phase)
+    class Parser(HTMLParser):
+        policy = None
+        def handle_starttag(self, tag, attrs):
+            attrs = dict(attrs)
+            if tag == "meta" and attrs.get("http-equiv") == "Content-Security-Policy":
+                self.policy = attrs["content"]
+    parser = Parser(); parser.feed(output)
+    body = re.search(r"<script>(.*?)</script>", output, re.S).group(1)
+    digest = base64.b64encode(hashlib.sha256(body.encode()).digest()).decode()
+    assert f"script-src 'sha256-{digest}'" in parser.policy
+    assert "'unsafe-eval'" not in parser.policy and "default-src 'none'" in parser.policy

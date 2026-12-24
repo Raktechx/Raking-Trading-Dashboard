@@ -238,11 +238,16 @@ def render_view(view: Mapping[str, Any], *, phase2: dict[str, Any] | None = None
 
     if phase2 is not None:
         with tabs[-1]:
-            from streamlit.components.v1 import html as component_html
             from .next_static import render_html
 
             st.caption("Same validated Phase 2 projection as the static dashboard. Interactive inputs stay in the browser component.")
-            component_html(render_html({"meta": dict(meta), "sections": []}, phase2=phase2, include_manifest=False), height=950, scrolling=True)
+            source = render_html({"meta": dict(meta), "sections": []}, phase2=phase2, include_manifest=False)
+            if hasattr(st, "iframe"):
+                st.iframe(source, height=950, alt="Phase 2 offline trader workbench")
+            else:
+                # The repository supports older Streamlit versions as well.
+                from streamlit.components.v1 import html as component_html
+                component_html(source, height=950, scrolling=True)
 
 
 def main() -> None:

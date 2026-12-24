@@ -68,3 +68,7 @@ one-PR recovery and owner-only secret rotation procedures are in
 verified stage, Claude approval of the switch, five genuinely observed stable
 trading sessions, honest net and explainability/coverage evidence. Build
 completion is not that acceptance.
+
+## 2026-12-24 — Phase 2 staging (pending independent acceptance)
+
+Added the owner-approved Phase 2 trader research cockpit: observed market context, signal workbench with modeled long option payoff, private browser-only risk sizing, trade journal, net analytics, watchlist and offline comparisons, recorded replay/sensitivity, trust and reconciliation, installable stage-only PWA, and prior-only shadow studies. All outputs are paper research; missing observations and thin samples stay explicit. No changes to original live entrypoints, scanner, sizing rules, Telegram eligibility, or strategy decisions. See MASTER_WORK_ORDER_PHASE2.md, AI_TASKS.md and docs/PHASE2_*.
