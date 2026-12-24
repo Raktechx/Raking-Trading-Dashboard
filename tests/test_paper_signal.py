@@ -112,3 +112,14 @@ def test_batch_deterministic_allowlist_and_duplicates():
         project_paper_signals({"wrong": record}, swing)
     with pytest.raises(SignalProjectionError, match="duplicate"):
         project_paper_signals({}, {**swing, "open": [candidate]})
+
+
+def test_option_contract_fields_are_explicit_source_evidence():
+    from raking.paper_signal import option_signal
+    row = {"id": "2026-12-24|NIFTY|09:40", "index": "NIFTY", "day": "2026-12-24",
+           "side": "CE", "option": "NIFTY 26000 CE", "strike": 26000, "expiry": "2026-12-31"}
+    payload = option_signal(row).public_payload()
+    assert payload["option_contract"] == "NIFTY 26000 CE"
+    assert payload["option_strike"] == 26000
+    assert payload["option_expiry"] == "2026-12-31"
+    assert "opt_key" not in payload

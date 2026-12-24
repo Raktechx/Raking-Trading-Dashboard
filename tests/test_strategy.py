@@ -101,3 +101,16 @@ def test_store_never_overwrites(tmp_path):
     assert not store.add_if_new(data, {"id": "a", "day": "2026-09-15", "index": "NIFTY", "entry": 2, "signal_time": "10:00"})
     store.save(data, p)
     assert store.load(p)["a"]["entry"] == 1
+
+
+def test_signal_condition_metadata_uses_actual_candle_without_changing_numbers():
+    trades, _ = day_trades(DAY, {"NIFTY": build(1.0)})
+    signal = trades[0]
+    assert signal["strategy_id"] == "index-option-breakout"
+    assert signal["conditions"]["Trend"] is True
+    assert signal["conditions"]["Breakout"] is True
+    assert signal["conditions"]["Volume"] is True
+    assert signal["conditions"]["ATM long build-up"] is True
+    assert signal["conditions"]["Opposite-side writing"] is True
+    assert signal["conditions"]["Underlying risk acceptable"] is True
+    assert signal["conditions"]["Option premium floor"] is True

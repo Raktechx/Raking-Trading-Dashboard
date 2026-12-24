@@ -76,7 +76,9 @@ Paths below are relative to the repository root.
 | `raking/costs.py`, `raking/fills.py` | Date-aware charge and lot helpers, paper/research fill estimates. Not proof that every historical caller has migrated; do not substitute a modeled amount for an unavailable monetary field. |
 | `raking/backtest.py`, `raking/research.py`, `raking/analysis.py` | Historical simulations, filter helpers and reporting/Excel analysis. Analysis also serves the original dashboards. |
 | `raking/health.py` | Allowlisted, best-effort scan-cycle telemetry; atomically writes health.json without driving trading decisions. |
-| `raking/paper_signal.py` | Typed allowlisted paper signal projection and explicit source evidence; prepared for staged snapshot contract. |
+| `raking/paper_signal.py` | Typed allowlisted paper signal projection and explicit source evidence. |
+| `raking/paper_ledger.py`, `raking/paper_scorecards.py`, `raking/paper_risk.py` | Reconciled modeled paper ledger, separate cohort scorecards, informational-only risk summary. |
+| `raking/staging_snapshot.py` | New versioned, validated staging-only snapshot; preserves original live contract. |
 | `raking/master_option_study.py`, `raking/master_swing_study.py`, `raking/master_weekly.py` | Offline fixed split, costs, cohort and weekly aggregate reports; no live promotion. |
 | `raking/shadow.py`, `raking/shadow_runner.py` | Immutable prospective shadow evidence and independent-review readiness guard; no alert or order code. |
 | `raking/observation_ledger.py`, `raking/run_registry.py` | Append-only research observations and run manifests. These are not the operational paper trade ledger. |

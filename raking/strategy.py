@@ -26,7 +26,7 @@ from typing import Iterable
 import numpy as np
 import pandas as pd
 
-from .config import STOCKS, STRATEGY as S
+from .config import INDICES, STOCKS, STRATEGY as S
 
 
 def _t(s: str) -> time:
@@ -298,6 +298,22 @@ def make_signal(d: IndexDay, pos: int, side: str, ev: dict, orb: tuple[float, fl
         if opt_px < S["min_premium"]:
             return None
         sig["opt_sl"], sig["opt_tp"] = opt_levels(opt_px, S["assumed_delta"], risk)
+    # Add provenance from the exact, already-computed signal candle only.
+    # These fields do not participate in eligibility, sizing, alerts or exits.
+    evidence = ev[side]
+    sig["strategy_id"] = ("index" if d.idx in INDICES else "stock") + "-option-" + setup.lower()
+    sig["strategy"] = f"Long option {setup}"
+    sig["conditions"] = {
+        label: evidence.get(key) if type(evidence.get(key)) is bool else None
+        for label, key in (("Trend", "trend"), ("Breakout", "breakout"),
+                           ("Pullback", "pullback"), ("Volume", "volume"),
+                           ("ATM long build-up", "atm_buildup"), ("Opposite-side writing", "writing"))
+    }
+    if oi.get("skipped"):
+        sig["conditions"]["ATM long build-up"] = None
+        sig["conditions"]["Opposite-side writing"] = None
+    sig["conditions"]["Underlying risk acceptable"] = True
+    sig["conditions"]["Option premium floor"] = True if opt_px else None
     return sig
 
 

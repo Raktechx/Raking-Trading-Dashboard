@@ -33,3 +33,13 @@ rather than inferred. Work packages C7/D2 and subsequent producer review must
 capture source evidence for future records before displaying those fields
 as measured or complete. This does not imply historic profitability or
 changes to the live scanner.
+
+New option records can now carry explicit source strategy ID/name and the exact
+already-evaluated signal-candle checks (including unknown when OI was
+skipped). Newly generated swing candidates record the actual candidate-mask,
+busy-symbol, ATR, sanity and Strong RSI2 classification evidence. These
+additive metadata fields are emitted only after existing conditions are met;
+they do not change entry, exit, sizing, strategy thresholds, Telegram gating,
+or any decision. Historical records without those fields remain unknown.
+The staging signal also carries the recorded option contract label, expiry and
+strike where supplied, never an API instrument key.
