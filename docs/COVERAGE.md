@@ -21,3 +21,7 @@ WP-B integrated coverage run before the final focused request-budget regression:
 strategy 91.25%, store 86.75%, observation ledger 98.04%, holiday calendar
 82.42%, candle validator 83.19%. Coverage remains a quality target, not
 evidence of live latency or trading profitability.
+
+WP-C integrated coverage before the final weekly-window regression: 472 tests
+passed, package 78.43% line / 69.89% branch. New study and shadow modules
+have focused tests; additional ledger and staging coverage follow in D/F.
