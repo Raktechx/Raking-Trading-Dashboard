@@ -44,6 +44,7 @@ def hash_files(paths: list[str | Path]) -> str:
 
 
 def validate_record(record: dict[str, Any]) -> None:
+    """Reject records that do not conform to the run-registry schema."""
     if not isinstance(record, dict) or set(record) != REQUIRED_FIELDS:
         raise ValueError("run record fields do not match the schema")
     if record["schema_version"] != SCHEMA_VERSION:

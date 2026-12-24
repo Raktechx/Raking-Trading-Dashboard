@@ -13,12 +13,20 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: backtest-reports-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   backtest:
     runs-on: ubuntu-latest
     timeout-minutes: 180
     steps:
       - uses: actions/checkout@v4
+      - name: Validate study selector before using market-data credentials
+        env:
+          STUDY_NAME: ${{ inputs.years }}
+        run: bash tools/validate_backtest_input.sh "$STUDY_NAME"
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -30,11 +38,12 @@ jobs:
       - name: Run backtest
         id: run_backtest
         env:
+          STUDY_NAME: ${{ inputs.years }}
           UPSTOX_ANALYTICS_TOKEN: ${{ secrets.UPSTOX_ANALYTICS_TOKEN }}
           UPSTOX_ACCESS_TOKEN: ${{ secrets.UPSTOX_ACCESS_TOKEN }}
         run: |
           set -o pipefail
-          years="${{ github.event.inputs.years }}"
+          years="$STUDY_NAME"
           if [ "$years" = "stocks" ]; then
             python run_stock_research.py | tee data/stock_research.txt
           elif [ "$years" = "swing" ]; then
@@ -54,7 +63,7 @@ jobs:
         if: always() && steps.run_backtest.outcome == 'success'
         continue-on-error: true
         env:
-          STUDY_NAME: ${{ github.event.inputs.years }}
+          STUDY_NAME: ${{ inputs.years }}
           GITHUB_RUN_ID: ${{ github.run_id }}
           GITHUB_RUN_ATTEMPT: ${{ github.run_attempt }}
           GITHUB_SHA: ${{ github.sha }}

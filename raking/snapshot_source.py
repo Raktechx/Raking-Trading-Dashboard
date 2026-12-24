@@ -13,7 +13,7 @@ from pathlib import Path
 from typing import Any, Mapping
 from zoneinfo import ZoneInfo
 
-from . import config
+from . import config, holidays
 from .snapshot import SnapshotError
 from .snapshot_publish import publish_current_snapshot
 
@@ -70,6 +70,8 @@ def health_and_feeds(
             health[name] = "unavailable"
         elif (now_ist - checked_at).total_seconds() > STALE_AFTER_SECONDS:
             health[name] = "stale"
+        elif source_status == holidays.EXCHANGE_CLOSED_STATUS:
+            health[name] = "market_closed"
         elif source_status.startswith("OK"):
             health[name] = "ok"
         else:
@@ -108,6 +110,7 @@ def publish_from_live_state(
 
 
 def main(argv: list[str] | None = None) -> int:
+    """Parse the snapshot publishing arguments and return the command exit code."""
     parser = argparse.ArgumentParser(description="Publish the validated dashboard snapshot from the live-scan job.")
     parser.add_argument(
         "--market-closed",

@@ -23,8 +23,8 @@ def main() -> int:
             stocks = api.fno_stock_futures(date.today())
             q = api.quotes(list(stocks["instrument_key"]))
             lines.append(f"✅ Sensex future {sx.get('trading_symbol')} | {len(stocks)} F&O stocks | {len(q)} live quotes")
-        except Exception as e:  # report every kind of failure
-            lines.append(f"❌ Upstox: {e}")
+        except Exception:  # raw provider exceptions may contain sensitive metadata
+            lines.append("❌ Upstox: connection or data check failed. Verify credentials and provider status.")
             ok = False
     text = "\n".join(lines)
     print(text)

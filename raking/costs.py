@@ -30,8 +30,12 @@ def _rate(table, d):
             return r
     return table[-1][1]
 
-def stt_opt_rate(d): return _rate(_STT_OPT, d)
-def stt_fut_rate(d): return _rate(_STT_FUT, d)
+def stt_opt_rate(d: date) -> float:
+    """Return the date-specific option STT rate fraction."""
+    return _rate(_STT_OPT, d)
+def stt_fut_rate(d: date) -> float:
+    """Return the date-specific futures STT rate fraction."""
+    return _rate(_STT_FUT, d)
 
 # NSE equity-option exchange charge per side, fraction of premium (incl. 0.01/cr IPFT from Mar 2026).
 # 0.05% before 1 Oct 2024; 0.03503% from 1 Oct 2024; 0.0355299% from 1 Mar 2026 (NSE/FA/73061).
@@ -47,7 +51,7 @@ _BSE_RATE_FROM = date(2024, 10, 1)
 _BSE_SYMBOLS = {"SENSEX", "BANKEX"}
 SEBI_FEE = 0.000001  # Rs 10 per crore of turnover, both sides
 
-def exch_opt_rate(d, symbol=None):
+def exch_opt_rate(d: date, symbol: str | None = None) -> float:
     """Option exchange-charge fraction of premium for `symbol` on date `d`."""
     if symbol is not None and str(symbol).strip().upper() in _BSE_SYMBOLS:
         if d < _BSE_RATE_FROM:
@@ -63,7 +67,7 @@ def _check(buy, sell, lot, brokerage):
     if buy < 0 or sell < 0 or lot <= 0 or brokerage < 0:
         raise ValueError("charges inputs must be non-negative, lot positive")
 
-def opt_charges_detail(buy, sell, lot, d, brokerage_round_trip=80.0, symbol=None):
+def opt_charges_detail(buy: float, sell: float, lot: float, d: date, brokerage_round_trip: float = 80.0, symbol: str | None = None) -> dict[str, float]:
     """Itemised option round-trip charges; components sum to total.
 
     `symbol` selects the exchange rate (SENSEX/BANKEX use the BSE rate;
@@ -85,7 +89,7 @@ def opt_charges_detail(buy, sell, lot, d, brokerage_round_trip=80.0, symbol=None
     parts["total"] = sum(parts.values())
     return parts
 
-def fut_charges_detail(buy, sell, lot, d, brokerage_round_trip=80.0):
+def fut_charges_detail(buy: float, sell: float, lot: float, d: date, brokerage_round_trip: float = 80.0) -> dict[str, float]:
     """Itemised futures round-trip charges; components sum to total."""
     _check(buy, sell, lot, brokerage_round_trip)
     exch = 0.0000183 * (buy + sell) * lot
@@ -101,10 +105,12 @@ def fut_charges_detail(buy, sell, lot, d, brokerage_round_trip=80.0):
     parts["total"] = sum(parts.values())
     return parts
 
-def opt_charges(buy, sell, lot, d, brokerage_round_trip=80.0, symbol=None):
+def opt_charges(buy: float, sell: float, lot: float, d: date, brokerage_round_trip: float = 80.0, symbol: str | None = None) -> float:
+    """Return total paper option round-trip charges for the supplied inputs."""
     return opt_charges_detail(buy, sell, lot, d, brokerage_round_trip, symbol)["total"]
 
-def fut_charges(buy, sell, lot, d, brokerage_round_trip=80.0):
+def fut_charges(buy: float, sell: float, lot: float, d: date, brokerage_round_trip: float = 80.0) -> float:
+    """Return total paper futures round-trip charges for the supplied inputs."""
     return fut_charges_detail(buy, sell, lot, d, brokerage_round_trip)["total"]
 
 # (first expiry with this lot, lot, source). Unknown symbol/expiry -> None.
@@ -117,7 +123,7 @@ LOT_HISTORY = {
     ],
 }
 
-def lot_size(symbol, expiry):
+def lot_size(symbol: str, expiry: date | None) -> int | None:
     """Lot for a contract expiring on `expiry`; None if unknown, never guess."""
     rows = LOT_HISTORY.get(str(symbol).upper())
     if not rows or expiry is None:
@@ -128,7 +134,8 @@ def lot_size(symbol, expiry):
             out = lot
     return out
 
-def lot_source(symbol, expiry):
+def lot_source(symbol: str, expiry: date | None) -> str | None:
+    """Return the lot-history evidence label for this contract expiry, if known."""
     rows = LOT_HISTORY.get(str(symbol).upper())
     if not rows or expiry is None:
         return None

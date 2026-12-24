@@ -20,7 +20,8 @@ TIERS = {
 }
 
 
-def dte(day: str, expiry) -> int | None:
+def dte(day: str, expiry: object) -> int | None:
+    """Count weekdays between the supplied date and expiry (not exchange holidays)."""
     try:
         return int(np.busday_count(str(day)[:10], str(expiry)[:10]))
     except (TypeError, ValueError):
@@ -28,6 +29,7 @@ def dte(day: str, expiry) -> int | None:
 
 
 def classify(sl_pct: float | None, days_to_expiry: int | None) -> str:
+    """Return the current configured stock-option tier."""
     c = config.STOCKS["tiers"]
     if sl_pct is None or days_to_expiry is None or not (c["dte_min"] <= days_to_expiry <= c["dte_max"]):
         return "Weak"

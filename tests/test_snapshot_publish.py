@@ -117,3 +117,130 @@ def test_publisher_marks_unreadable_swing_source_unavailable(publisher_paths):
     )
     assert snapshot["swing"] == {"available": False, "records": {}}
     validate_snapshot(snapshot)
+
+
+def _two_snapshots(root):
+    stamp = datetime(2026, 12, 23, 10, 0, tzinfo=IST)
+    first = publish_current_snapshot(generated_at=stamp, root=root)
+    second = publish_current_snapshot(generated_at=stamp + timedelta(minutes=5), root=root)
+    return stamp, first, second
+
+
+def test_previous_good_is_valid_prior_snapshot_and_prune_keeps_it(publisher_paths):
+    from raking.snapshot_publish import PREVIOUS_GOOD_RELATIVE_PATH
+    root = publisher_paths
+    stamp, first, second = _two_snapshots(root)
+    backup = root / PREVIOUS_GOOD_RELATIVE_PATH
+    value = json.loads(backup.read_text())
+    validate_snapshot(value)
+    assert value == first
+    third = publish_current_snapshot(generated_at=stamp + timedelta(minutes=10), market_closed=True, root=root)
+    assert third["snapshot_id"].endswith("|3")
+    assert json.loads(backup.read_text()) == second
+
+
+def test_first_publication_has_no_previous_good(publisher_paths):
+    from raking.snapshot_publish import PREVIOUS_GOOD_RELATIVE_PATH
+    publish_current_snapshot(generated_at=datetime(2026, 12, 23, 10, 0, tzinfo=IST), root=publisher_paths)
+    assert not (publisher_paths / PREVIOUS_GOOD_RELATIVE_PATH).exists()
+
+
+def test_failed_current_replace_keeps_valid_previous_good_and_sequence(publisher_paths, monkeypatch):
+    import raking.snapshot_publish as publisher
+    root = publisher_paths
+    stamp, _, second = _two_snapshots(root)
+    current = root / publisher.CURRENT_RELATIVE_PATH
+    backup = root / publisher.PREVIOUS_GOOD_RELATIVE_PATH
+    original = publisher.os.replace
+
+    def fail_current_replace(source, destination):
+        if destination == current:
+            raise OSError("simulated current replace failure")
+        return original(source, destination)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(publisher.os, "replace", fail_current_replace)
+        with pytest.raises(OSError, match="simulated current replace failure"):
+            publish_current_snapshot(generated_at=stamp + timedelta(minutes=10), root=root)
+    assert json.loads(current.read_text()) == second
+    assert json.loads(backup.read_text()) == second
+    assert not list(current.parent.glob(".snapshot.json.*.tmp"))
+    third = publish_current_snapshot(generated_at=stamp + timedelta(minutes=10), root=root)
+    assert third["snapshot_id"].endswith("|3")
+
+
+def test_corrupt_backup_does_not_get_overwritten_or_advance_current(publisher_paths):
+    from raking.snapshot_publish import CURRENT_RELATIVE_PATH, PREVIOUS_GOOD_RELATIVE_PATH
+    root = publisher_paths
+    stamp, _, second = _two_snapshots(root)
+    backup = root / PREVIOUS_GOOD_RELATIVE_PATH
+    backup.write_text("{broken")
+    with pytest.raises(SnapshotError, match="previous-good.json"):
+        publish_current_snapshot(generated_at=stamp + timedelta(minutes=10), root=root)
+    assert backup.read_text() == "{broken"
+    assert json.loads((root / CURRENT_RELATIVE_PATH).read_text()) == second
+
+
+def test_missing_current_with_backup_requires_recovery(publisher_paths):
+    from raking.snapshot_publish import CURRENT_RELATIVE_PATH, PREVIOUS_GOOD_RELATIVE_PATH
+    root = publisher_paths
+    stamp, first, _ = _two_snapshots(root)
+    current = root / CURRENT_RELATIVE_PATH
+    current.unlink()
+    with pytest.raises(SnapshotError, match="refusing to restart sequence"):
+        publish_current_snapshot(generated_at=stamp + timedelta(minutes=10), root=root)
+    assert not current.exists()
+    assert json.loads((root / PREVIOUS_GOOD_RELATIVE_PATH).read_text()) == first
+
+
+def test_regression_timestamp_and_backup_sequence_conflict_fail_closed(publisher_paths):
+    from raking.snapshot import build_snapshot
+    from raking.snapshot_publish import CURRENT_RELATIVE_PATH, PREVIOUS_GOOD_RELATIVE_PATH
+    root = publisher_paths
+    stamp, _, second = _two_snapshots(root)
+    current = root / CURRENT_RELATIVE_PATH
+    backup = root / PREVIOUS_GOOD_RELATIVE_PATH
+    with pytest.raises(SnapshotError, match="precedes"):
+        publish_current_snapshot(generated_at=stamp, root=root)
+    ahead = build_snapshot({}, rules_version=config.RULES_VERSION,
+                           generated_at=second["generated_at"], sequence=3)
+    backup.write_text(json.dumps(ahead))
+    with pytest.raises(SnapshotError, match="sequence conflicts"):
+        publish_current_snapshot(generated_at=stamp + timedelta(minutes=10), root=root)
+    assert json.loads(current.read_text()) == second
+    assert json.loads(backup.read_text()) == ahead
+
+
+def test_failed_backup_replace_prevents_publication(publisher_paths, monkeypatch):
+    import raking.snapshot_publish as publisher
+    root = publisher_paths
+    stamp, first, second = _two_snapshots(root)
+    backup = root / publisher.PREVIOUS_GOOD_RELATIVE_PATH
+    current = root / publisher.CURRENT_RELATIVE_PATH
+    original = publisher.os.replace
+
+    def fail_backup_replace(source, destination):
+        if destination == backup:
+            raise OSError("simulated backup write failure")
+        return original(source, destination)
+
+    monkeypatch.setattr(publisher.os, "replace", fail_backup_replace)
+    with pytest.raises(OSError, match="simulated backup write failure"):
+        publish_current_snapshot(generated_at=stamp + timedelta(minutes=10), root=root)
+    assert json.loads(current.read_text()) == second
+    assert json.loads(backup.read_text()) == first
+    assert not list(backup.parent.glob(".previous-good.json.*.tmp"))
+
+
+def test_corrupt_current_checksum_preserves_both_pointers(publisher_paths):
+    from raking.snapshot_publish import CURRENT_RELATIVE_PATH, PREVIOUS_GOOD_RELATIVE_PATH
+    root = publisher_paths
+    stamp, first, second = _two_snapshots(root)
+    current = root / CURRENT_RELATIVE_PATH
+    backup = root / PREVIOUS_GOOD_RELATIVE_PATH
+    second["content_sha256"] = "0" * 64
+    current.write_text(json.dumps(second))
+    with pytest.raises(SnapshotError, match="refusing to overwrite"):
+        publish_current_snapshot(generated_at=stamp + timedelta(minutes=10), root=root)
+    assert json.loads(current.read_text()) == second
+    assert json.loads(backup.read_text()) == first

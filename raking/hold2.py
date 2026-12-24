@@ -46,6 +46,7 @@ def walk(s: dict, bars: list[tuple], final: bool, exit_hm: str | None = None) ->
 
 
 def pnl(s: dict) -> float | None:
+    """Return paper carry P&L when the required premium and lot fields exist."""
     oe, ox = s.get("opt_entry"), s.get("h2_opt_exit")
     if oe is None or ox is None:
         return None
@@ -54,6 +55,7 @@ def pnl(s: dict) -> float | None:
 
 
 def open_carry(saved: dict, tday: str) -> list[dict]:
+    """Return still-open carry records from earlier dates."""
     return [s for s in saved.values() if s.get("h2_result") == "OPEN" and s.get("day") != tday]
 
 

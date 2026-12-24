@@ -1,156 +1,181 @@
-# 📈 Raking the Trader — Combined Strategy
+# Raking the Trader — paper research dashboard
 
-**Instruments:** Nifty 50, Bank Nifty and Sensex index options, plus call and put options of the **top 50 NSE F&O stocks**, 5-minute candles.
-Price, VWAP, EMA and volume come from the near-month **future**, because the index itself has no volume. The ATM strike comes from the spot index.
+A market-data and paper-trading research cockpit for NIFTY, BANKNIFTY and
+SENSEX index options, NSE F&O stock options, and cash-equity swing candidates.
+It records signals, modeled outcomes and evidence, and delivers Telegram alerts.
+**Options buying only (CE/PE), one lot per option signal; equity swing is
+10 shares. No selling/writing options, no real trades or broker order APIs.**
+BTC and crude oil are excluded. This is a research tool, not investment advice.
 
-## Rules (every live parameter, latest backtest and change log: [STRATEGY.md](STRATEGY.md))
+## Dashboards
 
-### BUY CE — all conditions together
-1. **Trend:** price is above VWAP, and EMA20 is above EMA50.
-2. **OI:** the ATM call shows long build-up, meaning premium and OI are both up compared with 3 candles earlier. At the same time, puts are being written at ATM and the 2 strikes below (put OI up, premium down).
-3. **Entry:** after 9:30, the 9:15–9:30 range high breaks with volume above the average of the previous 20 candles.
-4. **Stop loss:** the previous candle's low.
-5. **Target:** 1:4 reward:risk for indexes, 1:3 for stocks (backtests 2022-26).
-6. **Limits:** index and stock entries only 9:35-10:00 (15-min trend filter on for indexes, off for stocks), stocks only from the 50 most-traded F&O names (calls and puts), and an open trade is closed at 3:15 PM. FinNifty is not traded.
+| Surface | Where | Purpose |
+|---|---|---|
+| Original Streamlit | [raking-the-trader.streamlit.app](https://raking-the-trader.streamlit.app/) | Existing live paper dashboard, `app.py` |
+| Original Pages | [GitHub Pages](https://raktechx.github.io/Raking-Trading-Dashboard/) | Existing live page, `docs/index.html` built by `raking/site.py` |
+| Original live status | [LIVE.md](LIVE.md) | Short recorded status from the scanner |
+| Next preview | `docs/next/index.html`, `pages/next.py` | Separate static and Streamlit staging renderers |
 
-### BUY PE
-The mirror image: price below VWAP, EMA20 below EMA50, long build-up in the ATM put plus call writing at ATM and the 2 strikes above, the range low breaks with volume, and the SL is the previous candle's high.
+The new dashboard is **staging only**. Work packages in
+[MASTER_WORK_ORDER.md](MASTER_WORK_ORDER.md) have separate implementation PRs.
+Only a separate **SWITCH LIVE DASHBOARD** PR after independent Muse verification
+and Claude approval can replace the original. Do not deploy a preview by
+overwriting the live page or changing hosting settings. See
+[runbook and rollback](docs/RUNBOOK.md) for availability issues.
 
-### Stock options (automatic, top 50 F&O stocks, calls and puts)
-Every scan checks the **top 50** F&O stocks (`whitelist`) that are past their 9:15–9:30 range on the right side of VWAP (a 150-second time budget per scan keeps Upstox calls within limits). A stock signal is sent only if it passes every rule above **and**:
-- grade **A = quality score 80+** (lower grades are logged, never alerted; the Stocks tab lists only grade A signals),
-- the Nifty trend is **not** required (off since 3 Dec 2026; with/against is still logged),
-- the stop-loss is **0.5%–1.5%** from entry (9 Dec 2026: re-checked with real option prices),
-- the stock did **not** already run more than 2.7% yesterday, is **not** more than 10% past its 50-day average
-  (both in the trade direction), and Nifty has **not** broken its opening range against the trade (added 7 Dec 2026),
-- no maximum 20-day volatility filter is currently active (removed 18 Dec 2026 after real option-price results showed the blocked trades had a 1.76 profit factor),
-- the stock has moved at least **1.5% more than Nifty** since the open, in the trade direction (strong stocks only),
-- entry before **10:00**. Stock strikes come from the real option list, so uneven strike gaps are handled.
+## Paper rules and research
 
-### Index options
-Only grade **A (score 80+)** index signals are sent, and only on days whose 9:15–9:30 range is at least **0.43× the 14-day daily ATR** (narrow-range days rarely move far enough to pay for a bought option; added 7 Dec 2026), and only when the 15-minute trend (EMA20/50 on 15-min candles) agrees with the trade.
+The current detailed reference is [STRATEGIES.md](STRATEGIES.md); historical rules/change notes remain in [STRATEGY.md](STRATEGY.md). Implementation
+constants are in `raking/config.py` and `raking/strategy.py`. The master work
+does not change thresholds or promote new variants. The current options
+strategy evaluates five-minute near-month futures candles (volume/VWAP/EMA
+come from futures), spot-derived ATM strikes, option premium/OI build-up,
+opening-range breakout, trend, volume and stop/target checks. CE and PE
+signals are buys; writing observed in the market is input evidence, not an
+order. Grade A eligible signals are alerted; weak stock-option signals are
+not. Swing Telegram signals remain Strong only (RSI2 < 2), with candidate and
+outcome evidence distinct. Paper risk totals are informational, not a new
+signal cap. Read the source rules rather than changing a parameter to match
+a report.
 
-Note: Sensex futures trade thinly, so its volume check is less reliable than Nifty's and Bank Nifty's.
+The offline studies use the prescribed 16 Nov–10 Dec training split and
+11 Dec onward holdout, a minimum 20 closed trades per cell, day-block 95%
+confidence intervals, and 0/0.5/1% slippage sensitivity where costed evidence
+exists. Insufficient or unavailable observations remain explicit; a promising
+historical cell cannot automatically promote a live rule. See
+[options studies](docs/research/master-options.md),
+[swing studies](docs/research/master-swing.md), [quiet-index price diagnostics](docs/research/index-quiet-days.md),
+[weekly walk-forward report](docs/research/weekly.md) and
+[prospective shadow protocol](docs/research/shadow-protocol.md).
 
-### Two extra safety rules
-You can change these in `raking/config.py`:
-- No entry if the range broke more than 3 candles ago (no late chasing).
-- The trade is skipped if the SL is wider than 2 ATR.
+## Architecture and data trust
 
-### Risk controls (off in practice mode)
-In `raking/config.py`, `daily_loss_limit_r` (e.g. 3 = stop new entries after -3R in a day) and
-`max_open_trades` (e.g. 3) are 0 = off, so every grade A signal is still measured. Turn them on before
-trading real money. Signals they stop are logged as blocked, never alerted.
+**Fetch → indicators and strategy conditions → paper signals and
+eligibility reasons → paper ledger → validated public snapshot → dashboard.**
 
-Every logged signal records `RULES_VERSION` (bump it in `config.py` whenever a live rule changes), and the
-Journal tab splits results by it.
+Upstox is a read-only data source; Telegram sends notifications only. The
+scanner remains the original snapshot writer. The next renderers consume the
+same allowlisted, validated staging schema v3 projection, never raw states or credentials. The latest recorded 36 index condition ticks are displayed with observation time distinct from status-check time.
+Modelled paper records are not exchange fills. Historical conditions, strategy
+IDs, candle paths and source timestamps are not invented when absent.
 
-Once a signal appears, its entry, SL and target are **fixed**. Every signal and its result goes to `data/signal_log.xlsx`.
+- **Freshness:** source observation time is distinct from generation time;
+  a rebuilt snapshot cannot make stale observations live. Missing, stale,
+  invalid, future-dated and market-closed states are distinct. Same-cycle
+  health/status checks are not independent feed timestamps. The operational
+  monitor flags a known-session update gap over 10 minutes; an unexecuted or
+  stale monitor is unknown, not healthy.
+- **Net result:** option net uses recorded same-session premiums, one lot,
+  dated option charges plus 0.5% adverse modeled slippage per side. The
+  counterfactual results of blocked signals remain separate from unblocked
+  paper records; neither is verified execution/P&L. Equity-swing net is
+  unavailable without verified dated equity costs. Unknown net is not zero.
+  Historical legacy R or cost proxies are not verified net.
+- **Integrity:** snapshots have strict versions, checksums, validation and
+  explicit stale fallback for separately validated previous-good evidence.
+  Checksums detect inconsistency, not source authenticity.
 
----
+See [architecture/module map](docs/ARCHITECTURE.md),
+[data reliability](docs/DATA_RELIABILITY.md),
+[cycle health](docs/HEALTH.md),
+[signal projection](docs/PAPER_SIGNAL_MODEL.md),
+[paper ledger](docs/PAPER_LEDGER.md),
+[staging contract](docs/STAGING_SNAPSHOT.md),
+[snapshot recovery](docs/SNAPSHOT_RECOVERY.md), [Telegram delivery](docs/ALERT_DELIVERY.md), [data dictionary](DATA_DICTIONARY.md), and [master build/acceptance record](docs/MASTER_BUILD_STATUS.md).
 
-## ▶️ Run it on your laptop (one click)
-1. Install **Python 3.11+** from python.org. During install, tick **"Add python.exe to PATH"**.
-2. Double-click **`Start Dashboard.bat`**. The first start takes 2–3 minutes, then your browser opens automatically.
-3. In **Settings**, paste your **Upstox Analytics Token** and press **Save**. See the token section below.
-4. Market closed? Turn on **🧪 Demo mode** to see the dashboard working on simulated data.
+## Run locally
 
-| Tab | What it shows |
+Use Python 3.11+ (CI uses 3.12). On Windows, `Start Dashboard.bat` starts
+the original app; `Run Backtest.bat` runs a backtest and opens its report;
+`Run Tests.bat` runs the code checks. The legacy app has a demo mode for
+simulated data; demo observations are not real market evidence. For
+investigation avoid starting additional live scan or alert producers.
+
+For a **read-only staging preview**, from a clean, isolated checkout of the
+reviewed revision with approved dependencies installed:
+
+```sh
+python -m pip install -r requirements.txt
+python -m raking.next_release --output-dir docs/next
+python -m http.server 8000 --directory docs/next --bind 127.0.0.1
+# Open http://127.0.0.1:8000/ in a browser.
+# In another terminal, from the same checkout:
+streamlit run pages/next.py --server.address 127.0.0.1
+```
+
+Use committed sources from one immutable revision. No network credentials
+are needed to build this preview. This generates a local pair only; don't
+commit incident-generated files or publish over the original. Seven staging
+sections: Today, Signals, Paper Trades, Strategies, Swing, Research and
+System. Both renderers share design tokens and canonical values, with
+dark/light, filters, safe CSV and print. See
+[staging dashboard details and browser evidence](docs/NEXT_DASHBOARD.md).
+
+## Operations and security
+
+The existing GitHub Actions scanner runs about every five minutes during
+expected market hours, subject to source availability, session calendar and
+runner scheduling. Its long-running self-chaining workflow and serial
+concurrency are intentional. It records paper signals and outcomes,
+sends eligible alerts and summaries, and publishes the original snapshot.
+A successful workflow or awake page alone does not prove fresh data.
+Never run duplicate producers against production.
+
+The owner manages existing Upstox and Telegram credentials only through the
+provider and GitHub Actions Secrets, including optional access-token fallback.
+**Never paste tokens, passwords, API keys or private identifiers into chat,
+issues, commits, dashboard settings or logs.** No AI keys in the repo.
+Only the owner/lead controls authorized production restart/repair; only the
+owner changes secrets. See [runbook](docs/RUNBOOK.md) for safe rotation and the
+connection test, which sends an actual Telegram test message.
+
+| Workflow | Purpose |
 |---|---|
-| 🔴 Combined Strategy (Live) | New signals with CE/PE, strike, entry, SL, target and time, at both premium and future levels. With no signal, a live checklist of every condition (● met / ○ not yet). |
-| 🧪 Backtest | Win rate, average profit, biggest loss, max drawdown, monthly results and an Excel report. |
-| 📒 Paper Trading Log | Every live signal and result, a monthly scorecard and an Excel download. |
-| 📘 Rules | All the conditions. |
+| `scan.yml`, `swing.yml` | Existing approved paper scan/daily swing producers |
+| `watchdog.yml` | Existing operational notification and recovery dispatch; not a read-only test |
+| `wake.yml` | Keep original Streamlit awake, not a data refresh |
+| `dashboard-pages.yml` | Manual main-only paired deployment; automatic publishing disabled by lead |
+| `backtest.yml` | Reviewed manual offline/historical study selector; provider data may be used |
+| `test.yml` | Owner-authorized connection diagnostic; sends Telegram |
+| `ci.yml`, `coverage.yml`, `types.yml` | Offline unit/lint, coverage and advisory typing |
+| `next-dashboard-checks.yml` | Staging headless browser checks and artifacts |
+| `master-weekly-research.yml` | Weekly offline walk-forward report |
+| `master-operations-health.yml` | Read-only source/runner observations to separate staging operational health |
+| `master-ledger-backup.yml` | Weekly allowlisted ledger backup in dedicated `paper-ledger-backups` branch |
 
-Other files:
-- `Run Backtest.bat` runs a 1-year backtest and opens the Excel report.
-- `Run Tests.bat` runs the code checks.
+Master-order workflows are proposed until reviewed and merged, and new
+scheduled operations/backup runs have not been verified in production.
+[Workflow audit](docs/WORKFLOW_AUDIT.md) documents scopes, timeouts and
+concurrency; [runbook](docs/RUNBOOK.md) explains incident handling, backup
+verification (audit only, never replay raw state), and rollback.
 
----
+## Offline verification
 
-## 🔑 Upstox token — use the 1-year Analytics Token
-A normal Upstox access token expires every day at 3:30 AM. That would stop the automatic scans every morning.
-Upstox's **Analytics Token** is read-only, covers market data (candles, option chain, quotes), and is valid for **1 year**.
+From the repository root:
 
-1. Log in to the **Upstox Developer Apps** page.
-2. Generate the **Analytics Token**.
-3. Put it in the dashboard Settings and in the GitHub secret `UPSTOX_ANALYTICS_TOKEN`.
-
-The daily access token still works as a fallback.
-
----
-
-## ☁️ Always live: GitHub Actions + Telegram (laptop can stay off)
-Every 5 minutes on weekdays, GitHub Actions:
-- scans Nifty, Bank Nifty, Sensex and all F&O stock options from 9:15 to 3:30;
-- sends **Telegram** alerts for new signals and for results (target / SL / time exit);
-- sends a **"scanner running"** message on the first scan of the day, or an **error alert** if the token or data fails (once a day);
-- sends an **end-of-day summary** after 3:30 PM, with your running paper-trading record, and a **weekly report** every Friday;
-- reminds you **15 days before** the Upstox token expires (renew once a year);
-- rebuilds a **live page**: `LIVE.md` and `docs/index.html`.
-
-### 1. Telegram bot (free)
-1. In Telegram, open **@BotFather**, send `/newbot`, and copy the bot token.
-2. Send any message to your new bot, then get your chat id from **@userinfobot**.
-3. Test it from the dashboard: Settings → **Telegram test message**.
-
-### 2. GitHub repo
-1. Create a repo on github.com and upload this whole folder. Leave out `.env`, `.venv` and `data/cache`.
-2. Go to **Settings → Secrets and variables → Actions** and add:
-   - `UPSTOX_ANALYTICS_TOKEN`
-   - `TELEGRAM_BOT_TOKEN`
-   - `TELEGRAM_CHAT_ID`
-   - optional: `UPSTOX_ACCESS_TOKEN`
-3. Click **Add file → Create new file**, name it `.github/workflows/scan.yml`, paste the content of `setup/github-actions-scan.yml`, and **Commit**.
-4. Open the **Actions** tab, enable workflows, then press **Run workflow** once to test.
-
-### 3. Watching the live page on your phone
-- **Private repo (free):** open `LIVE.md` in the GitHub app or website. It is updated on every scan.
-- **Web page:** go to **Settings → Pages → Deploy from branch → `main` / `/docs`**. You get a link to `docs/index.html` that refreshes every 60 seconds. On a free GitHub account, Pages only works for **public** repos. A public repo means anyone can see your code and signals.
-
-### Things to know
-- **Timing:** GitHub's schedule can run 5–15 minutes late at busy times.
-- **Free minutes:** a private repo gets 2,000 free Actions minutes a month. This workflow uses about 1,700 (one short run every 5 minutes), so keep other workflows off. Public repos have no limit.
-- **Duplicate alerts:** while GitHub Actions is running, turn off "Send Telegram alerts from this dashboard too" in the dashboard. Otherwise every alert arrives twice.
-
----
-
-## 🧪 Tests and GitHub Actions
-
-Run the same offline checks as CI from the repository root:
-
-```bash
+```sh
 python -m pip install -r requirements.txt pytest pyflakes
 python -m pytest -q
 python -m pyflakes raking tests app.py scan_once.py swing_live.py pullback_alerts.py scan_guard.py
 ```
 
-The GitHub Actions workflows in `.github/workflows/` are:
+Use [coverage report](docs/COVERAGE.md) and exact-head CI artifacts for
+verification. Browser checks at 360/768/1280 widths, both themes, and
+Streamlit/static parity are staging evidence. The final WP-F
+[hosted Chromium run](https://github.com/Raktechx/Raking-Trading-Dashboard/actions/runs/51527850618)
+passed all six width/theme combinations with 502.5–638.1 ms local loopback
+ready times and print/CSV/error checks. This is not proof of physical mobile
+network load time or a successful live deployment.
 
-| Workflow | What it does |
-|---|---|
-| **Code checks (unit tests + lint)** | Runs pytest and pyflakes on pull requests, relevant pushes, and manual dispatch. |
-| **Raking the Trader - live scan** | Runs scheduled market scans and can be started manually. |
-| **Scanner watchdog** | Checks the live scan during market hours and can restart it once if it is stale; can also be started manually. |
-| **Swing signals (daily after close)** | Generates the daily swing-signal report on schedule or manually. |
-| **Wake dashboard** | Scheduled/manual keep-alive task for the dashboard. |
-| **Raking the Trader - backtest** | Runs the backtest when manually dispatched. |
-| **Test connection (Telegram + Upstox)** | Manually checks Telegram and Upstox connectivity using configured secrets. |
+Legacy backtests needing expired options/futures and OI can lack data without
+the appropriate provider access. A price-only backtest without OI is not the
+full strategy, and historical 0.10R cost deductions are proxies, not actual
+costed premium returns. Same-candle stop/target assumptions and premium
+approximations also limit inference. Keep legacy research separate from
+costed paper outcomes and any future measured shadow trial.
 
----
+See [changelog](CHANGELOG.md) and [master work order](MASTER_WORK_ORDER.md).
+No final acceptance until independent review, approved switch, five actual
+stable trading days and the stated evidence gates are met.
 
-## ⚠️ Backtest data — please read
-- The strategy needs **option OI** (ATM build-up and writing). 5-minute data for **expired** options and futures is only available with **Upstox Plus** (paid).
-  - **With Plus:** the dashboard detects it and runs the full backtest with option OI.
-  - **Without Plus:** the backtest runs **price-only** (no OI checks) and only over about 2–3 months of currently listed futures. That is **not** a full test of the strategy.
-- **Download time:** the first 1-year download can take 30–60 minutes because of Upstox rate limits. The data is cached in `data/cache`, so later runs are instant.
-- **Costs:** 0.10R is deducted from every trade for brokerage and slippage.
-- **Same-candle rule:** if SL and target are both touched in the same candle, SL is assumed.
-- **Premium levels:** premium SL and target are estimates (future move × delta). The future levels are exact.
-
-## ✅ Testing plan
-1. A 1–2 year backtest.
-2. 2–3 months of paper trading, recorded automatically in the Paper Trading Log, `LIVE.md` and Telegram.
-3. Subscriptions only if that record is good, and only after SEBI Research Analyst registration.
-
-⚠️ This is a research / paper-trading tool, not investment advice.
+See [CHANGELOG](CHANGELOG.md) for actual staged test evidence and outstanding independent acceptance gates.

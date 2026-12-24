@@ -26,6 +26,7 @@ TG_START = "2026-12-19"   # from this day Weak stock-option signals are no longe
 
 
 def reason_kind(r: str) -> str:
+    """Classify a recorded block-reason string for presentation."""
     r = str(r or "")
     return ("Weak vs Nifty" if "vs Nifty" in r else "Stop too tight" if "too tight" in r else "Chasing / late move"
             if ("chasing" in r or "late move" in r) else "Quality grade" if "grade" in r else "Nifty trend" if
@@ -111,6 +112,7 @@ def _num(x, nd=2) -> str:
 
 
 def csv_text(df: pd.DataFrame) -> str:
+    """Serialize a DataFrame to CSV text."""
     out = df.drop(columns=["detail", "rules"], errors="ignore").copy()
     out["pnl"] = out.pnl.round(0)
     return out.to_csv(index=False)
@@ -129,6 +131,7 @@ RESULT_STATUS_CHIP = {
 
 
 def trades_page(df: pd.DataFrame, limit: int = 500) -> str:
+    """Render the trade journal HTML from recorded trade rows."""
     if df.empty:
         return "<div class='card'><div class='empty'>No trades yet.</div></div>"
     cnt = df.status.value_counts().to_dict()
@@ -220,6 +223,7 @@ def _boot_diff(s_: pd.DataFrame, b_: pd.DataFrame, n: int = 600):
 
 
 def filters_page(df: pd.DataFrame) -> str:
+    """Render the current filter-analysis HTML."""
     sg = df[df.seg != "Swing"]
     if sg.empty:
         return "<div class='card'><div class='empty'>No signals recorded yet.</div></div>"
@@ -363,6 +367,7 @@ def _weeks(df: pd.DataFrame, n: int = 4) -> str:
 
 
 def journal_page(df: pd.DataFrame, saved: dict, days: int = 40) -> str:
+    """Render the existing journal HTML for the selected date window."""
     skipped: dict = {}
     sk_rows: dict = {}
     for s in saved.values():
@@ -453,6 +458,7 @@ def _streaks(win: list[bool]) -> tuple[int, int]:
 
 
 def reports_page(df: pd.DataFrame) -> str:
+    """Render the report section for the supplied recorded trade rows."""
     c = df[df.result.isin(CLOSED) & df.pnl.notna()].sort_values(["day", "time"]).reset_index(drop=True)
     if len(c) < 2:
         return "<div class='card'><div class='empty'>Reports appear after a few closed trades.</div></div>"
@@ -489,6 +495,7 @@ def reports_page(df: pd.DataFrame) -> str:
 
 # ---------------------------------------------------------------- Playbook
 def playbook_page() -> str:
+    """Render the existing strategy playbook HTML."""
     S, K, T = config.STRATEGY, config.STOCKS, config.STOCKS.get("tiers", {})
     card = lambda title, items: (f"<div class='card'><h3>{title}</h3><ul class='pb'>" + "".join(f"<li>{i}</li>" for i in items) + "</ul></div>")
     return ("<div class='lead'>The rules the scanner follows, in plain words. Paper trading only. Buy options only, never sell.</div><div class='grid'>"

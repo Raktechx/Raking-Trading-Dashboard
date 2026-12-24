@@ -77,8 +77,12 @@ jobs:
               # Keep the day guard pending until the commit is confirmed pushed. A failed
               # attempt is retried on the next outer-loop pass without stopping live scans.
               if [ "$dow" -le 5 ] && [ "$((10#$hm))" -ge 1545 ] && [ "$closed_snapshot_day" != "$(TZ=Asia/Kolkata date +%F)" ]; then
+                close_started=$(date -u +%Y-%m-%dT%H:%M:%SZ)
                 if python -m raking.snapshot_source --market-closed; then
+                  python -m raking.health --started-at "$close_started" --scan skipped \
+                    --swing skipped --snapshot ok --market-closed || echo "::warning::Close health telemetry unavailable."
                   git add docs/snapshot.json data/snapshots
+                  if [ -f data/health.json ]; then git add data/health.json; fi
                   if ! git diff --cached --quiet; then
                     git commit -q -m "publish market-close dashboard snapshot"
                   fi
@@ -105,9 +109,14 @@ jobs:
               sleep 60
               continue
             fi
-            python scan_once.py || echo "Scan failed - trying again next cycle."
-            python swing_live.py || echo "Swing live prices failed."
-            if ! python -m raking.snapshot_source; then snapshot_publish_failed=1; fi
+            cycle_started=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+            scan_status=ok; swing_status=ok; snapshot_status=ok
+            if ! python scan_once.py; then scan_status=error; echo "Scan failed - trying again next cycle."; fi
+            if ! python swing_live.py; then swing_status=error; echo "Swing live prices failed."; fi
+            if ! python -m raking.snapshot_source; then snapshot_status=error; snapshot_publish_failed=1; fi
+            # Best effort telemetry only: failure cannot stop scanning, alerts or publication.
+            python -m raking.health --started-at "$cycle_started" --scan "$scan_status" \
+              --swing "$swing_status" --snapshot "$snapshot_status" || echo "::warning::Health telemetry unavailable."
             if [ $(( $(date +%s) - last_wake )) -gt 3600 ]; then python wake_app.py; last_wake=$(date +%s); fi
             git add -A data docs LIVE.md
             if ! git diff --cached --quiet; then

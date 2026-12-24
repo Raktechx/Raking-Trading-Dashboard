@@ -1,6 +1,8 @@
 """Signal-log analysis: the same tables feed the Excel log and the dashboard."""
 from __future__ import annotations
 
+from pathlib import Path
+
 import pandas as pd
 
 from . import config
@@ -51,6 +53,7 @@ def sent(df: pd.DataFrame) -> pd.DataFrame:
 
 
 def stats(df: pd.DataFrame, col: str = "r") -> dict:
+    """Summarize recorded R for closed outcomes in the selected result column."""
     d = df[df["result"].isin(CLOSED)] if col == "r" else df[df["alt_result"].isin(CLOSED)]
     r = d[col].dropna()
     if r.empty:
@@ -63,6 +66,7 @@ def stats(df: pd.DataFrame, col: str = "r") -> dict:
 
 
 def breakdown(df: pd.DataFrame, by: str) -> pd.DataFrame:
+    """Group closed outcomes by the requested field and aggregate recorded R."""
     d = df[df["result"].isin(CLOSED)]
     if d.empty:
         return pd.DataFrame(columns=[by, "Trades", "Win %", "Total R", "Avg R"])
@@ -73,6 +77,7 @@ def breakdown(df: pd.DataFrame, by: str) -> pd.DataFrame:
 
 
 def equity(df: pd.DataFrame) -> pd.DataFrame:
+    """Build the recorded cumulative R and drawdown series in chronological order."""
     d = df[df["result"].isin(CLOSED)].iloc[::-1]
     cum = d["r"].cumsum()
     return pd.DataFrame({"Trade": range(1, len(d) + 1), "Cumulative R": cum.values,
@@ -100,7 +105,8 @@ def streaks(df: pd.DataFrame) -> dict:
     return {"win": best, "loss": -worst}
 
 
-def excel(saved: dict, path) -> None:
+def excel(saved: dict, path: str | Path) -> None:
+    """Write the existing signal-analysis workbook to the supplied destination."""
     df = frame(saved)
     ds = sent(df)
     a, b = stats(ds), stats(ds, "alt_r")
@@ -202,11 +208,13 @@ def fut_pnl(s: dict) -> float | None:
 
 
 def gross_pnl(s: dict) -> float | None:
+    """Return gross option P&L from recorded points and lot size, if available."""
     pts, lot = s.get("opt_points"), s.get("lot_size")
     return float(pts) * float(lot) if isinstance(pts, (int, float)) and lot else None
 
 
 def trade_costs(s: dict) -> float:
+    """Return the existing legacy workbook transaction-cost estimate."""
     c, lot = COSTS, float(s.get("lot_size") or 0)
     buy, sell = float(s.get("opt_entry") or 0) * lot, float(s.get("opt_exit") or 0) * lot
     brk = 2 * c["brokerage_per_order"]
@@ -216,5 +224,6 @@ def trade_costs(s: dict) -> float:
 
 
 def net_pnl(s: dict) -> float | None:
+    """Subtract legacy modeled costs from recorded gross P&L when available."""
     g = gross_pnl(s)
     return None if g is None else g - trade_costs(s)

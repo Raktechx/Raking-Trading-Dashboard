@@ -48,7 +48,7 @@ def start(s: dict) -> None:
         s.update(t_result="OPEN", t_day=0, t_last=s["day"])
 
 
-def refine(s: dict, candles) -> bool:
+def refine(s: dict, candles: pd.DataFrame | None) -> bool:
     """Replace an estimated exit premium with the real ITM option candle that closed at the exit time."""
     if s.get("t_src") != "est" or not s.get("t_exit_time") or candles is None or len(candles) == 0:
         return False
@@ -62,15 +62,18 @@ def refine(s: dict, candles) -> bool:
 
 
 def open_carry(saved: dict, tday: str) -> list[dict]:
+    """Return still-open tier-tracked records from previous dates."""
     return [s for s in saved.values() if s.get("t_result") == "OPEN" and s.get("day") != tday]
 
 
 def walk(s: dict, bars: list[tuple], final: bool) -> dict | None:
+    """Evaluate the existing carry model and translate its result to tier-tracking fields."""
     hit = hold2.walk(s, bars, final)
     return {k.replace("h2_", "t_", 1): v for k, v in hit.items()} if hit else None
 
 
 def pnl(s: dict) -> float | None:
+    """Return tracked paper P&L when premium, lot and applicable costs are available."""
     oe, ox = s.get("itm_premium"), s.get("t_opt_exit")
     if oe is None or ox is None or not s.get("lot_size"):
         return None
@@ -83,11 +86,13 @@ def pnl(s: dict) -> float | None:
     return round(gross - charges, 2)
 
 
-def apply_hit(s: dict, hit: dict, tday: str, quote_px=None) -> None:
+def apply_hit(s: dict, hit: dict, tday: str, quote_px: float | None = None) -> None:
+    """Apply a detected tier-tracking exit to the record."""
     _close(s, hit["t_result"], hit["t_exit"], tday, hit["t_exit_time"], quote_px if hit["t_result"] == "TIME" else None)
 
 
 def summary(saved: dict, since: str | None = None) -> str | None:
+    """Return the existing tier performance summary for completed unblocked records."""
     done = [s for s in saved.values() if s.get("t_pnl") is not None and not s.get("blocked")
             and (since is None or s["day"] >= since)]
     if not done:

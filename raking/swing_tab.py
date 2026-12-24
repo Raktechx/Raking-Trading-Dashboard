@@ -1,5 +1,6 @@
 """Dashboard: system health strip, and the swing tab (data/pullback_signals.json)."""
 from __future__ import annotations
+from typing import Callable
 
 import time
 
@@ -42,7 +43,7 @@ def _exit_by(d: str, hold: int = 10) -> str:
         return "—"
 
 
-def health(fetch_json, state: dict) -> None:
+def health(fetch_json: Callable[[str, int], dict | None], state: dict) -> None:
     """One line on every page: is the live options scanner working, and did the daily swing scan run?"""
     now = pd.Timestamp.now(tz=TZ).tz_localize(None)
     items = []
@@ -73,7 +74,8 @@ def health(fetch_json, state: dict) -> None:
         f"{ICON[k]} {t}</span>" for k, t in items), unsafe_allow_html=True)
 
 
-def render(fetch_json) -> None:
+def render(fetch_json: Callable[[str, int], dict | None]) -> None:
+    """Render the existing swing view from fetched scanner JSON."""
     sw = fetch_json("pullback_signals.json", int(time.time() // 120)) or {}
     st.markdown("### Swing signals (1–2 weeks)")
     st.caption(f"Updated {sw.get('updated', '—')} IST · alerts only")

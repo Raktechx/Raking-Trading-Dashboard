@@ -97,11 +97,13 @@ class Observation:
 
     @property
     def event_id(self) -> str:
+        """Return the deterministic hash of the observation identity fields."""
         identity = {name: getattr(self, name) for name in IDENTITY_FIELDS}
         raw = json.dumps(identity, sort_keys=True, separators=(",", ":"), ensure_ascii=True)
         return hashlib.sha256(raw.encode("utf-8")).hexdigest()
 
     def payload(self) -> dict:
+        """Return a serializable observation including schema and event identity."""
         result = asdict(self)
         result["schema_version"] = SCHEMA_VERSION
         result["event_id"] = self.event_id

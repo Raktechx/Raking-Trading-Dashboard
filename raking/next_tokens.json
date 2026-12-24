@@ -1,0 +1,6 @@
+{
+  "dark": {"background":"#0D1421","surface":"#172338","text":"#F0F5FC","muted":"#B0C2D9","accent":"#8BC8FE","border":"#526784","success":"#85E0AF","warning":"#FFE09A","danger":"#FFB4B4"},
+  "light": {"background":"#F0F4F9","surface":"#FFFFFF","text":"#162437","muted":"#485D76","accent":"#1C58A2","border":"#8294AB","success":"#11643B","warning":"#795300","danger":"#A11732"},
+  "spacing": {"xs":"4px","sm":"8px","md":"16px","lg":"24px","xl":"32px"},
+  "type": {"small":"0.875rem","body":"1rem","heading":"1.375rem","display":"2rem","family":"system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif"}
+}

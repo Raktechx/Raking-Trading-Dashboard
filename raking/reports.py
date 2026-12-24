@@ -109,6 +109,7 @@ def _table(df: pd.DataFrame, by: str, title: str, top: int = 8) -> str:
 
 
 def segment(saved: dict, name: str) -> str:
+    """Render the report segment for the requested cohort."""
     df = _swing_trades() if name == "Swing trades" else _trades(saved, name)
     if df.empty:
         return f"<div class='card'><div class='empty'>No closed {name.lower()} yet.</div></div>"
@@ -157,6 +158,7 @@ SEGMENTS = ("Index options", "Stock options", "Swing trades")
 
 
 def section(saved: dict) -> str:
+    """Render the existing segmented reporting section."""
     btn = "".join(f"<button class='tb{' on' if i == 0 else ''}' onclick=\"seg({i})\">{n}</button>" for i, n in enumerate(SEGMENTS))
     body = "".join(f"<div class='sg' style='display:{'block' if i == 0 else 'none'}'>{segment(saved, n)}</div>"
                    for i, n in enumerate(SEGMENTS))
