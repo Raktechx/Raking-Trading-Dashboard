@@ -19,6 +19,7 @@ def build_pair(root: Path, *, now: datetime) -> tuple[Path, Path]:
     """Build under root/docs/next; finish all validation before replacing artifacts."""
     from .next_dashboard_data import build_view
     from .next_static import render_html
+    from .phase2_snapshot import FILENAME, build_phase2, read_phase2, write_phase2
 
     root = root.resolve()
     docs = root / "docs"
@@ -26,7 +27,8 @@ def build_pair(root: Path, *, now: datetime) -> tuple[Path, Path]:
     if docs.is_symlink() or destination.is_symlink():
         raise ValueError("staging destination must not be a symlink")
     html_path, json_path = destination / "index.html", destination / "staging_snapshot.json"
-    if any(path.is_symlink() for path in (html_path, json_path)):
+    phase_path = destination / FILENAME
+    if any(path.is_symlink() for path in (html_path, json_path, phase_path)):
         raise ValueError("staging output must not be a symlink")
     if now.tzinfo is None or now.utcoffset() is None:
         raise ValueError("build time must be timezone aware")
@@ -42,21 +44,27 @@ def build_pair(root: Path, *, now: datetime) -> tuple[Path, Path]:
         generated_at=now,
     )
     view = build_view(snapshot, now=now, research_dir=docs / "research")
-    html = render_html(view)
+    phase = build_phase2(snapshot, root, now=now)
+    html = render_html(view, phase2=phase)
     # Hash marker is safe hex emitted by the validated staging contract.
-    marker = f'<!-- staging snapshot content_sha256: {snapshot["content_sha256"]} -->\n'
+    marker = f'<!-- staging snapshot content_sha256: {snapshot["content_sha256"]} -->\n<!-- phase2 snapshot content_sha256: {phase["content_sha256"]} -->\n'
     html = html.rstrip() + "\n" + marker
     destination.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix=".next-build-", dir=destination) as temporary:
         work = Path(temporary)
         prepared_json, prepared_html = work / json_path.name, work / html_path.name
+        prepared_phase = work / phase_path.name
         write_staging_snapshot(prepared_json, snapshot)
+        write_phase2(prepared_phase, phase, snapshot)
+        if read_phase2(prepared_phase, snapshot) != phase:
+            raise ValueError("Phase 2 round-trip mismatch")
         if read_staging_snapshot(prepared_json) != snapshot:
             raise ValueError("staging round-trip mismatch")
         prepared_html.write_text(html, encoding="utf-8")
         # Both files have been built and validated. The static HTML embeds its own
         # model and remains self-contained even if interrupted between replacements.
         os.replace(prepared_json, json_path)
+        os.replace(prepared_phase, phase_path)
         os.replace(prepared_html, html_path)
     return html_path, json_path
 

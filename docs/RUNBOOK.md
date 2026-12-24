@@ -274,3 +274,7 @@ Muse independently reruns tests, recomputes research, checks mobile behavior and
 posts Verified/Defect; Claude approves the switch and reviews the actual
 post-switch evidence. Neither build completion nor a staged screenshot proves
 production stability.
+
+## Phase 2 stage operations (not live)
+
+`python -m raking.next_release` builds three staged files from the same capture: HTML, `staging_snapshot.json`, and checksum-linked `phase2_snapshot.json`. If the pair is missing/mismatched, Streamlit displays existing staging views without Phase 2; never substitute raw/live records. The generated HTML contains a bounded inline public model (lossless compression on larger captures) and hash-pinned inline script CSP. PWA cache is scoped to `/next/`, not the live root; it may contain stale public observations, which remain explicitly labeled. Private local journal/watchlist/calculator settings are not transmitted or included in stage artifacts. Test with the two browser check tools; the actual production switch and rollback remain a separate reviewed presentation-only PR. Do not use this stage to place any orders or change production scan configuration.

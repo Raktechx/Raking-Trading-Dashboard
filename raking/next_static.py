@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import base64
+import hashlib
 import html
 import json
 import math
@@ -56,6 +58,7 @@ th{color:var(--accent);font-weight:650}td{color:var(--text)}.empty{padding:var(-
 @media(min-width:900px){.charts{grid-template-columns:repeat(auto-fit,minmax(340px,1fr))}}
 @media(print){:root{color-scheme:light}nav,.controls,.tabletools,.skip{display:none}header,main,footer{width:100%}.card,.banner{break-inside:avoid}.table-card{break-inside:auto}.tablewrap{overflow:visible}thead{display:table-header-group}tr{break-inside:avoid}table{font-size:9pt}th,td{min-width:0;padding:4px}body{background:white;color:black}section[hidden]{display:block!important}tr[data-row][hidden]{display:table-row!important}.no-matches{display:none!important}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media screen{html:not([data-navigation-ready]) main section[data-section]:not(:first-child){display:none}}
 """
 
 _JS = r"""
@@ -70,7 +73,7 @@ function navigate(){
   sections.forEach(s=>s.hidden=s!==active);
   navLinks.forEach(a=>{if(a.hash==='#'+active.id)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
 }
-window.addEventListener('hashchange',navigate);navigate();
+window.addEventListener('hashchange',navigate);navigate();root.dataset.navigationReady="true";
 // Use both browser media changes (including headless PDF) and native print
 // events. CSS alone is not sufficient for every browser's hidden semantics.
 const printMedia=window.matchMedia('print');
@@ -216,7 +219,7 @@ def _chart(chart: dict[str, Any]) -> str:
     return "".join(result) + "</article>"
 
 
-def render_html(view: dict[str, Any]) -> str:
+def render_html(view: dict[str, Any], *, phase2: dict[str, Any] | None = None, include_manifest: bool = True) -> str:
     """Render accessible, offline staging HTML from one shared dashboard view."""
     tokens = get_tokens()
     theme = (
@@ -236,8 +239,11 @@ def render_html(view: dict[str, Any]) -> str:
         section_id = _escape(section.get("id"))
         title = _escape(section.get("title"))
         nav.append(f'<a href="#section-{i}">{title}</a>')
+        source_stamp = meta.get("index_checks_observed_at") if section_id == "today" else meta.get("source_observed_at")
+        source_name = "Paired staging capture (historical records may differ)" if section_id != "research" else "Recorded research archive"
+        attrs = f' data-p2-source="{_escape(source_name)}" data-p2-observed="{_escape(source_stamp) if section_id != "research" else ""}" data-p2-threshold="900"'
         metrics = "".join(
-            f'<article class="card" data-metric="{_escape(m.get("label"))}">'
+            f'<article class="card" data-metric="{_escape(m.get("label"))}"{attrs}>'
             f'<p class="metric-label">{_escape(m.get("label"))}</p>'
             f'<p class="metric-value">{_escape(m.get("value"))}</p>'
             + (f'<p class="detail">{_escape(m["detail"])}</p>' if m.get("detail") is not None else "")
@@ -245,6 +251,9 @@ def render_html(view: dict[str, Any]) -> str:
         )
         tables = "".join(_table(table, f"section-{i}-table-{j}") for j, table in enumerate(section.get("tables", [])))
         charts = "".join(_chart(chart) for chart in section.get("charts", []))
+        if phase2 is not None:
+            tables = tables.replace('<article class="card table-card"', '<article class="card table-card"' + attrs)
+            charts = charts.replace('<article class="card"', '<article class="card"' + attrs)
         notes = "".join(f'<li>{_escape(note)}</li>' for note in section.get("notes", []))
         content.append(
             f'<section id="section-{i}" data-section="{section_id}" aria-labelledby="heading-{i}">'
@@ -256,13 +265,31 @@ def render_html(view: dict[str, Any]) -> str:
             + ('<p class="empty">No data available.</p>' if not (metrics or charts or tables or notes) else "")
             + '<p><a href="#dashboard-nav">Back to sections</a></p></section>'
         )
+    phase_css = phase_script = phase_head = ""
+    if phase2 is not None:
+        from .phase2_ui import phase2_parts
+
+        phase_nav, phase_content, phase_css, phase_script, phase_head = phase2_parts(phase2)
+        nav.append(phase_nav)
+        content.append(phase_content)
+        if not include_manifest:
+            phase_head = ""
     metadata = "".join(f'<span data-meta="{_escape(key)}">{_escape(key.replace("_", " ").capitalize())}: {_escape(value)}</span>'
                        for key, value in meta.items() if key not in {"status", "reason", "freshness"})
+    script_body = _JS + "\n" + phase_script
+    csp = ""
+    if phase2 is not None:
+        digest = base64.b64encode(hashlib.sha256(script_body.encode("utf-8")).digest()).decode("ascii")
+        policy = ("default-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; "
+                  f"script-src 'sha256-{digest}'; style-src 'unsafe-inline'; img-src 'self' data: blob:; "
+                  "connect-src 'self'; manifest-src 'self'; worker-src 'self'")
+        csp = f'<meta http-equiv="Content-Security-Policy" content="{html.escape(policy, quote=True)}">'
+    cache_attribute = f' data-phase2-cache-version="{_escape(phase2["content_sha256"])}"' if phase2 is not None else ""
     return (
-        '<!doctype html><html lang="en" data-theme="dark"><head><meta charset="utf-8">'
+        f'<!doctype html><html lang="en" data-theme="dark"{cache_attribute}><head><meta charset="utf-8">'
         '<meta name="viewport" content="width=device-width,initial-scale=1">'
         '<meta name="color-scheme" content="dark light"><title>Raking | Staging paper dashboard</title>'
-        f'<style>{theme}{_CSS}</style></head><body><a class="skip" href="#main">Skip to dashboard</a>'
+        f'{csp}{phase_head}<style>{theme}{_CSS}{phase_css}</style></head><body><a class="skip" href="#main">Skip to dashboard</a>'
         '<header><p class="eyebrow">Staging · Paper only</p><div class="headline"><h1>Raking Trading Dashboard</h1>'
         '<div class="controls"><button type="button" id="theme-toggle" aria-pressed="false">Light theme</button>'
         '<button type="button" id="print">Print</button></div></div>'
@@ -272,5 +299,5 @@ def render_html(view: dict[str, Any]) -> str:
         f'<p class="freshness-check" aria-live="polite"></p><div class="meta">{metadata}</div></div><nav id="dashboard-nav" aria-label="Dashboard sections">{"".join(nav)}</nav></header>'
         '<main id="main">' + ("".join(content) if content else '<p class="empty">Dashboard data unavailable.</p>')
         + '</main><footer>Staging preview only · no order execution · no external data requests</footer>'
-        f'<script>{_JS}</script></body></html>'
+        f'<script>{script_body}</script></body></html>'
     )

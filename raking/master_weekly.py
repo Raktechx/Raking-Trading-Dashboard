@@ -8,6 +8,9 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
+from datetime import datetime, timezone
+
+from .phase2_shadow import weekly_shadow_section
 
 OPTION_REPORT = "master-options.md"
 SWING_REPORT = "master-swing.md"
@@ -62,7 +65,7 @@ def build_weekly(root: Path, destination: Path) -> None:
             content = report.read_text(encoding="utf-8").strip().replace(csv_name, weekly_csv)
             summary.extend(("", f"## {heading}", "", content))
             attachments[destination.parent / weekly_csv] = csv_path.read_text(encoding="utf-8")
-        summary.append("")
+        summary.extend(("", weekly_shadow_section(root, out / "master-swing.csv", now=datetime.now(timezone.utc)), ""))
         # Both generators and their aggregate output files are complete before
         # publishing any of the three artifacts. The workflow commits the set.
         for path, content in attachments.items():

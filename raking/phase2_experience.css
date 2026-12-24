@@ -1,0 +1,24 @@
+/* Staging progressive enhancements; use Phase-1 reviewed design tokens. */
+.p2-experience-controls{display:flex;align-items:center;flex-wrap:wrap;gap:var(--space-sm);margin:var(--space-md) 0;min-width:0}
+.p2-experience-controls label{display:flex;align-items:center;gap:var(--space-xs);font-size:var(--type-small);max-width:100%}
+.p2-experience-controls label input[type=checkbox]{min-width:22px;min-height:22px;accent-color:var(--accent)}
+.p2-experience-controls button:disabled{opacity:.65;cursor:not-allowed}
+.p2-experience-controls [role=status]{flex-basis:100%;color:var(--muted);font-size:var(--type-small)}
+.p2-search-box{display:grid;gap:var(--space-xs);flex-basis:100%;min-width:0}
+.p2-search-box input{width:min(100%,40rem);min-height:44px}
+.p2-search-results{list-style:none;display:grid;gap:var(--space-xs);margin:0;padding:0;max-height:18rem;overflow:auto}
+.p2-search-results li{min-width:0}
+.p2-search-results button{width:100%;text-align:left;overflow-wrap:anywhere}
+.p2-freshness{font-size:var(--type-small);color:var(--muted);padding-bottom:var(--space-xs);overflow-wrap:anywhere}
+.p2-freshness[data-status=current]{color:var(--success)}
+.p2-freshness[data-status=unknown],.p2-freshness[data-status=stale]{color:var(--warning)}
+.p2-freshness[data-status=unavailable]{color:var(--danger)}
+:root[data-p2-density=compact] .card{padding:var(--space-sm)}
+:root[data-p2-density=compact] td,:root[data-p2-density=compact] th{padding:5px 8px}
+:root[data-p2-density=compact] .tables,:root[data-p2-density=compact] .charts{gap:var(--space-sm)}
+:root[data-p2-large=true]{font-size:125%}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto!important}*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+@media print{
+  .p2-experience-controls,.p2-json-export{display:none!important}
+  :root[data-p2-print=today] main section:not([data-section=today]){display:none!important}
+}
