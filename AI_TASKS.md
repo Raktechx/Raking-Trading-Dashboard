@@ -72,3 +72,4 @@ Status lines refer to implementation PRs, not final acceptance or permission to 
 Owner approved [MASTER_WORK_ORDER_PHASE2.md](MASTER_WORK_ORDER_PHASE2.md). Staging-only, no strategy changes; each package reviewed independently after PHASE 2 BUILD COMPLETE.
 - **P2-A — IN REVIEW:** allowlisted market context, captured index observation, explicit source ages/availability, paired derived Phase 2 projection and shared staging renderer. Missing breadth/sector/official prior close/result calendar are not invented.
 - **P2-B — IN REVIEW:** recorded signal detail and option workbench, defined premium risk, gross/net modeled long-option expiry curves, data-bound conditions, safe browser drawer and explicit unavailable current marks/delivery evidence.
+- **P2-C — IN REVIEW:** browser-local paper sizing, dated cost coefficients, full-premium loss and integer whole-lot budget; no orders or operational size changes.
