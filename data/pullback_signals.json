@@ -1,19 +1,85 @@
 {
  "version": 1,
- "last_bar": "2026-12-23",
+ "last_bar": "2026-12-24",
  "pending": [
   {
-   "sym": "GLAXO",
-   "signal": "2026-12-23",
-   "valid": "2026-12-24",
-   "close": 2731.2,
-   "limit": 2676.58,
-   "sl": 2235.92,
-   "tp": 2823.47,
-   "atr_pct": 2.69,
-   "rsi2": 0.4,
-   "r6m": 14.0,
-   "wide": false
+   "sym": "NAUKRI",
+   "signal": "2026-12-24",
+   "valid": "2026-12-28",
+   "close": 1188.2,
+   "limit": 1164.44,
+   "sl": 943.34,
+   "tp": 1238.14,
+   "atr_pct": 3.1,
+   "rsi2": 0.9,
+   "r6m": 17.7,
+   "wide": false,
+   "strategy_id": "swing-rsi2-pullback",
+   "strategy": "Equity swing RSI2 pullback",
+   "conditions": {
+    "Existing candidate mask": true,
+    "No pending or open symbol": true,
+    "ATR present and positive": true,
+    "Order sanity": true,
+    "Strong RSI2 alert classification": true
+   },
+   "opt": {
+    "symbol": "NAUKRI 1160 CE 25 JAN 27",
+    "strike": 1160.0,
+    "lot": 550,
+    "expiry": "2027-01-25",
+    "exit_by": "2027-01-04",
+    "key": "NSE_FO|116508",
+    "ltp": 66.0,
+    "iv": 38.4,
+    "entry": 51.13,
+    "sl": 1.04,
+    "tp": 98.82
+   }
+  },
+  {
+   "sym": "63MOONS",
+   "signal": "2026-12-24",
+   "valid": "2026-12-28",
+   "close": 847.05,
+   "limit": 830.11,
+   "sl": 591.1,
+   "tp": 909.78,
+   "atr_pct": 4.7,
+   "rsi2": 1.5,
+   "r6m": 25.1,
+   "wide": false,
+   "strategy_id": "swing-rsi2-pullback",
+   "strategy": "Equity swing RSI2 pullback",
+   "conditions": {
+    "Existing candidate mask": true,
+    "No pending or open symbol": true,
+    "ATR present and positive": true,
+    "Order sanity": true,
+    "Strong RSI2 alert classification": true
+   }
+  },
+  {
+   "sym": "ROLEXRINGS",
+   "signal": "2026-12-24",
+   "valid": "2026-12-28",
+   "close": 189.25,
+   "limit": 185.47,
+   "sl": 134.84,
+   "tp": 202.35,
+   "atr_pct": 4.46,
+   "rsi2": 1.9,
+   "r6m": 28.0,
+   "wide": false,
+   "strategy_id": "swing-rsi2-pullback",
+   "strategy": "Equity swing RSI2 pullback",
+   "conditions": {
+    "Existing candidate mask": true,
+    "No pending or open symbol": true,
+    "ATR present and positive": true,
+    "Order sanity": true,
+    "Strong RSI2 alert classification": true
+   }
   }
  ],
  "open": [
@@ -30,8 +96,8 @@
    "r6m": 29.5,
    "entry": 646.06,
    "entry_date": "2026-12-14",
-   "days": 7,
-   "last": 635.45,
+   "days": 8,
+   "last": 647.35,
    "qty": 10,
    "exit_by": "2026-12-29"
   },
@@ -48,8 +114,8 @@
    "r6m": 26.7,
    "entry": 799.88,
    "entry_date": "2026-12-15",
-   "days": 6,
-   "last": 841.3,
+   "days": 7,
+   "last": 848.1,
    "qty": 10,
    "exit_by": "2026-12-30"
   },
@@ -66,8 +132,8 @@
    "r6m": 27.0,
    "entry": 175.66,
    "entry_date": "2026-12-21",
-   "days": 2,
-   "last": 170.65,
+   "days": 3,
+   "last": 169.27,
    "qty": 10,
    "exit_by": "2027-01-05"
   },
@@ -85,8 +151,8 @@
    "wide": false,
    "entry": 72.72,
    "entry_date": "2026-12-22",
-   "days": 1,
-   "last": 74.14,
+   "days": 2,
+   "last": 75.11,
    "qty": 10,
    "exit_by": "2027-01-06"
   },
@@ -104,8 +170,8 @@
    "wide": false,
    "entry": 329.35,
    "entry_date": "2026-12-23",
-   "days": 0,
-   "last": 329.35,
+   "days": 1,
+   "last": 296.45,
    "qty": 10,
    "exit_by": "2027-01-07"
   }
@@ -271,7 +337,7 @@
    "ret": 0.0943
   }
  ],
- "updated": "2026-12-23 16:31",
+ "updated": "2026-12-24 16:31",
  "rules": {
   "rsi2_below": 2,
   "sl_atr": 6.0,
@@ -728,6 +794,34 @@
    "event": "SIGNAL",
    "price": 2676.58,
    "note": "SL 2235.92 \u00b7 TP 2823.47 \u00b7 buy on 2026-12-24"
+  },
+  {
+   "date": "2026-12-24",
+   "sym": "GLAXO",
+   "event": "NOT FILLED",
+   "price": 2676.58,
+   "note": "low 2702.60"
+  },
+  {
+   "date": "2026-12-24",
+   "sym": "NAUKRI",
+   "event": "SIGNAL",
+   "price": 1164.44,
+   "note": "SL 943.34 \u00b7 TP 1238.14 \u00b7 buy on 2026-12-28"
+  },
+  {
+   "date": "2026-12-24",
+   "sym": "63MOONS",
+   "event": "SIGNAL",
+   "price": 830.11,
+   "note": "SL 591.10 \u00b7 TP 909.78 \u00b7 buy on 2026-12-28"
+  },
+  {
+   "date": "2026-12-24",
+   "sym": "ROLEXRINGS",
+   "event": "SIGNAL",
+   "price": 185.47,
+   "note": "SL 134.84 \u00b7 TP 202.35 \u00b7 buy on 2026-12-28"
   }
  ],
  "runs": [
@@ -1035,7 +1129,18 @@
    "exits": 1,
    "open": 5,
    "pending": 1
+  },
+  {
+   "run_at": "2026-12-24 16:31",
+   "status": "OK",
+   "session": "2026-12-24",
+   "stocks": 1000,
+   "signals": 3,
+   "filled": 0,
+   "exits": 0,
+   "open": 5,
+   "pending": 3
   }
  ],
- "next_due": "2026-12-24 17:30"
+ "next_due": "2026-12-28 17:30"
 }
