@@ -43,7 +43,7 @@ def phase2_parts(payload: Mapping[str, Any]) -> tuple[str, str, str, str, str]:
     data = json.dumps(dict(payload), ensure_ascii=True, separators=(",", ":"), allow_nan=False).replace("<", "\\u003c").replace(">", "\\u003e").replace("&", "\\u0026")
     script = "window.RakingPhase2Data=" + data + ";\n" + _asset("phase2_ui.js")
     for name in ("phase2_journal.js", "phase2_watchlist.js", "phase2_workbench_ui.js", "phase2_sizing_ui.js",
-                 "phase2_journal_ui.js", "phase2_analytics_ui.js", "phase2_watchlist_ui.js", "phase2_lab_ui.js",
+                 "phase2_journal_ui.js", "phase2_analytics_ui.js", "phase2_watchlist_ui.js", "phase2_lab_ui.js", "phase2_trust_ui.js",
                  "phase2_experience.js"):
         script += "\n" + _asset(name)
     css = _asset("phase2_ui.css") + "\n" + _asset("phase2_experience.css")

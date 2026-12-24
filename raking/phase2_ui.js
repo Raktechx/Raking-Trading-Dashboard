@@ -7,7 +7,7 @@
   const isObj=v=>v!==null&&typeof v==="object"&&!Array.isArray(v);
   const label=k=>String(k).replaceAll("_"," ").replace(/^./,c=>c.toUpperCase());
   const fmt=v=>v===null||v===undefined?"Unavailable":typeof v==="boolean"?(v?"Yes":"No"):typeof v==="number"?(Number.isInteger(v)?String(v):String(Number(v.toFixed(4)))):typeof v==="object"?JSON.stringify(v):String(v);
-  const card=(parent,title)=>{const x=el("article",null,"p2-card");x.append(el("h3",title));parent.append(x);return x};
+  const card=(parent,title)=>{const x=el("article",null,"p2-card");x.append(el("h3",title));parent.append(x);x.dataset.p2Widget="";const section=parent.closest?.("[data-p2]"),key=section?.dataset.p2; if(key){x.dataset.p2Source="Phase 2 "+label(key)+" projection (capture, not execution)";x.dataset.p2Observed=model.source_observed_at||"";x.dataset.p2Threshold="900";x.dataset.p2Status=model.source_observed_at?"recorded":"unavailable";} return x};
   const list=(parent,obj)=>{const d=el("dl",null,"p2-kv");Object.entries(obj||{}).forEach(([k,v])=>{d.append(el("dt",label(k)),el("dd",fmt(v)));});parent.append(d)};
   const action=(text,fn)=>{const b=el("button",text);b.type="button";b.addEventListener("click",fn);return b};
   const input=(name,type,value="")=>{const l=el("label",name);const i=document.createElement("input");i.type=type;i.value=value;l.append(i);return [l,i]};
