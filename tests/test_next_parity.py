@@ -111,6 +111,10 @@ render_view(view)
         assert frame.value["label"].tolist() == [p["label"] for p in chart["points"]]
         assert frame.value["value"].tolist() == [p["value"] for p in chart["points"]]
     table_frames = [f for f in rendered.dataframe if list(f.value.columns) != ["label", "value"]]
+    # Native Streamlit deliberately renders a clear empty-state instead of an empty dataframe.
+    empty_count = sum(len(table) == 1 for table in expected_tables)
+    assert sum("No records supplied for this table." in i.value for i in rendered.info) == empty_count
+    expected_tables = [table for table in expected_tables if len(table) > 1]
     assert len(table_frames) == len(expected_tables)
     # Streamlit may safely prefix formula-looking text; numeric cells must be
     # unchanged, and only the explicit protective apostrophe is normalized.

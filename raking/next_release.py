@@ -19,6 +19,8 @@ def build_pair(root: Path, *, now: datetime) -> tuple[Path, Path]:
     """Build under root/docs/next; finish all validation before replacing artifacts."""
     from .next_dashboard_data import build_view
     from .next_static import render_html
+    from .live_desk_data import build_live_model, read_source
+    from .live_desk_html import render_live_desk
     from .phase2_snapshot import FILENAME, build_phase2, read_phase2, write_phase2
 
     root = root.resolve()
@@ -28,13 +30,16 @@ def build_pair(root: Path, *, now: datetime) -> tuple[Path, Path]:
         raise ValueError("staging destination must not be a symlink")
     html_path, json_path = destination / "index.html", destination / "staging_snapshot.json"
     phase_path = destination / FILENAME
-    if any(path.is_symlink() for path in (html_path, json_path, phase_path)):
+    live_path = destination / "live-desk.html"
+    if any(path.is_symlink() for path in (html_path, json_path, phase_path, live_path)):
         raise ValueError("staging output must not be a symlink")
     if now.tzinfo is None or now.utcoffset() is None:
         raise ValueError("build time must be timezone aware")
     health = root / "data/health.json"
     operations = root / "data/staging_operations.json"
     index_checks = root / "data/live_state.json"
+    raw_options = read_source(root / "data/signals.json")
+    raw_swing = read_source(root / "data/pullback_signals.json")
     snapshot = build_from_files(
         root / "data/signals.json", swing_path=root / "data/pullback_signals.json",
         health_path=health if health.is_file() else None,
@@ -46,6 +51,12 @@ def build_pair(root: Path, *, now: datetime) -> tuple[Path, Path]:
     view = build_view(snapshot, now=now, research_dir=docs / "research")
     phase = build_phase2(snapshot, root, now=now)
     html = render_html(view, phase2=phase)
+    # Keep original Phase 2 workbench and bookmarks intact, with a separate
+    # design-D route within the staging scope. Both share the paired snapshot.
+    if raw_options != read_source(root / "data/signals.json") or raw_swing != read_source(root / "data/pullback_signals.json"):
+        raise ValueError("Live Desk source changed during capture")
+    live_desk = render_live_desk(build_live_model(snapshot, raw_options, raw_swing, phase, now=now))
+    html = html.replace('<div class="controls">', '<div class="controls"><a href="live-desk.html">Live Desk D preview</a>', 1)
     # Hash marker is safe hex emitted by the validated staging contract.
     marker = f'<!-- staging snapshot content_sha256: {snapshot["content_sha256"]} -->\n<!-- phase2 snapshot content_sha256: {phase["content_sha256"]} -->\n'
     html = html.rstrip() + "\n" + marker
@@ -54,6 +65,7 @@ def build_pair(root: Path, *, now: datetime) -> tuple[Path, Path]:
         work = Path(temporary)
         prepared_json, prepared_html = work / json_path.name, work / html_path.name
         prepared_phase = work / phase_path.name
+        prepared_live = work / live_path.name
         write_staging_snapshot(prepared_json, snapshot)
         write_phase2(prepared_phase, phase, snapshot)
         if read_phase2(prepared_phase, snapshot) != phase:
@@ -61,10 +73,12 @@ def build_pair(root: Path, *, now: datetime) -> tuple[Path, Path]:
         if read_staging_snapshot(prepared_json) != snapshot:
             raise ValueError("staging round-trip mismatch")
         prepared_html.write_text(html, encoding="utf-8")
+        prepared_live.write_text(live_desk, encoding="utf-8")
         # Both files have been built and validated. The static HTML embeds its own
         # model and remains self-contained even if interrupted between replacements.
         os.replace(prepared_json, json_path)
         os.replace(prepared_phase, phase_path)
+        os.replace(prepared_live, live_path)
         os.replace(prepared_html, html_path)
     return html_path, json_path
 

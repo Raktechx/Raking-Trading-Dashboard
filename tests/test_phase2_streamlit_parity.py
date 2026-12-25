@@ -31,6 +31,7 @@ def test_actual_staged_phase2_static_streamlit_payload_parity():
     assert not at.exception
     assert "Trader workbench" in [tab.label for tab in at.tabs]
     frames = [item.proto.srcdoc for item in at.get("iframe") if item.proto.srcdoc]
-    assert len(frames) == 1
-    assert _embedded(frames[0]) == payload
-    assert 'rel="manifest"' not in frames[0]  # only actual static stage can install
+    phase_frames = [frame for frame in frames if "RakingPhase2Data" in frame]
+    assert len(phase_frames) == 1
+    assert _embedded(phase_frames[0]) == payload
+    assert 'rel="manifest"' not in phase_frames[0]  # only actual static stage can install

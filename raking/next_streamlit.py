@@ -250,9 +250,48 @@ def render_view(view: Mapping[str, Any], *, phase2: dict[str, Any] | None = None
                 component_html(source, height=950, scrolling=True)
 
 
+def live_document(snapshot_path: Path = SNAPSHOT) -> str:
+    """Verify the staged HTML and pair identity before returning identical bytes."""
+    from .phase2_snapshot import FILENAME, read_phase2
+    from .staging_snapshot import read_staging_snapshot
+    snapshot = read_staging_snapshot(snapshot_path)
+    phase = read_phase2(snapshot_path.with_name(FILENAME), snapshot)
+    target = snapshot_path.with_name("live-desk.html")
+    if target.is_symlink() or not target.is_file() or target.stat().st_size > 8_000_000:
+        raise ValueError("Live Desk staging artifact unavailable")
+    with target.open("rb") as f:
+        payload = f.read(8_000_001)
+    if len(payload) > 8_000_000:
+        raise ValueError("Live Desk staging artifact too large")
+    document = payload.decode("utf-8")
+    match = re.search(r'<script type="application/json" id="live-desk-data">(.+?)</script>', document)
+    model = json.loads(match.group(1)) if match else {}
+    if model.get("stage_sha") != snapshot["content_sha256"] or model.get("phase_sha") != phase["content_sha256"]:
+        raise ValueError("Live Desk staging pair mismatch")
+    from .live_desk_html import render_live_desk
+    if render_live_desk(model) != document:
+        raise ValueError("Live Desk staging HTML integrity mismatch")
+    return document
+
+
 def main() -> None:
     """Load only the fixed staging snapshot and allowlisted shared research."""
-    st.set_page_config(page_title="Next dashboard · staging", layout="wide")
+    st.set_page_config(page_title="Raking Live Desk · staging", layout="wide")
+    # Apply only to the dedicated staging page, never to the production app.
+    st.html("""<style>
+      [data-testid="stAppViewContainer"], [data-testid="stMain"], [data-testid="stHeader"] {background:#0A101C!important;}
+      [data-testid="stMainBlockContainer"] {max-width:100%;padding:0.5rem 0.5rem 1rem;}
+      iframe[title="Owner-approved Live Desk D staging"] {height:calc(100dvh - 66px)!important;min-height:420px;border:0;}
+    </style>""")
+    try:
+        document = live_document()
+        if hasattr(st, "iframe"):
+            st.iframe(document, height=920, alt="Owner-approved Live Desk D staging")
+        else:
+            from streamlit.components.v1 import html as component_html
+            component_html(document, height=920, scrolling=True)
+    except (OSError, ValueError, TypeError, KeyError):
+        st.error("Live Desk staging artifact unavailable or mismatched; no live fallback.")
     try:
         from .next_dashboard_data import load_view
 
@@ -268,4 +307,5 @@ def main() -> None:
         phase = read_phase2(SNAPSHOT.with_name(FILENAME), read_staging_snapshot(SNAPSHOT))
     except (OSError, ValueError, TypeError, KeyError):
         st.caption("Phase 2 staging projection unavailable or not paired; original staging views remain available.")
-    render_view(view, phase2=phase)
+    with st.expander("Previous staging workbench and research", expanded=False):
+        render_view(view, phase2=phase)
