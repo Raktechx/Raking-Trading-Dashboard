@@ -1,0 +1,427 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>Live Desk D — Muse Changes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#060f18; --bg2:#081826; --panel:#0c1e2e; --panel2:#0f2739;
+  --line:#1b364c; --line2:#264b66;
+  --text:#e8f4fa; --muted:#93b4c6; --faint:#65879b;
+  --cyan:#22d3ee; --cyan-dim:#0e7490; --emerald:#34d399; --red:#fb7185;
+  --amber:#fbbf24; /* warning only */
+  --radius:14px;
+}
+*{box-sizing:border-box}
+html{scrollbar-color:var(--line2) var(--bg)}
+body{margin:0;background:radial-gradient(1100px 500px at 80% -10%,#0d2f45 0,transparent 60%),var(--bg);
+  color:var(--text);font:400 14px/1.5 "IBM Plex Sans",system-ui,sans-serif;
+  padding-bottom:calc(76px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+button,input{font:inherit}
+button{min-height:40px;cursor:pointer}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums}
+.pos{color:var(--emerald)} .neg{color:var(--red)} .warn{color:var(--amber)} .cy{color:var(--cyan)}
+.muted{color:var(--muted)} .small{font-size:12px}
+
+/* layout */
+.shell{display:flex;min-height:100vh}
+aside{display:none}
+main{flex:1;min-width:0;width:100%;max-width:1120px;margin:0 auto;padding:18px 16px 28px}
+@media(min-width:900px){
+  body{padding-bottom:0}
+  aside{display:flex;flex-direction:column;gap:4px;width:216px;flex:none;padding:22px 14px;
+    border-right:1px solid var(--line);background:rgba(8,24,38,.72);position:sticky;top:0;height:100vh}
+  main{padding:26px 32px 40px}
+  .bottomnav{display:none!important}
+}
+.brand{font-weight:700;font-size:16px;letter-spacing:.2px;padding:2px 10px 4px}
+.brand span{color:var(--cyan)}
+.brandsub{font-size:11.5px;color:var(--faint);padding:0 10px 18px;line-height:1.45}
+.navbtn{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:0;
+  color:var(--muted);padding:10px;border-radius:10px;font-weight:500;font-size:13.5px}
+.navbtn svg{flex:none}
+.navbtn:hover{color:var(--text);background:var(--panel)}
+.navbtn.active{color:var(--text);background:var(--panel2);box-shadow:inset 2px 0 0 var(--cyan)}
+.sidefoot{margin-top:auto;font-size:11.5px;color:var(--faint);padding:10px;line-height:1.55;border-top:1px solid var(--line)}
+
+/* status strip */
+.status{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:16px}
+.pill{display:inline-flex;align-items:center;gap:7px;padding:6px 11px;border:1px solid var(--line);
+  border-radius:999px;background:var(--panel);font-size:12px;font-weight:600;letter-spacing:.4px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--amber);flex:none}
+.pill.paper{color:var(--cyan);border-color:var(--cyan-dim)}
+.pill.sample{color:var(--muted);font-weight:500;letter-spacing:0}
+h1{font-size:21px;margin:2px 0 4px;font-weight:700;letter-spacing:-.2px}
+.lede{color:var(--muted);margin:0 0 18px;font-size:13.5px;max-width:640px}
+h2{font-size:15px;margin:0;font-weight:600}
+.sec-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 12px;margin:24px 0 10px}
+.sec-head .note{font-size:12px;color:var(--faint)}
+
+/* KPI */
+.kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+@media(min-width:900px){.kpis{grid-template-columns:repeat(4,1fr)}}
+.kpi{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);
+  border-radius:var(--radius);padding:14px 15px}
+.kpi .label{font-size:11px;font-weight:600;letter-spacing:.8px;text-transform:uppercase;color:var(--faint)}
+.kpi .value{font-size:21px;font-weight:700;margin:5px 0 2px;letter-spacing:-.3px}
+.kpi .sub{font-size:12px;color:var(--muted);line-height:1.45}
+.kpi.hero{border-color:var(--cyan-dim);box-shadow:0 0 0 1px rgba(34,211,238,.14)}
+
+/* ACT NOW */
+.actnow{margin-top:12px;border:1px solid var(--line);border-radius:var(--radius);background:var(--panel);
+  padding:15px;display:flex;gap:13px;align-items:flex-start}
+.actnow .icon{flex:none;width:38px;height:38px;border-radius:10px;display:grid;place-items:center;
+  background:rgba(251,191,36,.1);color:var(--amber)}
+.actnow h2{font-size:14px;letter-spacing:.5px}
+.actnow p{margin:3px 0 0;color:var(--muted);font-size:13px;max-width:620px}
+
+/* trade rows — one clear line */
+.trades{display:flex;flex-direction:column;gap:9px}
+.trade{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:13px 15px;
+  display:grid;grid-template-columns:1fr auto;grid-template-areas:"sym pl" "nums nums" "bar bar";column-gap:12px;align-items:baseline}
+.trade-top{grid-area:sym}.nums{grid-area:nums}.pl{grid-area:pl;text-align:right}.barwrap{grid-area:bar}
+.trade:hover{border-color:var(--line2)}
+.trade-top{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.sym{font-weight:700;font-size:15.5px;letter-spacing:.3px}
+.sym .tag{font-size:10.5px;font-weight:600;letter-spacing:.7px;color:var(--cyan);
+  border:1px solid var(--cyan-dim);border-radius:5px;padding:1px 5px;margin-left:8px;vertical-align:2px}
+.pl{font-size:18px;font-weight:700;white-space:nowrap}
+.pl .pct{font-size:13px;font-weight:600;opacity:.9}
+.nums{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+.num .k{font-size:10.5px;font-weight:600;letter-spacing:.7px;text-transform:uppercase;color:var(--faint)}
+.num .v{font-size:14.5px;font-weight:600;margin-top:1px}
+.bar{position:relative;height:5px;border-radius:99px;background:#16324a;margin-top:12px}
+.bar .fill{position:absolute;left:0;top:0;bottom:0;border-radius:99px;background:linear-gradient(90deg,var(--cyan-dim),var(--cyan))}
+.bar .entry{position:absolute;top:-3px;width:2px;height:11px;background:var(--text);border-radius:2px}
+.barlabels{display:flex;justify-content:space-between;font-size:10.5px;color:var(--faint);margin-top:5px}
+@media(max-width:560px){
+  .pl{font-size:15.5px}.pl .pct{font-size:12px}
+  .sym{font-size:14.5px}.sym .tag{display:none}
+  .num .v{font-size:13.5px}
+}
+@media(min-width:900px){
+  .trade{grid-template-columns:175px 1fr 205px;grid-template-areas:"sym nums pl" "bar bar bar";
+    align-items:center;gap:10px 18px;padding:13px 18px}
+  .pl{font-size:19px}
+  .nums{margin-top:0}
+}
+
+/* simple cards (recorded / blocked) */
+.cards{display:grid;gap:10px}
+@media(min-width:760px){.cards{grid-template-columns:1fr 1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:15px}
+.card p{margin:6px 0 0;color:var(--muted);font-size:13px}
+.card .big{font-size:19px;font-weight:700}
+.badge{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.8px;padding:2px 8px;border-radius:999px}
+.badge.blocked{color:var(--amber);border:1px solid rgba(251,191,36,.45);background:rgba(251,191,36,.07)}
+.badge.taken{color:var(--emerald);border:1px solid rgba(52,211,153,.4);background:rgba(52,211,153,.07)}
+.search{width:100%;min-height:44px;background:var(--panel);border:1px solid var(--line);border-radius:12px;
+  color:var(--text);padding:10px 14px;margin-bottom:12px;outline:none}
+.search:focus{border-color:var(--cyan)}
+.empty{display:none;color:var(--muted);padding:22px;text-align:center;border:1px dashed var(--line);border-radius:var(--radius)}
+
+/* reports — sentences first */
+.report-lines{display:flex;flex-direction:column;gap:10px}
+.rline{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px}
+.rline .when{font-size:11px;font-weight:700;letter-spacing:.9px;text-transform:uppercase;color:var(--cyan)}
+.rline p{margin:5px 0 0;font-size:16px;line-height:1.55}
+.rline p b{font-weight:700}
+.rline .fine{font-size:12.5px;color:var(--faint);margin-top:4px}
+
+/* changes list */
+.changes{display:flex;flex-direction:column;gap:10px;counter-reset:ch}
+.change{display:flex;gap:14px;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:15px 16px}
+.change .n{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;
+  background:rgba(34,211,238,.12);color:var(--cyan);font-weight:700;font-size:13px}
+.change h3{margin:2px 0 3px;font-size:14.5px}
+.change p{margin:0;color:var(--muted);font-size:13px}
+.change .ba{margin-top:7px;font-size:12.5px}
+.change .ba s{color:var(--faint)}
+.change .ba b{color:var(--emerald);font-weight:600}
+
+.view{display:none}.view.on{display:block}
+.foot{margin-top:28px;padding-top:14px;border-top:1px solid var(--line);color:var(--faint);font-size:12px;line-height:1.6}
+
+/* bottom nav */
+.bottomnav{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(5,1fr);
+  background:rgba(7,20,32,.96);backdrop-filter:blur(10px);border-top:1px solid var(--line);
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+.bottomnav button{background:none;border:0;color:var(--faint);font-size:10.5px;font-weight:600;
+  display:flex;flex-direction:column;align-items:center;gap:3px;padding:9px 2px 7px;min-height:56px}
+.bottomnav button.active{color:var(--cyan)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="shell">
+
+<aside>
+  <div class="brand">Live Desk <span>D</span></div>
+  <div class="brandsub">Design sample with Muse’s changes.<br>Live dashboard unchanged.</div>
+  <nav id="sidenav" aria-label="Pages"></nav>
+  <div class="sidefoot">Paper trading only.<br>No real orders. Edge not proven.</div>
+</aside>
+
+<main>
+  <div class="status">
+    <span class="pill"><span class="dot"></span>MARKET CLOSED</span>
+    <span class="pill paper">PAPER ONLY</span>
+    <span class="pill sample">Design sample · Muse changes · Live unchanged</span>
+    <span class="pill sample">Last mark · 24 Dec</span>
+  </div>
+
+  <!-- LIVE -->
+  <section class="view on" id="view-live">
+    <h1>What is going on now</h1>
+    <p class="lede">Live trades taken first. If something is missing, it says <b>Unavailable</b> — never ₹0.</p>
+
+    <div class="kpis">
+      <div class="kpi hero">
+        <div class="label">Today Net</div>
+        <div class="value warn">Unavailable</div>
+        <div class="sub">Source is not current. Missing is not zero.</div>
+      </div>
+      <div class="kpi">
+        <div class="label">Open Trades</div>
+        <div class="value mono">5</div>
+        <div class="sub">All swing. Last mark 24 Dec.</div>
+      </div>
+      <div class="kpi">
+        <div class="label">Act Now</div>
+        <div class="value warn">Unavailable</div>
+        <div class="sub">Awaiting source. Nothing confirmed to act on.</div>
+      </div>
+      <div class="kpi">
+        <div class="label">Recorded Options</div>
+        <div class="value mono pos">+₹38,411</div>
+        <div class="sub">51 recorded trades. Options book only.</div>
+      </div>
+    </div>
+
+    <div class="actnow">
+      <div class="icon" aria-hidden="true">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.5"/></svg>
+      </div>
+      <div>
+        <h2>ACT NOW — UNAVAILABLE</h2>
+        <p>Waiting for a current source. ACT NOW appears only for a confirmed open trade that needs action — never for blocked or stale signals.</p>
+      </div>
+    </div>
+
+    <div class="sec-head">
+      <h2>Live trades taken — open swing</h2>
+      <span class="note">Net ₹ unavailable for open swing — points and % shown. Last mark 24 Dec.</span>
+    </div>
+    <div class="trades" id="live-trades"></div>
+
+    <div class="sec-head"><h2>Blocked — not taken</h2><span class="note">Kept separate, always.</span></div>
+    <div class="cards" id="blocked-preview"></div>
+
+    <div class="sec-head"><h2>Easy report</h2></div>
+    <div class="report-lines">
+      <div class="rline">
+        <div class="when">Recorded so far</div>
+        <p>Options book: <b class="pos mono">+₹38,411</b> across <b>51</b> recorded trades. All books together: <b class="pos mono">+₹38,963</b>.</p>
+        <div class="fine">Two different totals, labelled — options only vs all books. Paper record, not live money.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRADES -->
+  <section class="view" id="view-trades">
+    <h1>Recorded trades</h1>
+    <p class="lede">Simple cards, not a dense table. Search by symbol.</p>
+    <input class="search" id="search" type="search" placeholder="Search symbol — e.g. ABDL" aria-label="Search trades">
+    <div class="cards" id="recorded-cards"></div>
+    <div class="empty" id="no-results">No trade matches that search.</div>
+    <div class="sec-head"><h2>Blocked — not taken</h2><span class="note">Separate section. These never count in totals.</span></div>
+    <div class="cards" id="blocked-cards"></div>
+  </section>
+
+  <!-- BLOCKED -->
+  <section class="view" id="view-blocked">
+    <h1>Blocked trades</h1>
+    <p class="lede">Signals the system stopped. Shown for learning only — they were <b>not taken</b> and never count in P&amp;L.</p>
+    <div class="cards" id="blocked-full"></div>
+  </section>
+
+  <!-- REPORTS -->
+  <section class="view" id="view-reports">
+    <h1>Easy reports</h1>
+    <p class="lede">Plain sentences first. Detail only if you want it.</p>
+    <div class="report-lines">
+      <div class="rline">
+        <div class="when">Today</div>
+        <p>Today’s net is <b class="warn">Unavailable</b> — the source is not current, so no number is shown instead of a wrong ₹0.</p>
+      </div>
+      <div class="rline">
+        <div class="when">This week</div>
+        <p>This week’s net is <b class="warn">Unavailable</b> in this sample source.</p>
+        <div class="fine">Shown as unavailable, not zero, until a current source is connected.</div>
+      </div>
+      <div class="rline">
+        <div class="when">This month</div>
+        <p>This month’s net is <b class="warn">Unavailable</b> in this sample source.</p>
+        <div class="fine">Shown as unavailable, not zero, until a current source is connected.</div>
+      </div>
+      <div class="rline">
+        <div class="when">Recorded total — options book</div>
+        <p><b class="pos mono">+₹38,411</b> across <b>51</b> recorded option trades.</p>
+        <div class="fine">Options only. Paper record.</div>
+      </div>
+      <div class="rline">
+        <div class="when">Recorded total — all books</div>
+        <p><b class="pos mono">+₹38,963</b> across all books together.</p>
+        <div class="fine">Bigger than the options total because it includes the other books. Always labelled which total you are seeing.</div>
+      </div>
+      <div class="rline">
+        <div class="when">Open right now</div>
+        <p><b>5</b> swing trades are open. Net ₹ is unavailable for them, so each trade shows <b>points and %</b> instead.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- CHANGES -->
+  <section class="view" id="view-changes">
+    <h1>Muse’s 5 changes</h1>
+    <p class="lede">What is different from the approved PR #157 design, and why.</p>
+    <div class="changes">
+      <div class="change"><div class="n">1</div><div>
+        <h3>No gold main colour</h3>
+        <p>Cyan and emerald are the premium accent now. Amber appears only as a warning.</p>
+        <div class="ba"><s>Gold accent everywhere</s> → <b>Cyan / emerald, amber = warning only</b></div>
+      </div></div>
+      <div class="change"><div class="n">2</div><div>
+        <h3>Today Net: Unavailable, not ₹0</h3>
+        <p>When the source is not current, the number is missing — and missing is not zero.</p>
+        <div class="ba"><s>Today Net ₹0</s> → <b>Today Net Unavailable</b></div>
+      </div></div>
+      <div class="change"><div class="n">3</div><div>
+        <h3>Swing in points and %</h3>
+        <p>Equity swing is not premium points. The “net unavailable” note appears once, not on every trade.</p>
+        <div class="ba"><s>−32.9 premium pts · note ×5</s> → <b>−32.9 pts (−10.0%) · note ×1</b></div>
+      </div></div>
+      <div class="change"><div class="n">4</div><div>
+        <h3>Live trades in one clear line</h3>
+        <p>Symbol, entry, current, SL, target and P/L — big, in one line. Less text per trade.</p>
+        <div class="ba"><s>Paragraph per trade</s> → <b>One line, P/L big</b></div>
+      </div></div>
+      <div class="change"><div class="n">5</div><div>
+        <h3>Simple cards, easy reports</h3>
+        <p>Recorded trades are cards on mobile, blocked stays in its own section, and reports start with plain sentences.</p>
+        <div class="ba"><s>Dense analytic table</s> → <b>Cards + sentence reports</b></div>
+      </div></div>
+    </div>
+  </section>
+
+  <p class="foot">Design sample with Muse’s changes — for visual checking only. Live dashboard unchanged.
+  Paper trading only, no real orders, edge not proven. Figures are the recorded paper record from the approved
+  PR #157 sample; open swing last marked 24 Dec.</p>
+</main>
+</div>
+
+<nav class="bottomnav" id="bottomnav" aria-label="Pages"></nav>
+
+<script>
+var PAGES=[
+ {id:"live",label:"Live",icon:'<path d="M3 12h4l2.5-6 4 12L16 12h5"/>'},
+ {id:"trades",label:"Trades",icon:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18"/>'},
+ {id:"blocked",label:"Blocked",icon:'<circle cx="12" cy="12" r="9"/><path d="M5.5 5.5l13 13"/>'},
+ {id:"reports",label:"Reports",icon:'<path d="M6 3h9l4 4v14H6z"/><path d="M9 12h6M9 16h6"/>'},
+ {id:"changes",label:"Changes",icon:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/>'}
+];
+function svg(p,s){return '<svg width="'+s+'" height="'+s+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+'</svg>'}
+var side=document.getElementById('sidenav'),bottom=document.getElementById('bottomnav');
+PAGES.forEach(function(p){
+  var b=document.createElement('button');b.className='navbtn';b.dataset.page=p.id;
+  b.innerHTML=svg(p.icon,18)+'<span>'+p.label+'</span>';side.appendChild(b);
+  var m=document.createElement('button');m.dataset.page=p.id;
+  m.innerHTML=svg(p.icon,21)+'<span>'+p.label+'</span>';bottom.appendChild(m);
+});
+function show(id){
+  PAGES.forEach(function(p){document.getElementById('view-'+p.id).classList.toggle('on',p.id===id)});
+  document.querySelectorAll('[data-page]').forEach(function(b){b.classList.toggle('active',b.dataset.page===id)});
+  window.scrollTo(0,0);
+}
+document.querySelectorAll('[data-page]').forEach(function(b){
+  b.addEventListener('click',function(){show(b.dataset.page)});
+});
+
+/* Open swing — approved PR #157 sample data, last mark 24 Dec.
+   Current price = entry + points move. */
+var SWING=[
+ {sym:"RATNAVEER", entry:329.35, sl:250.53, target:454.38, pts:-32.90},
+ {sym:"DELTACORP", entry:72.72,  sl:47.43,  target:81.15,  pts:2.39},
+ {sym:"DHAMPURSUG",entry:175.66, sl:123.13, target:193.17, pts:-6.39},
+ {sym:"ABDL",      entry:799.88, sl:602.97, target:865.52, pts:48.22},
+ {sym:"MANINDS",   entry:646.06, sl:468.44, target:705.27, pts:1.29}
+];
+var BLOCKED=[
+ {sym:"SENSEX", when:"24 Dec", amt:"+₹3,547", cls:"pos",
+  text:"Blocked — not taken. +₹3,547 is only what would have happened (counterfactual). It does not count in any total."},
+ {sym:"HDFCBANK", when:"Blocked signal", amt:"−₹1,090", cls:"neg",
+  text:"Blocked — not taken. −₹1,090 is only what would have happened (counterfactual). Blocking avoided this loss; it does not count in any total."}
+];
+function fmt(n){return n.toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2})}
+function signed(n){return (n>0?'+':'−')+fmt(Math.abs(n))}
+
+document.getElementById('live-trades').innerHTML=SWING.map(function(t){
+  var cur=t.entry+t.pts, pct=t.pts/t.entry*100, cls=t.pts>=0?'pos':'neg';
+  var pos=Math.max(0,Math.min(100,(cur-t.sl)/(t.target-t.sl)*100));
+  var entryPos=(t.entry-t.sl)/(t.target-t.sl)*100;
+  return '<article class="trade">'
+    +'<div class="trade-top"><span class="sym">'+t.sym+'<span class="tag">SWING</span></span></div>'
+    +'<div class="nums mono">'
+    +'<div class="num"><div class="k">Entry</div><div class="v">'+fmt(t.entry)+'</div></div>'
+    +'<div class="num"><div class="k">Current</div><div class="v cy">'+fmt(cur)+'</div></div>'
+    +'<div class="num"><div class="k">SL</div><div class="v neg">'+fmt(t.sl)+'</div></div>'
+    +'<div class="num"><div class="k">Target</div><div class="v pos">'+fmt(t.target)+'</div></div>'
+    +'</div>'
+    +'<div class="pl mono '+cls+'">'+signed(t.pts)+' pts <span class="pct">('+(pct>0?'+':'−')+Math.abs(pct).toFixed(1)+'%)</span></div>'
+    +'<div class="barwrap"><div class="bar"><div class="fill" style="width:'+pos+'%"></div>'
+    +'<div class="entry" style="left:'+entryPos+'%"></div></div>'
+    +'<div class="barlabels mono"><span>SL '+fmt(t.sl)+'</span><span>Entry '+fmt(t.entry)+'</span><span>Target '+fmt(t.target)+'</span></div></div>'
+    +'</article>';
+}).join('');
+
+function recordedCard(t){
+  var cur=t.entry+t.pts,pct=t.pts/t.entry*100,cls=t.pts>=0?'pos':'neg';
+  return '<article class="card" data-sym="'+t.sym+'">'
+    +'<div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px">'
+    +'<span class="sym">'+t.sym+'</span><span class="badge taken">TAKEN · OPEN</span></div>'
+    +'<div class="big mono '+cls+'" style="margin-top:8px">'+signed(t.pts)+' pts <span style="font-size:13px">('+(pct>0?'+':'−')+Math.abs(pct).toFixed(1)+'%)</span></div>'
+    +'<p class="mono">Entry '+fmt(t.entry)+' · Current '+fmt(cur)+'<br>SL '+fmt(t.sl)+' · Target '+fmt(t.target)+'</p>'
+    +'<p>Swing · last mark 24 Dec</p></article>';
+}
+document.getElementById('recorded-cards').innerHTML=SWING.map(recordedCard).join('');
+
+function blockedCard(b){
+  return '<article class="card">'
+    +'<div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px">'
+    +'<span class="sym">'+b.sym+'</span><span class="badge blocked">BLOCKED · NOT TAKEN</span></div>'
+    +'<div class="big mono '+b.cls+'" style="margin-top:8px">'+b.amt+' <span class="muted" style="font-size:12px;font-weight:500">counterfactual</span></div>'
+    +'<p>'+b.when+'. '+b.text+'</p></article>';
+}
+var blockedHTML=BLOCKED.map(blockedCard).join('');
+document.getElementById('blocked-preview').innerHTML=blockedHTML;
+document.getElementById('blocked-cards').innerHTML=blockedHTML;
+document.getElementById('blocked-full').innerHTML=blockedHTML;
+
+var search=document.getElementById('search');
+search.addEventListener('input',function(){
+  var q=search.value.trim().toUpperCase(),visible=0;
+  document.querySelectorAll('#recorded-cards .card').forEach(function(c){
+    var hit=!q||c.dataset.sym.indexOf(q)>-1;
+    c.style.display=hit?'':'none'; if(hit)visible++;
+  });
+  document.getElementById('no-results').style.display=visible?'none':'block';
+});
+show('live');
+</script>
+</body>
+</html>
