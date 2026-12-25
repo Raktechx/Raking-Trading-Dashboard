@@ -35,7 +35,7 @@ function update(){
  const stale=market==='open'&&(!sameDay||seconds===null||seconds>180||source===null||source>180||banner.dataset.fresh!=='true');
  banner.className='banner '+(stale?'stale':sameDay&&market==='closed'?'closed':!sameDay||market==='unknown'?'unknown':'');
  byId('market-state').textContent=stale?'DATA MAY BE OLD':sameDay&&market==='closed'?'MARKET CLOSED':sameDay&&market==='open'?'MARKET OPEN':'MARKET STATUS UNKNOWN';
- byId('market-time').textContent=hhmm(banner.dataset.scan)+(seconds!==null?' · '+seconds.toLocaleString('en-IN')+' s ago':'');
+ byId('market-time').textContent=hhmm(banner.dataset.scan)+(sameDay&&market==='closed'&&banner.dataset.scan?' · '+istDay(Date.parse(banner.dataset.scan)):seconds!==null?' · '+seconds.toLocaleString('en-IN')+' s ago':'');
  byId('market-caption').textContent=stale?'Data may be old. Do not treat historical cards as a current alert.':sameDay&&market==='closed'?'Market closed, last scan '+hhmm(banner.dataset.scan):sameDay&&market==='open'?'Last recorded scan. No real orders.':'Latest recorded state is not a current market status.';
  const actionable=sameDay&&market==='open'&&!stale;
  byId('active-cards').hidden=!actionable;
@@ -49,7 +49,7 @@ function update(){
    const fresh=actionable&&a!==null&&a<=180;
    el.querySelectorAll('[data-current]').forEach(v=>v.hidden=!fresh);
    el.querySelectorAll('[data-unavailable-current]').forEach(v=>v.hidden=fresh);
-   el.querySelectorAll('[data-mark-label]').forEach(v=>v.textContent=fresh?'Recorded mark '+hhmm(el.dataset.optionMark):'Last recorded mark '+hhmm(el.dataset.optionMark)+' · not current');
+   el.querySelectorAll('[data-mark-label]').forEach(v=>v.textContent=fresh?'Recorded mark '+el.dataset.markValue+' · '+hhmm(el.dataset.optionMark):'Last recorded mark '+el.dataset.markValue+' · '+hhmm(el.dataset.optionMark)+' · not current');
  });
  // Historic reports/positions still visible; never masquerade as today's records.
  byId('today-stale').hidden=banner.dataset.day===istDay(Date.now())&&sameDay;

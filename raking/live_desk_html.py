@@ -47,7 +47,7 @@ def table(rows, columns):
 
 def signal_card(r):
     return ('<article class="signal"><div class="top"><div><div class="symbol">' + e(r["symbol"]) + " · signal at " + e(r["time"])
-            + '</div><div class="buy">Buy ' + e(r["strike"]) + " " + e(r["side"]) + '</div></div><span class="grade">GRADE ' + e(r["grade"]) + "</span></div>"
+            + '</div><div class="buy">Buy ' + e(fmt(r["strike"])) + " " + e(r["side"]) + '</div></div><span class="grade">GRADE ' + e(r["grade"]) + "</span></div>"
             + '<div class="levels">' + "".join(f'<div class="level"><div class="label">{label}</div><div class="num {cls}">{e(fmt(r[key]))}</div></div>'
                                                for key, label, cls in (("entry", "ENTRY", ""), ("stop", "STOP", "loss"), ("target", "TARGET", "profit"))) + "</div>"
             + ('<p class="signal-foot">1 lot · alert sent to Telegram · paper trade, no real order</p>' if r["quantity"] else '<p class="signal-foot">Lot unavailable · confirmed Telegram alert · paper trade, no real order</p>')
@@ -68,7 +68,7 @@ def paper_card(r):
     option = r["group"] != "SWING"
     pairs = f'<span class="num points {tone(r["points"])}" data-current{" hidden" if option else ""}>{e(fmt(r["points"], signed=True))} premium pts</span>'
     net = f'<span class="num net {tone(r["net"])}" data-current hidden>{e(fmt(r["net"], money=True, signed=True))} modeled net</span>'
-    attrs = f' data-option-mark="{e(r["mark_at"] or "")}"' if option else ""
+    attrs = f' data-option-mark="{e(r["mark_at"] or "")}" data-mark-value="{e(fmt(r["mark"]))}"' if option else ""
     line = ('<span data-mark-label>Recorded mark unavailable</span>' if option else
             f'Last recorded daily mark {e(r["mark_at"] or "Unavailable")} · verified costs unavailable')
     return (f'<article class="card paper"{attrs}><div class="top"><div><div class="title">{e(r["contract"] or r["symbol"])}</div><small>{e(r["group"])} · {e(r["date"])}</small></div>'
@@ -81,22 +81,39 @@ def paper_card(r):
             + "</div></article>")
 
 
+def _check_side(row):
+    met, known = row["met"] or 0, row["known"]
+    segments = "".join('<span class="' + ("met" if i < met else "" if i < known else "unknown") + '"></span>' for i in range(6))
+    text = f'{met} of 6' if known == 6 else f'{met} met · {known} known / 6' if known else "Unavailable"
+    missing = ", ".join(row["missing"]) if row["missing"] else ("None recorded" if known == 6 else "Checks unavailable")
+    return (f'<div class="check-side"><div class="split"><span>{e(row["side"])} · recorded</span><span class="num muted">{e(text)}</span></div>'
+            f'<div class="segments" aria-label="{e(text)}">{segments}</div><p class="muted">Missing: {e(missing)}'
+            + (f' · {6-known} unobserved' if known < 6 else "") + '</p>'
+            f'<p class="muted" data-check-at="{e(row["observed"] or "")}">Checklist unavailable</p></div>')
+
+
 def _checks(rows):
     parts = []
     for index in ("NIFTY", "BANKNIFTY", "SENSEX"):
-        block = f'<div class="check-index"><h3>{e(NAMES[index])}</h3>'
-        for r in (x for x in rows if x["index"] == index):
-            met, known = r["met"] or 0, r["known"]
-            segments = "".join('<span class="' + ("met" if i < met else "" if i < known else "unknown") + '"></span>' for i in range(6))
-            text = f'{met} of 6' if known == 6 else f'{met} met · {known} known / 6' if known else "Unavailable"
-            missing = ", ".join(r["missing"]) if r["missing"] else ("None recorded" if known == 6 else "Checks unavailable")
-            block += (f'<div class="check-side"><div class="split"><span>{e(r["side"])}</span><span class="num muted">{e(text)}</span></div>'
-                      f'<div class="segments" aria-label="{e(text)}">{segments}</div><p class="muted">Missing: {e(missing)}</p>'
-                      f'<p class="muted" data-check-at="{e(r["observed"] or "")}">Checklist unavailable</p>'
-                      + (f'<p class="muted">{6-known} condition(s) unobserved</p>' if known < 6 else "") + "</div>")
-        parts.append(block + "</div>")
+        sides = [r for r in rows if r["index"] == index]
+        known = [r for r in sides if r["known"]]
+        if not known:
+            block = (f'<div class="check-index"><div class="split"><h3>{e(NAMES[index])}</h3><span class="num muted">Unavailable</span></div>'
+                     '<div class="check-side"><div class="segments" aria-label="Six unobserved checks">'+'<span class="unknown"></span>'*6
+                     +'</div><p class="muted">Missing: no CE or PE checklist recorded.</p></div></div>')
+        else:
+            # Prefer a complete recorded side. Partial evidence is never described as nearest.
+            complete = [r for r in known if r["known"] == 6]
+            primary = max(complete or known, key=lambda r: (r["known"], r["met"]))
+            other = next((r for r in sides if r["side"] != primary["side"]), None)
+            block = f'<div class="check-index"><h3>{e(NAMES[index])}</h3>'+_check_side(primary)
+            if other and other["known"]:
+                block += f'<details class="check-other"><summary>{e(other["side"])} checklist · {e(other["met"])} of {e(other["known"])} observed met</summary>'+_check_side(other)+'</details>'
+            elif other:
+                block += f'<p class="muted">{e(other["side"])} checklist unavailable.</p>'
+            block += "</div>"
+        parts.append(block)
     return '<div class="card checks">' + "".join(parts) + "</div>"
-
 
 def _today(r):
     metrics = (("TODAY NET", fmt(r["net"], money=True, signed=True), tone(r["net"])), ("TRADES", e(r["trades"]), ""),

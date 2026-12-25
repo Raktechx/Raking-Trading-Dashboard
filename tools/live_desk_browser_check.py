@@ -26,7 +26,13 @@ def fixture_html():
     health = dict(market_closed=False, cycle_finished_at=now.isoformat(), last_scan_at=now.isoformat(),
                   components={"scan": "ok"}, sources={k: dict(status="ok",last_recorded_check=now.isoformat())
                   for k in ("NIFTY","BANKNIFTY","SENSEX","STOCKS")})
-    snapshot = build_staging_snapshot({"a":raw},generated_at=now,source_observed_at=now,health=health)
+    checks = {"checked_at":now.isoformat(),"observed_at":now.isoformat(),"indexes":{}}
+    for index,met in (("NIFTY",1),("BANKNIFTY",5),("SENSEX",3)):
+        names=("Trend (VWAP + EMA20/50)","ATM long build-up","Put writing","Range high break","Volume > 20-candle avg","Wide opening range (ATR)")
+        conditions=[{"name":name,"met":i<met,"measured_atr":(.50 if i<met else .30) if i==5 else None,
+                     "threshold_atr":.43 if i==5 else None} for i,name in enumerate(names)]
+        checks["indexes"][index]={"bar_time_ist":"10:40","sides":{"CE":conditions,"PE":[]}}
+    snapshot = build_staging_snapshot({"a":raw},generated_at=now,source_observed_at=now,health=health,index_checks=checks)
     model = build_live_model(snapshot,{"a":raw},{},{"content_sha256":"b"*64,"packages":{}},now=now)
     return render_live_desk(model).replace("STAGING · PAPER ONLY","TEST FIXTURE · SYNTHETIC VALUES"),now
 
@@ -50,7 +56,8 @@ def run(site_dir: Path, artifacts: Path):
                 assert page.locator("nav.bottom a").count()==4
                 assert page.locator(".group.act").is_visible()
                 _assert_viewport(page,width)
-                page.screenshot(path=str(artifacts/f"live-desk-{width}.png"),full_page=True)
+                page.screenshot(path=str(artifacts/f"live-desk-{width}.png"),full_page=False)
+                page.screenshot(path=str(artifacts/f"live-desk-full-{width}.png"),full_page=True)
                 for tab in ("trades","review","more","live"):
                     page.locator(f'nav.bottom a[href="#{tab}"]').click()
                     assert page.locator(f"#{tab}").is_visible()
@@ -74,7 +81,8 @@ def run(site_dir: Path, artifacts: Path):
                 assert page.locator(".signal").is_visible()
                 assert page.locator(".marker").is_visible()
                 _assert_viewport(page,width)
-                page.screenshot(path=str(artifacts/f"design-test-fixture-{width}.png"),full_page=True)
+                page.screenshot(path=str(artifacts/f"design-test-fixture-{width}.png"),full_page=False)
+                page.screenshot(path=str(artifacts/f"design-test-fixture-full-{width}.png"),full_page=True)
                 page.clock.fast_forward(181_000)
                 assert page.locator('#market-state').inner_text()=="DATA MAY BE OLD"
                 assert not page.locator(".signal").is_visible()
