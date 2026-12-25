@@ -52,8 +52,15 @@ function update(){
    el.querySelectorAll('[data-mark-label]').forEach(v=>v.textContent=fresh?'Recorded mark '+el.dataset.markValue+' · '+hhmm(el.dataset.optionMark):'Last recorded mark '+el.dataset.markValue+' · '+hhmm(el.dataset.optionMark)+' · not current');
  });
  // Historic reports/positions still visible; never masquerade as today's records.
- byId('today-stale').hidden=banner.dataset.day===istDay(Date.now())&&sameDay;
- byId('today-metrics').hidden=!byId('today-stale').hidden;
+ const todaySameDay=banner.dataset.day===istDay(Date.now())&&sameDay;
+ const todayCurrent=todaySameDay&&((actionable&&banner.dataset.todayState==='current')||
+   (market==='closed'&&banner.dataset.todayState==='closed-observed'));
+ byId('today-stale').hidden=todayCurrent;
+ byId('today-metrics').hidden=!todayCurrent;
+ byId('today-stale').textContent=todaySameDay&&banner.dataset.todayState==='no-session-evidence'
+   ?'No scan recorded today. See dated reports.'
+   :stale?'Today’s session data may be old. See dated reports.'
+   :'Today’s session evidence is unavailable. See dated reports.';
  document.querySelectorAll('[data-check-at]').forEach(el=>{
    const a=elapsed(el.dataset.checkAt);el.textContent=a===null?'Checklist unavailable':hhmm(el.dataset.checkAt)+(a>180?' · historical / stale':' · recorded');
  });

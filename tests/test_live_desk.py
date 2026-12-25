@@ -54,6 +54,8 @@ def test_open_active_mark_delivery_and_today():
     assert model["near"][0]["met"]==1 and model["near"][0]["known"]==2 and model["near"][0]["missing"]==["Put writing"]
     sw=[r for r in model["open"] if r["group"]=="SWING"][0]
     assert sw["net"] is None and sw["mark"]==105 and sw["holding_days"]==0
+    assert model["today_state"]=="current"
+    assert "+5 pts · +5%" in render_live_desk(model)
     html=render_live_desk(model)
     assert "alert sent to Telegram" in html and "never-publish-this" not in html
     assert "CLOSE TO A SIGNAL" in html and 'data-check-at=' in html and "Put writing" in html
@@ -65,9 +67,13 @@ def test_stale_closed_and_missing_mark():
     options,swing,health,snap=fixture()
     stale=build_live_model(snap(),options,swing,PHASE,now=NOW+timedelta(minutes=4))
     assert stale["market"]=="open" and not stale["fresh"]
+    assert stale["today_state"]=="unavailable"
+    assert all(value is None for value in stale["today"].values())
+    assert stale["reports"] == build_live_model(snap(),options,swing,PHASE,now=NOW)["reports"]
     health["market_closed"]=True
     closed=build_live_model(snap(),options,swing,PHASE,now=NOW)
     assert closed["market"]=="closed" and not closed["fresh"]
+    assert closed["today_state"]=="closed-observed" and closed["today"]["wins"]==1
     future=build_live_model(snap(),options,swing,PHASE,now=NOW+timedelta(days=1))
     assert future["market"]=="unknown" and future["today"]["net"] is None
     row=snap()["ledger"]["a"]
@@ -111,3 +117,26 @@ def test_exact_streamlit_static_document_and_mismatch(tmp_path):
 def test_offline_network_guard():
     with pytest.raises(requests.ConnectionError, match="Offline tests prohibit external HTTP"):
         requests.get("https://example.invalid/")
+
+
+def test_prior_scan_current_publication_is_not_session_zero():
+    options,swing,health,_=fixture()
+    next_day=NOW+timedelta(days=1)
+    health.update(market_closed=True,cycle_finished_at=next_day.isoformat())
+    health["sources"]={k:{"status":"market_closed","last_recorded_check":next_day.isoformat()} for k in health["sources"]}
+    snap=build_staging_snapshot(options,swing,generated_at=next_day,source_observed_at=next_day,health=health)
+    model=build_live_model(snap,options,swing,PHASE,now=next_day)
+    assert model["market"]=="closed" and model["today_state"]=="no-session-evidence"
+    assert all(value is None for value in model["today"].values())
+    assert model["reports"]==snap["reconciliation"]
+    assert 'id="today-metrics" hidden' in render_live_desk(model)
+
+
+def test_evidenced_same_day_closed_zero_remains_zero():
+    _,_,health,_=fixture()
+    health.update(market_closed=True)
+    snap=build_staging_snapshot({},generated_at=NOW,source_observed_at=NOW,health=health)
+    model=build_live_model(snap,{}, {},PHASE,now=NOW)
+    assert model["today_state"]=="closed-observed"
+    assert model["today"]["net"]==0 and model["today"]["trades"]==0
+    assert model["today"]["wins"]==0 and model["today"]["losses"]==0

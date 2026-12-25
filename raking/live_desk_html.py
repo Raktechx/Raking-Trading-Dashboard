@@ -66,7 +66,10 @@ def paper_card(r):
         track = (f'<div class="track" aria-label="Stop to target range"><span class="loss-track" style="width:{p:.2f}%"></span>'
                  f'<span class="profit-track" style="width:{100-p:.2f}%"></span>{marker}</div>')
     option = r["group"] != "SWING"
-    pairs = f'<span class="num points {tone(r["points"])}" data-current{" hidden" if option else ""}>{e(fmt(r["points"], signed=True))} premium pts</span>'
+    units = "premium pts" if option else "pts"
+    move = number(r["points"])
+    percent = f" · {fmt(100*move/entry, signed=True)}%" if not option and move is not None and entry is not None and entry > 0 else ""
+    pairs = f'<span class="num points {tone(r["points"])}" data-current{" hidden" if option else ""}>{e(fmt(r["points"], signed=True))} {units}{e(percent)}</span>'
     net = f'<span class="num net {tone(r["net"])}" data-current hidden>{e(fmt(r["net"], money=True, signed=True))} modeled net</span>'
     attrs = f' data-option-mark="{e(r["mark_at"] or "")}" data-mark-value="{e(fmt(r["mark"]))}"' if option else ""
     line = ('<span data-mark-label>Recorded mark unavailable</span>' if option else
@@ -118,7 +121,7 @@ def _checks(rows):
 def _today(r):
     metrics = (("TODAY NET", fmt(r["net"], money=True, signed=True), tone(r["net"])), ("TRADES", e(r["trades"]), ""),
                ("WIN / LOSS", f'{r["wins"]} / {r["losses"]}' if r["wins"] is not None and r["losses"] is not None else "Unavailable", ""))
-    return '<div class="today" id="today-metrics">' + "".join(f'<div class="metric"><div class="label">{label}</div><div class="num {css}">{e(value)}</div></div>' for label,value,css in metrics) + '</div><p class="empty" id="today-stale" hidden>Today’s source is not current. See dated reports.</p><p class="note">Options only · dated net after modeled costs; swing costs unavailable. Missing evidence is not zero.</p>'
+    return '<div class="today" id="today-metrics" hidden>' + "".join(f'<div class="metric"><div class="label">{label}</div><div class="num {css}">{e(value)}</div></div>' for label,value,css in metrics) + '</div><p class="empty" id="today-stale">Today’s session evidence is unavailable. See dated reports.</p><p class="note">Options only · dated net after modeled costs; swing costs unavailable. Missing evidence is not zero.</p>'
 
 
 def _trade_view(rows):
@@ -188,7 +191,7 @@ def render_live_desk(model):
     # Render safe default before JS verifies current age. No stale action card on initial paint.
     initial_state="MARKET CLOSED" if model["market"]=="closed" else "MARKET STATUS UNKNOWN"
     initial_class="closed" if model["market"]=="closed" else "unknown"
-    banner=f'<div class="banner {initial_class}" id="market-banner" {attrs} data-fresh="{str(model["fresh"]).lower()}" data-active="{len(model["active"])}"><div class="banner-top"><strong><i class="dot"></i><span id="market-state">{initial_state}</span></strong><span class="banner-time" id="market-time">Last scan unavailable</span></div><div class="health">{feeds}</div><p id="market-caption">Recorded snapshot; age being checked.</p></div>'
+    banner=f'<div class="banner {initial_class}" id="market-banner" {attrs} data-fresh="{str(model["fresh"]).lower()}" data-today-state="{e(model["today_state"])}" data-active="{len(model["active"])}"><div class="banner-top"><strong><i class="dot"></i><span id="market-state">{initial_state}</span></strong><span class="banner-time" id="market-time">Last scan unavailable</span></div><div class="health">{feeds}</div><p id="market-caption">Recorded snapshot; age being checked.</p></div>'
     active=''.join(signal_card(r) for r in model["active"])
     active_html='<div id="active-cards" class="stack" hidden>'+active+'</div><p class="empty" id="active-empty"><strong id="empty-title">Signal status unavailable.</strong><span id="empty-detail">Awaiting source-age verification.</span></p><p class="empty" id="active-stale" hidden>Recorded active signals exist, but data is not current. Review historical records in Trades.</p>'
     options=[r for r in model["open"] if r["group"]!="SWING"]

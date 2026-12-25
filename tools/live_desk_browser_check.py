@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 import argparse
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -37,6 +37,17 @@ def fixture_html():
     return render_live_desk(model).replace("STAGING · PAPER ONLY","TEST FIXTURE · SYNTHETIC VALUES"),now
 
 
+def closed_fixture_html(now, *, prior_scan):
+    """Synthetic closed status, with or without actual same-session scan evidence."""
+    scan = now - timedelta(days=1) if prior_scan else now - timedelta(hours=1)
+    health = dict(market_closed=True, cycle_finished_at=now.isoformat(), last_scan_at=scan.isoformat(),
+                  components={"scan": "ok"}, sources={k: dict(status="market_closed",last_recorded_check=now.isoformat())
+                  for k in ("NIFTY","BANKNIFTY","SENSEX","STOCKS")})
+    snapshot = build_staging_snapshot({},generated_at=now,source_observed_at=now,health=health)
+    model = build_live_model(snapshot,{}, {},{"content_sha256":"b"*64,"packages":{}},now=now)
+    return render_live_desk(model).replace("STAGING · PAPER ONLY","TEST FIXTURE · SYNTHETIC VALUES")
+
+
 def run(site_dir: Path, artifacts: Path):
     source=site_dir/"live-desk.html"
     assert source.is_file(),"Live Desk staging HTML missing"
@@ -46,6 +57,8 @@ def run(site_dir: Path, artifacts: Path):
         (directory/"live-desk.html").write_bytes(source.read_bytes())
         fixture,now=fixture_html()
         (directory/"fixture.html").write_text(fixture,encoding="utf-8")
+        for name, prior in (("prior-scan",True),("same-session-close",False)):
+            (directory/f"{name}.html").write_text(closed_fixture_html(now,prior_scan=prior),encoding="utf-8")
         with serve(directory) as origin, sync_playwright() as p:
             browser=p.chromium.launch(headless=True)
             for width in WIDTHS:
@@ -80,6 +93,8 @@ def run(site_dir: Path, artifacts: Path):
                 assert page.locator('#market-state').inner_text()=="MARKET OPEN"
                 assert page.locator(".signal").is_visible()
                 assert page.locator(".marker").is_visible()
+                assert page.locator("#today-metrics").is_visible()
+                assert not page.locator("#today-stale").is_visible()
                 _assert_viewport(page,width)
                 page.screenshot(path=str(artifacts/f"design-test-fixture-{width}.png"),full_page=False)
                 page.screenshot(path=str(artifacts/f"design-test-fixture-full-{width}.png"),full_page=True)
@@ -87,6 +102,16 @@ def run(site_dir: Path, artifacts: Path):
                 assert page.locator('#market-state').inner_text()=="DATA MAY BE OLD"
                 assert not page.locator(".signal").is_visible()
                 assert not page.locator(".marker").is_visible()
+                assert not page.locator("#today-metrics").is_visible()
+                assert "may be old" in page.locator("#today-stale").inner_text()
+                page.goto(origin+"/prior-scan.html",wait_until="load")
+                assert page.locator("#market-state").inner_text()=="MARKET CLOSED"
+                assert not page.locator("#today-metrics").is_visible()
+                assert "No scan recorded today" in page.locator("#today-stale").inner_text()
+                page.goto(origin+"/same-session-close.html",wait_until="load")
+                assert page.locator("#market-state").inner_text()=="MARKET CLOSED"
+                assert page.locator("#today-metrics").is_visible()
+                assert "₹0" in page.locator("#today-metrics").inner_text()
                 assert not external and not errors
                 context.close()
             browser.close()

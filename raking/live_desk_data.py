@@ -145,13 +145,14 @@ def build_live_model(snapshot: dict, options: dict, swing: dict, phase: dict, *,
     scan, reported = health["last_scan_at"], health["reported_at"]
     freshness = age(scan, now)
     source_age = age(obs, now)
+    scan_today = bool(stamp(scan) and stamp(scan).astimezone(IST).date().isoformat() == day)
     source_today = bool(stamp(obs) and stamp(obs).astimezone(IST).date().isoformat() == day)
     same_day = bool(stamp(reported) and stamp(reported).astimezone(IST).date().isoformat() == day)
     market = ("closed" if health["market_closed"] is True else "open" if health["market_closed"] is False else "unknown") if same_day else "unknown"
     feeds = [{"name": f, "status": health["sources"][f]["status"], "fallback": health["sources"][f]["stale_fallback"],
               "checked": health["sources"][f]["last_recorded_check"]} for f in FEEDS]
     # Last scan and matching source must both be fresh; a later health poll cannot make older data current.
-    fresh = (market == "open" and source_today and freshness is not None and freshness <= MAX_AGE
+    fresh = (market == "open" and source_today and scan_today and freshness is not None and freshness <= MAX_AGE
              and source_age is not None and source_age <= MAX_AGE and all(f["status"] == "ok" and not f["fallback"]
              and (a := age(f["checked"], now)) is not None and a <= MAX_AGE for f in feeds))
     rows = sorted(snapshot["ledger"].values(), key=lambda r: (r["day"] or "", r["signal_time"] or "", r["id"]), reverse=True)
@@ -168,17 +169,26 @@ def build_live_model(snapshot: dict, options: dict, swing: dict, phase: dict, *,
         opened.append(card)
         if row["group"] in ("INDEX", "STOCK") and row["day"] == day and _is_sent(raw) and raw.get("result") == "OPEN" and raw.get("blocked") is not True:
             active.append(card)
+    # A current publication/health poll alone is not a scan of today's session.
+    # Keep same-day closed results only with an actual same-day scan and source.
+    closed_observed = (market == "closed" and source_today and scan_today
+                       and freshness is not None and source_age is not None and age(reported, now) is not None)
+    today_state = ("current" if fresh else "closed-observed" if closed_observed else
+                   "no-session-evidence" if market == "closed" and not scan_today else "unavailable")
+    today_observed = today_state in ("current", "closed-observed")
     # Data from the same explicitly validated source snapshot. Do not turn missing coverage into zero.
     risk = daily_risk(snapshot["ledger"], day)
     cohorts = {r["cohort"]: r for r in risk["cohorts"]}
     eligible = [r for r in rows if r["group"] in ("INDEX", "STOCK") and r["cohort"] == "unblocked-recorded" and r["exit_day"] == day and r["status"] == "CLOSED"]
     today = _totals(eligible)
     daily = cohorts["options-unblocked"]
-    today.update(net=daily["modeled_daily_net"] if source_today else None,
-                 trades=daily["modeled_entries_on_day"] if source_today else None,
-                 closed=today["closed"] if source_today else None,
-                 wins=today["wins"] if source_today and today["priced"] == today["closed"] and daily["modeled_daily_net"] is not None else None,
-                 losses=today["losses"] if source_today and today["priced"] == today["closed"] and daily["modeled_daily_net"] is not None else None)
+    today.update(net=daily["modeled_daily_net"] if today_observed else None,
+                 trades=daily["modeled_entries_on_day"] if today_observed else None,
+                 closed=today["closed"] if today_observed else None,
+                 wins=today["wins"] if today_observed and today["priced"] == today["closed"] and daily["modeled_daily_net"] is not None else None,
+                 losses=today["losses"] if today_observed and today["priced"] == today["closed"] and daily["modeled_daily_net"] is not None else None)
+    if not today_observed:
+        today["priced"] = None
     # Preserve review evidence. Separate blocked records and cohorts from sent/unblocked paper outcomes.
     journal = phase.get("packages", {}).get("journal", {})
     by_day = defaultdict(list)
@@ -195,7 +205,7 @@ def build_live_model(snapshot: dict, options: dict, swing: dict, phase: dict, *,
                       for r in rows if r["cohort"] == "blocked-counterfactual")
     return {"day": day, "source": obs, "scan": scan, "reported": reported, "market": market,
             "fresh": fresh, "feeds": feeds, "active": active, "open": opened,
-            "today": today, "near": _near(snapshot), "days": days, "weekly": weekly, "discipline": journal.get("mistakes", []),
+            "today": today, "today_state": today_state, "near": _near(snapshot), "days": days, "weekly": weekly, "discipline": journal.get("mistakes", []),
             "reports": snapshot["reconciliation"], "filters": [{"reason": k, "count": n} for k, n in reasons.most_common()],
             "trades": [{k: r[k] for k in ("symbol", "group", "cohort", "day", "status", "entry", "exit", "exit_day", "exit_time", "net_pnl", "cost_coverage", "grade")} for r in rows],
             "stage_sha": snapshot["content_sha256"], "phase_sha": phase["content_sha256"]}
