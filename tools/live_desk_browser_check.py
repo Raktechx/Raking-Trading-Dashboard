@@ -1,4 +1,4 @@
-"""Offline Playwright evidence for owner-approved Design D at 360/768/1280."""
+"""Offline Playwright evidence for owner-approved Design D at 360/390/768/1280."""
 from __future__ import annotations
 
 import argparse
@@ -90,7 +90,7 @@ def run(site_dir: Path, artifacts: Path):
                 assert not external and not errors
                 context.close()
             browser.close()
-    print("Design D: closed/current view, nav, 360/768/1280, synthetic active/stale and zero external requests verified.")
+    print("Design D: closed/current view, nav, 360/390/768/1280, synthetic active/stale and zero external requests verified.")
 
 
 def main():
