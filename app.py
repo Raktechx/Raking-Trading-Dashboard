@@ -295,8 +295,8 @@ from raking import swing_tab
 importlib.reload(swing_tab).health(fetch_json, state)
 
 (tab_desk, tab_idx, tab_stk, tab_swing, tab_trd, tab_jrn, tab_rep, tab_flt, tab_pbk, tab_log,
- tab_rules) = st.tabs(["⚡ Desk", "📊 Indices", "🏢 Stocks", "🌱 Swing (1-2 weeks)", "🧾 Trades", "📓 Journal",
-                       "📊 Reports", "🔍 Filters", "📘 Playbook", "📒 Analytics", "📘 Strategy"])
+ tab_rules) = st.tabs(["Today", "Index", "Stocks", "Swing", "Trades", "Journal",
+                       "Reports", "Filters", "Playbook", "Analytics", "Strategy"])
 
 
 def _site_page(body: str, height: int) -> None:
@@ -314,13 +314,13 @@ try:
     _act = store.active(saved)
     _tdf, _tall = journal.all_trades(_act), journal.all_trades(_act, "all")
     _pages = {
-        "trd": ("<h2>🧾 Trades</h2><div class='lead'>Every alerted trade, newest first. Filter by segment, result "
+        "trd": ("<h2>Trades</h2><div class='lead'>Every alerted trade, newest first. Filter by segment, result "
                 "or tier, or search a name.</div>" + journal.trades_page(_tall), 1500),
-        "jrn": ("<h2>📓 Trading journal</h2>" + journal.journal_page(_tdf, _act), 2200),
-        "rep": ("<h2>📊 Reports</h2><div class='lead'>All segments together, net of costs, 1 lot, paper trades.</div>"
+        "jrn": ("<h2>Journal</h2>" + journal.journal_page(_tdf, _act), 2200),
+        "rep": ("<h2>Reports</h2><div class='lead'>All segments together, net of costs, 1 lot, paper trades.</div>"
                 + journal.reports_page(_tdf), 2200),
-        "flt": ("<h2>🔍 Filters</h2>" + journal.filters_page(_tall), 1800),
-        "pbk": ("<h2>📘 Playbook</h2>" + journal.playbook_page(), 1800),
+        "flt": ("<h2>Filters</h2>" + journal.filters_page(_tall), 1800),
+        "pbk": ("<h2>Playbook</h2>" + journal.playbook_page(), 1800),
     }
 except Exception as _e:   # never let one page break the app
     _pages = {k: (f"<div class='empty'>This page could not be built: {type(_e).__name__}</div>", 300)
