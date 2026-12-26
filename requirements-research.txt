@@ -5,15 +5,18 @@
 # never tune on judging/prospective data).
 -r requirements-scan.txt
 
+# Owner order 26 Dec 2026 23:55 IST: DuckDB, scikit-learn, QuantStats first.
 # Fast columnar queries over downloaded historical shards (Parquet/CSV).
 duckdb>=2.0,<3
 # False-signal / regime classification with proper time-series validation.
 scikit-learn>=1.10,<2
-# Parameter search INSIDE training folds only (see overfitting guards).
-optuna>=5.1,<6
+# Profitability/risk statistics on our own R-based series only
+# (never its yfinance fetching; see docs/research-tools.md caveats).
+quantstats>=0.0.86,<0.1
 
-# Deferred (do not add yet, see docs/research-tools.md):
-# quantstats - pulls yfinance/matplotlib/seaborn; our R-based reports suffice
-# xgboost    - ~56-66 MB wheel + nvidia-nccl on Linux; needs far more labelled
-#              trades than we have (prospective n=0) before it can help
-# shap       - only useful after a validated model exists; forces numpy>=2
+# Guarded later (do not add yet, see docs/research-tools.md):
+# optuna  - only inside training folds, after a validated sklearn baseline
+#           and a pre-registered search budget; overfitting machine otherwise
+# xgboost - ~56-66 MB wheel + nvidia-nccl on Linux; needs far more labelled
+#           trades than we have (prospective n=0) before it can help
+# shap    - only useful after a validated model exists; forces numpy>=2
