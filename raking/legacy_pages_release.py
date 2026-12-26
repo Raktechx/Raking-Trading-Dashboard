@@ -38,7 +38,7 @@ def capture(root: Path, *, original: str = "index.html") -> dict[str, bytes]:
              "trades.csv": docs / "trades.csv"}
     data = {name: _read(path) for name, path in paths.items()}
     html = data["index.html"].decode("utf-8")
-    if ('<title>Raking the Trader</title>' not in html or "Trading journal" not in html
+    if ('<title>Raking the Trader</title>' not in html or ("Trading journal" not in html and "id=\"p-jrn\"" not in html)
             or "location.replace(new URL('./next/" in html):
         raise ValueError("Current original dashboard not verified")
     validate_snapshot(json.loads(data["snapshot.json"]))
