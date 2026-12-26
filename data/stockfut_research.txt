@@ -1,0 +1,73 @@
+  dir  rsi<  hold    set period    n  win  avg_%        net_rs      boot95_lo
+ long     2     3    all  train  248 0.51   0.21    398,199.22            NaN
+ long     2     3    all   test  155 0.54   0.52    601,832.93    -182,561.05
+ long     2     3 filter  train  248 0.51   0.21    398,199.22            NaN
+ long     2     3 filter   test  155 0.54   0.52    601,832.93    -182,561.05
+ long     2     5    all  train  247 0.54   0.52    956,249.53            NaN
+ long     2     5    all   test  153 0.50  -0.06    -74,441.57  -1,599,494.18
+ long     2     5 filter  train  247 0.54   0.52    956,249.53            NaN
+ long     2     5 filter   test  153 0.50  -0.06    -74,441.57  -1,599,494.18
+ long     2    10    all  train  245 0.49   0.85  1,568,361.50            NaN
+ long     2    10    all   test  151 0.47   0.69    777,646.83  -1,491,730.92
+ long     2    10 filter  train  245 0.49   0.85  1,568,361.50            NaN
+ long     2    10 filter   test  151 0.47   0.69    777,646.83  -1,491,730.92
+ long     5     3    all  train  918 0.50   0.04    273,392.01            NaN
+ long     5     3    all   test  640 0.50   0.13    607,937.88  -1,210,888.78
+ long     5     3 filter  train  918 0.50   0.04    273,392.01            NaN
+ long     5     3 filter   test  640 0.50   0.13    607,937.88  -1,210,888.78
+ long     5     5    all  train  905 0.52   0.29  1,989,627.47            NaN
+ long     5     5    all   test  619 0.50   0.06    285,525.17  -2,001,023.83
+ long     5     5 filter  train  905 0.52   0.29  1,989,627.47            NaN
+ long     5     5 filter   test  619 0.50   0.06    285,525.17  -2,001,023.83
+ long     5    10    all  train  886 0.50   0.82  5,423,453.91            NaN
+ long     5    10    all   test  598 0.47   0.14    642,360.47  -2,979,919.30
+ long     5    10 filter  train  886 0.50   0.82  5,423,453.91            NaN
+ long     5    10 filter   test  598 0.47   0.14    642,360.47  -2,979,919.30
+ long    10     3    all  train 2264 0.49  -0.10 -1,713,131.13            NaN
+ long    10     3    all   test 1547 0.50   0.23  2,619,150.08    -829,803.35
+ long    10     3 filter  train 2264 0.49  -0.10 -1,713,131.13            NaN
+ long    10     3 filter   test 1547 0.50   0.23  2,619,150.08    -829,803.35
+ long    10     5    all  train 2148 0.49   0.06    911,795.37            NaN
+ long    10     5    all   test 1449 0.50   0.20  2,139,138.60  -2,009,621.66
+ long    10     5 filter  train 2148 0.49   0.06    911,795.37            NaN
+ long    10     5 filter   test 1449 0.50   0.20  2,139,138.60  -2,009,621.66
+ long    10    10    all  train 1940 0.50   0.63  9,213,090.09            NaN
+ long    10    10    all   test 1295 0.48   0.17  1,686,804.29  -4,887,207.00
+ long    10    10 filter  train 1940 0.50   0.63  9,213,090.09            NaN
+ long    10    10 filter   test 1295 0.48   0.17  1,686,804.29  -4,887,207.00
+short     2     3    all  train  117 0.46  -0.21   -186,581.54            NaN
+short     2     3    all   test  111 0.51  -0.15   -122,758.06    -768,281.67
+short     2     3 filter  train  117 0.46  -0.21   -186,581.54            NaN
+short     2     3 filter   test  111 0.51  -0.15   -122,758.06    -768,281.67
+short     2     5    all  train  116 0.47  -0.06    -54,148.17            NaN
+short     2     5    all   test  110 0.49  -0.12   -102,124.74  -1,046,782.59
+short     2     5 filter  train  116 0.47  -0.06    -54,148.17            NaN
+short     2     5 filter   test  110 0.49  -0.12   -102,124.74  -1,046,782.59
+short     2    10    all  train  112 0.39  -0.66   -551,242.96            NaN
+short     2    10    all   test  108 0.41  -0.86   -694,076.82  -1,994,306.65
+short     2    10 filter  train  112 0.39  -0.66   -551,242.96            NaN
+short     2    10 filter   test  108 0.41  -0.86   -694,076.82  -1,994,306.65
+short     5     3    all  train  431 0.49  -0.30   -963,586.51            NaN
+short     5     3    all   test  474 0.52  -0.06   -222,431.47  -2,650,732.25
+short     5     3 filter  train  431 0.49  -0.30   -963,586.51            NaN
+short     5     3 filter   test  474 0.52  -0.06   -222,431.47  -2,650,732.25
+short     5     5    all  train  419 0.47  -0.25   -777,058.40            NaN
+short     5     5    all   test  468 0.48  -0.19   -682,026.78  -4,122,018.29
+short     5     5 filter  train  419 0.47  -0.25   -777,058.40            NaN
+short     5     5 filter   test  468 0.48  -0.19   -682,026.78  -4,122,018.29
+short     5    10    all  train  407 0.44  -0.25   -755,317.06            NaN
+short     5    10    all   test  453 0.45  -0.23   -773,035.76  -4,754,899.81
+short     5    10 filter  train  407 0.44  -0.25   -755,317.06            NaN
+short     5    10 filter   test  453 0.45  -0.23   -773,035.76  -4,754,899.81
+short    10     3    all  train 1163 0.49  -0.21 -1,808,669.75            NaN
+short    10     3    all   test 1218 0.52  -0.11 -1,012,692.64  -6,565,283.88
+short    10     3 filter  train 1163 0.49  -0.21 -1,808,669.75            NaN
+short    10     3 filter   test 1218 0.52  -0.11 -1,012,692.64  -6,565,283.88
+short    10     5    all  train 1107 0.49  -0.18 -1,462,713.58            NaN
+short    10     5    all   test 1170 0.50   0.04    355,261.95  -7,669,169.69
+short    10     5 filter  train 1107 0.49  -0.18 -1,462,713.58            NaN
+short    10     5 filter   test 1170 0.50   0.04    355,261.95  -7,669,169.69
+short    10    10    all  train 1019 0.46  -0.17 -1,322,463.92            NaN
+short    10    10    all   test 1053 0.46  -0.21 -1,639,819.64 -10,441,326.36
+short    10    10 filter  train 1019 0.46  -0.17 -1,322,463.92            NaN
+short    10    10 filter   test 1053 0.46  -0.21 -1,639,819.64 -10,441,326.36
