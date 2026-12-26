@@ -12,13 +12,17 @@ owner's all-segments order (#172), judged by the same full bar.
 ## Rejected family, with arithmetic (not tested, not selectable)
 
 Daily overnight capture (buy close, sell next open) pays a full
-futures round trip every day. Dated futures charges plus slippage in
-this repo's cost model run roughly 0.10–0.15% of notional per round
-trip, so the rule needs a gross overnight mean above 0.10–0.15% per
-day — about 25–38% a year simple over ~250 trading days — before it
-earns anything. No plausible overnight premium clears that hurdle.
-Any daily-turnover index-futures rule faces the same arithmetic;
-low turnover is a requirement, not a preference.
+futures round trip every day. Corrected arithmetic (ChatGPT review
+8099094117, verified independently): at equal entry/exit Rs 10 lakh
+notional, `fut_charges_detail` with default Rs 80 round-trip brokerage
+gives Rs 284.948 (0.0284948%) pre-Oct 2024 and Rs 659.948 (0.0659948%)
+Apr 2026+ before ticks. 0.10-0.15% is therefore NOT a demonstrated
+universal round trip; it is only a specified adverse assumption
+(e.g. Apr 2026+ charges 0.066% plus ~0.017-0.042% slippage per side
+at that size; smaller notionals are brokerage-heavier). The family
+is recorded as an untested hurdle, not "no plausible premium": it
+needs a gross overnight mean above the dated charges plus measured
+slippage, every day. Low turnover remains a requirement.
 
 ## Hypothesis (one primary rule, frozen)
 
@@ -60,16 +64,52 @@ Frozen rule, per index (NIFTY, BANKNIFTY, SENSEX), per monthly expiry:
   spot, with expiry dates, lot sizes and settlement fields verified
   from the manifest before any number is computed. Earliest honest
   date per manifest; no fabricated history.
+- FEASIBILITY GAP (frozen now, ChatGPT 8099094117 verified): current
+  #176 alone CANNOT run this test. Merged downloader persists only
+  timestamp/OHLC/volume/OI (`ROW_FIELDS`/`FIELDS`), not exchange
+  final settlement prices; expired-contract discovery is limited to
+  about six months, so 3 indices x ~6 monthly expiries yields at
+  most ~18 expired events before filtering — below the n>=50 bar;
+  contract tick size is labelled `provider_raw_unverified` and must
+  not be inferred from raw provider units; no point-in-time exchange
+  calendar is established. Before any run, an independently verified
+  official source for settlement prices, expiry dates/calendar, tick
+  and lot history must be frozen in an amendment; no market-data
+  substitution (close-as-settlement), no new paid data or permission
+  change without owner/Claude decision. If those sources cannot be
+  established within authorised private research, record the study
+  UNAVAILABLE/UNPROVEN — that is a valid outcome, not a failure to
+  work around.
 - Costs: dated futures charges from `raking/costs.py` as merged at
   run time (function names and rates reported in the result), plus
-  slippage stress of 0, 1 and 2 ticks per side. Primary judgement
-  at 1 tick per side. If `costs.py` has no futures function at run
-  time, stop: the cost function is added and independently verified
-  in a separate PR before any result is computed.
+  slippage stress of 0, 1 and 2 ticks per side (tick from the
+  verified official source above, never raw provider units).
+  Primary judgement at 1 tick per side. `fut_charges_detail` uses
+  one flat exchange rate and one date: before any run, verify dated
+  venue-specific (NSE vs BSE) charges and the official cash-
+  settlement/exercise/broker treatment of an automatic expiry —
+  settlement is not assumed to be an ordinary execution with sell-
+  side charges. If that treatment cannot be verified, stop and
+  report; do not compute a result on assumed charges.
 - Lot sizes are dated (e.g. NIFTY 65, BANKNIFTY 30, SENSEX 20 in
   Dec 2026; earlier periods differ) — taken from the manifest per
   contract, never assumed constant. Results reported per lot in
   rupees and as % of entry notional.
+
+## Baseline (convergence vs beta, frozen now)
+
+Settlement basis converges by definition even if spot falls; an
+outright long future does not lock in convergence profit. Frozen
+baseline: unconditional same-contract long on ALL eligible expiry
+events (same signal session, next-open entry, hold to settlement,
+same costs/stress), regardless of discount. Primary inference is
+the incremental outcome of the discount-filtered rule versus this
+baseline on paired expiry events (month-block paired bootstrap,
+support counts and uncertainty reported), alongside the outright
+after-cost expectancy. Report directional upside/downside split
+and stress for both. No threshold selection from holdout. If
+n<50, inputs unavailable, or the incremental/baseline hurdle
+fails, the segment stays UNPROVEN.
 
 ## Judgement (full bar, no exceptions)
 
