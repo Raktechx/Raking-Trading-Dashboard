@@ -30,23 +30,28 @@ public checkout, public workflow artifacts, cache, stdout, or comments.
    - index_options: provider-discovered expired contracts (daily OHLC/OI).
    - stock_options: provider-discovered expired contracts (daily OHLC/OI).
    - futures: index and stock contract-specific daily OHLC/OI.
-   - commodities: gold, silver and natural gas; expired MCX history is
-     not supported by the existing provider's expiry discovery. No
-     invented roll series. Crude/BTC are outside the prior research scope.
+   - commodities: gold, silver, natural gas and owner-confirmed crude oil
+     futures (main and mini, private data research only). Expired MCX history
+     is unavailable via the existing provider; no invented roll series.
+     BTC remains excluded. No live strategy or signal change.
    - stocks_5minute: current F&O and existing liquid-equity universe.
 
 4. Each subsequent dispatch first proves the prior marker exists, then
    refreshes and verifies it in that exact run, before accessing provider
-   credentials, works on at most 100 tasks with a 25-minute soft budget
-   (35-minute job ceiling), and resumes on the next manual run. No
+   credentials, works within a 25-minute soft budget (35-minute job ceiling),
+   and resumes on the next manual run. The first two v1 segments use at most
+   100 tasks/run; schema2 high-volume segments use at most 600 provider
+   tasks/run in atomic bundles of up to 25. No actual throughput guarantee. No
    automatic dispatch loops. If a provider authentication, entitlement,
    transient access or private-storage failure occurs, stop and report;
    do not mark that missing history complete. A successfully observed
    unsupported interval or empty provider response is documented as a gap.
 5. For an independent manifest audit, dispatch the selected segment with
-   verify_only=true and verify_offset=0. The job receives the private-storage
-   credential only, rechecks the saved universe and up to 100 previously
-   completed task records/shards, and reports aggregate verified rows and
+   verify_only=true and verify_offset=0. The job refreshes the private
+   README marker in the check step, but receives no market credentials and
+   performs no new market writes. It rechecks the saved universe and up to
+   100 previously completed task records/shards (v1 offset = task index;
+   schema2 offset = batch index), reporting aggregate verified rows and
    next_offset. Repeat at next_offset until null. No market requests.
 6. Post the aggregate segment totals, dates, and gaps to #172 (not raw
    market data). Link authorized readers to the private manifest at
@@ -96,3 +101,46 @@ Official documentation:
 [API data policy](https://upstox.com/developer/api-documentation/api-usage-policy/).
 Only owner-private research use. No public redistribution, no vendor
 purchase or sharing access; no presumption of historic contract coverage.
+
+
+## High-volume completion path (separate follow-up to #179)
+
+Schema2 applies only to index_options, stock_options, futures, commodities
+and stocks_5minute, before their first dispatch. The initial two v1 segment
+manifests and shard paths are unchanged. No re-download and no merging of
+schema1/2 data. The segment manifest's schema and batch_count distinguish
+formats; schema2 retains the same aggregate coverage keys for #172.
+
+- Each bundle of up to 25 tasks has one manifest, compressed candles with
+  task_id as the first field, per-contract metadata/row counts/first-last
+  dates, losslessly compacted candidate weekday gap ranges, and per-shard
+  compressed SHA256 and counts. Stable task ids bind the corresponding
+  private plan. Every bundle has sequential batch index and previous
+  manifest hash. Verify mode checks the chain and exact rows/dates per task.
+- A single private nonforced Git transaction publishes bundle files,
+  manifest and cursor together: privacy checked before each Git operation,
+  stale cursor rejected, immutable file collisions rejected, exact tree
+  and blob bytes checked before advancing private main. Failed/rate-limited/
+  ambiguous transactions stop; next dispatch reloads private HEAD. No
+  external force-rewinds of the destination during capture. Neither raw
+  bytes nor private task identifiers are posted to the public repo.
+- At 1.2s pacing, 600 tasks consumes at least 12 minutes just for provider
+  API calls, excluding discovery/network/verification; actual rate depends
+  on provider response latency and GitHub quotas. 25-task bundling removes
+  per-contract Git commits/readback churn; the 25-minute budget still
+  applies. Inspect actual task counts and monotonic completed windows
+  after each dispatch. Thousands of contracts and tens of thousands of
+  minute windows can require dozens or hundreds of runs over multiple
+  days. We prioritize current F&O equities for 5-minute history, then
+  archived liquid universe, without silently reducing scope. No paid
+  quota or historical data vendor is authorized. Never assume all
+  requested history exists or promise an overnight finish.
+
+Offline request-count fixture (25 synthetic single-row contract windows,
+one gzip bundle, no live credentials or data): original v1 per-task
+capture + cursor advances issued 600 mocked HTTP operations, including
+75 Contents PUTs; schema2 batch publication issued 50 mocked HTTP
+operations, including one nonforced ref update. This is a 12x reduction
+for this fixture, not a network/real-market throughput claim. Larger
+bundles, multi-shard batches, discovery and cursor-only plan checkpoints
+have different costs.

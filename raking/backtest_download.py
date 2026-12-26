@@ -384,27 +384,45 @@ def main(argv=None):
         print("FAIL")
         return 1
     try:
-        store = PrivateStore(os.environ.get("DATA_REPO_TOKEN"))
+        # v1 first two segments are unchanged; high-volume segments use
+        # reviewed atomic-batch storage before their first dispatch.
+        from . import backtest_download_batch as batched
+        from .backtest_batch_store import BatchStore
+        high_volume = args.mode in batched.HIGH_VOLUME
+        store_class = BatchStore if high_volume else PrivateStore
+        store = store_class(os.environ.get("DATA_REPO_TOKEN"))
         if args.mode == "check":
             store.safe_check()
             print("PASS")
             return 0
         store.require_marker(same_run=True)
         if args.verify_only:
-            print(json.dumps(verify_segment(store, args.mode, args.offset), sort_keys=True))
+            verify = batched.verify_segment if high_volume else verify_segment
+            print(json.dumps(verify(store, args.mode, args.offset), sort_keys=True))
             return 0
         token = os.environ.get("UPSTOX_ANALYTICS_TOKEN") or os.environ.get("UPSTOX_ACCESS_TOKEN")
         if not token:
             print("FAIL: provider credential unavailable")
             return 1
         provider = Provider(token)
-        status = run_segment(store, provider, args.mode)
+        capture = batched.run_segment if high_volume else run_segment
+        status = capture(store, provider, args.mode)
         print(json.dumps(public_summary(status), sort_keys=True))
         return 0
-    except ProviderError:
-        # Do not print exception messages, payloads, URLs, or user-controlled
-        # error codes; the provider class exposes only static classifications.
-        print("FAIL: provider access or response unavailable")
+    except ProviderError as exc:
+        # Never print exception messages, payloads, URLs or untrusted codes.
+        # Only fixed sanitized labels allow the operator to distinguish
+        # missing entitlement from a rate-limit retry or malformed evidence.
+        category = {
+            "upstox_plus_required": "provider Plus entitlement unavailable",
+            "upstox_authentication_or_scope_failed": "provider authentication/scope unavailable",
+            "upstox_key_missing": "provider credential unavailable",
+            "upstox_rate_limited": "provider rate limited; retry later",
+            "upstox_temporarily_unavailable": "provider temporarily unavailable",
+            "upstox_network_error": "provider network unavailable",
+            "upstox_bad_request": "provider request rejected",
+        }.get(exc.code, "provider access or response unavailable")
+        print("FAIL" if args.mode == "check" else f"FAIL: {category}")
         return 1
     except StoreError as exc:
         print(f"FAIL: {check_diagnostic(exc)}" if args.mode == "check" else "FAIL: private storage or checkpoint verification")

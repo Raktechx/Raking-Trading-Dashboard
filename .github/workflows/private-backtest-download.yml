@@ -25,7 +25,7 @@ on:
         type: boolean
         default: false
       verify_offset:
-        description: "Verification task offset; continue using next_offset from previous result"
+        description: "Verification task offset (v1) or batch index (schema2); use next_offset"
         type: number
         default: 0
 

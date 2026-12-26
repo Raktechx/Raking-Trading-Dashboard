@@ -150,16 +150,93 @@ def test_plus_and_transient_errors_stop_discovery(provider, monkeypatch):
         assert caught.value.retryable == retryable
 
 
-def test_commodity_expired_unavailable_and_crude_excluded(provider, monkeypatch):
+def test_commodity_expired_unavailable_and_crude_research_included(provider, monkeypatch):
     def no_api(*args, **kwargs):
         pytest.fail("expired MCX discovery must not call provider")
     monkeypatch.setattr(provider, "_api_data", no_api)
-    assert "CRUDEOIL" not in COMMODITIES
-    identities = provider.universe("commodities")
+    assert {"CRUDEOIL", "CRUDEOILM"}.issubset(COMMODITIES)
+    identities = [r for r in provider.universe("commodities")
+                  if r["symbol"] in ("CRUDEOIL", "CRUDEOILM")]
     tasks = list(provider.list_tasks("commodities", "2019-01-01", NOW,
-                                    universe=identities[:1]))
+                                    universe=identities))
     assert all(r["status"] == "unavailable" for r in tasks)
     assert any(r["reason"] == "upstox_expired_mcx_not_supported" for r in tasks)
+
+
+
+def test_current_crude_contracts_are_distinct_and_read_only(provider, monkeypatch):
+    def no_expired_api(*args, **kwargs):
+        pytest.fail("MCX expiry discovery must not call unavailable expired API")
+    monkeypatch.setattr(provider, "_api_data", no_expired_api)
+    # Synthetic metadata only. Mini may share a base underlying symbol but its
+    # distinct product/contract key must not leak into the base contract plan.
+    base = {"segment": "MCX_FO", "instrument_type": "FUT",
+            "expiry": "2027-01-19", "underlying_symbol": "CRUDEOIL",
+            "lot_size": 100, "tick_size": 1.0}
+    provider._masters["MCX"] = [
+        dict(base, instrument_key="MCX_FO|501", trading_symbol="CRUDEOIL FUT 19 JAN 27"),
+        dict(base, instrument_key="MCX_FO|502", trading_symbol="CRUDEOILM FUT 19 JAN 27", lot_size=10),
+        dict(base, instrument_key="MCX_FO|503", trading_symbol="CRUDEOILLITE FUT 19 JAN 27", lot_size=1),
+        dict(base, instrument_key="MCX_FO|504", trading_symbol="CRUDEOIL 7500 CE 19 JAN 27", instrument_type="CE"),
+    ]
+    identities = [r for r in provider.universe("commodities")
+                  if r["symbol"] in ("CRUDEOIL", "CRUDEOILM")]
+    tasks = list(provider.list_tasks("commodities", "2026-12-20", NOW,
+                                    universe=identities))
+    ready = [r for r in tasks if r["status"] == "ready"]
+    assert {(r["symbol"], r["key"]) for r in ready} == {
+        ("CRUDEOIL", "MCX_FO|501"), ("CRUDEOILM", "MCX_FO|502"),
+    }
+    assert {r["interval"] for r in ready} == {"day", "5minute"}
+    assert all(r["source"] == "upstox_listed_v3" for r in ready)
+    assert all(r["option_type"] is None and r["bid_ask_available"] is False for r in ready)
+    assert any(r["reason"] == "upstox_expired_mcx_not_supported" for r in tasks)
+
+
+def test_batch_duplicate_underlying_skipped_and_expiry_catalog_reused(provider, monkeypatch):
+    calls = []
+    def data(path, params=None):
+        calls.append((path, params))
+        if path.endswith("expiries"):
+            return ["2026-10-29", "2026-10-29"]
+        assert path.endswith("option/contract")
+        return [expired_row(), expired_row()]
+    monkeypatch.setattr(provider, "_api_data", data)
+    identity = provider.universe("index_options")[0]
+    tasks = list(provider.list_tasks("index_options", "2019-01-01", NOW,
+                                    universe=[identity, dict(identity)]))
+    assert len({r["id"] for r in tasks}) == len(tasks)
+    assert len([r for r in tasks if r["status"] == "ready"]) == 1
+    assert len(calls) == 2  # one discovery and one contract catalog
+    assert tasks == list(provider.list_tasks("index_options", "2019-01-01", NOW,
+                                            universe=[identity]))
+    assert len(calls) == 2  # same run, cached successful catalogs only
+
+
+def test_batch_conflicting_identity_rejected(provider):
+    identity = provider.universe("stocks_daily")[0]
+    with pytest.raises(ProviderError, match="conflicting_universe_identity"):
+        list(provider.list_tasks("stocks_daily", "2019-01-01", NOW,
+                                 universe=[identity, dict(identity, key="NSE_EQ|INE987654321")]))
+
+
+def test_listed_master_index_built_once_for_batch(provider, monkeypatch):
+    original = provider._master
+    calls = []
+    def master(exchange):
+        calls.append(exchange)
+        return original(exchange)
+    monkeypatch.setattr(provider, "_master", master)
+    identities = provider.universe("futures")
+    equities = [r for r in identities if r["kind"] == "equity"]
+    monkeypatch.setattr(provider, "_get_expiries", lambda _: [])
+    calls.clear()
+    tasks = list(provider.list_tasks("futures", "2019-01-01", NOW, universe=equities))
+    assert calls == ["NSE"]  # indexed once, not scanned for each equity
+    ready = [r for r in tasks if r["status"] == "ready"]
+    assert {r["symbol"] for r in ready} == {"ABC", "NEW"}
+    assert all(r["start"] == "2019-01-01" and r["end"] == NOW.isoformat()
+               for r in ready)  # do not truncate the known contract range
 
 
 def test_fetch_uses_discovered_expired_key_no_fabricated_oi(provider, monkeypatch):
