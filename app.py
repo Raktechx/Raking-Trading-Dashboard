@@ -5,6 +5,7 @@ data/signal_log.xlsx every 5 minutes; this page only shows them, refreshing itse
 """
 from __future__ import annotations
 
+from pathlib import Path
 import json
 import time
 
@@ -273,30 +274,31 @@ bad = {k: v for k, v in (state.get("status") or {}).items() if not str(v).starts
 for k, v in bad.items():
     st.warning(f"{config.label(k)}: {v}")
 
-t_pnl = float(td["pnl"].sum())
-t_win = (td["pnl"] > 0).mean() * 100 if len(td) else None
-a_win = (bk["pnl"] > 0).mean() * 100 if len(bk) else None
-tiles = [
-    ("Day P&L (net)", _rs(t_pnl), _c(t_pnl), f"{len(td)} closed · {td['r'].sum():+.1f}R"),
-    ("Open P&L", _rs(open_pnl), _c(open_pnl), f"{len(run)} running"),
-    ("Day win rate", f"{t_win:.0f}%" if t_win is not None else "—", "",
-     f"{int((td['pnl'] > 0).sum())}W / {int((td['pnl'] <= 0).sum())}L"),
-    ("Total P&L (net)", _rs(float(bk["pnl"].sum())), _c(float(bk["pnl"].sum())), f"{len(bk)} trades · {bk['r'].sum():+.1f}R"),
-    ("Win rate", f"{a_win:.0f}%" if a_win is not None else "—", "", "all books"),
-    ("Profit factor", f"{pf:.2f}" if pf else "—", "", "gross win / gross loss"),
-    ("Max drawdown", _rs(max_dd), "dn" if max_dd < 0 else "", "daily equity"),
-]
-st.markdown("<div class='kpis'>" + "".join(
-    f"<div class='kpi'><div class='l'>{l}</div><div class='v {c}'>{v}</div><div class='s'>{s}</div></div>"
-    for l, v, c, s in tiles) + "</div>", unsafe_allow_html=True)
-st.caption("All P&L is for 1 lot per trade after brokerage, taxes and 1% slippage. "
-           "Paper-trading record, not advice.")
-from raking import swing_tab
-importlib.reload(swing_tab).health(fetch_json, state)
-
-(tab_desk, tab_idx, tab_stk, tab_swing, tab_trd, tab_jrn, tab_rep, tab_flt, tab_pbk, tab_log,
- tab_rules) = st.tabs(["Today", "Index", "Stocks", "Swing", "Trades", "Journal",
+(tab_today, tab_desk, tab_idx, tab_stk, tab_swing, tab_trd, tab_jrn, tab_rep, tab_flt, tab_pbk, tab_log,
+ tab_rules) = st.tabs(["Today", "Live desk", "Index", "Stocks", "Swing", "Trades", "Journal",
                        "Reports", "Filters", "Playbook", "Analytics", "Strategy"])
+
+with tab_desk:
+    t_pnl = float(td["pnl"].sum())
+    t_win = (td["pnl"] > 0).mean() * 100 if len(td) else None
+    a_win = (bk["pnl"] > 0).mean() * 100 if len(bk) else None
+    tiles = [
+        ("Day P&L (net)", _rs(t_pnl), _c(t_pnl), f"{len(td)} closed · {td['r'].sum():+.1f}R"),
+        ("Open P&L", _rs(open_pnl), _c(open_pnl), f"{len(run)} running"),
+        ("Day win rate", f"{t_win:.0f}%" if t_win is not None else "—", "",
+         f"{int((td['pnl'] > 0).sum())}W / {int((td['pnl'] <= 0).sum())}L"),
+        ("Total P&L (net)", _rs(float(bk["pnl"].sum())), _c(float(bk["pnl"].sum())), f"{len(bk)} trades · {bk['r'].sum():+.1f}R"),
+        ("Win rate", f"{a_win:.0f}%" if a_win is not None else "—", "", "all books"),
+        ("Profit factor", f"{pf:.2f}" if pf else "—", "", "gross win / gross loss"),
+        ("Max drawdown", _rs(max_dd), "dn" if max_dd < 0 else "", "daily equity"),
+    ]
+    st.markdown("<div class='kpis'>" + "".join(
+        f"<div class='kpi'><div class='l'>{l}</div><div class='v {c}'>{v}</div><div class='s'>{s}</div></div>"
+        for l, v, c, s in tiles) + "</div>", unsafe_allow_html=True)
+    st.caption("All P&L is for 1 lot per trade after brokerage, taxes and 1% slippage. "
+               "Paper-trading record, not advice.")
+    from raking import swing_tab
+    importlib.reload(swing_tab).health(fetch_json, state)
 
 
 def _site_page(body: str, height: int) -> None:
@@ -309,6 +311,16 @@ def _site_page(body: str, height: int) -> None:
     else:
         components.html(doc, height=height, scrolling=True)
 
+
+with tab_today:
+    try:
+        _dash = (Path(__file__).parent / "docs" / "index.html").read_text(encoding="utf-8")
+        if hasattr(st, "iframe"):
+            st.iframe(_dash, height=2600)
+        else:
+            components.html(_dash, height=2600, scrolling=True)
+    except OSError:
+        st.caption("Dashboard page not built yet.")
 
 try:
     _act = store.active(saved)
