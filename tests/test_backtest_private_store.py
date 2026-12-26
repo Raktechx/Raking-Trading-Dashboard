@@ -361,7 +361,8 @@ def test_download_storage_diagnosis_is_allowlisted(monkeypatch, capsys, failure,
 
     def denied(_):
         raise failure
-    monkeypatch.setattr(download, "PrivateStore", denied)
+    from raking import backtest_batch_store
+    monkeypatch.setattr(backtest_batch_store, "BatchStore", denied)
     assert download.main(["stocks_daily"]) == 1
     assert capsys.readouterr().out == f"FAIL: {expected}\n"
 
@@ -376,7 +377,8 @@ def test_download_checkpoint_diagnosis_is_allowlisted(monkeypatch, capsys, messa
 
     def denied(_):
         raise download.DownloadError(message)
-    monkeypatch.setattr(download, "PrivateStore", denied)
+    from raking import backtest_batch_store
+    monkeypatch.setattr(backtest_batch_store, "BatchStore", denied)
     assert download.main(["stocks_daily"]) == 1
     assert capsys.readouterr().out == f"FAIL: {expected}\n"
 

@@ -39,9 +39,10 @@ public checkout, public workflow artifacts, cache, stdout, or comments.
 4. Each subsequent dispatch first proves the prior marker exists, then
    refreshes and verifies it in that exact run, before accessing provider
    credentials, works within a 25-minute soft budget (35-minute job ceiling),
-   and resumes on the next manual run. The first two v1 segments use at most
-   100 tasks/run; schema2 high-volume segments use at most 600 provider
-   tasks/run in atomic bundles of up to 25. No actual throughput guarantee. No
+   and resumes on the next manual run. All segments use at most 600 tasks/run: legacy v1 stocks_daily/index_spot
+   atomically buffer existing-format files, and schema2 high-volume segments
+   use bundles of up to 25. Verification remains bounded to 100 v1 task
+   records per slice. No actual throughput guarantee. No
    automatic dispatch loops. If a provider authentication, entitlement,
    transient access or private-storage failure occurs, stop and report;
    do not mark that missing history complete. A successfully observed
@@ -144,3 +145,26 @@ operations, including one nonforced ref update. This is a 12x reduction
 for this fixture, not a network/real-market throughput claim. Larger
 bundles, multi-shard batches, discovery and cursor-only plan checkpoints
 have different costs.
+
+## Legacy v1 write optimization (stocks_daily and index_spot)
+
+The first two segments retain schema 1, exact task IDs, frozen plan pointers,
+record paths and deterministic CSV.gz bytes. No migration, replacement or
+re-download of previously committed records. A v1 buffer stages complete
+task/plan updates and publishes all intended immutable objects plus its
+latest cursor with the reviewed nonforced Git Data transaction. Flush on
+12 newly completed tasks, 24 staged files, 4 MiB, end of segment or bounded
+run; the transaction enforces 64 files/8 MiB hard limits. Failed or ambiguous
+writes stop, leaving the authoritative last committed cursor for the next
+dispatch. Provider pacing, same-run safety proof, privacy checks, prior
+segment order and verification code are unchanged. In-flight old runs must
+finish before dispatching reviewed new main; do not run multiple writers.
+
+A mixed Contents/Git Data offline fixture with 12 synthetic symbols and 36
+windows (24 market requests, 23 rows, 12 existing archive windows, one
+empty) measured 1,172 mocked storage HTTP operations/146 commits against
+458 operations/4 atomic commits, with identical v1 task-record and shard
+bytes. **2.56x fewer mocked storage operations, 36.5x fewer commits** here;
+not a real speed guarantee. Provider latency, storage limits, gap discovery
+and verification still matter. Existing cursor resume, failure rollback and
+ambiguous-commit reconciliation are tested without real data or tokens.
