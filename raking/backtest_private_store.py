@@ -53,7 +53,8 @@ def check_diagnostic(error: StoreError) -> str:
     """Return only fixed labels and a bounded numeric HTTP status.
 
     Never interpolate the exception message, request, response, or token.
-    Only check mode uses this diagnostic; all other failures stay generic.
+    Check mode emits only its existing categories; download mode additionally
+    uses allowlisted storage operation categories.
     """
     labels = {
         "credential_missing": "secret missing or empty",
@@ -69,6 +70,11 @@ def check_diagnostic(error: StoreError) -> str:
         "repo_metadata": "GitHub repository metadata",
         "marker_read": "marker read",
         "marker_write": "marker write",
+        "storage_read": "private storage read",
+        "storage_write": "private storage write",
+        "storage_git_read": "private Git object read",
+        "storage_git_write": "private Git object write",
+        "storage_rate_limit": "private storage rate limit",
     }
     code = error.code
     if type(code) is str:
@@ -192,7 +198,11 @@ class PrivateStore:
         diagnostic_stage = (
             "repo_metadata" if method == "GET" and suffix == "" else
             "marker_read" if method == "GET" and suffix == "/contents/" + MARKER else
-            "marker_write" if method == "PUT" and suffix == "/contents/" + MARKER else ""
+            "marker_write" if method == "PUT" and suffix == "/contents/" + MARKER else
+            "storage_read" if method == "GET" and suffix.startswith("/contents/") else
+            "storage_write" if method == "PUT" and suffix.startswith("/contents/") else
+            "storage_git_read" if method == "GET" and suffix.startswith("/git/") else
+            "storage_git_write" if method in ("POST", "PATCH") and suffix.startswith("/git/") else ""
         )
         attempts = 3 if method == "GET" else 1
         for attempt in range(attempts):
@@ -229,6 +239,9 @@ class PrivateStore:
                     delay = 1.0 * 2 ** attempt
                 time.sleep(min(10.0, max(0.0, delay)))
                 continue
+            # Report only the rate-limit class; never print header values.
+            if diagnostic_stage.startswith("storage_") and (status == 429 or (status == 403 and retryable)):
+                diagnostic_stage = "storage_rate_limit"
             # Do not expose bodies, response URLs, headers, or tokens.
             raise (_AmbiguousWrite if method == "PUT" and retryable else StoreError)(
                 "private store request failed (HTTP %s)" % int(status),

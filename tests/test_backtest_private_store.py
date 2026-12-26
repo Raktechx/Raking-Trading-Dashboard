@@ -340,3 +340,69 @@ def test_check_unknown_exception_and_untrusted_category_never_leak(monkeypatch, 
         assert download.main(["check"]) == 1
         assert capsys.readouterr().out in {
             "FAIL: private storage verification failed\n", "FAIL: marker write request failed\n", "FAIL\n"}
+
+
+@pytest.mark.parametrize("failure,expected", [
+    (storage.StoreError("sensitive response", code="storage_write", http_status=403),
+     "private storage write failed (HTTP 403)"),
+    (storage.StoreError("sensitive response", code="storage_rate_limit", http_status=429),
+     "private storage rate limit failed (HTTP 429)"),
+    (storage.StoreError("sensitive response", code="storage_read", http_status=502),
+     "private storage read failed (HTTP 502)"),
+    (storage.StoreError("immutable private shard differs"), "immutable shard differs"),
+    (storage.StoreError("private write readback failed"), "private checkpoint write readback failed"),
+    (storage.StoreError("sensitive response", code="untrusted-path"),
+     "private storage verification failed"),
+    (storage.StoreError("sensitive response", code="storage_write", http_status="secret"),
+     "private storage write request failed"),
+])
+def test_download_storage_diagnosis_is_allowlisted(monkeypatch, capsys, failure, expected):
+    from raking import backtest_download as download
+
+    def denied(_):
+        raise failure
+    monkeypatch.setattr(download, "PrivateStore", denied)
+    assert download.main(["stocks_daily"]) == 1
+    assert capsys.readouterr().out == f"FAIL: {expected}\n"
+
+
+@pytest.mark.parametrize("message,expected", [
+    ("unordered or duplicate candles", "unordered or duplicate candle timestamps"),
+    ("private shard verification failed", "private shard integrity failed"),
+    ("sensitive provider path", "private checkpoint verification failed"),
+])
+def test_download_checkpoint_diagnosis_is_allowlisted(monkeypatch, capsys, message, expected):
+    from raking import backtest_download as download
+
+    def denied(_):
+        raise download.DownloadError(message)
+    monkeypatch.setattr(download, "PrivateStore", denied)
+    assert download.main(["stocks_daily"]) == 1
+    assert capsys.readouterr().out == f"FAIL: {expected}\n"
+
+
+@pytest.mark.parametrize("status,headers,expected", [
+    (403, {}, "private storage write failed (HTTP 403)"),
+    (403, {"Retry-After": "60"}, "private storage rate limit failed (HTTP 403)"),
+    (429, {}, "private storage rate limit failed (HTTP 429)"),
+    (502, {}, "private storage write failed (HTTP 502)"),
+])
+def test_real_private_request_diagnosis_preserves_checkpoint(status, headers, expected):
+    class DeniedWrite(MemoryAPI):
+        fail = False
+
+        def request(self, method, url, **kw):
+            if self.fail and method == "PUT":
+                return Reply(status, {"message": "mock-sensitive"}, headers)
+            return super().request(method, url, **kw)
+
+    api = DeniedWrite()
+    writer = store(api)
+    writer.safe_check()
+    writer.write_json("backtest-data/state.json", {"tasks": 78})
+    checkpoint = api.files["backtest-data/state.json"]
+    api.fail = True
+    with pytest.raises(storage.StoreError) as error:
+        writer.write_json("backtest-data/state.json", {"tasks": 79})
+    assert storage.check_diagnostic(error.value) == expected
+    assert api.files["backtest-data/state.json"] == checkpoint

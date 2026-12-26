@@ -425,10 +425,48 @@ def main(argv=None):
         print("FAIL" if args.mode == "check" else f"FAIL: {category}")
         return 1
     except StoreError as exc:
-        print(f"FAIL: {check_diagnostic(exc)}" if args.mode == "check" else "FAIL: private storage or checkpoint verification")
+        diagnostic = check_diagnostic(exc)
+        if args.mode != "check" and diagnostic == "private storage verification failed":
+            # Lookup fixed internal messages only, never echo arbitrary text.
+            diagnostic = {
+                "immutable private shard differs": "immutable shard differs",
+                "immutable private manifest differs": "immutable manifest differs",
+                "private file integrity mismatch": "private file integrity mismatch",
+                "private write readback failed": "private checkpoint write readback failed",
+                "invalid private file metadata": "invalid private file metadata",
+                "invalid private file response": "invalid private file response",
+                "private content exceeds limit": "private content size limit",
+                "private checkpoint changed; reload before retry": "private checkpoint changed",
+                "private branch changed; reload before retry": "private branch changed",
+                "private storage safe check required": "private safety proof missing",
+                "current workflow safe check required": "current safety proof missing",
+            }.get(exc.args[0] if len(exc.args) == 1 and type(exc.args[0]) is str else "",
+                  "private storage verification failed")
+        print(f"FAIL: {diagnostic}")
         return 1
-    except DownloadError:
-        print("FAIL" if args.mode == "check" else "FAIL: private storage or checkpoint verification")
+    except DownloadError as exc:
+        # Static labels, never provider content, instrument, path, or exception text.
+        category = {
+            "invalid segment checkpoint": "invalid segment checkpoint",
+            "invalid checkpoint count": "invalid checkpoint counts",
+            "inconsistent checkpoint counts": "inconsistent checkpoint counts",
+            "private universe verification failed": "private universe integrity failed",
+            "missing or invalid private plan page": "invalid plan page",
+            "invalid plan cursor": "invalid plan cursor",
+            "empty discovery plan; no coverage verdict": "empty discovery plan",
+            "empty discovery plan": "empty discovery plan",
+            "unordered or duplicate candles": "unordered or duplicate candle timestamps",
+            "candle outside requested window": "candle outside requested window",
+            "naive candle timestamp": "candle timezone missing",
+            "private shard verification failed": "private shard integrity failed",
+            "private task manifest readback failed": "task manifest readback failed",
+            "segment manifest readback failed": "segment manifest readback failed",
+            "previous segment not complete": "previous segment incomplete",
+            "batched checkpoint readback failed": "batched checkpoint readback failed",
+            "private bundle checksum mismatch": "private bundle integrity failed",
+        }.get(exc.args[0] if len(exc.args) == 1 and type(exc.args[0]) is str else "",
+              "private checkpoint verification failed")
+        print("FAIL" if args.mode == "check" else f"FAIL: {category}")
         return 1
     except Exception:
         print("FAIL")
