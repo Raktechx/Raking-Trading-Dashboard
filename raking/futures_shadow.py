@@ -22,7 +22,7 @@ from zoneinfo import ZoneInfo
 from . import config, holidays
 from .costs import fut_charges_detail
 from .upstox import Upstox
-from run_futures_research import Bar, HOLDS, atr14, signals
+from run_futures_research import Bar, atr14, signals
 
 TZ = ZoneInfo(config.TZ)
 DAILY = "futures_daily.csv.gz"
@@ -33,17 +33,19 @@ DAILY_FIELDS = ("day", "symbol", "exchange", "contract", "instrument_key", "expi
                 "spot_close", "basis", "source")
 SHADOW_FIELDS = ("id", "signal_day", "symbol", "exchange", "family", "variant",
                  "direction", "source_id", "signal_contract", "stop_distance",
-                 "target_r", "hold", "status", "entry_day", "entry_contract",
+                 "target_r", "hold", "signal_atr", "expected_cost", "target_cost_ratio",
+                 "cost_filter_pass", "status", "entry_day", "entry_contract",
                  "entry_expiry", "lot", "entry", "last_day", "days", "exit_day",
                  "exit", "exit_reason", "gross", "slippage", "charges", "net",
                  "cost_status")
 # Frozen parameter variants, not fitted to prior results. Each is one lot.
 # Live breakout source stop is already in futures points; swing risk is
 # translated from its equity percentage into the observed futures close.
-BREAKOUT_VARIANTS = (("base_2d", 1.0, None, 2), ("tight_1d", .75, 2.0, 1),
-                     ("wide_5d", 1.25, 3.0, 5))
-SWING_VARIANTS = (("base_10d", 1.0, None, 10), ("tight_5d", .5, 1.0, 5),
+BREAKOUT_VARIANTS = (("base_3d", 1.0, None, 3), ("tight_5d", .75, 2.0, 5),
+                     ("wide_10d", 1.25, 3.0, 10))
+SWING_VARIANTS = (("base_10d", 1.0, None, 10), ("tight_3d", .5, 1.0, 3),
                   ("wide_5d", 1.25, 2.0, 5))
+HOLDS = (3, 5, 10)  # Claude decision 8095214114, before any prospective results
 SLIPPAGE = .0005
 INDEX_SYMBOLS = ("NIFTY", "BANKNIFTY", "SENSEX")
 SYMBOL = re.compile(r"[A-Z0-9][A-Z0-9&_.-]{0,39}")
@@ -134,7 +136,7 @@ def universe(api, today, sessions):
                     errors["stock_contract_missing"] += 1
         except Exception:
             errors["stock_universe_unavailable"] += 1
-    return found, errors
+    return sorted(found, key=lambda r: r["symbol"] in INDEX_SYMBOLS), errors
 
 
 def normalized_bars(frame, today, *, future):
@@ -202,6 +204,8 @@ def candidate_history(api, record, row, today, deadline):
     Match independently observed underlying sessions. Warmup gaps prevent a
     signal, never prevent capture. No historical signal backfill.
     """
+    if record["symbol"] in INDEX_SYMBOLS:
+        return [], "index_reference_only"
     if record["role"] != "near":
         return [], "not_near"
     key = record["underlying_key"]
@@ -215,14 +219,19 @@ def candidate_history(api, record, row, today, deadline):
         if monotonic() >= deadline:
             return [], "warmup_budget_exhausted"
         spot = normalized_bars(api.daily(key, start, end), end, future=False)
-        dates = sorted(spot)[-59:]
-        if len(dates) < 50 or not all(d in fut for d in dates):
+        dates = []
+        for d in reversed(sorted(spot)[-59:]):
+            if d not in fut:
+                break
+            dates.append(d)
+        dates.reverse()
+        if len(dates) < 14:
             return [], "warmup_unavailable"
         # Explicit observed-session warmup only; archival session completeness
         # is not exchange-certified. The current bar has already passed validation.
         warm = [fut[d][0] for d in dates]
         warm.append(Bar(today, *(row[k] for k in ("open", "high", "low", "close"))))
-        return warm, "warmup_ok"
+        return warm, "warmup_ok" if len(warm) >= 51 else "atr_only_warmup"
     except Exception:
         return [], "warmup_unavailable"
 
@@ -264,31 +273,44 @@ def unique_rows(rows, key):
     return out
 
 
-def shadow_row(bar, family, variant, direction, source_id, stop, target, hold):
+def shadow_row(bar, family, variant, direction, source_id, stop, target, hold, atr=None):
     day, symbol = bar["day"], bar["symbol"]
     row = dict(id="|".join((day, symbol, family, variant, source_id)), signal_day=day,
                symbol=symbol, exchange=bar["exchange"], family=family, variant=variant,
                direction=direction, source_id=source_id, signal_contract=bar["instrument_key"],
                stop_distance=stop, target_r=target, hold=hold, status="pending",
-               last_day=day, days=0)
+               signal_atr=atr, last_day=day, days=0)
+    if target is not None and atr is not None and bar["exchange"] == "NSE":
+        price, lot = positive(bar["close"]), positive(bar["lot"])
+        # Frozen signal-close estimate, not realized cost. Compare the
+        # planned target with/without the filter without excluding a row.
+        projected = price + stop * target * (1 if direction == "long" else -1)
+        if projected > 0:
+            buy, sell = (price, projected) if direction == "long" else (projected, price)
+            fee = fut_charges_detail(buy * (1 + SLIPPAGE), sell * (1 - SLIPPAGE),
+                                     lot, date_value(day))["total"]
+            friction = fee + (buy + sell) * lot * SLIPPAGE
+            ratio = stop * target * lot / friction
+            row.update(expected_cost=friction, target_cost_ratio=ratio, cost_filter_pass=ratio >= 5)
     return string_row(row, SHADOW_FIELDS)
 
 
 def candidate_rows(bar, warm):
-    if len(warm) < 51:
+    if bar["symbol"] in INDEX_SYMBOLS or len(warm) < 51:
         return []
     i = len(warm) - 1
     atr = atr14(warm, i)
     if atr is None or atr <= 0:
         return []
     return [shadow_row(bar, family, f"atr2_hold{hold}", direction,
-                       "daily_close", 2 * atr, None, hold)
+                       "daily_close", 2 * atr, None, hold, atr)
             for family, direction in signals(warm, i).items() for hold in HOLDS]
 
 
-def source_rows(data_dir, today, near):
+def source_rows(data_dir, today, near, atr_by_symbol=None):
     """Read only allowed current-day, qualified source signals, no delivery calls."""
     day = today.isoformat()
+    atr_by_symbol = atr_by_symbol or {}
     result, diagnostics = [], Counter()
     try:
         state = json.loads((data_dir / "live_state.json").read_text())
@@ -308,11 +330,19 @@ def source_rows(data_dir, today, near):
                         or row.get("group") not in ("INDEX", "STOCK")
                         or row.get("blocked", False) is not False):
                     continue
-                if (row["group"] == "INDEX") != (symbol in config.INDICES):
+                if (row["group"] == "INDEX") != (symbol in INDEX_SYMBOLS):
+                    continue
+                # Lead decision: index prices for reference, no futures positions.
+                if symbol in INDEX_SYMBOLS:
+                    diagnostics["index_source_reference_only"] += 1
                     continue
                 bar = near.get(symbol)
                 if not bar or row.get("future") != bar["contract"]:
                     diagnostics["breakout_contract_unavailable"] += 1
+                    continue
+                atr = atr_by_symbol.get(symbol)
+                if atr is None or atr <= 0:
+                    diagnostics["breakout_atr_unavailable"] += 1
                     continue
                 side = {"CE": "long", "PE": "short"}[row["side"]]
                 risk = positive(row["risk_pts"])
@@ -324,10 +354,10 @@ def source_rows(data_dir, today, near):
                 if not time(9, 15) <= clock <= time(15, 30):
                     raise ValueError("invalid signal time")
                 source = day + "|" + symbol + "|" + clock.isoformat(timespec="minutes")
-                family = "live_index_breakout" if symbol in config.INDICES else "live_stock_breakout"
                 for variant, factor, target, hold in BREAKOUT_VARIANTS:
-                    result.append(shadow_row(bar, family, variant, side, source,
-                                             risk * factor, ratio if target is None else target, hold))
+                    result.append(shadow_row(bar, "live_stock_breakout", variant, side, source,
+                                             min(risk * factor, 2 * atr),
+                                             ratio if target is None else target, hold, atr))
             except (KeyError, TypeError, ValueError, OverflowError):
                 diagnostics["invalid_breakout_signal"] += 1
     except (OSError, ValueError, TypeError):
@@ -348,6 +378,10 @@ def source_rows(data_dir, today, near):
                 if not bar:
                     diagnostics["swing_contract_unavailable"] += 1
                     continue
+                atr = atr_by_symbol.get(symbol)
+                if atr is None or atr <= 0:
+                    diagnostics["swing_atr_unavailable"] += 1
+                    continue
                 limit = positive(row["limit"])
                 risk = limit - positive(row["sl"])
                 ratio = (positive(row["tp"]) - limit) / risk
@@ -355,8 +389,9 @@ def source_rows(data_dir, today, near):
                     raise ValueError("invalid swing risk")
                 for variant, factor, target, hold in SWING_VARIANTS:
                     result.append(shadow_row(bar, "live_swing_rsi2", variant, "long",
-                                             day + "|" + symbol, float(bar["close"]) * risk / limit * factor,
-                                             ratio if target is None else target, hold))
+                                             day + "|" + symbol,
+                                             min(float(bar["close"]) * risk / limit * factor, 2 * atr),
+                                             ratio if target is None else target, hold, atr))
             except (KeyError, TypeError, ValueError, OverflowError, ZeroDivisionError):
                 diagnostics["invalid_swing_signal"] += 1
     except (OSError, KeyError, ValueError, TypeError, AttributeError):
@@ -408,6 +443,8 @@ def advance(row, today, near, by_contract, session_for):
         bar = near.get(symbol)
         if not bar:
             return mark_unpriced(row, "next_open_unavailable")
+        if symbol not in INDEX_SYMBOLS and date_value(bar["expiry"]) == today:
+            return mark_unpriced(row, "stock_expiry_entry_excluded")
         row.update(status="open", entry_day=bar["day"], entry_contract=bar["instrument_key"],
                    entry_expiry=bar["expiry"], lot=bar["lot"], entry=bar["open"])
     else:
@@ -415,6 +452,10 @@ def advance(row, today, near, by_contract, session_for):
         if (not bar or bar["lot"] != row["lot"] or bar["expiry"] != row["entry_expiry"]
                 or bar["symbol"] != row["symbol"] or bar["exchange"] != exchange):
             return mark_unpriced(row, "held_contract_unavailable")
+    # Holding stock futures into physical expiry without observed exit evidence
+    # is not a priced close. A prior-session close rule below avoids that case.
+    if symbol not in INDEX_SYMBOLS and today == date_value(bar["expiry"]):
+        return mark_unpriced(row, "physical_expiry_exit_not_verified")
     row["last_day"] = today.isoformat()
     row["days"] = str(int(row["days"]) + 1)
     entry, risk = positive(row["entry"]), positive(row["stop_distance"])
@@ -435,8 +476,17 @@ def advance(row, today, near, by_contract, session_for):
         return close_trade(row, bar, stop, "stop")
     if target is not None and ((long and h >= target) or (not long and lo <= target)):
         return close_trade(row, bar, target, "target")
-    if today == date_value(bar["expiry"]):
+    expiry = date_value(bar["expiry"])
+    if today == expiry:
         return close_trade(row, bar, positive(bar["close"]), "expiry_close_no_roll")
+    if symbol not in INDEX_SYMBOLS and 0 < (expiry - today).days <= 7:
+        intervening = []
+        cursor = today + timedelta(days=1)
+        while cursor < expiry:
+            intervening.append(session_for(exchange, cursor))
+            cursor += timedelta(days=1)
+        if session_for(exchange, expiry) and all(x is not None and not x for x in intervening):
+            return close_trade(row, bar, positive(bar["close"]), "pre_expiry_close_no_roll")
     if int(row["days"]) >= int(row["hold"]):
         return close_trade(row, bar, positive(bar["close"]), "time_close")
     return row
@@ -471,8 +521,13 @@ def run(api, data_dir, output_dir, now, session_for=None):
             captured.append(string_row(row, DAILY_FIELDS))
     # All actual contract captures take priority over indicator warmups.
     histories = api.many(lambda job: candidate_history(api, *job, today, deadline), jobs)
+    atr_by_symbol = {}
     for (_, row), (warm, outcome) in zip(jobs, histories):
         health[outcome] += 1
+        if warm:
+            atr = atr14(warm, len(warm) - 1)
+            if atr is not None and atr > 0:
+                atr_by_symbol[row["symbol"]] = atr
         candidates.extend(candidate_rows(string_row(row, DAILY_FIELDS), warm))
     near = {r["symbol"]: r for r in captured if r["role"] == "near"}
     by_contract = {r["instrument_key"]: r for r in captured}
@@ -483,7 +538,7 @@ def run(api, data_dir, output_dir, now, session_for=None):
         if key in previous and previous[key] != row:
             raise ValueError("conflicting observed contract snapshot")
         previous.setdefault(key, row)
-    source, source_health = source_rows(data_dir, today, near)
+    source, source_health = source_rows(data_dir, today, near, atr_by_symbol)
     health.update(source_health)
     for row in ledger.values():
         advance(row, today, near, by_contract, session_for)

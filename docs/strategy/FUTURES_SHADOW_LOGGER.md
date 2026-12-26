@@ -59,13 +59,20 @@ are not verified by unit tests.
   scan. A missing swing source is marked rather than interpreted as zero
   signals. No historical backfill of previously unobserved trades.
 
-## Frozen candidates (no tuning or promotion)
+## Frozen stock candidates (no tuning or promotion)
 
-A/B/C reuse the exact #166 causal RSI2 pullback (A), 20-session close
+Claude's later strategy decision on #165 (comment 8095214114, 26 Dec)
+supersedes index shadow positions: prioritize stock-futures capture and
+research; index futures daily observations are reference only. Stock
+holds are 3/5/10 sessions and stops capped at 2× actual contract ATR.
+The projected 5× transaction-cost gate is logged, not enforced, so
+future reports can compare filtered and unfiltered results.
+
+Stock A/B/C reuse the #166 causal RSI2 pullback (A), 20-session close
 breakout (B), and EMA20/50 direction filter on A/B (+C). Same-contract prior
 bars must match at least 50 underlying-observed sessions before today's
 closed bar (up to 60 observations total; not exchange-certified coverage).
-No synthetic warmup or adjustment across rolls. All 2/3/5/10-session holds
+No synthetic warmup or adjustment across rolls. All 3/5/10-session holds
 use a 2×ATR14 initial stop, no profit target, one lot. Each daily candidate,
 symbol and hold may have just one pending/open position. Missing warmup
 is a diagnostic, not a negative signal.
@@ -74,11 +81,11 @@ The source-aligned variants are predeclared comparisons (not optimized):
 
 | Source | Variant | Stop scale | Target | Max sessions |
 |---|---|---:|---|---:|
-| Qualified live index/stock option Breakout | base_2d | 1× | Original R | 2 |
-| Same | tight_1d | 0.75× | 2R | 1 |
-| Same | wide_5d | 1.25× | 3R | 5 |
+| Qualified live stock option Breakout | base_3d | 1× | Original R | 3 |
+| Same | tight_5d | 0.75× | 2R | 5 |
+| Same | wide_10d | 1.25× | 3R | 10 |
 | Strong stock swing RSI2 (<2), listed F&O only | base_10d | 1× | Original R | 10 |
-| Same | tight_5d | 0.5× | 1R | 5 |
+| Same | tight_3d | 0.5× | 1R | 3 |
 | Same | wide_5d | 1.25× | 2R | 5 |
 
 The source option record must be unblocked, marked Breakout, have its
@@ -88,7 +95,12 @@ logger**. The swing source must have today's `last_bar`, a Strong RSI2
 signal and known listed future. Convert its equity stop percentage to
 futures points using the observed signal-day futures close. No options
 premium is used to calculate a futures fill. Original source IDs and
-variants are separate from the daily A/B/C families.
+variants are separate from the daily A/B/C families. Source variants
+need at least 15 contiguous underlying-observed futures bars for ATR
+and cap each stop at 2×ATR. Signal-close projected round-trip friction
+includes adverse 0.05% each leg, dated fees, actual lot and direction;
+log target/cost ratio and whether >=5 without dropping failed rows.
+Daily A/B/+C has no fixed target, so this ratio remains unavailable.
 
 Every signal is recorded at today's close; enter only at the **next observed,
 calendar-confirmed session open**, with the then-listed near contract.
@@ -97,9 +109,11 @@ A missing intervening session, missing exact contract, changed lot, or
 missing next open becomes unpriced. Hold the actual entry contract (never
 substitute another). Stop/target checks use daily high/low: gap-through-stop
 exits at open; if both levels touch, stop first; otherwise exit at target,
-stop, time close, or actual expiry close, whichever occurs first. No
-synthetic roll; on expiry capture next leg for a separately reviewed roll
-study. No execution or position is sent outside the private ledger.
+stop, time close, or calendar-confirmed final session before stock expiry,
+whichever occurs first. No stock expiry-day entries; a surviving stock
+position without pre-expiry exit evidence is unpriced instead of assuming
+physical settlement. No synthetic roll; on expiry capture next leg for a
+separately reviewed roll study. No execution or position is sent outside the private ledger.
 
 NSE priced closes use modeled 0.05% adverse slippage each leg and existing
 `fut_charges_detail`, with STT dated to the sell leg and actual lot. BSE
@@ -120,7 +134,7 @@ Run offline with synthetic fixtures:
 `python -m pyflakes raking tests app.py scan_once.py swing_live.py pullback_alerts.py scan_guard.py`
 
 The synthetic clock, instrument master, data client and source snapshots
-exercise capture, deduplication, expiry legs, candidate variants, pending
+exercise capture, deduplication, expiry legs and physical-expiry guard, candidate and cost-filter variants, pending
 next-open entry, gaps, stop-first ambiguity, short costs, BSE unavailable
 net, invalid OHLC/OI, closed calendar, and the shell isolation. Nothing
 calls actual Upstox or dispatches the workflow during tests. On a private

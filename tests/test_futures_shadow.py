@@ -129,10 +129,13 @@ def test_end_to_end_contract_capture_next_open_and_dedup(tmp_path):
     assert ledger and all(r["status"] == "pending" and not r["entry"] for r in ledger)
     assert all(r["signal_day"] == DAY.isoformat() for r in ledger)
     live = [r for r in ledger if r["family"].startswith("live_")]
-    assert len(live) == 9
-    assert {r["family"] for r in live} == {"live_index_breakout", "live_stock_breakout", "live_swing_rsi2"}
+    assert len(live) == 6
+    assert {r["family"] for r in live} == {"live_stock_breakout", "live_swing_rsi2"}
+    assert health["diagnostics"]["index_source_reference_only"] == 1
+    assert all(r["symbol"] not in fs.INDEX_SYMBOLS for r in ledger)
+    assert all(float(r["stop_distance"]) <= 2 * float(r["signal_atr"]) for r in live)
+    assert all(r["cost_filter_pass"] in ("True", "False") for r in live)
     assert not any("10:20" in r["source_id"] for r in live)
-    assert all(r["direction"] == "short" for r in live if r["family"] == "live_index_breakout")
     # Copy original source snapshots; a rerun must be byte-identical.
     sources(first)
     capture(first, repeat, FakeAPI(DAY))
@@ -234,10 +237,11 @@ def test_missing_oi_and_duplicate_bar_validation():
 def test_causal_candidate_family_and_holds():
     warm = [Bar(DAY - timedelta(days=60-i), 100, 105, 95, 100) for i in range(60)]
     warm.append(Bar(DAY, 120, 125, 115, 120))
-    rows = fs.candidate_rows(bar(DAY), warm)
+    assert not fs.candidate_rows(bar(DAY), warm)
+    rows = fs.candidate_rows(bar(DAY, symbol="ABC"), warm)
     assert {r["family"] for r in rows} == {"B_breakout20", "B_breakout20+C_ema"}
     assert {int(r["hold"]) for r in rows} == set(fs.HOLDS)
-    assert not fs.candidate_rows(bar(DAY), warm[:50])
+    assert not fs.candidate_rows(bar(DAY, symbol="ABC"), warm[:50])
     assert all(r["status"] == "pending" for r in rows)
 
 
@@ -294,3 +298,30 @@ def test_stt_date_for_long_and_short_across_rate_change():
         buy, sell, sell_day = (100, 110, exit_day) if direction == "long" else (110, 100, entry_day)
         expected = fut_charges_detail(buy*(1+fs.SLIPPAGE), sell*(1-fs.SLIPPAGE), 10, sell_day)["total"]
         assert float(row["charges"]) == pytest.approx(expected)
+
+
+def test_cost_filter_is_recorded_not_applied():
+    b = bar(DAY, symbol="ABC", lot=1000)
+    low = fs.shadow_row(b, "live_stock_breakout", "low", "long", "x", .01, 1, 3, 1)
+    high = fs.shadow_row(b, "live_stock_breakout", "high", "short", "y", 5, 3, 5, 3)
+    assert low["cost_filter_pass"] == "False" and low["status"] == "pending"
+    assert high["cost_filter_pass"] == "True" and high["status"] == "pending"
+
+
+def test_no_stock_expiry_entry_or_assumed_physical_exit():
+    b = bar(NEXT, symbol="ABC", expiry=NEXT.isoformat())
+    row = fs.shadow_row(bar(DAY, symbol="ABC"), "source", "test", "long", "x", 5, None, 5)
+    advance(row, b)
+    assert row["exit_reason"] == "stock_expiry_entry_excluded" and not row["net"]
+    row = fs.shadow_row(bar(DAY, symbol="ABC"), "source", "test", "long", "x", 5, None, 5)
+    earlier = bar(NEXT, symbol="ABC", expiry="2026-12-29")
+    advance(row, earlier)
+    assert row["exit_reason"] == "pre_expiry_close_no_roll" and row["net"]
+    # An unknown forward calendar prevents the pre-expiry model; if the
+    # position survives into expiry without a verified close, do not price it.
+    row = fs.shadow_row(bar(DAY, symbol="ABC"), "source", "test", "long", "x", 5, None, 5)
+    later = date(2026, 12, 29)
+    advance(row, earlier, cal=lambda exchange, day: None if day == later else session(exchange, day))
+    assert row["status"] == "open"
+    advance(row, bar(later, symbol="ABC", expiry=later.isoformat()), later)
+    assert row["exit_reason"] == "physical_expiry_exit_not_verified" and not row["net"]
