@@ -2,6 +2,7 @@
 View it any time on your phone: LIVE.md in the repo, or docs/index.html through GitHub Pages."""
 from __future__ import annotations
 
+import re
 import html
 import json
 from pathlib import Path
@@ -215,9 +216,12 @@ def _segtable(rows) -> str:
         if df.empty:
             out += f"<tr><td>{name}</td><td>0</td><td>—</td><td>—</td></tr>"
             continue
-        p = df.pnl.fillna(0).sum()
-        out += (f"<tr><td>{name}</td><td>{len(df)}</td><td>{(df.r > 0).mean() * 100:.0f}%</td>"
-                f"<td class='{_cls(p)}'>{_inr(p)}</td></tr>")
+        if df.pnl.isna().all():
+            net = "<td class='mut'>not tracked</td>"
+        else:
+            p = df.pnl.fillna(0).sum()
+            net = f"<td class='{_cls(p)}'>{_inr(p)}</td>"
+        out += f"<tr><td>{name}</td><td>{len(df)}</td><td>{(df.r > 0).mean() * 100:.0f}%</td>{net}</tr>"
     return "<div class='card box'><table><tr><th>Segment</th><th>Trades</th><th>Won</th><th>Net</th></tr>" + out + "</table></div>"
 
 
@@ -374,7 +378,7 @@ try{{history.replaceState(null,'','#'+t)}}catch(e){{}}if(sc)window.scrollTo(0,0)
 var _t=location.hash.slice(1);show(['ov','idx','stk','swg','trd','jrn','rep','rul'].indexOf(_t)>=0?_t:'ov',0);
 </script></body></html>"""
     path = DOCS / "index.html"
-    path.write_text(page, encoding="utf-8")
+    path.write_text(re.sub("[\U0001F300-\U0001FAFF\uFE0F]\\s?", "", page), encoding="utf-8")
     md = [f"# 📈 {config.APP_NAME} — Live", "", f"**Last update:** {upd} IST · {market_status}", "",
           "## Today's signals", ""]
     if md_today:
