@@ -1,0 +1,280 @@
+"""Offline tests for the #176 private-only writer. No network or real token."""
+from __future__ import annotations
+
+import base64
+import hashlib
+
+import pytest
+import requests
+
+from raking import backtest_private_store as storage
+
+
+class Reply:
+    def __init__(self, status_code, data=None, headers=None):
+        self.status_code = status_code
+        self._data = data
+        self.headers = headers or {}
+
+    def json(self):
+        return self._data
+
+
+def blob_sha(raw):
+    return hashlib.sha1(b"blob " + str(len(raw)).encode() + b"\x00" + raw).hexdigest()
+
+
+class MemoryAPI:
+    def __init__(self):
+        self.files = {}
+        self.calls = []
+        self.private = True
+        self.visibility = "private"
+        self.full_name = storage.REPO
+        self.branch = storage.BRANCH
+        self.write_status = 200
+        self.read_status = None
+        self.corrupt = False
+        self.privacy_loss_on_put = False
+        self.metadata_calls = 0
+
+    def request(self, method, url, **kw):
+        assert kw["allow_redirects"] is False
+        assert kw["headers"]["Authorization"] == "Bearer fixture"
+        self.calls.append((method, url))
+        assert url.startswith(storage.BASE)
+        if url == storage.BASE:
+            self.metadata_calls += 1
+            private = self.private
+            if self.privacy_loss_on_put and self.metadata_calls >= 2:
+                private = False
+            return Reply(200, {"full_name": self.full_name, "private": private,
+                               "visibility": self.visibility, "default_branch": self.branch})
+        path = url.removeprefix(storage.BASE + "/contents/")
+        if method == "GET":
+            assert kw["params"] == {"ref": "main"}
+            if self.read_status is not None:
+                return Reply(self.read_status)
+            if path not in self.files:
+                return Reply(404)
+            data = self.files[path]
+            return Reply(200, {"path": path, "type": "file", "encoding": "base64",
+                               "size": len(data), "sha": "0" * 40 if self.corrupt else blob_sha(data),
+                               "content": base64.b64encode(data).decode("ascii")})
+        assert method == "PUT"
+        body = kw["json"]
+        assert body["branch"] == "main"
+        if self.write_status != 200:
+            return Reply(self.write_status, {"message": "mock sensitive provider detail"})
+        if path in self.files:
+            assert body["sha"] == blob_sha(self.files[path])
+        else:
+            assert "sha" not in body
+        self.files[path] = base64.b64decode(body["content"], validate=True)
+        return Reply(200, {"content": {}})
+
+
+@pytest.fixture(autouse=True)
+def actions(monkeypatch):
+    monkeypatch.setenv("GITHUB_ACTIONS", "true")
+    monkeypatch.setenv("GITHUB_EVENT_NAME", "workflow_dispatch")
+    monkeypatch.setenv("GITHUB_REF", "refs/heads/main")
+    monkeypatch.setenv("GITHUB_REPOSITORY", "Raktechx/Raking-Trading-Dashboard")
+    monkeypatch.setenv("GITHUB_RUN_ID", "123")
+    monkeypatch.setenv("GITHUB_RUN_ATTEMPT", "1")
+    monkeypatch.setattr(storage.time, "sleep", lambda _: None)
+
+
+def store(api):
+    return storage.PrivateStore("fixture", session=api)
+
+
+def test_constructor_refuses_missing_token_or_non_manual(monkeypatch):
+    with pytest.raises(storage.StoreError, match="credential unavailable"):
+        storage.PrivateStore(None)
+    with pytest.raises(storage.StoreError, match="invalid private data branch"):
+        storage.PrivateStore("fixture", branch="other")
+    monkeypatch.setenv("GITHUB_EVENT_NAME", "pull_request")
+    with pytest.raises(storage.StoreError, match="manual"):
+        store(MemoryAPI())
+
+
+@pytest.mark.parametrize("attribute,value", [
+    ("private", False), ("visibility", "public"), ("full_name", "Raktechx/Other"),
+    ("branch", "another"),
+])
+def test_private_identity_fails_before_write(attribute, value):
+    api = MemoryAPI()
+    setattr(api, attribute, value)
+    with pytest.raises(storage.StoreError, match="verification failed"):
+        store(api).safe_check()
+    assert not api.files
+    assert api.calls == [("GET", storage.BASE)]
+
+
+def test_safe_check_rechecks_privacy_immediately_before_write():
+    api = MemoryAPI()
+    api.privacy_loss_on_put = True
+    with pytest.raises(storage.StoreError, match="verification failed"):
+        store(api).safe_check()
+    assert all(method == "GET" for method, _ in api.calls)
+    assert not api.files
+
+
+def test_safe_check_only_marker_and_rechecks_write_access(monkeypatch):
+    api = MemoryAPI()
+    writer = store(api)
+    writer.safe_check()
+    assert set(api.files) == {storage.MARKER}
+    assert storage.MARKER_RE.fullmatch(api.files[storage.MARKER])
+    writer.safe_check()
+    assert sum(method == "PUT" for method, _ in api.calls) == 2
+    api.write_status = 403
+    with pytest.raises(storage.StoreError, match="HTTP 403") as err:
+        writer.safe_check()
+    assert "sensitive" not in str(err.value)
+    assert "fixture" not in str(err.value)
+    with pytest.raises(storage.StoreError, match="safe check required"):
+        writer.write_json("backtest-data/test.json", {"test": True})
+    api.write_status = 200
+    monkeypatch.setenv("GITHUB_RUN_ATTEMPT", "2")
+    writer.safe_check()
+    assert api.files[storage.MARKER].endswith(b"Attempt: 2\n")
+
+
+def test_unsafe_existing_marker_cannot_be_overwritten():
+    api = MemoryAPI()
+    api.files[storage.MARKER] = b"owner's unrelated README"
+    with pytest.raises(storage.StoreError, match="unrelated marker"):
+        store(api).safe_check()
+    assert api.files[storage.MARKER] == b"owner's unrelated README"
+    assert all(method == "GET" for method, _ in api.calls)
+
+
+def test_missing_invalid_marker_denies_capture_access():
+    api = MemoryAPI()
+    writer = store(api)
+    with pytest.raises(storage.StoreError, match="safe check required"):
+        writer.require_marker()
+    with pytest.raises(storage.StoreError, match="safe check required"):
+        writer.read_json("backtest-data/segment.json")
+    api.files[storage.MARKER] = b"not the marker"
+    with pytest.raises(storage.StoreError, match="safe check required"):
+        writer.require_marker()
+    assert all(method == "GET" for method, _ in api.calls)
+
+
+def test_existing_valid_marker_then_resumable_immutable_shard_and_manifest():
+    api = MemoryAPI()
+    store(api).safe_check()
+    writer = store(api)
+    writer.require_marker()
+    shard = "backtest-data/index-spot/001.csv.gz"
+    rows = [{"ts": "2022-02-03T09:15:00+05:30", "close": "1"},
+            {"ts": "2022-01-01T09:15:00+05:30", "close": "2"}]
+    meta = writer.write_shard(shard, rows, ("ts", "close"))
+    assert meta == {"sha256": hashlib.sha256(api.files[shard]).hexdigest(),
+                    "rows": 2, "first_date": "2022-01-01",
+                    "last_date": "2022-02-03", "bytes": len(api.files[shard])}
+    assert writer.verify_shard(shard, meta)
+    assert not writer.verify_shard(shard, {**meta, "rows": 3})
+    assert writer.verify_shard(shard, meta["sha256"])
+    assert not writer.verify_shard(shard, "0" * 64)
+    assert not writer.verify_shard("backtest-data/nope.csv.gz", meta)
+    writes = sum(method == "PUT" for method, _ in api.calls)
+    assert writer.write_shard(shard, rows, ("ts", "close")) == meta
+    assert sum(method == "PUT" for method, _ in api.calls) == writes
+    with pytest.raises(storage.StoreError, match="immutable private shard differs"):
+        writer.write_shard(shard, [rows[0]], ("ts", "close"))
+    manifest = "backtest-data/index-spot/manifest.json"
+    writer.write_json(manifest, meta, immutable=True)
+    assert writer.read_json(manifest) == meta
+    writer.write_json(manifest, meta, immutable=True)
+    with pytest.raises(storage.StoreError, match="immutable private manifest"):
+        writer.write_json(manifest, {}, immutable=True)
+    writer.write_json(manifest, {"updated": True})
+    assert writer.read_json(manifest) == {"updated": True}
+
+
+@pytest.mark.parametrize("path", ["../data.csv.gz", "/tmp/x.json", "backtest-data/../x.json",
+                                  "backtest-data/nested/%2E%2E/x.json", "backtest-data/.git/foo.json",
+                                  "README.md", "https://bad.invalid/x.json"])
+def test_reject_paths(path):
+    api = MemoryAPI()
+    writer = store(api)
+    writer.safe_check()
+    # .git is forbidden as a segment, not merely a dot-segment.
+    with pytest.raises(storage.StoreError, match="invalid"):
+        writer.read_bytes(path)
+
+
+def test_private_loss_after_marker_denies_read_and_write():
+    api = MemoryAPI()
+    writer = store(api)
+    writer.safe_check()
+    api.private = False
+    count = len(api.calls)
+    with pytest.raises(storage.StoreError, match="verification failed"):
+        writer.read_json("backtest-data/a.json")
+    with pytest.raises(storage.StoreError):
+        writer.write_json("backtest-data/a.json", {"a": 1})
+    assert api.calls[count:] == [("GET", storage.BASE)]
+    assert set(api.files) == {storage.MARKER}
+
+
+@pytest.mark.parametrize("status", [301, 302, 403, 429, 500])
+def test_non_missing_read_errors_denied_and_no_redirect(status):
+    api = MemoryAPI()
+    writer = store(api)
+    writer.safe_check()
+    api.read_status = status
+    with pytest.raises(storage.StoreError, match="HTTP"):
+        writer.read_json("backtest-data/absent.json")
+
+
+def test_corrupt_git_blob_and_malformed_shard_rejected():
+    api = MemoryAPI()
+    writer = store(api)
+    writer.safe_check()
+    api.files["backtest-data/bad.csv.gz"] = b"not gzip"
+    with pytest.raises(storage.StoreError, match="malformed shard"):
+        writer.verify_shard("backtest-data/bad.csv.gz", "0" * 64)
+    api.corrupt = True
+    with pytest.raises(storage.StoreError, match="integrity mismatch"):
+        writer.read_bytes("backtest-data/bad.csv.gz")
+
+
+def test_network_error_is_sanitized():
+    api = MemoryAPI()
+    writer = store(api)
+    writer.safe_check()
+
+    def fail(*_, **__):
+        raise requests.ConnectionError("secret fixture failure")
+
+    api.request = fail
+    with pytest.raises(storage.StoreError) as err:
+        writer.read_json("backtest-data/absent.json")
+    assert "secret" not in str(err.value)
+    assert "fixture" not in str(err.value)
+
+
+def test_prior_marker_not_current_dispatch_proof(monkeypatch):
+    api = MemoryAPI()
+    store(api).safe_check()
+    monkeypatch.setenv("GITHUB_RUN_ID", "124")
+    writer = store(api)
+    with pytest.raises(storage.StoreError, match="current workflow safe check"):
+        writer.require_marker(same_run=True)
+    writer.require_marker()
+    writer.safe_check()
+    downloader = store(api)
+    downloader.require_marker(same_run=True)
+    downloader.write_json("backtest-data/current.json", {})
+
+
+@pytest.mark.parametrize("key,value", [("GITHUB_REF", "refs/heads/other"), ("GITHUB_REPOSITORY", "Raktechx/Other")])
+def test_unreviewed_branch_or_other_repo_denied(monkeypatch, key, value):
+    monkeypatch.setenv(key, value)
+    with pytest.raises(storage.StoreError, match="manual"):
+        store(MemoryAPI())
