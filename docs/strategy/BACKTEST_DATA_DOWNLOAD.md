@@ -1,0 +1,96 @@
+# Private historical-data downloader — #176
+
+Research data only, not a new scanner, signal, broker integration or strategy.
+The requested history is **1 Jan 2019 through the first dispatch's IST date**.
+Actual provider entitlements, contract discovery and dates may be shorter.
+No missing values are synthesized. Existing public archives are referenced
+for coverage, not republished, and new raw data is never written to the
+public checkout, public workflow artifacts, cache, stdout, or comments.
+
+## Safe execution order
+
+1. Review the PR and merge it through the ordinary repository approval
+   process; GitHub requires a new manual workflow to exist on the default
+   branch. The workflow never executes on PRs, schedules or pushes.
+2. In Actions, dispatch **Private backtest data (#176)** on main with
+   segment **check**. The existing secret named DATA_REPO_TOKEN is confined
+   to this job; it GETs the exact private destination's metadata, writes
+   only the dedicated README.backtest-data-check.md marker and verifies
+   the readback. Logs say PASS or FAIL. A failed check means STOP, no
+   market-data requests; do not paste credentials into an issue.
+3. Only after the successful marker check, dispatch each segment in order,
+   one per run (repeat until complete or complete_with_gaps):
+
+   - stocks_daily: extend the existing stock archive, beginning 2019.
+   - index_spot: extend Nifty/Bank Nifty/Sensex 5-minute archive and
+     request daily history separately. The documented upstream minute-history
+     floor is January 2022; earlier minute windows are recorded unavailable.
+   - index_options: provider-discovered expired contracts (daily OHLC/OI).
+   - stock_options: provider-discovered expired contracts (daily OHLC/OI).
+   - futures: index and stock contract-specific daily OHLC/OI.
+   - commodities: gold, silver and natural gas; expired MCX history is
+     not supported by the existing provider's expiry discovery. No
+     invented roll series. Crude/BTC are outside the prior research scope.
+   - stocks_5minute: current F&O and existing liquid-equity universe.
+
+4. Each subsequent dispatch first proves the prior marker exists, then
+   refreshes and verifies it in that exact run, before accessing provider
+   credentials, works on at most 100 tasks with a 25-minute soft budget
+   (35-minute job ceiling), and resumes on the next manual run. No
+   automatic dispatch loops. If a provider authentication, entitlement,
+   transient access or private-storage failure occurs, stop and report;
+   do not mark that missing history complete. A successfully observed
+   unsupported interval or empty provider response is documented as a gap.
+5. For an independent manifest audit, dispatch the selected segment with
+   verify_only=true and verify_offset=0. The job receives the private-storage
+   credential only, rechecks the saved universe and up to 100 previously
+   completed task records/shards, and reports aggregate verified rows and
+   next_offset. Repeat at next_offset until null. No market requests.
+6. Post the aggregate segment totals, dates, and gaps to #172 (not raw
+   market data). Link authorized readers to the private manifest at
+   `backtest-data/v1/<segment>/manifest.json`. Only after all segments
+   finish, report the combined coverage and any unavailable segments.
+
+## Storage and coverage
+
+The fixed destination is the verified private repository
+Raktechx/Raking-Data-Private, branch main. Every read/write rechecks
+repository identity and private visibility. API operations are confined to
+the dedicated marker and backtest-data namespace. No credentials are logged
+or included in a URL. A marker does not bypass fresh privacy checks.
+No real orders, Telegram, dashboard or scanner modifications.
+
+- Per-segment manifest: frozen date range, immutable universe path/hash and
+  per-symbol plan pointers and counts of fetched/empty/unavailable windows, actual first
+  and last dates and rows. Each task's immutable record includes recorded
+  contract metadata, source, expiry, lot, strike/side, adjustment and
+  universe provenance, bid/ask availability, requested/observed dates,
+  gap reasons and a list of hashed gzip shards. CSV columns: timestamp,
+  open, high, low, close, volume and OI. Missing OI stays unavailable.
+- Shards use deterministic gzip and bounded sizes; exact SHA256, row count
+  and dates are verified on readback before a task checkpoint advances.
+  No replacement of conflicting previously published market data. A
+  partial run can resume without duplicating completed tasks.
+- Weekday gaps are candidates, not definitive missing exchange sessions:
+  holidays, pre-listing, post-expiry, non-trading/illiquidity and source
+  omissions must not be conflated. Intraday intervals are checked within
+  observed sessions. Contract identity and current universe do not prove
+  historical membership, corporate-action adjustments or liquidity.
+- Provider limitations: Upstox historical minute data starts Jan 2022,
+  daily from Jan 2000, and expired discovery is Plus-only, documented
+  up to six months of expiries, with MCX expiry discovery unavailable.
+  For each discoverable contract the complete requested daily range is tried,
+  with annual fallback only on explicit provider date-range rejection.
+  Minute windows are bounded to 28 days; actual earliest retrieved date is
+  recorded, not presumed. Current-day candles may be incomplete until close.
+  Tick size is the provider's raw metadata, not independently verified quote units. No paid
+  entitlement added. Historical daily candles do not establish executable
+  bid/ask, spread, true fill or as-traded corporate-action continuity.
+
+Official documentation:
+[historical candles](https://upstox.com/developer/api-documentation/v3/get-historical-candle-data/),
+[expired expiry discovery](https://upstox.com/developer/api-documentation/get-expiries/),
+[expired contracts](https://upstox.com/developer/api-documentation/expired-instruments/),
+[API data policy](https://upstox.com/developer/api-documentation/api-usage-policy/).
+Only owner-private research use. No public redistribution, no vendor
+purchase or sharing access; no presumption of historic contract coverage.

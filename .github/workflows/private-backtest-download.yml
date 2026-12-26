@@ -1,0 +1,100 @@
+name: Private backtest data (#176)
+
+# Manual, reviewed-main only. First dispatch "check", which can write only
+# a dedicated README marker in the owner-private repo. Subsequent dispatches
+# choose one segment and repeat it until its private manifest is complete.
+on:
+  workflow_dispatch:
+    inputs:
+      segment:
+        description: "Check private storage first, then one segment per run (in documented order)"
+        type: choice
+        required: true
+        default: check
+        options:
+          - check
+          - stocks_daily
+          - index_spot
+          - index_options
+          - stock_options
+          - futures
+          - commodities
+          - stocks_5minute
+      verify_only:
+        description: "Read-only recheck of the selected segment's saved manifest and shards"
+        type: boolean
+        default: false
+      verify_offset:
+        description: "Verification task offset; continue using next_offset from previous result"
+        type: number
+        default: 0
+
+permissions:
+  contents: read
+
+concurrency:
+  group: private-backtest-data
+  cancel-in-progress: false
+
+jobs:
+  private-check:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.repository == 'Raktechx/Raking-Trading-Dashboard'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements-scan.txt
+      - name: Verify private storage and write marker only on check dispatch
+        env:
+          DATA_REPO_TOKEN: ${{ secrets.DATA_REPO_TOKEN }}
+          SEGMENT: ${{ inputs.segment }}
+        run: |
+          if [ "$SEGMENT" = check ]; then
+            python -m raking.backtest_download check
+          else
+            python -c 'import os; from raking.backtest_private_store import PrivateStore; s=PrivateStore(os.environ.get("DATA_REPO_TOKEN")); s.require_marker(); s.safe_check(); s.require_marker(same_run=True)' >/dev/null 2>&1 && echo PASS || { echo FAIL; exit 1; }
+          fi
+  download:
+    if: inputs.segment != 'check' && !inputs.verify_only && needs.private-check.result == 'success' && github.ref == 'refs/heads/main' && github.repository == 'Raktechx/Raking-Trading-Dashboard'
+    needs: private-check
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements-scan.txt
+      - name: Download bounded batch into verified private storage
+        env:
+          DATA_REPO_TOKEN: ${{ secrets.DATA_REPO_TOKEN }}
+          UPSTOX_ANALYTICS_TOKEN: ${{ secrets.UPSTOX_ANALYTICS_TOKEN }}
+          UPSTOX_ACCESS_TOKEN: ${{ secrets.UPSTOX_ACCESS_TOKEN }}
+          SEGMENT: ${{ inputs.segment }}
+        run: python -m raking.backtest_download "$SEGMENT"
+  verify:
+    if: inputs.segment != 'check' && inputs.verify_only && needs.private-check.result == 'success' && github.ref == 'refs/heads/main' && github.repository == 'Raktechx/Raking-Trading-Dashboard'
+    needs: private-check
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements-scan.txt
+      - name: Verify bounded private manifest slice without market credentials
+        env:
+          DATA_REPO_TOKEN: ${{ secrets.DATA_REPO_TOKEN }}
+          SEGMENT: ${{ inputs.segment }}
+          VERIFY_OFFSET: ${{ inputs.verify_offset }}
+        run: python -m raking.backtest_download "$SEGMENT" --verify-only --offset "$VERIFY_OFFSET"
