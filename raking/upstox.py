@@ -299,6 +299,10 @@ class Upstox:
             return pd.DataFrame(columns=COLS)
         return pd.concat(out).sort_values("ts").drop_duplicates("ts").reset_index(drop=True)
 
+    def daily_today(self, key: str) -> pd.DataFrame:
+        """Current-session daily candle via the documented V3 intraday endpoint."""
+        return candles_df(self._get(f"/v3/historical-candle/intraday/{q(key)}/days/1"))
+
     def daily(self, key: str, start: date, end: date) -> pd.DataFrame:
         """Daily candles (one call covers years) - used for the previous-day move and 50-day average."""
         return candles_df(self._get(f"/v3/historical-candle/{q(key)}/days/1/{end:%Y-%m-%d}/{start:%Y-%m-%d}"))

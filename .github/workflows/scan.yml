@@ -54,13 +54,17 @@ jobs:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           GH_TOKEN: ${{ github.token }}
+          FUTURES_REPO_PRIVATE: ${{ github.event.repository.private }}
         run: |
           git config user.name "raking-bot"
           git config user.email "actions@users.noreply.github.com"
           start=$(date +%s)
           python wake_app.py
+          if [ "$FUTURES_REPO_PRIVATE" != "true" ]; then
+            echo "::notice::Futures shadow capture disabled: Upstox requires owner-private data storage."
+          fi
           last_wake=$(date +%s); woke=""; last_wd=0
-          snapshot_publish_failed=0; close_snapshot_publish_failed=0; closed_snapshot_day=""
+          snapshot_publish_failed=0; close_snapshot_publish_failed=0; closed_snapshot_day=""; futures_shadow_day=""
           while true; do
             dow=$(TZ=Asia/Kolkata date +%u)
             hm=$(TZ=Asia/Kolkata date +%H%M)
@@ -105,6 +109,39 @@ jobs:
                 git pull -q --rebase -X theirs || git rebase --abort || true
                 python swing_watchdog.py || echo "Swing watchdog failed."
                 last_wd=$(date +%s)
+              fi
+              # #167: once per weekday, after market close and the swing run.
+              # Separate bounded process, staged files only, no alerts/orders.
+              if [ "$FUTURES_REPO_PRIVATE" = "true" ] && [ "$dow" -le 5 ] && [ "$((10#$hm))" -ge 2030 ] && [ "$((10#$hm))" -lt 2330 ] && [ "$futures_shadow_day" != "$(TZ=Asia/Kolkata date +%F)" ]; then
+                capture_day=$(TZ=Asia/Kolkata date +%F)
+                # Pull first so a runner handover sees the persisted day guard and
+                # the latest swing signals. Never overwrite concurrent bot data.
+                if [ "$(gh api "repos/$GITHUB_REPOSITORY" --jq .private 2>/dev/null)" = "true" ] && git pull -q --rebase && git push -q && shadow_tmp=$(mktemp -d "$RUNNER_TEMP/futures-shadow.XXXXXX"); then
+                  if timeout 480s env -u TELEGRAM_BOT_TOKEN -u TELEGRAM_CHAT_ID -u GH_TOKEN python -m raking.futures_shadow --private-storage-confirmed --output-dir "$shadow_tmp"; then
+                    if [ -f "$shadow_tmp/futures_shadow_status.json" ]; then
+                      if [ "$(gh api "repos/$GITHUB_REPOSITORY" --jq .private 2>/dev/null)" = "true" ] && cp "$shadow_tmp"/futures_daily.csv.gz "$shadow_tmp"/futures_shadow.csv.gz "$shadow_tmp"/futures_shadow_status.json data/ && \
+                         git add data/futures_daily.csv.gz data/futures_shadow.csv.gz data/futures_shadow_status.json && \
+                         { git diff --cached --quiet || git commit -q -m "paper futures shadow capture"; } && \
+                         git pull -q --rebase && git push -q; then
+                        futures_shadow_day=$capture_day
+                      else
+                        git rebase --abort 2>/dev/null || true
+                        echo "::warning::Futures shadow publication pending; live scan unaffected."
+                      fi
+                    else
+                      # Already captured by a previous runner today.
+                      futures_shadow_day=$capture_day
+                    fi
+                  else
+                    # Bound attempts per runner/day; no retry storm or live failure.
+                    futures_shadow_day=$capture_day
+                    echo "::warning::Futures shadow capture unavailable; live scan unaffected."
+                  fi
+                  rm -rf "$shadow_tmp"
+                else
+                  git rebase --abort 2>/dev/null || true
+                  echo "::warning::Futures shadow sync unavailable; will retry after close."
+                fi
               fi
               sleep 60
               continue
