@@ -278,3 +278,65 @@ def test_unreviewed_branch_or_other_repo_denied(monkeypatch, key, value):
     monkeypatch.setenv(key, value)
     with pytest.raises(storage.StoreError, match="manual"):
         store(MemoryAPI())
+
+
+@pytest.mark.parametrize("token,expected", [
+    (None, "secret missing or empty"),
+    ("", "secret missing or empty"),
+    ("   ", "secret missing or empty"),
+    (" sensitive-fixture\n", "secret has surrounding whitespace"),
+])
+def test_check_token_diagnosis_is_safe(monkeypatch, capsys, token, expected):
+    from raking import backtest_download as download
+    if token is None:
+        monkeypatch.delenv("DATA_REPO_TOKEN", raising=False)
+    else:
+        monkeypatch.setenv("DATA_REPO_TOKEN", token)
+    assert download.main(["check"]) == 1
+    assert capsys.readouterr().out == f"FAIL: {expected}\n"
+
+
+@pytest.mark.parametrize("attribute,value,expected", [
+    ("private", False, "repository not private"),
+    ("visibility", "untrusted-fixture", "repository not private"),
+    ("full_name", "untrusted-fixture", "repository identity mismatch"),
+    ("branch", "untrusted-fixture", "default branch not main"),
+    ("write_status", 403, "marker write failed (HTTP 403)"),
+    ("write_status", 422, "marker write failed (HTTP 422)"),
+    ("read_status", 401, "marker read failed (HTTP 401)"),
+])
+def test_check_diagnosis_for_private_metadata_and_marker(monkeypatch, capsys, attribute, value, expected):
+    from raking import backtest_download as download
+    api = MemoryAPI()
+    setattr(api, attribute, value)
+    monkeypatch.setattr(download, "PrivateStore", lambda _: store(api))
+    assert download.main(["check"]) == 1
+    assert capsys.readouterr().out == f"FAIL: {expected}\n"
+    assert not api.files
+
+
+@pytest.mark.parametrize("status", [401, 403, 404, 502])
+def test_check_metadata_http_diagnosis(monkeypatch, capsys, status):
+    from raking import backtest_download as download
+
+    class Denied(MemoryAPI):
+        def request(self, method, url, **kwargs):
+            assert method == "GET" and url == storage.BASE
+            return Reply(status, {"message": "sensitive-response"})
+
+    monkeypatch.setattr(download, "PrivateStore", lambda _: store(Denied()))
+    assert download.main(["check"]) == 1
+    assert capsys.readouterr().out == f"FAIL: GitHub repository metadata failed (HTTP {status})\n"
+
+
+def test_check_unknown_exception_and_untrusted_category_never_leak(monkeypatch, capsys):
+    from raking import backtest_download as download
+    for failure in [storage.StoreError("sensitive-fixture", code="arbitrary-secret"),
+                    storage.StoreError("sensitive-fixture", code="marker_write", http_status="arbitrary-secret"),
+                    RuntimeError("sensitive-fixture")]:
+        def denied(_):
+            raise failure
+        monkeypatch.setattr(download, "PrivateStore", denied)
+        assert download.main(["check"]) == 1
+        assert capsys.readouterr().out in {
+            "FAIL: private storage verification failed\n", "FAIL: marker write request failed\n", "FAIL\n"}

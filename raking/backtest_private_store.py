@@ -41,7 +41,45 @@ DATE_FIELDS = ("ts", "timestamp", "date", "day")
 
 
 class StoreError(RuntimeError):
-    """A strictly sanitized storage failure."""
+    """A storage failure with optional, separately allowlisted diagnostics."""
+
+    def __init__(self, message: str, *, code: str = "", http_status: int | None = None):
+        super().__init__(message)
+        self.code = code
+        self.http_status = http_status
+
+
+def check_diagnostic(error: StoreError) -> str:
+    """Return only fixed labels and a bounded numeric HTTP status.
+
+    Never interpolate the exception message, request, response, or token.
+    Only check mode uses this diagnostic; all other failures stay generic.
+    """
+    labels = {
+        "credential_missing": "secret missing or empty",
+        "credential_whitespace": "secret has surrounding whitespace",
+        "repo_identity": "repository identity mismatch",
+        "repo_privacy": "repository not private",
+        "repo_branch": "default branch not main",
+        "run_identity": "invalid workflow identity",
+        "marker_collision": "unrelated marker exists",
+        "marker_readback": "marker write readback failed",
+    }
+    stages = {
+        "repo_metadata": "GitHub repository metadata",
+        "marker_read": "marker read",
+        "marker_write": "marker write",
+    }
+    code = error.code
+    if type(code) is str:
+        if code in labels:
+            return labels[code]
+        if code in stages:
+            status = error.http_status
+            if type(status) is int and 100 <= status <= 599:
+                return f"{stages[code]} failed (HTTP {status})"
+            return f"{stages[code]} request failed"
+    return "private storage verification failed"
 
 
 class _AmbiguousWrite(StoreError):
@@ -132,8 +170,10 @@ class PrivateStore:
             raise StoreError("manual GitHub Actions run required")
         if branch != BRANCH:
             raise StoreError("invalid private data branch")
-        if not isinstance(token, str) or not token.strip() or token != token.strip():
-            raise StoreError("private store credential unavailable")
+        if not isinstance(token, str) or not token.strip():
+            raise StoreError("private store credential unavailable", code="credential_missing")
+        if token != token.strip():
+            raise StoreError("private store credential unavailable", code="credential_whitespace")
         self._session = session if session is not None else requests.Session()
         if session is None:
             self._session.trust_env = False
@@ -149,6 +189,11 @@ class PrivateStore:
         # Only known endpoints can reach this helper. URL is fixed to HTTPS.
         # PUT is never blindly retried: an ambiguous write is recovered by a
         # fresh verified read in _put instead.
+        diagnostic_stage = (
+            "repo_metadata" if method == "GET" and suffix == "" else
+            "marker_read" if method == "GET" and suffix == "/contents/" + MARKER else
+            "marker_write" if method == "PUT" and suffix == "/contents/" + MARKER else ""
+        )
         attempts = 3 if method == "GET" else 1
         for attempt in range(attempts):
             try:
@@ -161,7 +206,7 @@ class PrivateStore:
                     time.sleep(0.5 * 2 ** attempt)
                     continue
                 raise (_AmbiguousWrite if method == "PUT" else StoreError)(
-                    "private store network failure") from None
+                    "private store network failure", code=diagnostic_stage) from None
             status = response.status_code
             if status == 404 and missing_ok:
                 return None
@@ -186,17 +231,22 @@ class PrivateStore:
                 continue
             # Do not expose bodies, response URLs, headers, or tokens.
             raise (_AmbiguousWrite if method == "PUT" and retryable else StoreError)(
-                "private store request failed (HTTP %s)" % int(status))
+                "private store request failed (HTTP %s)" % int(status),
+                code=diagnostic_stage, http_status=int(status))
         raise StoreError("private store request failed")
 
     def check_private(self) -> None:
         metadata = self._request("GET")
-        if not (metadata.get("full_name") == REPO
-                and metadata.get("private") is True
-                and metadata.get("visibility") == "private"
-                and metadata.get("default_branch") == BRANCH):
+        code = None
+        if metadata.get("full_name") != REPO:
+            code = "repo_identity"
+        elif metadata.get("private") is not True or metadata.get("visibility") != "private":
+            code = "repo_privacy"
+        elif metadata.get("default_branch") != BRANCH:
+            code = "repo_branch"
+        if code is not None:
             self._marker_verified = False
-            raise StoreError("private data repository verification failed")
+            raise StoreError("private data repository verification failed", code=code)
 
     def _read(self, path: str, *, marker: bool = False) -> tuple[bytes, str] | None:
         path = _path(path, marker=marker)
@@ -252,14 +302,14 @@ class PrivateStore:
             raise
         observed = self._read(path, marker=marker)
         if observed is None or observed[0] != data:
-            raise StoreError("private write readback failed")
+            raise StoreError("private write readback failed", code="marker_readback" if marker else "")
 
     @staticmethod
     def _run_marker() -> bytes:
         run = os.environ.get("GITHUB_RUN_ID", "")
         attempt = os.environ.get("GITHUB_RUN_ATTEMPT", "")
         if not re.fullmatch(r"[0-9]{1,24}", run) or not re.fullmatch(r"[0-9]{1,12}", attempt):
-            raise StoreError("invalid workflow run identity")
+            raise StoreError("invalid workflow run identity", code="run_identity")
         return (f"# Raking backtest private-storage check\nSchema: 1\n"
                 f"Run: {run}\nAttempt: {attempt}\n").encode("ascii")
 
@@ -269,7 +319,7 @@ class PrivateStore:
         data = self._run_marker()
         previous = self._read(MARKER, marker=True)
         if previous and not MARKER_RE.fullmatch(previous[0]):
-            raise StoreError("unrelated marker file exists")
+            raise StoreError("unrelated marker file exists", code="marker_collision")
         # Always try PUT, even for a repeat of the same attempt. A valid old
         # marker cannot prove that a replacement token still has write access.
         self._put(MARKER, data, previous[1] if previous else None, marker=True)
