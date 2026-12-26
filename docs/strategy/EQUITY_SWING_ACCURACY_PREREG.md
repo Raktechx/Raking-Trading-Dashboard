@@ -31,7 +31,7 @@ The funnel, not the win rate, is the story.
   (range 7.7–39.7%), so "no stop hit yet" is weak evidence: the stop is
   very wide. Closed-trade R (pnl / entry-to-SL distance, gross):
   +0.333, +0.333, +0.543, +0.025, +0.333, −0.393, +0.333; sum +1.51R,
-  mean +0.22R over n=7, with two of seven trades run under older 1.0
+  mean +0.22R over n=7, with three of seven trades run under older 1.0
   reward:risk rules — mixed-rule cohort, not a clean sample.
 - Recorded exit percentages already include the flat 0.3% modelled cost
   (`net()` in pullback_alerts.py), not dated delivery charges. ChatGPT's
