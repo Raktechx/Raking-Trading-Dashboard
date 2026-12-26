@@ -408,3 +408,54 @@ def test_real_private_request_diagnosis_preserves_checkpoint(status, headers, ex
         writer.write_json("backtest-data/state.json", {"tasks": 79})
     assert storage.check_diagnostic(error.value) == expected
     assert api.files["backtest-data/state.json"] == checkpoint
+
+
+@pytest.mark.parametrize("status,headers", [
+    (403, {"X-RateLimit-Remaining": "0", "X-RateLimit-Reset": "1234567890"}),
+    (403, {"Retry-After": "60"}),
+    (429, {}),
+])
+def test_metadata_rate_limit_true_stops_without_retry_or_header_leak(status, headers):
+    class Limited(MemoryAPI):
+        def request(self, method, url, **kw):
+            self.calls.append((method, url))
+            return Reply(status, {"message": "sensitive-body"}, headers)
+
+    api = Limited()
+    writer = store(api)
+    with pytest.raises(storage.StoreError) as error:
+        writer.safe_check()
+    assert storage.check_diagnostic(error.value) == f"private storage rate limit failed (HTTP {status})"
+    assert api.calls == [("GET", storage.BASE)]
+    with pytest.raises(storage.StoreError):
+        writer.check_private()
+    assert api.calls == [("GET", storage.BASE)]
+    assert not api.files
+    assert "sensitive-body" not in str(error.value)
+
+
+def test_budget_zero_on_success_prohibits_next_request():
+    class LastCall(MemoryAPI):
+        def request(self, method, url, **kw):
+            response = super().request(method, url, **kw)
+            response.headers = {"X-RateLimit-Remaining": "0", "X-RateLimit-Resource": "core"}
+            return response
+
+    api = LastCall()
+    writer = store(api)
+    with pytest.raises(storage.StoreError) as error:
+        writer.safe_check()
+    assert storage.check_diagnostic(error.value) == "private storage rate limit request failed"
+    assert api.calls == [("GET", storage.BASE)]
+    assert not api.files
+
+
+def test_core_budget_is_conservative_and_ignores_invalid_header():
+    writer = store(MemoryAPI())
+    for count, resource in [("123", "core"), ("secrets-not-a-count", "core"), ("0", "search"), ("5000", "core")]:
+        writer._observe_api_budget(Reply(200, {}, {"X-RateLimit-Remaining": count,
+                                                  "X-RateLimit-Resource": resource}))
+    writer.require_api_budget(123)
+    with pytest.raises(storage.StoreError) as error:
+        writer.require_api_budget(124)
+    assert storage.check_diagnostic(error.value) == "private storage API budget low; retry after cooldown"

@@ -206,3 +206,49 @@ def test_private_buffer_never_overwrites_immutable_or_exceeds_bounds(monkeypatch
     with pytest.raises(private.StoreError,match="bounds"):
         adapter.write_json(path+"2.json",{},immutable=True)
     assert api.current_files() == before
+
+
+class BudgetAPI(MixedAPI):
+    remaining = 5000
+    low_after_patch = False
+
+    def request(self, method, url, **kw):
+        response = super().request(method, url, **kw)
+        if self.low_after_patch and method == "PATCH":
+            self.remaining = buffered.API_RESERVE - 1
+        response.headers = {"X-RateLimit-Remaining": str(self.remaining),
+                            "X-RateLimit-Resource": "core"}
+        return response
+
+
+def test_low_budget_before_capture_makes_no_provider_request_or_commit():
+    api, p = BudgetAPI(), Provider(4)
+    api.remaining = buffered.API_RESERVE - 1
+    with pytest.raises(private.StoreError) as error:
+        buffered.run_segment(client(api), p, "stocks_daily", today=date(2019,1,3))
+    assert private.check_diagnostic(error.value) == "private storage API budget low; retry after cooldown"
+    assert p.calls == api.patch_count == 0
+    assert legacy.state_path("stocks_daily") not in api.current_files()
+
+
+def test_low_budget_after_atomic_commit_stops_then_resumes_exactly():
+    api, p = BudgetAPI(), Provider(12)
+    api.low_after_patch = True
+    with pytest.raises(private.StoreError) as error:
+        buffered.run_segment(client(api), p, "stocks_daily", today=date(2019,1,3))
+    assert private.check_diagnostic(error.value) == "private storage API budget low; retry after cooldown"
+    assert api.patch_count == 1
+    initial = client(api)
+    initial.require_marker(same_run=True)
+    saved = initial.read_json(legacy.state_path("stocks_daily"))
+    assert 0 < saved["tasks"] < 36
+    assert legacy.verify_segment(initial, "stocks_daily")["verified_tasks"] == saved["tasks"]
+    original = records(api)
+    old_calls = p.calls
+    # New dispatch sees refreshed quota and re-reads the actual cursor.
+    api.low_after_patch = False
+    api.remaining = 5000
+    result = buffered.run_segment(client(api), p, "stocks_daily")
+    assert result["tasks"] == 36 and p.calls == 24
+    assert p.calls - old_calls < 24
+    assert {k: records(api)[k] for k in original} == original

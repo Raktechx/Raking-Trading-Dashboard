@@ -20,6 +20,9 @@ from .backtest_private_store import MAX_CONTENT, StoreError, _path, _shard_meta
 TASKS_PER_FLUSH = 12
 FILES_PER_FLUSH = 24
 BYTES_PER_FLUSH = 4 * 1024 * 1024
+# Reserve for the next bounded v1 transaction and its live metadata/readback
+# checks. This is a conservative early-stop threshold, not a rate guarantee.
+API_RESERVE = 750
 
 
 class BufferedV1Store:
@@ -32,6 +35,8 @@ class BufferedV1Store:
         self.prefix = self.cursor.rsplit("/", 1)[0] + "/"
         store.require_marker(same_run=True)
         self.expected = store.read_json(self.cursor)
+        if self.expected is None or self.expected.get("status") == "in_progress":
+            store.require_api_budget(API_RESERVE)
         self.files: dict[str, bytes] = {}
 
     def require_marker(self, *, same_run=False):
@@ -98,12 +103,15 @@ class BufferedV1Store:
         # The transaction verifies existing immutable bytes, every new blob,
         # and the nonforced ref. A failed/ambiguous update is never retried
         # here; the next dispatch reloads the authoritative private cursor.
+        self.store.require_api_budget(API_RESERVE)
         self.store.commit_batch(dict(self.files), cursor_path=self.cursor,
                                 expected_cursor=self.expected)
         if self.store.read_json(self.cursor) != target:
             raise StoreError("private v1 buffer readback failed")
         self.expected = target
         self.files.clear()
+        if target["status"] == "in_progress":
+            self.store.require_api_budget(API_RESERVE)
 
 
 def run_segment(store, provider, segment, *, max_tasks=v1.MAX_CAPTURE_TASKS,

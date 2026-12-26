@@ -57,6 +57,7 @@ def check_diagnostic(error: StoreError) -> str:
     uses allowlisted storage operation categories.
     """
     labels = {
+        "storage_budget_low": "private storage API budget low; retry after cooldown",
         "credential_missing": "secret missing or empty",
         "credential_whitespace": "secret has surrounding whitespace",
         "repo_identity": "repository identity mismatch",
@@ -189,6 +190,26 @@ class PrivateStore:
             "X-GitHub-Api-Version": "2022-11-28",
         }
         self._marker_verified = False
+        # Observed core quota within this dispatch, never published or queried
+        # separately. Keep the lower count if parallel usage/reset is unclear.
+        self._core_remaining: int | None = None
+        self._rate_limited = False
+
+    def require_api_budget(self, reserve: int) -> None:
+        """Stop before a new atomic batch if the observed budget is low."""
+        if self._rate_limited or self._core_remaining == 0:
+            raise StoreError("private storage rate limit", code="storage_rate_limit")
+        if self._core_remaining is not None and self._core_remaining < reserve:
+            raise StoreError("private storage API budget low", code="storage_budget_low")
+
+    def _observe_api_budget(self, response) -> None:
+        raw = response.headers.get("X-RateLimit-Remaining")
+        resource = response.headers.get("X-RateLimit-Resource")
+        if (resource in (None, "core") and isinstance(raw, str)
+                and re.fullmatch(r"[0-9]{1,9}", raw)):
+            value = int(raw)
+            self._core_remaining = (value if self._core_remaining is None
+                                    else min(value, self._core_remaining))
 
     def _request(self, method: str, suffix: str = "", *, params: dict | None = None,
                  payload: dict | None = None, missing_ok: bool = False) -> Any:
@@ -206,6 +227,7 @@ class PrivateStore:
         )
         attempts = 3 if method == "GET" else 1
         for attempt in range(attempts):
+            self.require_api_budget(1)
             try:
                 response = self._session.request(
                     method, BASE + suffix, headers=self._headers, params=params,
@@ -218,6 +240,17 @@ class PrivateStore:
                 raise (_AmbiguousWrite if method == "PUT" else StoreError)(
                     "private store network failure", code=diagnostic_stage) from None
             status = response.status_code
+            self._observe_api_budget(response)
+            # Do not cap GitHub's Retry-After/reset at a few seconds and then
+            # send another request. A new dispatch after cooldown must recheck
+            # the private destination and reload the authoritative cursor.
+            rate_limited = status == 429 or (status == 403 and (
+                response.headers.get("X-RateLimit-Remaining") == "0"
+                or response.headers.get("Retry-After") is not None))
+            if rate_limited:
+                self._rate_limited = True
+                raise StoreError("private storage rate limit (HTTP %s)" % int(status),
+                                 code="storage_rate_limit", http_status=int(status))
             if status == 404 and missing_ok:
                 return None
             if status in (200, 201):
@@ -228,10 +261,7 @@ class PrivateStore:
                 if not isinstance(value, dict):
                     raise StoreError("invalid private store response")
                 return value
-            retryable = status in (408, 429, 500, 502, 503, 504) or (
-                status == 403 and (response.headers.get("X-RateLimit-Remaining") == "0"
-                                   or response.headers.get("Retry-After") is not None)
-            )
+            retryable = status in (408, 500, 502, 503, 504)
             if retryable and attempt + 1 < attempts:
                 try:
                     delay = float(response.headers.get("Retry-After", 1.0 * 2 ** attempt))
@@ -239,9 +269,6 @@ class PrivateStore:
                     delay = 1.0 * 2 ** attempt
                 time.sleep(min(10.0, max(0.0, delay)))
                 continue
-            # Report only the rate-limit class; never print header values.
-            if diagnostic_stage.startswith("storage_") and (status == 429 or (status == 403 and retryable)):
-                diagnostic_stage = "storage_rate_limit"
             # Do not expose bodies, response URLs, headers, or tokens.
             raise (_AmbiguousWrite if method == "PUT" and retryable else StoreError)(
                 "private store request failed (HTTP %s)" % int(status),

@@ -168,3 +168,24 @@ bytes. **2.56x fewer mocked storage operations, 36.5x fewer commits** here;
 not a real speed guarantee. Provider latency, storage limits, gap discovery
 and verification still matter. Existing cursor resume, failure rollback and
 ambiguous-commit reconciliation are tested without real data or tokens.
+
+### GitHub API budget and cooldown
+
+A GitHub HTTP 403 by itself is not proof of rate limiting. A 429, or a
+403 with an exhausted remaining budget or Retry-After header, now stops
+all storage requests in that dispatch with a fixed rate-limit label,
+including repository-metadata and marker checks. No raw header values,
+response bodies, credentials or market data are printed. An observed
+zero core budget on a successful response also prevents the next API call.
+
+For v1 capture only, an observed core quota below 750 stops before a new
+atomic transaction or after a verified partial checkpoint; this is a
+conservative reserve, not a guarantee against concurrent or secondary
+limits. If no quota header is available the existing bounded transaction
+and fail-closed privacy behaviour are unchanged. Pending uncommitted work
+may be refetched; previously committed data stays immutable. A low-budget
+or rate-limit stop is not a segment-completion signal. Respect GitHub's
+reset/Retry-After (if unknown allow a conservative one-hour cooldown),
+then perform the private safety check and resume the same segment/cursor.
+Do not parallelize or blindly retry while limited, weaken any live privacy
+check, change account permissions, or switch tokens to evade the limit.
