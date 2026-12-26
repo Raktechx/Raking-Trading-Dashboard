@@ -98,3 +98,46 @@ acceptable, else the exclusion rule) and assign the runner; ChatGPT
 verifies exact head/numbers independently. Until then, no new
 historical claim from the unadjusted archive, and the candidate
 stays shadow-only with prospective n=0.
+
+## Amendment 26 Dec 2026 (before any corrected result): definitions pinned
+
+In response to independent review of exact head 530ff8aa (PR #171 comment
+8096170625); arithmetic in that review verified by Muse:
+(1.96 x 12.6 / 0.69)^2 = 1,281; 80%-power IID n = 2,617; CI half-widths at
+n=20/50/100 = 5.52/3.49/2.47% per trade. The ~1,300 figure is an
+IID-equivalent sensitivity, not a powered sample-size guarantee.
+
+1. Flag B includes the signal session itself: B = a suspect session in
+   [signal session - 59, signal session]. An ex-date jump can create the
+   RSI2/EMA signal on that very day. EMA50 memory decays beyond 60
+   sessions, so the 60-session flag is explicitly an incomplete
+   sensitivity, not a full decontamination; adjusted bars remain the
+   preferred primary route. A >20% gap is a suspect, not proof of a
+   corporate action: where exchange notices are checked, genuine price
+   gaps are retained and each reclassification is listed with its source;
+   unchecked suspects stay excluded in the primary sample (conservative,
+   symmetric).
+2. Two distinct computations, never conflated:
+   (a) Diagnostic filter: flag already-generated trades A/B and report
+       the filtered subset. This is descriptive only, because a
+       contaminated trade occupied the per-symbol busy window and may
+       have blocked later trades; deleting it is not a re-simulation.
+   (b) Causal re-simulation (primary): rerun the frozen candidate with
+       a date-known exclusion - a symbol is ineligible while a suspect
+       session is inside its B window as of the signal date (only past
+       information), so busy-window dynamics are recomputed. Flag A
+       (holding-window suspect, unknowable at entry) is NOT an entry
+       filter: such trades are marked unpriced/contaminated, kept in the
+       opportunity denominator, and reported as a separate count with
+       their modelled P&L shown separately, never silently dropped and
+       never counted as clean wins or losses.
+   Train/test boundary: trades whose holding window crosses the split
+   are purged from both periods and counted. Flagged counts are reported
+   per split and per direction, including explicit zeros.
+3. Adjusted underlying bars are for indicators/signals only. Executable
+   P&L still requires actual as-traded futures contracts, dated lots and
+   settlement; until those exist the corrected result is a labelled
+   proxy and cannot promote the candidate beyond shadow.
+4. Power: use actual day/month block variance once prospective data
+   exists; 20 priced closes remains a sanity floor, not proof, and the
+   promotion bar in this document is unchanged by this amendment.
