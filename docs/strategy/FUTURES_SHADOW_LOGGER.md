@@ -35,9 +35,10 @@ are not verified by unit tests.
 - `data/futures_daily.csv.gz`: one record per date and instrument key,
   dated contract identity, exchange, lot, expiry, OHLC, volume, OI,
   independently observed underlying close and close-basis, source and role.
-  NIFTY/BANKNIFTY/SENSEX and each listed NSE F&O equity's nearest unexpired
-  future; include the next listed contract on actual expiry day when
-  available. No hardcoded expiry weekday, lot, synthetic continuous price
+  Only NSE F&O equities with today's actual Strong swing signal, plus
+  the exact contracts needed by pending/open shadow positions. On signal
+  expiry day choose the next unexpired contract for the prospective entry.
+  No index, unrelated stock or option capture. No hardcoded expiry weekday, lot, synthetic continuous price
   or expired-instrument subscription. The current day's actual candle uses
   [V3 Intraday daily](https://upstox.com/developer/api-documentation/v3/get-intra-day-candle-data/)
   (not the historical endpoint); historical daily bars are only warmup.
@@ -48,7 +49,7 @@ are not verified by unit tests.
   over warmup. Gzip is deterministic, first observation immutable, with
   conflict rejection and exact-date deduplication.
 - `data/futures_shadow.csv.gz`: one row per frozen signal/variant, with
-  signal date and contract, direction, stop/target/hold, actual entry
+  signal date and contract, direction, stop/hold, actual entry
   contract/expiry/lot, modeled price/close, gross, slippage, charges, net,
   and explicit pending/open/closed/unpriced status. Rows are updated only
   as new prospective sessions arrive. No synthetic or proxy fill.
@@ -59,71 +60,48 @@ are not verified by unit tests.
   scan. A missing swing source is marked rather than interpreted as zero
   signals. No historical backfill of previously unobserved trades.
 
-## Frozen stock candidates (no tuning or promotion)
+## One frozen stock candidate (no tuning or promotion)
 
-Claude's later strategy decision on #165 (comment 8095214114, 26 Dec)
-supersedes index shadow positions: prioritize stock-futures capture and
-research; index futures daily observations are reference only. Stock
-holds are 3/5/10 sessions and stops capped at 2× actual contract ATR.
-The projected 5× transaction-cost gate is logged, not enforced, so
-future reports can compare filtered and unfiltered results.
+Claude decision #167 comment 8095309652 supersedes all earlier variants:
+use only the existing live Strong swing signal (recorded RSI2 < 2),
+where a listed NSE stock future exists. Long only, one actual contract
+lot, enter at the next calendar-confirmed session open, stop 2×ATR14
+below entry, exit at the close of session 10 (entry counts as day 1)
+unless stop or pre-expiry close occurs sooner. **No target, new signal
+algorithm, 5× target filter, short side, breakout, or index candidate.**
+The existing swing engine still produces every signal; this logger
+reads its current-day source without modifying it. Identify by source
+date and symbol and deduplicate pending/open/closed snapshots.
 
-Stock A/B/C reuse the #166 causal RSI2 pullback (A), 20-session close
-breakout (B), and EMA20/50 direction filter on A/B (+C). Same-contract prior
-bars must match at least 50 underlying-observed sessions before today's
-closed bar (up to 60 observations total; not exchange-certified coverage).
-No synthetic warmup or adjustment across rolls. All 3/5/10-session holds
-use a 2×ATR14 initial stop, no profit target, one lot. Each daily candidate,
-symbol and hold may have just one pending/open position. Missing warmup
-is a diagnostic, not a negative signal.
+ATR is computed at signal time from the selected futures contract's
+current daily candle and 14 or more contiguous prior observed bars
+matched to the underlying sessions; cross-contract substitutions and
+synthetic prices are prohibited. Missing contract bar/ATR creates an
+explicit unpriced intent for an otherwise confirmed listed future.
+Non-F&O or unresolved master records are counted as unavailable. Keep
+the selected signal contract pinned at entry; do not enter a different
+one merely because it becomes the nearest contract. After entry,
+collect its actual daily open/high/low/close/volume/OI through exit.
+If the next or intervening exchange session or exact contract bar is
+missing, mark unpriced; no delayed or invented fills. No stock
+expiry-day entries: a calendar-confirmed final session before physical
+expiry closes at that day's actual close. Surviving stock positions
+without pre-expiry evidence are unpriced. No synthetic roll/settlement.
 
-The source-aligned variants are predeclared comparisons (not optimized):
+Gap-through stop uses actual daily open if below stop; otherwise a
+touched stop is modeled at stop price, then conservative adverse
+slippage. NSE priced closes use 0.05% adverse slippage each leg and
+existing dated `fut_charges_detail` with STT on actual exit (sell) day
+and dated master lot. Charges and net are **modeled paper values** using
+observed prices, not broker execution. Any obsolete source rows from a
+previous schema-compatible prototype remain explicitly superseded;
+no new positions opened from them. No raw data in the public repo.
 
-| Source | Variant | Stop scale | Target | Max sessions |
-|---|---|---:|---|---:|
-| Qualified live stock option Breakout | base_3d | 1× | Original R | 3 |
-| Same | tight_5d | 0.75× | 2R | 5 |
-| Same | wide_10d | 1.25× | 3R | 10 |
-| Strong stock swing RSI2 (<2), listed F&O only | base_10d | 1× | Original R | 10 |
-| Same | tight_3d | 0.5× | 1R | 3 |
-| Same | wide_5d | 1.25× | 2R | 5 |
-
-The source option record must be unblocked, marked Breakout, have its
-recorded future identity match today's contract, and give valid direction,
-time, risk and target. CE -> long and PE -> short **only in the paper
-logger**. The swing source must have today's `last_bar`, a Strong RSI2
-signal and known listed future. Convert its equity stop percentage to
-futures points using the observed signal-day futures close. No options
-premium is used to calculate a futures fill. Original source IDs and
-variants are separate from the daily A/B/C families. Source variants
-need at least 15 contiguous underlying-observed futures bars for ATR
-and cap each stop at 2×ATR. Signal-close projected round-trip friction
-includes adverse 0.05% each leg, dated fees, actual lot and direction;
-log target/cost ratio and whether >=5 without dropping failed rows.
-Daily A/B/+C has no fixed target, so this ratio remains unavailable.
-
-Every signal is recorded at today's close; enter only at the **next observed,
-calendar-confirmed session open**, with the then-listed near contract.
-This does not claim a same-day intraday execution of the source signals.
-A missing intervening session, missing exact contract, changed lot, or
-missing next open becomes unpriced. Hold the actual entry contract (never
-substitute another). Stop/target checks use daily high/low: gap-through-stop
-exits at open; if both levels touch, stop first; otherwise exit at target,
-stop, time close, or calendar-confirmed final session before stock expiry,
-whichever occurs first. No stock expiry-day entries; a surviving stock
-position without pre-expiry exit evidence is unpriced instead of assuming
-physical settlement. No synthetic roll; on expiry capture next leg for a
-separately reviewed roll study. No execution or position is sent outside the private ledger.
-
-NSE priced closes use modeled 0.05% adverse slippage each leg and existing
-`fut_charges_detail`, with STT dated to the sell leg and actual lot. BSE
-futures exchange-rate evidence is not established by that helper; gross
-and slippage are recorded but charges/net are blank. Do not pool those
-with priced NSE net results or count them towards promotion. A priced
-close count is not approval: minimum 20 priced shadow closes and positive
-conservative net lower bound are still the gate; only Claude can decide
-with independent Muse verification, sufficient evidence and no live
-changes without separate authorization.
+Claude's #169 and Muse's #170 use different proxy rules and neither
+passes the positive confidence lower-bound gate. No strategy is
+promoted. A minimum 20 priced shadow closes and positive conservative
+net lower bound on actual contract data remain necessary; Claude decides
+after Muse independently verifies. No real orders or alerts.
 
 ## Verification & operation
 
@@ -134,7 +112,7 @@ Run offline with synthetic fixtures:
 `python -m pyflakes raking tests app.py scan_once.py swing_live.py pullback_alerts.py scan_guard.py`
 
 The synthetic clock, instrument master, data client and source snapshots
-exercise capture, deduplication, expiry legs and physical-expiry guard, candidate and cost-filter variants, pending
+exercise capture, deduplication, pinned contract and physical-expiry guard, one Strong-only candidate, pending
 next-open entry, gaps, stop-first ambiguity, short costs, BSE unavailable
 net, invalid OHLC/OI, closed calendar, and the shell isolation. Nothing
 calls actual Upstox or dispatches the workflow during tests. On a private
@@ -144,7 +122,7 @@ authorized environment, CLI output is staged away from the input data:
 
 Validate first live capture after review: exact market dates/keys against
 the provider, expected vs captured counts by exchange, missing OI/basis,
-all source variants and next-session transitions. Verify no new raw data
+all Strong source intents and next-session transitions. Verify no new raw data
 appears in the public repo. Do not interpret absent source data as zero or
 claim promotion from proxy results. One-step rollback of the scheduling
 addition does not need to delete any privately recorded research data.

@@ -22,7 +22,7 @@ from zoneinfo import ZoneInfo
 from . import config, holidays
 from .costs import fut_charges_detail
 from .upstox import Upstox
-from run_futures_research import Bar, atr14, signals
+from run_futures_research import Bar, atr14
 
 TZ = ZoneInfo(config.TZ)
 DAILY = "futures_daily.csv.gz"
@@ -38,14 +38,10 @@ SHADOW_FIELDS = ("id", "signal_day", "symbol", "exchange", "family", "variant",
                  "entry_expiry", "lot", "entry", "last_day", "days", "exit_day",
                  "exit", "exit_reason", "gross", "slippage", "charges", "net",
                  "cost_status")
-# Frozen parameter variants, not fitted to prior results. Each is one lot.
-# Live breakout source stop is already in futures points; swing risk is
-# translated from its equity percentage into the observed futures close.
-BREAKOUT_VARIANTS = (("base_3d", 1.0, None, 3), ("tight_5d", .75, 2.0, 5),
-                     ("wide_10d", 1.25, 3.0, 10))
-SWING_VARIANTS = (("base_10d", 1.0, None, 10), ("tight_3d", .5, 1.0, 3),
-                  ("wide_5d", 1.25, 2.0, 5))
-HOLDS = (3, 5, 10)  # Claude decision 8095214114, before any prospective results
+# Claude #167 follow-up 8095309652: one source-aligned candidate.
+FAMILY = "live_swing_rsi2"
+VARIANT = "long_atr2_hold10"
+HOLD = 10
 SLIPPAGE = .0005
 INDEX_SYMBOLS = ("NIFTY", "BANKNIFTY", "SENSEX")
 SYMBOL = re.compile(r"[A-Z0-9][A-Z0-9&_.-]{0,39}")
@@ -82,61 +78,79 @@ def contract_record(symbol, row, today, role):
                 role=role, underlying_key=row.get("underlying_key"))
 
 
-def universe(api, today, sessions):
-    """Near listed contract per symbol; next listed leg on expiry day only."""
-    found, errors = [], Counter()
+def strong_signals(data_dir, today):
+    """Actual same-day Strong swing source, not a new screening algorithm."""
+    found, errors = {}, Counter()
+    day = today.isoformat()
+    try:
+        state = json.loads((data_dir / "pullback_signals.json").read_text())
+        if state.get("last_bar") != day:
+            errors["swing_source_not_current"] += 1
+            return found, errors
+        for row in state["pending"] + state["open"] + state["closed"]:
+            try:
+                if row.get("signal") != day:
+                    continue
+                symbol, rsi = row["sym"], float(row["rsi2"])
+                if (not isinstance(symbol, str) or not SYMBOL.fullmatch(symbol)
+                        or symbol in INDEX_SYMBOLS or not math.isfinite(rsi) or not 0 <= rsi <= 100):
+                    raise ValueError("invalid Strong source")
+                if rsi < 2:
+                    found[symbol] = day + "|" + symbol
+            except (KeyError, ValueError, TypeError, OverflowError, AttributeError):
+                errors["invalid_swing_signal"] += 1
+    except (OSError, KeyError, ValueError, TypeError, AttributeError):
+        errors["swing_source_unavailable"] += 1
+    return found, errors
 
-    def select(symbol, records):
-        rows = [r for r in records if date_value(r["expiry_date"]) >= today]
-        rows.sort(key=lambda r: date_value(r["expiry_date"]))
-        if not rows:
-            raise ValueError("contract missing")
-        expiry = date_value(rows[0]["expiry_date"])
-        same_expiry = [r for r in rows if date_value(r["expiry_date"]) == expiry]
-        if len({r["instrument_key"] for r in same_expiry}) != 1:
-            raise ValueError("ambiguous near contract")
-        near = contract_record(symbol, rows[0], today, "near")
-        if symbol in config.INDICES:
-            near["underlying_key"] = config.INDICES[symbol]["spot_key"]
-        found.append(near)
-        if expiry == today:
-            later = [r for r in rows if date_value(r["expiry_date"]) > today]
-            if later:
-                next_expiry = date_value(later[0]["expiry_date"])
-                if len({r["instrument_key"] for r in later
-                        if date_value(r["expiry_date"]) == next_expiry}) != 1:
-                    raise ValueError("ambiguous next contract")
-                nxt = contract_record(symbol, later[0], today, "next_on_expiry")
-                nxt["underlying_key"] = near["underlying_key"]
-                found.append(nxt)
-            else:
-                errors["next_contract_missing"] += 1
 
-    for symbol in INDEX_SYMBOLS:
-        exchange = "BSE" if symbol == "SENSEX" else "NSE"
-        if not sessions[exchange]:
-            continue
-        try:
-            select(symbol, api.futures(symbol).to_dict("records"))
-        except Exception:
-            # No provider payload, response, token or arbitrary exception printed.
-            errors["index_contract_missing"] += 1
-    if sessions["NSE"]:
-        try:
-            master = api.master("NSE")
-            stocks = master[(master["instrument_type"] == "FUT")
-                            & (master["segment"] == "NSE_FO")
-                            & (master["underlying_type"] == "EQUITY")]
-            for symbol, group in stocks.groupby("underlying_symbol"):
-                if not any(date_value(x) >= today for x in group["expiry_date"]):
+def universe(api, today, sessions, sources, ledger):
+    """Only instruments needed by today's Strong signals or unresolved positions."""
+    found, errors, listed = {}, Counter(), {}
+    active = [r for r in ledger.values() if r["status"] in ("pending", "open")]
+    if not sessions["NSE"] or not (sources or active):
+        return [], errors, listed
+    try:
+        master = api.master("NSE")
+        stocks = master[(master["instrument_type"] == "FUT")
+                        & (master["segment"] == "NSE_FO")
+                        & (master["underlying_type"] == "EQUITY")]
+        for symbol in sorted(set(sources) | {r["symbol"] for r in active}):
+            group = stocks[stocks["underlying_symbol"] == symbol].to_dict("records")
+            rows = sorted((r for r in group if date_value(r["expiry_date"]) >= today),
+                          key=lambda r: date_value(r["expiry_date"]))
+            if symbol in sources:
+                # On expiry day choose the next listed contract for the planned
+                # next-session entry; never generate an expiry-day position.
+                available = [r for r in rows if date_value(r["expiry_date"]) > today]
+                if not available:
+                    errors["strong_no_listed_future"] += 1
+                else:
+                    try:
+                        expiry = date_value(available[0]["expiry_date"])
+                        if len({r["instrument_key"] for r in available
+                                if date_value(r["expiry_date"]) == expiry}) != 1:
+                            raise ValueError("ambiguous contract")
+                        record = contract_record(symbol, available[0], today, "near")
+                        listed[symbol] = record
+                        found[record["instrument_key"]] = record
+                    except Exception:
+                        errors["strong_contract_unavailable"] += 1
+            for position in (r for r in active if r["symbol"] == symbol):
+                key = position["entry_contract"] if position["status"] == "open" else position["signal_contract"]
+                if key in found:
+                    continue
+                matches = [r for r in rows if r["instrument_key"] == key]
+                if len(matches) != 1:
+                    errors["held_contract_unavailable"] += 1
                     continue
                 try:
-                    select(str(symbol), group.to_dict("records"))
+                    found[key] = contract_record(symbol, matches[0], today, "held")
                 except Exception:
-                    errors["stock_contract_missing"] += 1
-        except Exception:
-            errors["stock_universe_unavailable"] += 1
-    return sorted(found, key=lambda r: r["symbol"] in INDEX_SYMBOLS), errors
+                    errors["held_contract_unavailable"] += 1
+    except Exception:
+        errors["stock_universe_unavailable"] += 1
+    return list(found.values()), errors, listed
 
 
 def normalized_bars(frame, today, *, future):
@@ -280,122 +294,28 @@ def shadow_row(bar, family, variant, direction, source_id, stop, target, hold, a
                direction=direction, source_id=source_id, signal_contract=bar["instrument_key"],
                stop_distance=stop, target_r=target, hold=hold, status="pending",
                signal_atr=atr, last_day=day, days=0)
-    if target is not None and atr is not None and bar["exchange"] == "NSE":
-        price, lot = positive(bar["close"]), positive(bar["lot"])
-        # Frozen signal-close estimate, not realized cost. Compare the
-        # planned target with/without the filter without excluding a row.
-        projected = price + stop * target * (1 if direction == "long" else -1)
-        if projected > 0:
-            buy, sell = (price, projected) if direction == "long" else (projected, price)
-            fee = fut_charges_detail(buy * (1 + SLIPPAGE), sell * (1 - SLIPPAGE),
-                                     lot, date_value(day))["total"]
-            friction = fee + (buy + sell) * lot * SLIPPAGE
-            ratio = stop * target * lot / friction
-            row.update(expected_cost=friction, target_cost_ratio=ratio, cost_filter_pass=ratio >= 5)
     return string_row(row, SHADOW_FIELDS)
 
 
-def candidate_rows(bar, warm):
-    if bar["symbol"] in INDEX_SYMBOLS or len(warm) < 51:
-        return []
-    i = len(warm) - 1
-    atr = atr14(warm, i)
-    if atr is None or atr <= 0:
-        return []
-    return [shadow_row(bar, family, f"atr2_hold{hold}", direction,
-                       "daily_close", 2 * atr, None, hold, atr)
-            for family, direction in signals(warm, i).items() for hold in HOLDS]
-
-
-def source_rows(data_dir, today, near, atr_by_symbol=None):
-    """Read only allowed current-day, qualified source signals, no delivery calls."""
-    day = today.isoformat()
-    atr_by_symbol = atr_by_symbol or {}
+def source_rows(sources, listed, captured, atr_by_symbol):
+    """One long, ten-session, 2×ATR paper intent per listed Strong signal."""
     result, diagnostics = [], Counter()
-    try:
-        state = json.loads((data_dir / "live_state.json").read_text())
-        observed = datetime.fromisoformat(state["updated"])
-        if observed.date() != today:
-            diagnostics["breakout_scan_source_not_current"] += 1
-    except (OSError, KeyError, TypeError, ValueError):
-        diagnostics["breakout_scan_source_unavailable"] += 1
-    try:
-        options = json.loads((data_dir / "signals.json").read_text())
-        if not isinstance(options, dict):
-            raise ValueError("bad signals")
-        for row in options.values():
-            try:
-                symbol = row["index"]
-                if (row.get("day") != day or row.get("setup") != "Breakout"
-                        or row.get("group") not in ("INDEX", "STOCK")
-                        or row.get("blocked", False) is not False):
-                    continue
-                if (row["group"] == "INDEX") != (symbol in INDEX_SYMBOLS):
-                    continue
-                # Lead decision: index prices for reference, no futures positions.
-                if symbol in INDEX_SYMBOLS:
-                    diagnostics["index_source_reference_only"] += 1
-                    continue
-                bar = near.get(symbol)
-                if not bar or row.get("future") != bar["contract"]:
-                    diagnostics["breakout_contract_unavailable"] += 1
-                    continue
-                atr = atr_by_symbol.get(symbol)
-                if atr is None or atr <= 0:
-                    diagnostics["breakout_atr_unavailable"] += 1
-                    continue
-                side = {"CE": "long", "PE": "short"}[row["side"]]
-                risk = positive(row["risk_pts"])
-                entry, target_price = positive(row["entry"]), positive(row["tp"])
-                ratio = (target_price - entry) * (1 if side == "long" else -1) / risk
-                if ratio <= 0:
-                    raise ValueError("invalid target")
-                clock = time.fromisoformat(row["signal_time"])
-                if not time(9, 15) <= clock <= time(15, 30):
-                    raise ValueError("invalid signal time")
-                source = day + "|" + symbol + "|" + clock.isoformat(timespec="minutes")
-                for variant, factor, target, hold in BREAKOUT_VARIANTS:
-                    result.append(shadow_row(bar, "live_stock_breakout", variant, side, source,
-                                             min(risk * factor, 2 * atr),
-                                             ratio if target is None else target, hold, atr))
-            except (KeyError, TypeError, ValueError, OverflowError):
-                diagnostics["invalid_breakout_signal"] += 1
-    except (OSError, ValueError, TypeError):
-        diagnostics["breakout_source_unavailable"] += 1
-    try:
-        swing = json.loads((data_dir / "pullback_signals.json").read_text())
-        if swing.get("last_bar") != day:
-            diagnostics["swing_source_not_current"] += 1
-            return result, diagnostics
-        for row in swing["pending"] + swing["open"] + swing["closed"]:
-            try:
-                symbol = row["sym"]
-                if row.get("signal") != day or symbol in config.INDICES or float(row["rsi2"]) >= 2:
-                    continue
-                if not 0 <= float(row["rsi2"]) < 2:
-                    raise ValueError("invalid RSI")
-                bar = near.get(symbol)
-                if not bar:
-                    diagnostics["swing_contract_unavailable"] += 1
-                    continue
-                atr = atr_by_symbol.get(symbol)
-                if atr is None or atr <= 0:
-                    diagnostics["swing_atr_unavailable"] += 1
-                    continue
-                limit = positive(row["limit"])
-                risk = limit - positive(row["sl"])
-                ratio = (positive(row["tp"]) - limit) / risk
-                if risk <= 0 or ratio <= 0:
-                    raise ValueError("invalid swing risk")
-                for variant, factor, target, hold in SWING_VARIANTS:
-                    result.append(shadow_row(bar, "live_swing_rsi2", variant, "long",
-                                             day + "|" + symbol,
-                                             min(float(bar["close"]) * risk / limit * factor, 2 * atr),
-                                             ratio if target is None else target, hold, atr))
-            except (KeyError, TypeError, ValueError, OverflowError, ZeroDivisionError):
-                diagnostics["invalid_swing_signal"] += 1
-    except (OSError, KeyError, ValueError, TypeError, AttributeError):
-        diagnostics["swing_source_unavailable"] += 1
+    for symbol, source in sources.items():
+        contract = listed.get(symbol)
+        if not contract:
+            continue  # not confirmed F&O; counted by universe
+        bar = captured.get(contract["instrument_key"])
+        atr = atr_by_symbol.get(symbol)
+        if bar is None or atr is None or atr <= 0:
+            signal_bar = dict(contract, day=source.split("|")[0])
+            row = shadow_row(signal_bar, FAMILY, VARIANT, "long", source,
+                             None, None, HOLD, None)
+            reason = "signal_contract_bar_unavailable" if bar is None else "signal_atr_unavailable"
+            diagnostics[reason] += 1
+            result.append(mark_unpriced(row, reason))
+        else:
+            result.append(shadow_row(bar, FAMILY, VARIANT, "long", source,
+                                     2 * atr, None, HOLD, atr))
     return result, diagnostics
 
 
@@ -440,8 +360,9 @@ def advance(row, today, near, by_contract, session_for):
             return mark_unpriced(row, "intervening_session_missing")
         day += timedelta(days=1)
     if row["status"] == "pending":
-        bar = near.get(symbol)
-        if not bar:
+        # Lock the contract used for the signal ATR; no silent substitution.
+        bar = by_contract.get(row["signal_contract"])
+        if not bar or bar["symbol"] != symbol:
             return mark_unpriced(row, "next_open_unavailable")
         if symbol not in INDEX_SYMBOLS and date_value(bar["expiry"]) == today:
             return mark_unpriced(row, "stock_expiry_entry_excluded")
@@ -507,8 +428,10 @@ def run(api, data_dir, output_dir, now, session_for=None):
                            lambda r: (r["day"], r["instrument_key"]))
     ledger = unique_rows(read_rows(data_dir / SHADOW, SHADOW_FIELDS), lambda r: r["id"])
     deadline = monotonic() + 300
-    records, health = universe(api, today, sessions)
-    captured, candidates, jobs = [], [], []
+    sources, source_health = strong_signals(data_dir, today)
+    records, health, listed = universe(api, today, sessions, sources, ledger)
+    health.update(source_health)
+    captured, jobs = [], []
     observations = api.many(lambda r: collect_contract(api, r, today, deadline), records)
     for record, (row, outcome) in zip(records, observations):
         health[outcome] += 1
@@ -528,7 +451,7 @@ def run(api, data_dir, output_dir, now, session_for=None):
             atr = atr14(warm, len(warm) - 1)
             if atr is not None and atr > 0:
                 atr_by_symbol[row["symbol"]] = atr
-        candidates.extend(candidate_rows(string_row(row, DAILY_FIELDS), warm))
+
     near = {r["symbol"]: r for r in captured if r["role"] == "near"}
     by_contract = {r["instrument_key"]: r for r in captured}
     # Preserve the first recorded observation across reruns, rather than silently
@@ -538,22 +461,16 @@ def run(api, data_dir, output_dir, now, session_for=None):
         if key in previous and previous[key] != row:
             raise ValueError("conflicting observed contract snapshot")
         previous.setdefault(key, row)
-    source, source_health = source_rows(data_dir, today, near, atr_by_symbol)
+    source, source_health = source_rows(sources, listed, by_contract, atr_by_symbol)
     health.update(source_health)
     for row in ledger.values():
+        if (row["family"], row["variant"], row["direction"]) != (FAMILY, VARIANT, "long"):
+            if row["status"] in ("pending", "open"):
+                mark_unpriced(row, "superseded_non_strong_candidate")
+            continue
         advance(row, today, near, by_contract, session_for)
-    for row in candidates + source:
-        if row["id"] in ledger:
-            continue
-        # Do not let overlapping daily candidates masquerade as independent
-        # positions: one open/pending per symbol, family and variant.
-        if row["source_id"] == "daily_close" and any(
-            x["symbol"] == row["symbol"] and x["family"] == row["family"]
-            and x["variant"] == row["variant"] and x["status"] in ("open", "pending")
-            for x in ledger.values()
-        ):
-            continue
-        ledger[row["id"]] = row
+    for row in source:
+        ledger.setdefault(row["id"], row)
     output_dir.mkdir(parents=True, exist_ok=True)
     write_rows(output_dir / DAILY, DAILY_FIELDS, (previous[k] for k in sorted(previous)))
     write_rows(output_dir / SHADOW, SHADOW_FIELDS, (ledger[k] for k in sorted(ledger)))

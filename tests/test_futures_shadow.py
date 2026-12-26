@@ -10,7 +10,6 @@ import yaml
 
 from raking import futures_shadow as fs
 from raking.costs import fut_charges_detail
-from run_futures_research import Bar
 
 DAY = date(2026, 12, 24)
 NEXT = date(2026, 12, 28)
@@ -118,24 +117,22 @@ def test_end_to_end_contract_capture_next_open_and_dedup(tmp_path):
     sources(data)
     api = FakeAPI(DAY)
     health = capture(data, first, api)
-    assert health["expected_contracts"] == health["captured_contracts"] == 6
+    assert health["expected_contracts"] == health["captured_contracts"] == 1
     daily = fs.read_rows(first / fs.DAILY, fs.DAILY_FIELDS)
-    assert len(daily) == 6
-    assert {(x["symbol"], x["role"]) for x in daily} >= {("XYZ", "near"), ("XYZ", "next_on_expiry")}
+    assert len(daily) == 1 and daily[0]["symbol"] == "ABC"
+    assert daily[0]["role"] == "near"
     assert all(x["day"] == DAY.isoformat() and x["source"] == "upstox_intraday_daily_contract" for x in daily)
     assert all(x["oi"] == "500.0" and x["lot"] == "10" for x in daily)
     assert all(x["basis"] == "0.0" for x in daily)
     ledger = fs.read_rows(first / fs.SHADOW, fs.SHADOW_FIELDS)
-    assert ledger and all(r["status"] == "pending" and not r["entry"] for r in ledger)
-    assert all(r["signal_day"] == DAY.isoformat() for r in ledger)
-    live = [r for r in ledger if r["family"].startswith("live_")]
-    assert len(live) == 6
-    assert {r["family"] for r in live} == {"live_stock_breakout", "live_swing_rsi2"}
-    assert health["diagnostics"]["index_source_reference_only"] == 1
-    assert all(r["symbol"] not in fs.INDEX_SYMBOLS for r in ledger)
-    assert all(float(r["stop_distance"]) <= 2 * float(r["signal_atr"]) for r in live)
-    assert all(r["cost_filter_pass"] in ("True", "False") for r in live)
-    assert not any("10:20" in r["source_id"] for r in live)
+    assert len(ledger) == 1
+    row = ledger[0]
+    assert row["status"] == "pending" and not row["entry"]
+    assert row["signal_day"] == DAY.isoformat()
+    assert row["family"] == fs.FAMILY and row["variant"] == fs.VARIANT
+    assert row["direction"] == "long" and row["hold"] == "10" and not row["target_r"]
+    assert float(row["stop_distance"]) == 2 * float(row["signal_atr"])
+    assert not any(k[0] in ("NSE_FO|1", "NSE_FO|2", "BSE_FO|3", "NSE_FO|5") for k in api.calls)
     # Copy original source snapshots; a rerun must be byte-identical.
     sources(first)
     capture(first, repeat, FakeAPI(DAY))
@@ -146,19 +143,28 @@ def test_end_to_end_contract_capture_next_open_and_dedup(tmp_path):
     later = fs.read_rows(second / fs.SHADOW, fs.SHADOW_FIELDS)
     old = [r for r in later if r["signal_day"] == DAY.isoformat()]
     assert all(r["entry_day"] == NEXT.isoformat() and r["entry"] == "100.0" for r in old)
-    assert len(fs.read_rows(second / fs.DAILY, fs.DAILY_FIELDS)) == 11
+    assert len(fs.read_rows(second / fs.DAILY, fs.DAILY_FIELDS)) == 2
 
 
 def test_missing_contract_and_spot_are_not_fabricated(tmp_path):
+    sources(tmp_path)
     api = FakeAPI(DAY)
-    api.missing.update(("NSE_FO|1", "NSE_EQ|INE123A01001"))
+    api.missing.add("NSE_FO|4")
     out = tmp_path / "out"
     status = capture(tmp_path, out, api)
     rows = fs.read_rows(out / fs.DAILY, fs.DAILY_FIELDS)
-    assert status["captured_contracts"] == 5
+    assert status["captured_contracts"] == 0 and not rows
     assert status["diagnostics"]["missing_contract_bar"] == 1
-    assert not any(r["symbol"] == "NIFTY" for r in rows)
-    assert all(not r["spot_close"] and not r["basis"] for r in rows if r["symbol"] == "ABC")
+    ledger = fs.read_rows(out / fs.SHADOW, fs.SHADOW_FIELDS)
+    assert ledger[0]["status"] == "unpriced" and ledger[0]["exit_reason"] == "signal_contract_bar_unavailable"
+    api = FakeAPI(DAY)
+    api.missing.add("NSE_EQ|INE123A01001")
+    out = tmp_path / "out2"
+    capture(tmp_path, out, api)
+    rows = fs.read_rows(out / fs.DAILY, fs.DAILY_FIELDS)
+    assert len(rows) == 1 and not rows[0]["spot_close"] and not rows[0]["basis"]
+    ledger = fs.read_rows(out / fs.SHADOW, fs.SHADOW_FIELDS)
+    assert ledger[0]["status"] == "unpriced" and ledger[0]["exit_reason"] == "signal_atr_unavailable"
 
 
 def test_next_session_missing_no_delayed_entry():
@@ -234,15 +240,18 @@ def test_missing_oi_and_duplicate_bar_validation():
         fs.normalized_bars(frame, DAY - timedelta(days=1), future=True)
 
 
-def test_causal_candidate_family_and_holds():
-    warm = [Bar(DAY - timedelta(days=60-i), 100, 105, 95, 100) for i in range(60)]
-    warm.append(Bar(DAY, 120, 125, 115, 120))
-    assert not fs.candidate_rows(bar(DAY), warm)
-    rows = fs.candidate_rows(bar(DAY, symbol="ABC"), warm)
-    assert {r["family"] for r in rows} == {"B_breakout20", "B_breakout20+C_ema"}
-    assert {int(r["hold"]) for r in rows} == set(fs.HOLDS)
-    assert not fs.candidate_rows(bar(DAY, symbol="ABC"), warm[:50])
-    assert all(r["status"] == "pending" for r in rows)
+def test_only_actual_strong_signal_and_one_frozen_candidate(tmp_path):
+    sources(tmp_path)
+    src, diagnostics = fs.strong_signals(tmp_path, DAY)
+    assert src == {"ABC": DAY.isoformat() + "|ABC"}
+    assert not diagnostics
+    b = bar(DAY, symbol="ABC", instrument_key="NSE_FO|4")
+    rows, _ = fs.source_rows(src, {"ABC": dict(b)}, {"NSE_FO|4": b}, {"ABC": 2.5})
+    assert len(rows) == 1
+    row = rows[0]
+    assert row["family"] == fs.FAMILY and row["variant"] == fs.VARIANT
+    assert row["direction"] == "long" and row["hold"] == "10" and row["stop_distance"] == "5.0"
+    assert not row["target_r"] and not row["cost_filter_pass"]
 
 
 def test_workflow_scope_and_shell_syntax():
@@ -283,10 +292,9 @@ def test_cli_requires_explicit_private_storage(monkeypatch, tmp_path):
 
 def test_source_stale_swing_is_not_a_zero_signal_result(tmp_path):
     sources(tmp_path, DAY)
-    rows, status = fs.source_rows(tmp_path, NEXT, {"NIFTY": bar(NEXT)})
+    rows, status = fs.strong_signals(tmp_path, NEXT)
     assert not rows
     assert status["swing_source_not_current"] == 1
-    assert status["breakout_scan_source_not_current"] == 1
 
 
 def test_stt_date_for_long_and_short_across_rate_change():
@@ -300,12 +308,11 @@ def test_stt_date_for_long_and_short_across_rate_change():
         assert float(row["charges"]) == pytest.approx(expected)
 
 
-def test_cost_filter_is_recorded_not_applied():
-    b = bar(DAY, symbol="ABC", lot=1000)
-    low = fs.shadow_row(b, "live_stock_breakout", "low", "long", "x", .01, 1, 3, 1)
-    high = fs.shadow_row(b, "live_stock_breakout", "high", "short", "y", 5, 3, 5, 3)
-    assert low["cost_filter_pass"] == "False" and low["status"] == "pending"
-    assert high["cost_filter_pass"] == "True" and high["status"] == "pending"
+def test_pending_is_pinned_to_signal_contract_not_new_near():
+    row = pending()
+    other = bar(NEXT, instrument_key="NSE_FO|99")
+    fs.advance(row, NEXT, {"NIFTY": other}, {"NSE_FO|99": other}, session)
+    assert row["status"] == "unpriced" and row["exit_reason"] == "next_open_unavailable"
 
 
 def test_no_stock_expiry_entry_or_assumed_physical_exit():
@@ -325,3 +332,43 @@ def test_no_stock_expiry_entry_or_assumed_physical_exit():
     assert row["status"] == "open"
     advance(row, bar(later, symbol="ABC", expiry=later.isoformat()), later)
     assert row["exit_reason"] == "physical_expiry_exit_not_verified" and not row["net"]
+
+
+def test_strong_on_expiry_selects_next_actual_contract(tmp_path):
+    sources(tmp_path)
+    state = json.loads((tmp_path / "pullback_signals.json").read_text())
+    state["pending"][1]["rsi2"] = 1.0
+    (tmp_path / "pullback_signals.json").write_text(json.dumps(state))
+    output = tmp_path / "out"
+    capture(tmp_path, output, FakeAPI(DAY))
+    rows = fs.read_rows(output / fs.DAILY, fs.DAILY_FIELDS)
+    assert [(r["symbol"], r["instrument_key"]) for r in rows] == [("ABC", "NSE_FO|4"), ("XYZ", "NSE_FO|6")]
+    ledger = fs.read_rows(output / fs.SHADOW, fs.SHADOW_FIELDS)
+    assert {r["signal_contract"] for r in ledger} == {"NSE_FO|4", "NSE_FO|6"}
+
+
+def test_open_position_collected_without_new_signal(tmp_path):
+    sources(tmp_path)
+    first, second = tmp_path / "first", tmp_path / "second"
+    capture(tmp_path, first, FakeAPI(DAY))
+    # No fresh Strong source today, but pending contract needs its observed open.
+    sources(first, DAY)
+    result = capture(first, second, FakeAPI(NEXT), NEXT)
+    assert result["diagnostics"]["swing_source_not_current"] == 1
+    rows = fs.read_rows(second / fs.DAILY, fs.DAILY_FIELDS)
+    assert len(rows) == 2 and rows[-1]["role"] == "held"
+    ledger = fs.read_rows(second / fs.SHADOW, fs.SHADOW_FIELDS)
+    assert len(ledger) == 1 and ledger[0]["entry_day"] == NEXT.isoformat()
+
+
+def test_one_actual_strong_trade_holds_ten_confirmed_sessions():
+    b = bar(DAY, symbol="ABC", expiry="2027-01-28", instrument_key="NSE_FO|4")
+    row = fs.shadow_row(b, fs.FAMILY, fs.VARIANT, "long", "2026-12-24|ABC", 10, None, 10, 5)
+    days = [d.date() for d in pd.bdate_range(NEXT, "2027-01-15") if session("NSE", d.date())][:10]
+    for i, d in enumerate(days, 1):
+        observed = bar(d, symbol="ABC", expiry="2027-01-28", instrument_key="NSE_FO|4")
+        advance(row, observed, d)
+        assert row["days"] == str(i)
+        assert row["status"] == ("open" if i < 10 else "closed")
+    assert row["exit_reason"] == "time_close" and row["exit_day"] == days[-1].isoformat()
+    assert row["entry_day"] == days[0].isoformat() and row["net"]
