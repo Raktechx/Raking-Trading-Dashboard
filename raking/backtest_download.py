@@ -25,7 +25,8 @@ FIELDS = ("timestamp", "open", "high", "low", "close", "volume", "oi")
 ROOT = "backtest-data/v1"
 PAGE = 100
 SHARD_ROWS = 3000
-MAX_TASKS = 100
+MAX_TASKS = 100  # read-only verification slice and legacy default
+MAX_CAPTURE_TASKS = 600  # bounded atomic v1 capture only
 MAX_SECONDS = 1500
 TZ = ZoneInfo("Asia/Kolkata")
 
@@ -228,7 +229,7 @@ def add_plan(store, provider, segment, state, universe, deadline):
 
 
 def run_segment(store, provider, segment, *, max_tasks=MAX_TASKS, seconds=MAX_SECONDS, today=None):
-    if segment not in SEGMENTS or not 1 <= max_tasks <= MAX_TASKS or not 1 <= seconds <= MAX_SECONDS:
+    if segment not in SEGMENTS or not 1 <= max_tasks <= MAX_CAPTURE_TASKS or not 1 <= seconds <= MAX_SECONDS:
         raise DownloadError("invalid bounded segment request")
     store.require_marker(same_run=True)  # privacy + successful write proof before provider discovery
     for prior in SEGMENTS[:SEGMENTS.index(segment)]:
@@ -384,12 +385,14 @@ def main(argv=None):
         print("FAIL")
         return 1
     try:
-        # v1 first two segments are unchanged; high-volume segments use
-        # reviewed atomic-batch storage before their first dispatch.
+        # v1 preserves legacy layout and audits, buffering only capture writes.
+        # Later segments retain their reviewed schema2 capture/audit path.
         from . import backtest_download_batch as batched
+        from . import backtest_download_v1_batch as buffered_v1
         from .backtest_batch_store import BatchStore
         high_volume = args.mode in batched.HIGH_VOLUME
-        store_class = BatchStore if high_volume else PrivateStore
+        buffered = args.mode in SEGMENTS[:2] and not args.verify_only
+        store_class = BatchStore if high_volume or buffered else PrivateStore
         store = store_class(os.environ.get("DATA_REPO_TOKEN"))
         if args.mode == "check":
             store.safe_check()
@@ -405,7 +408,7 @@ def main(argv=None):
             print("FAIL: provider credential unavailable")
             return 1
         provider = Provider(token)
-        capture = batched.run_segment if high_volume else run_segment
+        capture = batched.run_segment if high_volume else buffered_v1.run_segment
         status = capture(store, provider, args.mode)
         print(json.dumps(public_summary(status), sort_keys=True))
         return 0
@@ -437,6 +440,9 @@ def main(argv=None):
                 "invalid private file response": "invalid private file response",
                 "private content exceeds limit": "private content size limit",
                 "private checkpoint changed; reload before retry": "private checkpoint changed",
+                "private immutable batch file differs": "immutable private batch file differs",
+                "private v1 buffer exceeds batch bounds": "private v1 buffer size limit",
+                "private v1 buffer readback failed": "private v1 buffer readback failed",
                 "private branch changed; reload before retry": "private branch changed",
                 "private storage safe check required": "private safety proof missing",
                 "current workflow safe check required": "current safety proof missing",
