@@ -17,6 +17,7 @@ Provider limits (documentation checked December 2026):
 """
 from __future__ import annotations
 
+from collections import OrderedDict
 import csv
 import gzip
 import hashlib
@@ -45,6 +46,7 @@ INDEX_KEYS = {
 COMMODITIES = (
     "GOLD", "GOLDM", "SILVER", "SILVERM", "SILVERMIC",
     "NATURALGAS", "NATGASMINI", "NATGASLITE",
+    "CRUDEOIL", "CRUDEOILM",  # owner-approved private research data only
 )
 SEGMENTS = (
     "stocks_daily", "index_spot", "index_options", "stock_options",
@@ -59,6 +61,9 @@ ROW_FIELDS = ("timestamp", "open", "high", "low", "close", "volume", "oi")
 DAY = timedelta(days=1)
 MAX_MASTER_BYTES = 160 * 1024 * 1024
 MAX_RESPONSE_BYTES = 32 * 1024 * 1024
+# Bound optional in-run expiry catalog reuse. Private resumable plans remain
+# the durable discovery record; errors are never cached as successful catalogs.
+MAX_CONTRACT_CATALOGS = 8
 
 
 class ProviderError(RuntimeError):
@@ -166,6 +171,8 @@ class Provider:
         self.archive_path = Path(archive_path)
         self.index_archive_path = Path(index_archive_path)
         self._masters = {}
+        self._listed_indexes = {}
+        self._contract_catalogs = OrderedDict()
         self._equity_coverage = None
         self._index_coverage = None
         self._expiries = {}
@@ -360,7 +367,8 @@ class Provider:
                     "current_fo_and_archive" if symbol in fo and symbol in archived else
                     "current_fo" if symbol in fo else "existing_archive",
                     "equity", archived.get(symbol) if segment == "stocks_daily" else None,
-                ) for symbol in sorted(symbols)
+                ) for symbol in sorted(symbols, key=(lambda sym: (sym not in fo, sym))
+                                       if segment == "stocks_5minute" else None)
             ]
             if segment == "futures":
                 result = indexes + result
@@ -451,19 +459,49 @@ class Provider:
     def _listed_contracts(self, identity, expected):
         exchange = ("MCX" if identity["kind"] == "commodity" else
                     "BSE" if identity["symbol"] == "SENSEX" else "NSE")
-        result = []
-        for row in self._master(exchange):
-            if row.get("segment") != exchange + "_FO" or row.get("instrument_type") not in expected:
-                continue
-            if identity["kind"] == "commodity":
-                name = row.get("trading_symbol")
-                code = row.get("underlying_symbol") or (name.split()[0] if isinstance(name, str) and name else None)
-                if code != identity["symbol"]:
+        # Build once per exchange: later symbols avoid repeatedly scanning the
+        # potentially large BOD master. Only references, not copied catalogs.
+        if exchange not in self._listed_indexes:
+            catalog = {}
+            for row in self._master(exchange):
+                kind = row.get("instrument_type")
+                if row.get("segment") != exchange + "_FO" or kind not in ("FUT", "CE", "PE"):
                     continue
-            elif row.get("underlying_key") != identity["key"]:
-                continue
-            result.append(row)
-        return result
+                if exchange == "MCX":
+                    if kind != "FUT":
+                        continue
+                    # The contract name's exact product prefix distinguishes
+                    # CRUDEOIL from CRUDEOILM (and unlike-product contracts).
+                    # A mini could reference the base underlying in metadata;
+                    # never assign it to the base product solely on that basis.
+                    name = row.get("trading_symbol")
+                    code = name.split()[0] if isinstance(name, str) and name.split() else None
+                    if code not in COMMODITIES:
+                        continue
+                else:
+                    code = row.get("underlying_key")
+                    if not isinstance(code, str):
+                        continue
+                catalog.setdefault((code, kind), []).append(row)
+            self._listed_indexes[exchange] = catalog
+        code = identity["symbol"] if exchange == "MCX" else identity["key"]
+        return [row for kind in expected
+                for row in self._listed_indexes[exchange].get((code, kind), ())]
+
+    def _expired_contract_catalog(self, endpoint, key, expiry):
+        """Cache a bounded number of successful catalogs for the same run."""
+        cache_key = (endpoint, key, expiry)
+        if cache_key not in self._contract_catalogs:
+            rows = self._api_data(f"/v2/expired-instruments/{endpoint}/contract", {
+                "instrument_key": key, "expiry_date": expiry.isoformat(),
+            })
+            if not isinstance(rows, list):
+                raise ProviderError("invalid_contract_response", retryable=True)
+            self._contract_catalogs[cache_key] = rows
+            if len(self._contract_catalogs) > MAX_CONTRACT_CATALOGS:
+                self._contract_catalogs.popitem(last=False)
+        self._contract_catalogs.move_to_end(cache_key)
+        return self._contract_catalogs[cache_key]
 
     def _contract_windows(self, segment, identity, contract, start, end, *, expired,
                           interval, earliest_expiry=None):
@@ -518,9 +556,7 @@ class Provider:
         endpoint = "option" if segment in ("index_options", "stock_options") else "future"
         for expiry in selected:
             try:
-                rows = self._api_data(f"/v2/expired-instruments/{endpoint}/contract", {
-                    "instrument_key": identity["key"], "expiry_date": expiry.isoformat(),
-                })
+                rows = self._expired_contract_catalog(endpoint, identity["key"], expiry)
             except ProviderError as exc:
                 if exc.fatal:
                     raise
@@ -601,8 +637,16 @@ class Provider:
         start, end = as_date(start), as_date(end)
         if not REQUEST_FLOOR <= start <= end <= self.today:
             raise ProviderError("invalid_requested_range")
+        seen = {}
         for identity in self.universe(segment) if universe is None else universe:
-            _symbol(identity.get("symbol"))
+            symbol = _symbol(identity.get("symbol"))
+            if symbol in seen:
+                if identity != seen[symbol]:
+                    raise ProviderError("conflicting_universe_identity")
+                # The same identity would yield the same task IDs and duplicate
+                # every provider request. Skip it before beginning discovery.
+                continue
+            seen[symbol] = dict(identity)
             if identity.get("kind") == "commodity":
                 if segment != "commodities" or identity["symbol"] not in COMMODITIES:
                     raise ProviderError("invalid_commodity_universe")
