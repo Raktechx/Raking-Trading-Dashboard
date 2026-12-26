@@ -77,7 +77,7 @@ svg text{fill:var(--mute);font-size:10px}
 .hero{background:linear-gradient(180deg,#121b2e,#0f1626);border:1px solid #1c2640;border-radius:18px;padding:18px;margin-bottom:12px}
 .hero .l{color:var(--mute);font-size:.7rem;text-transform:uppercase;letter-spacing:1px}.hero .v{font-size:2.2rem;font-weight:800;margin-top:6px}
 .hero .s{color:var(--mute);font-size:.8rem;margin-top:4px}.two{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:6px}
-.segs{display:flex;gap:6px;margin:0 0 12px}.sg{background:transparent;color:var(--mute);border:1px solid var(--line);border-radius:99px;padding:5px 14px;font-size:.8rem;cursor:pointer}
+.segs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}.sg{background:transparent;color:var(--mute);border:1px solid var(--line);border-radius:99px;padding:5px 14px;font-size:.8rem;cursor:pointer}
 .sg.on{color:var(--gold);border-color:#e6c27a66;background:#e6c27a14}.logo{font-size:.95rem;font-weight:800}
 """ + journal.CSS
 
@@ -207,7 +207,7 @@ def _swing() -> str:
 def _chips(cur: str) -> str:
     return "<div class='segs'>" + "".join(
         f"<button class='sg{' on' if t == cur else ''}' onclick=\"show('{t}',1)\">{n}</button>"
-        for t, n in (("ov", "All"), ("idx", "Index"), ("stk", "Stocks"), ("swg", "Swing"))) + "</div>"
+        for t, n in (("ov", "All"), ("idx", "Index"), ("stk", "Stocks"), ("swg", "Swing"), ("fut", "Futures"), ("com", "Commodities"))) + "</div>"
 
 
 def _segtable(rows) -> str:
@@ -327,7 +327,7 @@ def build(out: dict | None, saved: dict, market_status: str) -> Path:
     nav = "".join(f"<button class='tb' data-t='{t}' onclick=\"show('{t}',1)\">{n}</button>" for t, n in
                   (("ov", "Today"), ("trd", "Trades"), ("jrn", "Journal"), ("rep", "Reports"), ("rul", "Rules")))
     d_idx, d_stk, d_swg = (reports._trades(saved, "Index options"), reports._trades(saved, "Stock options"), reports._swing_trades())
-    segcards = _segtable([("Index", d_idx), ("Stocks", d_stk), ("Swing", d_swg)])
+    segcards = _segtable([("Index", d_idx), ("Stocks", d_stk), ("Swing", d_swg)]) + "<div class='lead'>Futures and Commodities: planned, strategy to be built.</div>"
     today_html = "".join(_sig(x) for x in sorted(today_sigs, key=lambda z: z["signal_time"], reverse=True)) or \
         "<div class='empty'>No signal today yet. Signals only come when every filter passes.</div>"
     idx_rec, stk_rec, swg_rec = (reports.segment(saved, n) for n in reports.SEGMENTS)
@@ -361,6 +361,10 @@ def build(out: dict | None, saved: dict, market_status: str) -> Path:
 <div class="sec">Live now</div><div class="card"><div class="mute">Being checked now: {cand}</div>{stock_html}</div>
 <div class="sec">Why no signal?</div>{why}
 <div class="sec">Record (paper trades)</div>{stk_rec}</div>
+<div class="pn" id="p-fut">{_chips('fut')}<h2>Futures</h2><div class="lead">Index and stock futures. Planned segment, paper trading only.</div>
+<div class="card"><div class="empty">Strategy not built yet. Nothing is scanned or alerted here, and no trades are recorded. This page fills in once the strategy is approved.</div></div></div>
+<div class="pn" id="p-com">{_chips('com')}<h2>Commodities</h2><div class="lead">Commodity markets. Planned segment, paper trading only.</div>
+<div class="card"><div class="empty">Strategy not built yet. Nothing is scanned or alerted here, and no trades are recorded. This page fills in once the strategy is approved.</div></div></div>
 <div class="pn" id="p-swg">{_chips('swg')}<h2>Swing trades</h2><div class="lead">Shares, not options. Leader pullbacks (RSI2 below 2), limit buy 2% under the close, 10-day hold.</div>
 <div class="sec">Open and waiting</div>{swing}
 <div class="sec">Record</div>{swg_rec}</div>
@@ -372,10 +376,10 @@ def build(out: dict | None, saved: dict, market_status: str) -> Path:
 <footer>Paper trading only. Results are after brokerage, taxes and charges. Not investment advice.</footer>
 </div><script>
 function show(t,sc){{document.querySelectorAll('.pn').forEach(e=>e.style.display=e.id=='p-'+t?'block':'none');
-var m={{idx:'ov',stk:'ov',swg:'ov'}}[t]||t;document.querySelectorAll('.nav .tb').forEach(b=>b.classList.toggle('on',b.dataset.t==m));
+var m={{idx:'ov',stk:'ov',swg:'ov',fut:'ov',com:'ov'}}[t]||t;document.querySelectorAll('.nav .tb').forEach(b=>b.classList.toggle('on',b.dataset.t==m));
 try{{history.replaceState(null,'','#'+t)}}catch(e){{}}if(sc)window.scrollTo(0,0)}}
 {extra_js}
-var _t=location.hash.slice(1);show(['ov','idx','stk','swg','trd','jrn','rep','rul'].indexOf(_t)>=0?_t:'ov',0);
+var _t=location.hash.slice(1);show(['ov','idx','stk','swg','fut','com','trd','jrn','rep','rul'].indexOf(_t)>=0?_t:'ov',0);
 </script></body></html>"""
     path = DOCS / "index.html"
     path.write_text(re.sub("[\U0001F300-\U0001FAFF\uFE0F]\\s?", "", page), encoding="utf-8")
