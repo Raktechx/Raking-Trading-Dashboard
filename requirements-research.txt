@@ -1,0 +1,19 @@
+# Optional RESEARCH-ONLY dependencies. Not installed by scan/swing/watchdog
+# (requirements-scan.txt) or the Streamlit app (requirements.txt).
+# Install explicitly for backtests/analysis:  pip install -r requirements-research.txt
+# Rules: docs/research-tools.md (pre-register, nested walk-forward,
+# never tune on judging/prospective data).
+-r requirements-scan.txt
+
+# Fast columnar queries over downloaded historical shards (Parquet/CSV).
+duckdb>=2.0,<3
+# False-signal / regime classification with proper time-series validation.
+scikit-learn>=1.10,<2
+# Parameter search INSIDE training folds only (see overfitting guards).
+optuna>=5.1,<6
+
+# Deferred (do not add yet, see docs/research-tools.md):
+# quantstats - pulls yfinance/matplotlib/seaborn; our R-based reports suffice
+# xgboost    - ~56-66 MB wheel + nvidia-nccl on Linux; needs far more labelled
+#              trades than we have (prospective n=0) before it can help
+# shap       - only useful after a validated model exists; forces numpy>=2
