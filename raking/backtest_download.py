@@ -16,7 +16,7 @@ import time
 from zoneinfo import ZoneInfo
 
 from .backtest_download_provider import Provider, ProviderError
-from .backtest_private_store import PrivateStore, StoreError
+from .backtest_private_store import PrivateStore, StoreError, check_diagnostic
 
 SEGMENTS = ("stocks_daily", "index_spot", "index_options", "stock_options",
             "futures", "commodities", "stocks_5minute")
@@ -406,7 +406,10 @@ def main(argv=None):
         # error codes; the provider class exposes only static classifications.
         print("FAIL: provider access or response unavailable")
         return 1
-    except (StoreError, DownloadError):
+    except StoreError as exc:
+        print(f"FAIL: {check_diagnostic(exc)}" if args.mode == "check" else "FAIL: private storage or checkpoint verification")
+        return 1
+    except DownloadError:
         print("FAIL" if args.mode == "check" else "FAIL: private storage or checkpoint verification")
         return 1
     except Exception:

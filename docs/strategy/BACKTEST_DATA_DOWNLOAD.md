@@ -16,7 +16,9 @@ public checkout, public workflow artifacts, cache, stdout, or comments.
    segment **check**. The existing secret named DATA_REPO_TOKEN is confined
    to this job; it GETs the exact private destination's metadata, writes
    only the dedicated README.backtest-data-check.md marker and verifies
-   the readback. Logs say PASS or FAIL. A failed check means STOP, no
+   the readback. Check-mode logs say PASS or FAIL with an allowlisted
+   diagnostic category and, where relevant, a numeric HTTP status only.
+   No response data or credentials appear. A failed check means STOP, no
    market-data requests; do not paste credentials into an issue.
 3. Only after the successful marker check, dispatch each segment in order,
    one per run (repeat until complete or complete_with_gaps):
