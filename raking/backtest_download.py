@@ -372,7 +372,7 @@ def public_summary(state):
 
 def main(argv=None):
     parser = argparse.ArgumentParser()
-    parser.add_argument("mode", choices=("check", *SEGMENTS))
+    parser.add_argument("mode", choices=("check", "repair_index_options", *SEGMENTS))
     parser.add_argument("--verify-only", action="store_true")
     parser.add_argument("--offset", type=int, default=0)
     args = parser.parse_args(argv)
@@ -390,15 +390,23 @@ def main(argv=None):
         from . import backtest_download_batch as batched
         from . import backtest_download_v1_batch as buffered_v1
         from .backtest_batch_store import BatchStore
+        from . import backtest_index_recovery as recovery
+        repair = args.mode == recovery.MODE
         high_volume = args.mode in batched.HIGH_VOLUME
         buffered = args.mode in SEGMENTS[:2] and not args.verify_only
-        store_class = BatchStore if high_volume or buffered else PrivateStore
+        store_class = BatchStore if high_volume or buffered or repair else PrivateStore
         store = store_class(os.environ.get("DATA_REPO_TOKEN"))
         if args.mode == "check":
             store.safe_check()
             print("PASS")
             return 0
         store.require_marker(same_run=True)
+        if repair:
+            if args.offset != 0:
+                raise DownloadError("index options timestamp recovery integrity failed")
+            if args.verify_only:
+                print(json.dumps(recovery.verify(store), sort_keys=True))
+                return 0
         if args.verify_only:
             verify = batched.verify_segment if high_volume else verify_segment
             print(json.dumps(verify(store, args.mode, args.offset), sort_keys=True))
@@ -407,10 +415,21 @@ def main(argv=None):
         if not token:
             print("FAIL: provider credential unavailable")
             return 1
+        if repair:
+            print(json.dumps(recovery.run(store, Provider(token)), sort_keys=True))
+            return 0
+        overlay = recovery.require_recovery(store) if args.mode == "index_options" else None
         provider = Provider(token)
         capture = batched.run_segment if high_volume else buffered_v1.run_segment
         status = capture(store, provider, args.mode)
-        print(json.dumps(public_summary(status), sort_keys=True))
+        result = public_summary(status)
+        if overlay is not None:
+            result["recovery_overlay"] = overlay
+            result["effective_tasks"] = status["tasks"]
+            result["effective_priced"] = status["priced"] + overlay["priced"]
+            result["effective_missing"] = status["missing"] - overlay["priced"]
+            result["effective_rows"] = status["rows"] + overlay["rows"]
+        print(json.dumps(result, sort_keys=True))
         return 0
     except ProviderError as exc:
         # Never print exception messages, payloads, URLs or untrusted codes.
@@ -470,6 +489,7 @@ def main(argv=None):
             "previous segment not complete": "previous segment incomplete",
             "batched checkpoint readback failed": "batched checkpoint readback failed",
             "private bundle checksum mismatch": "private bundle integrity failed",
+            "index options timestamp recovery integrity failed": "index options recovery not verified or integrity failed",
         }.get(exc.args[0] if len(exc.args) == 1 and type(exc.args[0]) is str else "",
               "private checkpoint verification failed")
         print("FAIL" if args.mode == "check" else f"FAIL: {category}")

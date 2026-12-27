@@ -104,7 +104,7 @@ def run_probe(store, provider_class, token):
     class ProbeProvider(provider_class):
         summary = None
 
-        def _normalize(self, rows, start, end, interval):
+        def _normalize(self, rows, start, end, interval, *, admit_session_open=False):
             if interval != "day" or self.summary is not None:
                 raise ValueError("diagnostic call limit")
             self.summary = timestamp_summary(rows, start, end)

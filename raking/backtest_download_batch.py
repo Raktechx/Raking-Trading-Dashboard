@@ -269,8 +269,9 @@ def run_segment(store, provider, segment, *, max_tasks=MAX_TASKS, seconds=MAX_SE
     return state
 
 
-def verify_batch(store, segment, index, previous_hash, start_offset):
-    m=store.read_json(batch_path(segment,index))
+def verify_batch(store, segment, index, previous_hash, start_offset, *, manifest_path=None):
+    path = manifest_path or batch_path(segment,index)
+    m=store.read_json(path)
     if (not isinstance(m,dict) or m.get("schema")!=2 or m.get("batch")!=index
             or m.get("segment")!=segment or m.get("previous_hash")!=previous_hash
             or m.get("first_task_offset")!=start_offset
@@ -288,7 +289,7 @@ def verify_batch(store, segment, index, previous_hash, start_offset):
             raise v1.DownloadError("invalid per-task manifest")
         expected[ident]=dict(rows=e["rows"],first=e["first_date"],last=e["last_date"])
     actual={i:dict(rows=0,first=None,last=None) for i in expected}
-    prefix=batch_path(segment,index).rsplit("/",1)[0]
+    prefix=path.rsplit("/",1)[0]
     for i,shard in enumerate(m["shards"]):
         p=f"{prefix}/candles-{i:04d}.csv.gz"
         if shard.get("path")!=p:
