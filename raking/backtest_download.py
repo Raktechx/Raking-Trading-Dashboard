@@ -304,6 +304,129 @@ def run_segment(store, provider, segment, *, max_tasks=MAX_TASKS, seconds=MAX_SE
     return state
 
 
+def _audit_counts():
+    return dict(tasks=0, priced=0, existing=0, missing=0, rows=0, gap_windows=0,
+                observed_first=None, observed_last=None)
+
+
+def _audit_day(value, start, end):
+    if (type(value) is not str or not re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}", value)
+            or not start <= as_day(value) <= end):
+        raise DownloadError("invalid audit date")
+    return value
+
+
+def _audit_result(counts, result, task):
+    """Reconcile record metadata after immutable shard byte verification.
+
+    Candidate gap lists remain metadata, not independently reconstructed market
+    sessions. Existing archive windows still require separate archive audit.
+    """
+    status = result["status"]
+    start, end = as_day(task["start"]), as_day(task["end"])
+    planned = task.get("status")
+    if (planned == "existing") != (status == "existing") or (
+            planned == "unavailable" and status != "unavailable"):
+        raise DownloadError("audit task status mismatch")
+    gaps = result.get("weekday_without_candle")
+    intraday = result.get("intraday_gap_intervals")
+    if (not isinstance(gaps, list) or type(intraday) is not int or intraday < 0
+            or any(not isinstance(day, str) for day in gaps)):
+        raise DownloadError("invalid audit gap metadata")
+    for day in gaps:
+        _audit_day(day, start, end)
+        if as_day(day).weekday() >= 5:
+            raise DownloadError("invalid audit gap metadata")
+    if gaps != sorted(set(gaps)) or (status == "existing" and (gaps or intraday)):
+        raise DownloadError("invalid audit gap metadata")
+    first, last = result.get("first_date"), result.get("last_date")
+    if status == "priced":
+        _audit_day(first, start, end)
+        _audit_day(last, start, end)
+        # verify_shard already compared these dates against immutable bytes.
+        # Require them, rather than permitting silently absent shard metadata.
+        shard_firsts, shard_lasts = [], []
+        for shard in result["shards"]:
+            shard_firsts.append(_audit_day(shard.get("first_date"), start, end))
+            shard_lasts.append(_audit_day(shard.get("last_date"), start, end))
+        if (first != min(shard_firsts) or last != max(shard_lasts)
+                or any(a > b for a, b in zip(shard_firsts, shard_lasts))):
+            raise DownloadError("audit record date mismatch")
+    elif first is not None or last is not None:
+        raise DownloadError("audit record date mismatch")
+    counts["tasks"] += 1
+    counts[status if status != "unavailable" else "missing"] += 1
+    counts["rows"] += result["rows"]
+    if status == "unavailable" or gaps or intraday:
+        counts["gap_windows"] += 1
+    if first is not None:
+        counts["observed_first"] = min(counts["observed_first"] or first, first)
+        counts["observed_last"] = max(counts["observed_last"] or last, last)
+
+
+def reconcile_v1_verification_slices(slices):
+    """Combine contiguous verified slices for one final v1 manifest.
+
+    Caller supplies successful aggregate-only verify job outputs, in offset
+    order. No requests, raw data, paths, credentials or repository mutation.
+    """
+    if not isinstance(slices, list) or not slices:
+        raise DownloadError("audit slices missing")
+    if any(not isinstance(item, dict) for item in slices):
+        raise DownloadError("invalid audit slice")
+    first = slices[0]
+    expected, digest = first.get("manifest_summary"), first.get("manifest_sha256")
+    if (not isinstance(expected, dict) or expected.get("status") not in
+            ("complete", "complete_with_gaps") or
+            not re.fullmatch(r"[a-f0-9]{64}", str(digest))):
+        raise DownloadError("audit requires final manifest")
+    n = expected.get("tasks")
+    if type(n) is not int or n < 1:
+        raise DownloadError("invalid audit task count")
+    totals, offset = _audit_counts(), 0
+    for i, item in enumerate(slices):
+        if (item.get("status") != "verified_slice" or item.get("manifest_sha256") != digest
+                or item.get("manifest_summary") != expected or item.get("segment") != expected.get("segment")
+                or type(item.get("offset")) is not int or item["offset"] != offset
+                or item.get("manifest_tasks") != n):
+            raise DownloadError("audit slice mismatch")
+        c = item.get("verified_summary")
+        if not isinstance(c, dict) or set(c) != set(totals):
+            raise DownloadError("invalid audit slice totals")
+        for k in ("tasks", "priced", "existing", "missing", "rows", "gap_windows"):
+            if type(c[k]) is not int or c[k] < 0:
+                raise DownloadError("invalid audit slice totals")
+            totals[k] += c[k]
+        if (not 1 <= c["tasks"] <= MAX_TASKS or c["tasks"] != item.get("verified_tasks")
+                or c["rows"] != item.get("verified_rows")
+                or c["priced"] + c["existing"] + c["missing"] != c["tasks"]
+                or not c["missing"] <= c["gap_windows"] <= c["tasks"]
+                or c["rows"] < c["priced"]):
+            raise DownloadError("invalid audit slice totals")
+        a, b = c["observed_first"], c["observed_last"]
+        if c["priced"]:
+            _audit_day(a, as_day(expected["start"]), as_day(expected["end"]))
+            _audit_day(b, as_day(expected["start"]), as_day(expected["end"]))
+            if a > b:
+                raise DownloadError("invalid audit slice dates")
+            totals["observed_first"] = min(totals["observed_first"] or a, a)
+            totals["observed_last"] = max(totals["observed_last"] or b, b)
+        elif a is not None or b is not None or c["rows"]:
+            raise DownloadError("invalid audit slice dates")
+        offset += c["tasks"]
+        if offset > n or item.get("next_offset") != (offset if offset < n else None):
+            raise DownloadError("audit slice offset mismatch")
+        if offset == n and i != len(slices) - 1:
+            raise DownloadError("extra audit slice")
+    if offset != n or any(expected.get(k) != v for k, v in totals.items()):
+        raise DownloadError("audit aggregate mismatch")
+    predicted = "complete_with_gaps" if totals["gap_windows"] or not (totals["priced"] or totals["existing"]) else "complete"
+    if expected["status"] != predicted:
+        raise DownloadError("audit aggregate status mismatch")
+    return dict(status="verified_manifest_metadata", manifest_sha256=digest,
+                segment=expected["segment"], **totals)
+
+
 def verify_segment(store, segment, offset=0):
     """Read-only bounded audit of persisted task manifests and gzip shards.
 
@@ -325,6 +448,9 @@ def verify_segment(store, segment, offset=0):
         raise DownloadError("verification offset exceeds completed tasks")
     stop = min(state["tasks"], offset + MAX_TASKS)
     checked, count, rows = 0, 0, 0
+    counts = _audit_counts()
+    manifest_hash = stable(state)
+    seen = set()
     plans = [dict(pl, committed=pl["tasks"]) for pl in state["completed_plans"]]
     if state.get("generation"):
         committed = state["page"] * PAGE + state["task_index"]
@@ -353,15 +479,33 @@ def verify_segment(store, segment, offset=0):
                         raise DownloadError("manifest segment mismatch")
                     ident = stable(task)
                     r = verified_result(store, store.read_json(task_path(segment, ident)), task, ident)
+                    if ident in seen:
+                        raise DownloadError("duplicate audit task")
+                    seen.add(ident)
+                    _audit_result(counts, r, task)
                     rows += r["rows"]
                     checked += 1
                 count += 1
     if checked != stop - offset:
         raise DownloadError("manifest audit coverage mismatch")
-    return dict(segment=segment, status="verified_slice", offset=offset,
-                verified_tasks=checked, verified_rows=rows,
-                next_offset=stop if stop < state["tasks"] else None,
-                manifest_tasks=state["tasks"])
+    # Re-read the checkpoint to reject mutation during this bounded slice.
+    if stable(store.read_json(state_path(segment))) != manifest_hash:
+        raise DownloadError("audit manifest changed")
+    # Only fixed aggregate fields and a digest are emitted. Raw task IDs,
+    # instruments, paths and candle rows never appear in the public summary.
+    summary = dict(segment=segment, status=state["status"], start=state["start"],
+                   end=state["end"], **{key: state[key] for key in counts})
+    for value in (summary["observed_first"], summary["observed_last"]):
+        if value is not None:
+            _audit_day(value, START, as_day(state["end"]))
+    result = dict(segment=segment, status="verified_slice", offset=offset,
+                  verified_tasks=checked, verified_rows=rows,
+                  next_offset=stop if stop < state["tasks"] else None,
+                  manifest_tasks=state["tasks"], manifest_sha256=manifest_hash,
+                  manifest_summary=summary, verified_summary=counts)
+    if state["status"] != "in_progress" and offset == 0 and result["next_offset"] is None:
+        reconcile_v1_verification_slices([result])
+    return result
 
 
 def public_summary(state):
@@ -484,6 +628,8 @@ def main(argv=None):
             "candle outside requested window": "candle outside requested window",
             "naive candle timestamp": "candle timezone missing",
             "private shard verification failed": "private shard integrity failed",
+            "audit aggregate mismatch": "private audit aggregate mismatch",
+            "audit manifest changed": "private audit manifest changed",
             "private task manifest readback failed": "task manifest readback failed",
             "segment manifest readback failed": "segment manifest readback failed",
             "previous segment not complete": "previous segment incomplete",

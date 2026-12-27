@@ -146,3 +146,125 @@ def test_private_manifest_verification_complete_and_partial():
     store.shards.clear()
     with pytest.raises(d.DownloadError, match="shard"):
         d.verify_segment(store, "stocks_daily")
+
+
+
+@pytest.mark.parametrize("altered", [
+    {"rows": 3},
+    {"priced": 1, "existing": 1},
+    {"gap_windows": 2},
+    {"observed_last": "2019-01-03"},
+    {"status": "complete_with_gaps"},
+])
+def test_final_audit_reconciles_aggregate(altered):
+    s, p = MemoryStore(), FakeProvider()
+    state = d.run_segment(s, p, "stocks_daily", today=date(2019, 1, 3))
+    s.values[d.state_path("stocks_daily")] = dict(state, **altered)
+    with pytest.raises(d.DownloadError, match="audit aggregate"):
+        d.verify_segment(s, "stocks_daily")
+    assert p.calls == 2
+
+
+def test_verified_slices_bind_same_manifest_and_reconcile(monkeypatch):
+    s, p = MemoryStore(), FakeProvider()
+    state = d.run_segment(s, p, "stocks_daily", today=date(2019, 1, 3))
+    monkeypatch.setattr(d, "MAX_TASKS", 1)
+    left = d.verify_segment(s, "stocks_daily", offset=0)
+    right = d.verify_segment(s, "stocks_daily", offset=1)
+    assert left["manifest_sha256"] == right["manifest_sha256"] == d.stable(state)
+    assert left["next_offset"] == 1 and right["next_offset"] is None
+    totals = d.reconcile_v1_verification_slices([left, right])
+    assert totals["status"] == "verified_manifest_metadata"
+    assert totals["tasks"] == totals["priced"] == totals["rows"] == 2
+    assert totals["observed_first"] == "2019-01-01"
+    assert totals["observed_last"] == "2019-01-02"
+    for wrong in ([left], [right, left], [left, left], [left, right, right]):
+        with pytest.raises(d.DownloadError):
+            d.reconcile_v1_verification_slices(wrong)
+    changed = copy.deepcopy(right)
+    changed["manifest_sha256"] = "0" * 64
+    with pytest.raises(d.DownloadError, match="slice mismatch"):
+        d.reconcile_v1_verification_slices([left, changed])
+    changed = copy.deepcopy(right)
+    changed["verified_summary"]["priced"] = 0
+    changed["verified_summary"]["existing"] = 1
+    changed["verified_summary"]["rows"] = 0
+    changed["verified_rows"] = 0
+    changed["verified_summary"]["observed_first"] = None
+    changed["verified_summary"]["observed_last"] = None
+    with pytest.raises(d.DownloadError, match="aggregate mismatch"):
+        d.reconcile_v1_verification_slices([left, changed])
+    assert p.calls == 2
+
+
+def test_audit_result_dates_must_match_verified_shards():
+    s, p = MemoryStore(), FakeProvider()
+    d.run_segment(s, p, "stocks_daily", today=date(2019, 1, 3))
+    record = next(path for path in s.values if "/records/" in path)
+    s.values[record]["first_date"] = "2019-01-02"
+    with pytest.raises(d.DownloadError, match="audit date|audit record date"):
+        d.verify_segment(s, "stocks_daily")
+
+
+def test_audit_rejects_duplicate_task_within_slice():
+    s, p = MemoryStore(), FakeProvider()
+    d.run_segment(s, p, "stocks_daily", today=date(2019, 1, 3))
+    page_path = next(path for path in s.values if "/plans/" in path)
+    tasks = s.values[page_path]["tasks"]
+    tasks[1] = copy.deepcopy(tasks[0])
+    with pytest.raises(d.DownloadError, match="duplicate audit task"):
+        d.verify_segment(s, "stocks_daily")
+
+
+def test_audit_rejects_checkpoint_change_during_read():
+    class ChangedStore(MemoryStore):
+        reads = 0
+        armed = False
+
+        def read_json(self, path):
+            data = super().read_json(path)
+            if self.armed and path == d.state_path("stocks_daily"):
+                self.reads += 1
+                if self.reads > 1:
+                    data["rows"] += 1
+            return data
+
+    s, p = ChangedStore(), FakeProvider()
+    d.run_segment(s, p, "stocks_daily", today=date(2019, 1, 3))
+    s.armed = True
+    with pytest.raises(d.DownloadError, match="audit manifest changed"):
+        d.verify_segment(s, "stocks_daily")
+
+
+def test_partial_audit_not_final_reconciliation():
+    s, p = MemoryStore(), FakeProvider()
+    d.run_segment(s, p, "stocks_daily", max_tasks=1, today=date(2019, 1, 3))
+    partial = d.verify_segment(s, "stocks_daily")
+    assert partial["verified_summary"]["rows"] == 1
+    with pytest.raises(d.DownloadError, match="requires final"):
+        d.reconcile_v1_verification_slices([partial])
+
+
+def test_final_audit_mixed_existing_gap_and_priced_records():
+    class Mixed(FakeProvider):
+        def list_tasks(self, segment, start, end, *, universe=None):
+            base = next(super().list_tasks(segment, start, end, universe=universe))
+            yield dict(base, status="existing", reason="archive_bounds")
+            yield dict(base, start="2019-01-02", end="2019-01-02",
+                       status="unavailable", reason="provider_floor")
+            yield dict(base, start="2019-01-03", end="2019-01-04")
+
+    s, p = MemoryStore(), Mixed()
+    state = d.run_segment(s, p, "stocks_daily", today=date(2019, 1, 4))
+    before = copy.deepcopy(s.values)
+    result = d.verify_segment(s, "stocks_daily")
+    totals = d.reconcile_v1_verification_slices([result])
+    assert state["status"] == "complete_with_gaps"
+    assert totals["tasks"] == 3 and totals["rows"] == totals["priced"] == 1
+    assert totals["existing"] == totals["missing"] == 1
+    assert totals["gap_windows"] == 2
+    assert p.calls == 1 and s.values == before
+    # Output is only aggregate metadata, not record identities or market rows.
+    import json
+    encoded = json.dumps(result)
+    assert "FIXTURE" not in encoded and "candles/" not in encoded
