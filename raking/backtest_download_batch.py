@@ -119,7 +119,7 @@ def tally(state, entries):
             state["observed_last"] = max(state["observed_last"] or r["last_date"], r["last_date"])
 
 
-def publish_batch(store, state, tasks, entries, rows):
+def publish_batch(store, state, tasks, entries, rows, *, page_length=None):
     """Publish one immutable batch atomically along with updated private cursor."""
     before = copy.deepcopy(state)
     segment, index = state["segment"], state["batch_count"]
@@ -147,6 +147,13 @@ def publish_batch(store, state, tasks, entries, rows):
     next_state=copy.deepcopy(state)
     tally(next_state, entries)
     next_state["task_index"] += len(tasks)
+    if page_length is not None:
+        if type(page_length) is not int or not 0 < page_length <= v1.PAGE or next_state["task_index"] > page_length:
+            raise v1.DownloadError("invalid batch plan boundary")
+        if next_state["task_index"] == page_length:
+            # Advance atomically with the final batch instead of a second
+            # cursor-only Git transaction. Older boundary cursors still resume.
+            next_state.update(page=state["page"] + 1, task_index=0)
     next_state["batch_count"] += 1
     next_state["batch_tip"] = v1.stable(manifest)
     validate_state(next_state, segment)
@@ -224,6 +231,7 @@ def run_segment(store, provider, segment, *, max_tasks=MAX_TASKS, seconds=MAX_SE
     if not isinstance(universe,list) or len(universe) != state["universe_count"] or v1.stable(universe) != state["universe_hash"]:
         raise v1.DownloadError("private universe verification failed")
     deadline, processed = time.monotonic()+seconds,0
+    cached_page_path, cached_page = None, None
     while state["symbol_index"] < len(universe) and processed < max_tasks:
         if time.monotonic() >= deadline:
             break
@@ -236,8 +244,12 @@ def run_segment(store, provider, segment, *, max_tasks=MAX_TASKS, seconds=MAX_SE
             state.update(symbol_index=state["symbol_index"]+1,generation=None,page=0,task_index=0)
             persist_cursor(store,state,before)
             continue
-        page = store.read_json(f"{prefix}/{state['page']:05d}.json")
-        planned = page.get("tasks") if isinstance(page,dict) else None
+        page_path = f"{prefix}/{state['page']:05d}.json"
+        if page_path != cached_page_path:
+            # Discovery pages are immutable, and one writer owns this run.
+            cached_page = store.read_json(page_path)
+            cached_page_path = page_path
+        planned = cached_page.get("tasks") if isinstance(cached_page,dict) else None
         if not isinstance(planned,list) or not 0 < len(planned) <= v1.PAGE or state["task_index"] > len(planned):
             raise v1.DownloadError("invalid private plan")
         cursor = state["task_index"]
@@ -257,7 +269,7 @@ def run_segment(store, provider, segment, *, max_tasks=MAX_TASKS, seconds=MAX_SE
             selected.append(task);entries.append(result);rows.extend(data)
         if not selected:
             break
-        publish_batch(store,state,selected,entries,rows)
+        publish_batch(store,state,selected,entries,rows,page_length=len(planned))
         processed+=len(selected)
     if state["symbol_index"]==len(universe):
         before=copy.deepcopy(state)
