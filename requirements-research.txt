@@ -10,8 +10,8 @@
 duckdb>=2.0,<3
 # False-signal / regime classification with proper time-series validation.
 scikit-learn>=1.10,<2
-# Profitability/risk statistics on our own R-based series only
-# (never its yfinance fetching; see docs/research-tools.md caveats).
+# Descriptive stats only on validated daily fractional-return series
+# (never raw R, never its yfinance fetching; see docs/research-tools.md).
 quantstats>=0.0.86,<0.1
 
 # Guarded later (do not add yet, see docs/research-tools.md):
