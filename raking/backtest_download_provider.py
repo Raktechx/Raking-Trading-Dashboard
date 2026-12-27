@@ -26,7 +26,7 @@ import json
 import math
 import re
 import time
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, time as clock_time, timedelta
 from pathlib import Path
 from urllib.parse import quote
 from zoneinfo import ZoneInfo
@@ -709,11 +709,21 @@ class Provider:
             return out
         if not isinstance(data, dict) or not isinstance(data.get("candles"), list):
             raise ProviderError("invalid_candle_response", retryable=True)
-        return self._normalize(data["candles"], start, end, interval)
+        # Only the sampled expired NSE index-option daily endpoint has
+        # evidence of session-open labelling. Keep all other routes strict.
+        admit_session_open = (
+            interval == "day"
+            and source == "upstox_expired_v2"
+            and task.get("segment") == "index_options"
+            and key.startswith("NSE_FO|")
+        )
+        return self._normalize(data["candles"], start, end, interval,
+                               admit_session_open=admit_session_open)
 
     @staticmethod
-    def _normalize(rows, start, end, interval):
+    def _normalize(rows, start, end, interval, *, admit_session_open=False):
         normalized = {}
+        daily_stamps = {}
         for row in rows:
             if not isinstance(row, list) or len(row) not in (6, 7) or not isinstance(row[0], str):
                 raise ProviderError("invalid_candle_row", fatal=False)
@@ -726,8 +736,16 @@ class Provider:
                 raise ProviderError("invalid_candle_timestamp", fatal=False) from None
             if not start <= timestamp.date() <= end:
                 raise ProviderError("candle_outside_requested_range", fatal=False)
-            if interval == "day" and timestamp.time() != datetime.min.time():
-                raise ProviderError("invalid_daily_timestamp", fatal=False)
+            if interval == "day":
+                # Keep the observed timestamp; never silently rewrite to a
+                # midnight timestamp or coalesce two clocks on one date.
+                allowed = (datetime.min.time(), clock_time(9, 15)) if admit_session_open else (datetime.min.time(),)
+                if timestamp.time() not in allowed:
+                    raise ProviderError("invalid_daily_timestamp", fatal=False)
+                day = timestamp.date()
+                previous = daily_stamps.setdefault(day, timestamp)
+                if previous != timestamp:
+                    raise ProviderError("conflicting_daily_timestamp", fatal=False)
             if interval == "5minute" and (timestamp.minute % 5 or timestamp.second or timestamp.microsecond):
                 raise ProviderError("invalid_minute_timestamp", fatal=False)
             o, h, l, c = (_num(v, positive=True) for v in row[1:5])

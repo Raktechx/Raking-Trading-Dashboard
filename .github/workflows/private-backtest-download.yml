@@ -21,6 +21,7 @@ on:
           - commodities
           - stocks_5minute
           - diagnose_index_options
+          - repair_index_options
       verify_only:
         description: "Read-only recheck of the selected segment's saved manifest and shards"
         type: boolean
@@ -61,7 +62,7 @@ jobs:
             python -c 'import os; from raking.backtest_private_store import PrivateStore; s=PrivateStore(os.environ.get("DATA_REPO_TOKEN")); s.require_marker(); s.safe_check(); s.require_marker(same_run=True)' >/dev/null 2>&1 && echo PASS || { echo FAIL; exit 1; }
           fi
   download:
-    if: inputs.segment != 'check' && inputs.segment != 'diagnose_index_options' && !inputs.verify_only && needs.private-check.result == 'success' && github.ref == 'refs/heads/main' && github.repository == 'Raktechx/Raking-Trading-Dashboard'
+    if: inputs.segment != 'check' && inputs.segment != 'diagnose_index_options' && (inputs.segment != 'repair_index_options' || inputs.verify_offset == 0) && !inputs.verify_only && needs.private-check.result == 'success' && github.ref == 'refs/heads/main' && github.repository == 'Raktechx/Raking-Trading-Dashboard'
     needs: private-check
     runs-on: ubuntu-latest
     timeout-minutes: 35
