@@ -21,6 +21,7 @@ on:
           - commodities
           - stocks_5minute
           - diagnose_index_options
+          - diagnose_bse_index_options
           - repair_index_options
       verify_only:
         description: "Read-only recheck of the selected segment's saved manifest and shards"
@@ -62,7 +63,7 @@ jobs:
             python -c 'import os; from raking.backtest_private_store import PrivateStore; s=PrivateStore(os.environ.get("DATA_REPO_TOKEN")); s.require_marker(); s.safe_check(); s.require_marker(same_run=True)' >/dev/null 2>&1 && echo PASS || { echo FAIL; exit 1; }
           fi
   download:
-    if: inputs.segment != 'check' && inputs.segment != 'diagnose_index_options' && (inputs.segment != 'repair_index_options' || inputs.verify_offset == 0) && !inputs.verify_only && needs.private-check.result == 'success' && github.ref == 'refs/heads/main' && github.repository == 'Raktechx/Raking-Trading-Dashboard'
+    if: inputs.segment != 'check' && inputs.segment != 'diagnose_index_options' && inputs.segment != 'diagnose_bse_index_options' && (inputs.segment != 'repair_index_options' || inputs.verify_offset == 0) && !inputs.verify_only && needs.private-check.result == 'success' && github.ref == 'refs/heads/main' && github.repository == 'Raktechx/Raking-Trading-Dashboard'
     needs: private-check
     runs-on: ubuntu-latest
     timeout-minutes: 35
@@ -82,7 +83,7 @@ jobs:
           SEGMENT: ${{ inputs.segment }}
         run: python -m raking.backtest_download "$SEGMENT"
   verify:
-    if: inputs.segment != 'check' && inputs.segment != 'diagnose_index_options' && inputs.verify_only && needs.private-check.result == 'success' && github.ref == 'refs/heads/main' && github.repository == 'Raktechx/Raking-Trading-Dashboard'
+    if: inputs.segment != 'check' && inputs.segment != 'diagnose_index_options' && inputs.segment != 'diagnose_bse_index_options' && inputs.verify_only && needs.private-check.result == 'success' && github.ref == 'refs/heads/main' && github.repository == 'Raktechx/Raking-Trading-Dashboard'
     needs: private-check
     runs-on: ubuntu-latest
     timeout-minutes: 35
@@ -103,7 +104,7 @@ jobs:
 
   diagnose-index-options:
     # Diagnostic only: same private proof and lock, main-only, no capture.
-    if: inputs.segment == 'diagnose_index_options' && !inputs.verify_only && inputs.verify_offset == 0 && needs.private-check.result == 'success' && github.ref == 'refs/heads/main' && github.repository == 'Raktechx/Raking-Trading-Dashboard'
+    if: (inputs.segment == 'diagnose_index_options' || inputs.segment == 'diagnose_bse_index_options') && !inputs.verify_only && inputs.verify_offset == 0 && needs.private-check.result == 'success' && github.ref == 'refs/heads/main' && github.repository == 'Raktechx/Raking-Trading-Dashboard'
     needs: private-check
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -120,4 +121,10 @@ jobs:
           DATA_REPO_TOKEN: ${{ secrets.DATA_REPO_TOKEN }}
           UPSTOX_ANALYTICS_TOKEN: ${{ secrets.UPSTOX_ANALYTICS_TOKEN }}
           UPSTOX_ACCESS_TOKEN: ${{ secrets.UPSTOX_ACCESS_TOKEN }}
-        run: python -m raking.backtest_timestamp_diagnostic
+          SEGMENT: ${{ inputs.segment }}
+        run: |
+          case "$SEGMENT" in
+            diagnose_index_options) python -m raking.backtest_timestamp_diagnostic ;;
+            diagnose_bse_index_options) python -m raking.backtest_bse_timestamp_diagnostic ;;
+            *) echo FAIL; exit 1 ;;
+          esac
