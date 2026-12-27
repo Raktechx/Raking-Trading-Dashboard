@@ -148,3 +148,81 @@ def test_discovery_gap_not_invented_candle_sessions():
               coverage_scope="expiry_discovery",reason="unsupported",interval="day")
     result,rows=d.observe(p,task)
     assert result["weekday_without_candle_count"]==0 and rows==[] and p.calls==0
+
+
+class CountingBatch(MemoryBatch):
+    def __init__(self):
+        super().__init__()
+        self.page_reads=0
+        self.cursor_only_commits=0
+
+    def read_json(self,path):
+        if "/plans/" in path and path.endswith(".json"):
+            self.page_reads+=1
+        return super().read_json(path)
+
+    def commit_batch(self,files,*,cursor_path,expected_cursor):
+        result=super().commit_batch(files,cursor_path=cursor_path,expected_cursor=expected_cursor)
+        if len(files)==1:
+            self.cursor_only_commits+=1
+        return result
+
+
+class LargeProvider(FakeProvider):
+    def list_tasks(self,segment,start,end,*,universe=None):
+        for i in range(650):
+            yield dict(segment=segment,start="2019-01-01",end="2019-01-01",
+                       interval="day",status="ready",symbol=universe[0]["symbol"],strike=i)
+
+
+def test_page_cache_and_atomic_boundary_preserve_checkpoint_and_audit():
+    s,p=CountingBatch(),LargeProvider()
+    setup_prior(s)
+    # Write-once discovery compares prior pages; exclude those six/seven reads
+    # by setting up the plan with a single first-task run.
+    first=d.run_segment(s,p,"index_options",max_tasks=1,today=date(2019,1,5))
+    assert first["task_index"]==1 and p.calls==1
+    before_reads,before_cursors=s.page_reads,s.cursor_only_commits
+    state=d.run_segment(s,p,"index_options",max_tasks=599)
+    assert state["tasks"]==600 and state["page"]==6 and state["task_index"]==0
+    assert s.page_reads-before_reads==6
+    assert s.cursor_only_commits==before_cursors
+    assert state["priced"]==599 and state["rows"]==599 and state["missing"]==1
+    assert p.calls==600
+    final=d.run_segment(s,p,"index_options")
+    assert final["status"]=="complete_with_gaps" and final["tasks"]==650
+    assert final["rows"]==649 and p.calls==650
+    offset,total=0,0
+    while offset is not None:
+        result=d.verify_segment(s,"index_options",offset)
+        total+=result["verified_rows"]
+        offset=result["next_offset"]
+    assert total==649
+
+
+def test_legacy_boundary_cursor_resumes_without_repeat():
+    s,p=MemoryBatch(),LargeProvider()
+    setup_prior(s)
+    state=d.run_segment(s,p,"index_options",max_tasks=100,today=date(2019,1,5))
+    assert state["page"]==1 and state["task_index"]==0
+    # Old implementation persisted page 0, index 100 until its next iteration.
+    state.update(page=0,task_index=100)
+    s.write_json(v1.state_path("index_options"),state)
+    next_state=d.run_segment(s,p,"index_options",max_tasks=25)
+    assert next_state["tasks"]==125 and next_state["page"]==1 and next_state["task_index"]==25
+    assert p.calls==125
+
+
+def test_boundary_commit_failure_preserves_old_cursor():
+    s,p=MemoryBatch(),LargeProvider()
+    setup_prior(s)
+    before=d.run_segment(s,p,"index_options",max_tasks=75,today=date(2019,1,5))
+    assert before["page"]==0 and before["task_index"]==75
+    s.fail=True
+    with pytest.raises(v1.StoreError,match="conflict"):
+        d.run_segment(s,p,"index_options",max_tasks=25)
+    assert s.read_json(v1.state_path("index_options"))==before
+    s.fail=False
+    completed=d.run_segment(s,p,"index_options",max_tasks=25)
+    assert completed["tasks"]==100 and completed["page"]==1 and completed["task_index"]==0
+    assert d.verify_segment(s,"index_options")["verified_tasks"]==100
