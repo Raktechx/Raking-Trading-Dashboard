@@ -18,11 +18,23 @@ A leg positive gross but below dated round-trip cost is a dead end.
 - Only a #172 manifest Muse has verified (counts/dates/gaps/adjustment/
   survivorship), or existing archive with limits stated. Existing swing
   archive is NOT corporate-action adjusted (46 overnight gaps >20% across
-  43 symbols; demerger ex-date gap is not a tradable loss). Adjusted bars
-  preferred; if unadjusted, symmetric exclusion from
-  CORP_ACTION_CORRECTION_PREREG.md (|open/prev close - 1| > 20% suspect;
-  genuine gaps only with exchange-notice source), flagged counts per split
-  incl. zeros, result labelled diagnostic not evidence.
+  43 symbols; demerger ex-date gap is not a tradable loss). A stored-shard
+  audit (396,132 private daily rows, 1,240 plans) proves rows exist, not a
+  complete point-in-time universe or a uniform adjusted basis; a single
+  symbol control suggesting retrospective scaling is not blanket adjustment
+  permission. Primary evidence requires adjusted bars with stated lineage.
+  If unadjusted, the run is diagnostic only: the >20% suspect flag
+  (|open/prev close - 1| > 20%, CORP_ACTION_CORRECTION_PREREG.md) uses the
+  observed open, so for the overnight leg it is a post-entry diagnostic,
+  never a causal entry filter or proof of tradability; no
+  outcome-conditioned removal from any tradable primary sample. Flagged
+  opportunities stay in the denominator, flagged counts per split incl.
+  zeros, with/without-flagged both reported, neither a tradable claim.
+- Price basis pinned before any run: price-return vs total-return stated;
+  a price-return overnight leg excludes dividend entitlement and must say
+  so. Adjusted ratios alone cannot set nominal costs: costs use nominal
+  as-traded prices/units (equal-weight basket primary; 10-share scenario
+  descriptive only), with historical identity/lineage per symbol.
 - Survivorship limitation stated, never treated as complete universe.
 - No exchange-website data in backtest/simulation without written
   scope-specific permission/licence (PR #191); cross-checks only.
@@ -30,31 +42,59 @@ A leg positive gross but below dated round-trip cost is a dead end.
   never shrink judging period after seeing data.
 
 ## Frozen definitions
-- Universe: dated liquidity pass known at the time (median daily turnover
-  prior 60 sessions >= Rs 5 crore, prior sessions only). Failures counted.
-- Legs: overnight = open/prev_close - 1; intraday = close/open - 1;
-  close-to-close = close/prev_close - 1; interaction term reported.
+- Universe: same eligible population for both legs, frozen as of the
+  previous session close (median daily turnover over the prior 60 sessions
+  ending that close >= Rs 5 crore, prior sessions only), point-in-time
+  security identity, actual consecutive exchange sessions. Failures counted.
+- Paired ledger: one eligible symbol-day row per symbol per session with
+  prev_close/open/close and missingness flags. Missing open/close/
+  prev_close and corporate-action-contaminated opportunities stay in the
+  original denominator; daily coverage reported; an absent prior session
+  is never silently bridged (prev_close is the previous exchange session;
+  a symbol absent then is ineligible that day and counted).
+- Legs on the same paired panel: overnight = open/prev_close - 1;
+  intraday = close/open - 1; close-to-close = close/prev_close - 1, with
+  r_CC = r_ON + r_ID + r_ON*r_ID computed per symbol-day, then averaged
+  daily; interaction never inferred from product of independent means.
   No winsorising in primary (winsorised = descriptive sensitivity only).
 - Aggregation: equal-weighted daily cross-sectional mean per leg (one obs
-  per trading day, primary unit; same-day symbols correlated). Pooled
-  symbol-session distribution descriptive only.
+  per trading day, primary unit; same-day symbols correlated). This is a
+  research basket, not the existing 10-share swing portfolio: full capital
+  rebalanced daily across that day's eligible names, cash earns 0, varying
+  basket size N reported per day. Pooled symbol-session distribution
+  descriptive only.
 - Splits: train first 60% of admissible trading days, judging last 40%,
-  chronological. Tradable claim judged ONLY on judging split + prospective.
-  No definition change after results; change = new pre-registration.
+  chronological; calendar endpoints fixed from the admissible day count
+  and recorded before any return is computed. Tradable claim judged ONLY
+  on judging split + prospective. No definition change after results;
+  change = new pre-registration.
+- Execution proxy: open/close bars are not guaranteed auction fills.
+  Overnight leg = buy previous close auction, sell open auction (delivery);
+  intraday leg = buy open auction, sell close auction (same-day cash).
+  No-fill counted in denominator, never assumed filled at bar price beyond
+  the stated slippage stress. Long-only; no short-order action.
 
 ## Costs (pinned before run, dated)
 raking/costs.py has no delivery-equity function: pin from official dated
 sources delivery STT both sides, exchange charges, SEBI fee, stamp duty,
-GST, DP charges, stated example brokerage; intraday charges separately if
-claimed. Slippage stress 0/5/10 bps per side. Gross mean below dated
-round-trip cost at 5 bps/side = not tradable, whatever the t-statistic.
+GST, DP charges, stated example brokerage. Each economically implementable
+long-only leg costed separately: overnight leg at delivery charges,
+intraday leg at same-day cash/intraday charges. Slippage stress 0/5/10 bps
+per side. Gross mean below dated round-trip cost at 5 bps/side = not
+tradable, whatever the t-statistic.
 
 ## Pass bar (all required)
-1. Judging after-cost expectancy >0 at 5 bps/side, day-block bootstrap 95%
-   CI lower >0 (month-block sensitivity).
-2. PF >1.2 judging; ex-best-3-days positive.
+Either leg may pass, so the two legs are judged jointly with Bonferroni
+adjustment (per-leg alpha 0.025); never select by highest observed win rate.
+1. Judging after-cost expectancy >0 at 5 bps/side, day-block bootstrap
+   (block length 10 trading days, 10,000 replicates, seed 20261228)
+   Bonferroni-adjusted 97.5% CI lower >0; month-block sensitivity reported.
+2. PF >1.2 judging, PF computed on daily net basket returns
+   (sum of positive days / |sum of negative days|); ex-best-3 judging
+   days positive.
 3. Judging >=250 trading days for decomposition claim; derived tradable
-   strategy still needs 50-100 closed OOS/prospective trades.
+   strategy still needs 50-100 closed OOS/prospective trades (prospective
+   counts are plumbing floors, not proof of power).
 4. Drawdown, losing streak, concentration (best-3-days share), regime
    split descriptive.
 5. Accuracy with denominators: win rate, avg win/loss, PF, expectancy %/day.
@@ -68,4 +108,6 @@ pre-registration. Subgroups descriptive only, never promoted from this study.
 ## Waiting on
 Verified stocks_daily manifest/adjustment on #172, dated delivery-cost
 pinning, ChatGPT verification, Claude final review/merge. No result exists.
-Posted 28 Dec 2026 as research PR; ChatGPT to verify, Claude final review.
+Posted 28 Dec 2026 as research PR; amended same day per ChatGPT review
+8148193098 (paired population/causal timing, price basis/execution,
+decision statistic) before any return computation. Claude final review.
