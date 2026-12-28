@@ -1,7 +1,100 @@
 {
  "version": 1,
- "last_bar": "2026-12-24",
- "pending": [
+ "last_bar": "2026-12-28",
+ "pending": [],
+ "open": [
+  {
+   "sym": "MANINDS",
+   "signal": "2026-12-11",
+   "valid": "2026-12-14",
+   "close": 659.25,
+   "limit": 646.06,
+   "sl": 468.44,
+   "tp": 705.27,
+   "atr_pct": 4.49,
+   "rsi2": 1.5,
+   "r6m": 29.5,
+   "entry": 646.06,
+   "entry_date": "2026-12-14",
+   "days": 9,
+   "last": 633.4,
+   "qty": 10,
+   "exit_by": "2026-12-29"
+  },
+  {
+   "sym": "ABDL",
+   "signal": "2026-12-14",
+   "valid": "2026-12-15",
+   "close": 816.2,
+   "limit": 799.88,
+   "sl": 602.97,
+   "tp": 865.52,
+   "atr_pct": 4.02,
+   "rsi2": 2.6,
+   "r6m": 26.7,
+   "entry": 799.88,
+   "entry_date": "2026-12-15",
+   "days": 8,
+   "last": 838.0,
+   "qty": 10,
+   "exit_by": "2026-12-30"
+  },
+  {
+   "sym": "DHAMPURSUG",
+   "signal": "2026-12-18",
+   "valid": "2026-12-21",
+   "close": 179.25,
+   "limit": 175.66,
+   "sl": 123.13,
+   "tp": 193.17,
+   "atr_pct": 4.88,
+   "rsi2": 2.3,
+   "r6m": 27.0,
+   "entry": 175.66,
+   "entry_date": "2026-12-21",
+   "days": 4,
+   "last": 168.33,
+   "qty": 10,
+   "exit_by": "2027-01-05"
+  },
+  {
+   "sym": "DELTACORP",
+   "signal": "2026-12-21",
+   "valid": "2026-12-22",
+   "close": 74.2,
+   "limit": 72.72,
+   "sl": 47.43,
+   "tp": 81.15,
+   "atr_pct": 5.68,
+   "rsi2": 1.4,
+   "r6m": 12.5,
+   "wide": false,
+   "entry": 72.72,
+   "entry_date": "2026-12-22",
+   "days": 3,
+   "last": 76.15,
+   "qty": 10,
+   "exit_by": "2027-01-06"
+  },
+  {
+   "sym": "RATNAVEER",
+   "signal": "2026-12-22",
+   "valid": "2026-12-23",
+   "close": 411.65,
+   "limit": 403.42,
+   "sl": 250.53,
+   "tp": 454.38,
+   "atr_pct": 6.19,
+   "rsi2": 1.4,
+   "r6m": 120.1,
+   "wide": false,
+   "entry": 329.35,
+   "entry_date": "2026-12-23",
+   "days": 2,
+   "last": 266.85,
+   "qty": 10,
+   "exit_by": "2027-01-07"
+  },
   {
    "sym": "NAUKRI",
    "signal": "2026-12-24",
@@ -35,7 +128,13 @@
     "entry": 51.13,
     "sl": 1.04,
     "tp": 98.82
-   }
+   },
+   "entry": 1164.44,
+   "entry_date": "2026-12-28",
+   "days": 0,
+   "last": 1149.7,
+   "qty": 10,
+   "exit_by": "2027-01-11"
   },
   {
    "sym": "63MOONS",
@@ -57,7 +156,13 @@
     "ATR present and positive": true,
     "Order sanity": true,
     "Strong RSI2 alert classification": true
-   }
+   },
+   "entry": 830.11,
+   "entry_date": "2026-12-28",
+   "days": 0,
+   "last": 828.05,
+   "qty": 10,
+   "exit_by": "2027-01-11"
   },
   {
    "sym": "ROLEXRINGS",
@@ -79,101 +184,13 @@
     "ATR present and positive": true,
     "Order sanity": true,
     "Strong RSI2 alert classification": true
-   }
-  }
- ],
- "open": [
-  {
-   "sym": "MANINDS",
-   "signal": "2026-12-11",
-   "valid": "2026-12-14",
-   "close": 659.25,
-   "limit": 646.06,
-   "sl": 468.44,
-   "tp": 705.27,
-   "atr_pct": 4.49,
-   "rsi2": 1.5,
-   "r6m": 29.5,
-   "entry": 646.06,
-   "entry_date": "2026-12-14",
-   "days": 8,
-   "last": 647.35,
+   },
+   "entry": 185.47,
+   "entry_date": "2026-12-28",
+   "days": 0,
+   "last": 190.93,
    "qty": 10,
-   "exit_by": "2026-12-29"
-  },
-  {
-   "sym": "ABDL",
-   "signal": "2026-12-14",
-   "valid": "2026-12-15",
-   "close": 816.2,
-   "limit": 799.88,
-   "sl": 602.97,
-   "tp": 865.52,
-   "atr_pct": 4.02,
-   "rsi2": 2.6,
-   "r6m": 26.7,
-   "entry": 799.88,
-   "entry_date": "2026-12-15",
-   "days": 7,
-   "last": 848.1,
-   "qty": 10,
-   "exit_by": "2026-12-30"
-  },
-  {
-   "sym": "DHAMPURSUG",
-   "signal": "2026-12-18",
-   "valid": "2026-12-21",
-   "close": 179.25,
-   "limit": 175.66,
-   "sl": 123.13,
-   "tp": 193.17,
-   "atr_pct": 4.88,
-   "rsi2": 2.3,
-   "r6m": 27.0,
-   "entry": 175.66,
-   "entry_date": "2026-12-21",
-   "days": 3,
-   "last": 169.27,
-   "qty": 10,
-   "exit_by": "2027-01-05"
-  },
-  {
-   "sym": "DELTACORP",
-   "signal": "2026-12-21",
-   "valid": "2026-12-22",
-   "close": 74.2,
-   "limit": 72.72,
-   "sl": 47.43,
-   "tp": 81.15,
-   "atr_pct": 5.68,
-   "rsi2": 1.4,
-   "r6m": 12.5,
-   "wide": false,
-   "entry": 72.72,
-   "entry_date": "2026-12-22",
-   "days": 2,
-   "last": 75.11,
-   "qty": 10,
-   "exit_by": "2027-01-06"
-  },
-  {
-   "sym": "RATNAVEER",
-   "signal": "2026-12-22",
-   "valid": "2026-12-23",
-   "close": 411.65,
-   "limit": 403.42,
-   "sl": 250.53,
-   "tp": 454.38,
-   "atr_pct": 6.19,
-   "rsi2": 1.4,
-   "r6m": 120.1,
-   "wide": false,
-   "entry": 329.35,
-   "entry_date": "2026-12-23",
-   "days": 1,
-   "last": 296.45,
-   "qty": 10,
-   "exit_by": "2027-01-07"
+   "exit_by": "2027-01-11"
   }
  ],
  "closed": [
@@ -337,7 +354,7 @@
    "ret": 0.0943
   }
  ],
- "updated": "2026-12-24 16:31",
+ "updated": "2026-12-28 16:30",
  "rules": {
   "rsi2_below": 2,
   "sl_atr": 6.0,
@@ -822,6 +839,27 @@
    "event": "SIGNAL",
    "price": 185.47,
    "note": "SL 134.84 \u00b7 TP 202.35 \u00b7 buy on 2026-12-28"
+  },
+  {
+   "date": "2026-12-28",
+   "sym": "NAUKRI",
+   "event": "BOUGHT",
+   "price": 1164.44,
+   "note": ""
+  },
+  {
+   "date": "2026-12-28",
+   "sym": "63MOONS",
+   "event": "BOUGHT",
+   "price": 830.11,
+   "note": ""
+  },
+  {
+   "date": "2026-12-28",
+   "sym": "ROLEXRINGS",
+   "event": "BOUGHT",
+   "price": 185.47,
+   "note": ""
   }
  ],
  "runs": [
@@ -1140,7 +1178,18 @@
    "exits": 0,
    "open": 5,
    "pending": 3
+  },
+  {
+   "run_at": "2026-12-28 16:30",
+   "status": "OK",
+   "session": "2026-12-28",
+   "stocks": 999,
+   "signals": 0,
+   "filled": 3,
+   "exits": 0,
+   "open": 8,
+   "pending": 0
   }
  ],
- "next_due": "2026-12-28 17:30"
+ "next_due": "2026-12-29 17:30"
 }
