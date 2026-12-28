@@ -42,10 +42,15 @@ A leg positive gross but below dated round-trip cost is a dead end.
   never shrink judging period after seeing data.
 
 ## Frozen definitions
-- Universe: same eligible population for both legs, frozen as of the
-  previous session close (median daily turnover over the prior 60 sessions
-  ending that close >= Rs 5 crore, prior sessions only), point-in-time
-  security identity, actual consecutive exchange sessions. Failures counted.
+- Universe: same eligible population for both legs, frozen on data
+  finalised through the session BEFORE the entry-close session (T-2
+  relative to the decomposition date T; median daily turnover over the
+  60 sessions ending T-2 >= Rs 5 crore). The overnight leg buys at the
+  T-1 close auction, so finalised T-1 turnover/eligibility is not
+  assumed known before that auction's order cutoff, and no completed
+  session's price/turnover may justify a fill at that same close.
+  Point-in-time security identity, actual consecutive exchange
+  sessions. Failures counted.
 - Paired ledger: one eligible symbol-day row per symbol per session with
   prev_close/open/close and missingness flags. Missing open/close/
   prev_close and corporate-action-contaminated opportunities stay in the
@@ -59,20 +64,30 @@ A leg positive gross but below dated round-trip cost is a dead end.
   No winsorising in primary (winsorised = descriptive sensitivity only).
 - Aggregation: equal-weighted daily cross-sectional mean per leg (one obs
   per trading day, primary unit; same-day symbols correlated). This is a
-  research basket, not the existing 10-share swing portfolio: full capital
-  rebalanced daily across that day's eligible names, cash earns 0, varying
-  basket size N reported per day. Pooled symbol-session distribution
-  descriptive only.
+  research basket, not the existing 10-share swing portfolio: nominal
+  basket notional Rs 10,00,000 rebalanced daily, equal weight per eligible
+  name, whole shares rounded down, residual cash earns 0 and is reported;
+  varying basket size N reported per day. Missing prices are unknown,
+  never investable zero/cash: a known no-fill may hold cash, an unknown
+  fill/return stays unknown, daily coverage is reported, and a
+  pre-registered missingness sensitivity (unknown leg return bounded at
+  the day's observed 5th/95th percentile) accompanies any daily basket
+  figure; a basket return from observed names only is descriptive unless
+  full eligible capital is accounted for. Pooled symbol-session
+  distribution descriptive only.
 - Splits: train first 60% of admissible trading days, judging last 40%,
   chronological; calendar endpoints fixed from the admissible day count
   and recorded before any return is computed. Tradable claim judged ONLY
   on judging split + prospective. No definition change after results;
   change = new pre-registration.
 - Execution proxy: open/close bars are not guaranteed auction fills.
-  Overnight leg = buy previous close auction, sell open auction (delivery);
-  intraday leg = buy open auction, sell close auction (same-day cash).
-  No-fill counted in denominator, never assumed filled at bar price beyond
-  the stated slippage stress. Long-only; no short-order action.
+  Overnight leg = buy T-1 close auction, sell T open auction, delivery
+  (BTST) product assumption stated explicitly, delivery charges both
+  sides; intraday leg = buy T open auction, sell T close auction,
+  same-day cash/intraday product. Known no-fill counted in denominator
+  and held as cash; unknown fill stays unknown (above), never assumed
+  filled at bar price beyond the stated slippage stress. Long-only;
+  no short-order action.
 
 ## Costs (pinned before run, dated)
 raking/costs.py has no delivery-equity function: pin from official dated
@@ -88,7 +103,8 @@ Either leg may pass, so the two legs are judged jointly with Bonferroni
 adjustment (per-leg alpha 0.025); never select by highest observed win rate.
 1. Judging after-cost expectancy >0 at 5 bps/side, day-block bootstrap
    (block length 10 trading days, 10,000 replicates, seed 20261228)
-   Bonferroni-adjusted 97.5% CI lower >0; month-block sensitivity reported.
+   one-sided 97.5% lower bound (2.5th percentile, Bonferroni per-leg
+   alpha 0.025) >0; month-block sensitivity reported.
 2. PF >1.2 judging, PF computed on daily net basket returns
    (sum of positive days / |sum of negative days|); ex-best-3 judging
    days positive.
@@ -108,6 +124,8 @@ pre-registration. Subgroups descriptive only, never promoted from this study.
 ## Waiting on
 Verified stocks_daily manifest/adjustment on #172, dated delivery-cost
 pinning, ChatGPT verification, Claude final review/merge. No result exists.
-Posted 28 Dec 2026 as research PR; amended same day per ChatGPT review
+Posted 28 Dec 2026 as research PR; amended same day per ChatGPT reviews
 8148193098 (paired population/causal timing, price basis/execution,
-decision statistic) before any return computation. Claude final review.
+decision statistic) and 8148416344 (T-2 universe freeze, unknown-not-cash
+missingness, nominal basket notional/rounding, BTST assumption, one-sided
+bound label) before any return computation. Claude final review.
