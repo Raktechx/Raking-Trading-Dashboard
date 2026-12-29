@@ -189,3 +189,33 @@ reset/Retry-After (if unknown allow a conservative one-hour cooldown),
 then perform the private safety check and resume the same segment/cursor.
 Do not parallelize or blindly retry while limited, weaken any live privacy
 check, change account permissions, or switch tokens to evade the limit.
+
+
+## Temporary, exact-checkpoint stock-options capture while SENSEX is paused
+
+The ordinary order remains unchanged. The independent SENSEX diagnostic #200
+returned 69 exact session-open timestamps in 15 of 16 probes, with one empty
+response and no saved candles. The overall gate failed, and SENSEX stays
+`in_progress`.
+
+Only after review and explicit authorization, the manual
+`stock_options_while_index_paused` mode may capture the **stock_options**
+segment one bounded run at a time while this exact index-options snapshot
+remains paused. It uses the existing private-check, same-run marker,
+single-writer concurrency lock, normal provider/validation, frozen stock
+universe and unchanged stock-options schema2 checkpoint. Both earlier
+segments must still be complete or complete_with_gaps. The index-options
+base and repair manifest exact Git blob hashes are pinned, checked before
+capture and before each batch publication, and rechecked after capture.
+Any mismatch halts this mode; it cannot run futures, commodities or
+equity five-minute capture, mark index options complete, change the
+index-options cursor or apply a timestamp rule/repair. This mode does
+not accept verify_only or a nonzero offset. Audit recorded stock-option
+batches using the normal stock_options verify_only mode.
+
+The normal stock_options dispatch still requires index options complete;
+once index options resumes and the frozen snapshot changes, the temporary
+mode becomes unusable. After that segment reaches its normal completion
+status, resume stock options through the normal mode from its own
+unchanged checkpoint. Report both segments separately on #172 and #176.
+Do not claim completion or a profitable strategy from this exception.

@@ -226,3 +226,114 @@ def test_boundary_commit_failure_preserves_old_cursor():
     completed=d.run_segment(s,p,"index_options",max_tasks=25)
     assert completed["tasks"]==100 and completed["page"]==1 and completed["task_index"]==0
     assert d.verify_segment(s,"index_options")["verified_tasks"]==100
+
+
+
+def _paused_fixture(store, monkeypatch):
+    import hashlib
+    setup_prior(store)
+    index = dict(schema=2, segment="index_options", start=v1.START.isoformat(),
+                 end="2024-12-31", universe_path=f"{v1.ROOT}/index_options/universe.json",
+                 universe_hash="b"*64, universe_count=3, symbol_index=2,
+                 completed_plans=[
+                     dict(prefix=f"{v1.ROOT}/index_options/plans/{i:05d}-fixture",
+                          pages=1, tasks=1) for i in range(2)
+                 ], page=45, task_index=25, tasks=42769, priced=28857,
+                 existing=0, missing=13912, rows=796735, gap_windows=13912,
+                 status="in_progress", batch_count=1719, batch_tip="c"*64)
+    ip = d.state_path("index_options")
+    op = f"{v1.ROOT}/index_options/recovery-expired-day-v1/manifest.json"
+    store.write_json(ip, index)
+    store.write_json(op, {"fixture": "frozen overlay"})
+    def pin(path):
+        raw = store.read_bytes(path)
+        return hashlib.sha1(b"blob " + str(len(raw)).encode() + b"\0" + raw,
+                            usedforsecurity=False).hexdigest()
+    monkeypatch.setattr(d, "PAUSED_INDEX_BLOB", pin(ip))
+    monkeypatch.setattr(d, "PAUSED_INDEX_OVERLAY", pin(op))
+    return ip, op
+
+
+def test_paused_index_explicit_stock_mode_preserves_prefix_and_resume(monkeypatch):
+    s,p=MemoryBatch(),FakeProvider()
+    ip,op=_paused_fixture(s,monkeypatch)
+    before=dict(s.data)
+    with pytest.raises(v1.DownloadError,match="previous"):
+        d.run_segment(s,p,"stock_options")
+    assert p.discovers==p.calls==0
+    part=d.run_segment(s,p,"stock_options",paused_index=True,max_tasks=2,today=date(2019,1,5))
+    assert part["segment"]=="stock_options" and part["tasks"]==2
+    assert part["status"]=="in_progress"
+    final=d.run_segment(s,p,"stock_options",paused_index=True)
+    assert final["status"]=="complete_with_gaps" and final["rows"]==4
+    assert p.discovers==1 and p.calls==5
+    assert all(s.data[k]==v for k,v in before.items())
+    assert all(k.startswith(f"{v1.ROOT}/stock_options/") for k in s.data.keys()-before.keys())
+    assert s.read_bytes(ip)==before[ip] and s.read_bytes(op)==before[op]
+    assert d.verify_segment(s,"stock_options")["verified_rows"]==4
+    with pytest.raises(v1.DownloadError,match="previous"):
+        d.run_segment(s,p,"futures")
+    with pytest.raises(v1.DownloadError,match="invalid paused"):
+        d.run_segment(s,p,"futures",paused_index=True)
+
+
+@pytest.mark.parametrize("change", ["base","overlay","missing_base","missing_overlay","prior","marker"])
+def test_paused_index_fails_before_provider_or_write(monkeypatch,change):
+    s,p=MemoryBatch(),FakeProvider()
+    ip,op=_paused_fixture(s,monkeypatch)
+    if change=="base":
+        s.data[ip]+=b" "
+    elif change=="overlay":
+        s.data[op]+=b" "
+    elif change=="missing_base":
+        del s.data[ip]
+    elif change=="missing_overlay":
+        del s.data[op]
+    elif change=="prior":
+        del s.data[v1.state_path("index_spot")]
+    else:
+        s.check=False
+    before=dict(s.data)
+    with pytest.raises((v1.DownloadError,v1.StoreError)):
+        d.run_segment(s,p,"stock_options",paused_index=True)
+    assert p.discovers==p.calls==0 and s.data==before
+
+
+def test_paused_index_pin_drift_after_capture_not_reported_success(monkeypatch):
+    s,p=MemoryBatch(),FakeProvider()
+    ip,op=_paused_fixture(s,monkeypatch)
+    old=p.fetch
+    def mutate_after_response(task):
+        rows=old(task)
+        s.data[op]+=b" "
+        return rows
+    p.fetch=mutate_after_response
+    with pytest.raises(v1.DownloadError,match="paused index checkpoint mismatch"):
+        d.run_segment(s,p,"stock_options",paused_index=True,max_tasks=1)
+    assert s.read_json(d.state_path("stock_options"))["tasks"]==0
+    assert s.read_bytes(ip)
+    with pytest.raises(v1.DownloadError,match="paused index checkpoint mismatch"):
+        d.run_segment(s,p,"stock_options",paused_index=True)
+
+
+
+def test_paused_index_cli_routes_only_stock_options(monkeypatch,capsys):
+    from raking import backtest_batch_store
+    s,p=MemoryBatch(),FakeProvider()
+    ip,op=_paused_fixture(s,monkeypatch)
+    before={ip:s.data[ip],op:s.data[op]}
+    for key,val in {"GITHUB_ACTIONS":"true","GITHUB_EVENT_NAME":"workflow_dispatch",
+                    "GITHUB_REF":"refs/heads/main","GITHUB_REPOSITORY":"Raktechx/Raking-Trading-Dashboard",
+                    "UPSTOX_ANALYTICS_TOKEN":"fixture"}.items():
+        monkeypatch.setenv(key,val)
+    monkeypatch.setattr(backtest_batch_store,"BatchStore",lambda token:s)
+    monkeypatch.setattr(v1,"Provider",lambda token:p)
+    assert v1.main([d.PAUSED_INDEX_MODE,"--verify-only"])==1
+    assert v1.main([d.PAUSED_INDEX_MODE,"--offset","1"])==1
+    assert p.discovers==p.calls==0
+    capsys.readouterr()
+    assert v1.main([d.PAUSED_INDEX_MODE])==0
+    result=json.loads(capsys.readouterr().out)
+    assert result["segment"]=="stock_options" and result["index_options_status"]=="paused_in_progress"
+    assert result["rows"]==4
+    assert all(s.data[k]==v for k,v in before.items())
