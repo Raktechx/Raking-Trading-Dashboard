@@ -158,7 +158,8 @@ class Provider:
 
     def __init__(self, token: str, archive_path=Path("data/swingbars_research.csv.gz"),
                  *, index_archive_path=Path("data/idxbars_research.csv.gz"), today=None,
-                 sleep=time.sleep, monotonic=time.monotonic, session=None):
+                 sleep=time.sleep, monotonic=time.monotonic, session=None,
+                 fast_capture=False):
         if not isinstance(token, str) or not token.strip():
             raise ProviderError("upstox_key_missing")
         self._token = token
@@ -167,6 +168,10 @@ class Provider:
         self._sleep = sleep
         self._clock = monotonic
         self._next_request = 0.0
+        self._fast_capture = fast_capture
+        self._request_spacing = 1.05 if fast_capture else 1.2
+        self._request_attempts = 0
+        self._rate_limited = False
         self.today = as_date(today) if today is not None else datetime.now(IST).date()
         self.archive_path = Path(archive_path)
         self.index_archive_path = Path(index_archive_path)
@@ -192,10 +197,16 @@ class Provider:
         # Documented limit 2000 / 30 minutes: stay below it with 1.2s spacing.
         # No parallel workers, redirects, request-body logging, or token error dumps.
         for attempt in range(4):
+            # Candidate counts discovery, masters, candles and retries alike.
+            # 1.05 s spacing bounds a continuous writer to ~1715/30 min;
+            # 1700 attempts/run adds a second bound (not an account-wide quota).
+            if self._fast_capture and (self._rate_limited or self._request_attempts >= 1700):
+                raise ProviderError("upstox_rate_limited", retryable=True)
             wait = self._next_request - self._clock()
             if wait > 0:
                 self._sleep(wait)
-            self._next_request = self._clock() + 1.2
+            self._next_request = self._clock() + self._request_spacing
+            self._request_attempts += 1
             try:
                 with self._session.get(
                     url, params=params, headers=headers, timeout=(10, 45),
@@ -239,6 +250,12 @@ class Provider:
                         if b"UDAPI100011" in prefix:
                             raise ProviderError("instrument_unavailable", fatal=False)
                         raise ProviderError("upstox_bad_request")
+                    if status == 429 and self._fast_capture:
+                        # Stop immediately: later run must wait for the limit window/
+                        # Retry-After and resume with the normal profile. No retry here.
+                        self._rate_limited = True
+                        self._request_spacing = 1.2
+                        raise ProviderError("upstox_rate_limited", retryable=True)
                     if status == 429 or status == 408 or 500 <= status <= 599:
                         code = "upstox_rate_limited" if status == 429 else "upstox_temporarily_unavailable"
                         try:

@@ -337,3 +337,72 @@ def test_paused_index_cli_routes_only_stock_options(monkeypatch,capsys):
     assert result["segment"]=="stock_options" and result["index_options_status"]=="paused_in_progress"
     assert result["rows"]==4
     assert all(s.data[k]==v for k,v in before.items())
+
+
+def test_fast_candidate_same_chain_resume_with_more_than_600_tasks(monkeypatch):
+    class Many(FakeProvider):
+        def list_tasks(self,segment,start,end,*,universe=None):
+            for i in range(1,626):
+                yield dict(segment=segment,start="2019-01-01",end="2019-01-01",
+                           interval="day",status="ready",symbol=universe[0]["symbol"],strike=i)
+    s,p=MemoryBatch(),Many()
+    ip,op=_paused_fixture(s,monkeypatch)
+    pinned={ip:s.data[ip],op:s.data[op]}
+    with pytest.raises(v1.DownloadError):
+        d.run_segment(s,p,"stock_options",paused_index=True,max_tasks=1800)
+    with pytest.raises(v1.DownloadError):
+        d.run_segment(s,p,"index_options",fast_capture=True,max_tasks=1800)
+    first=d.run_segment(s,p,"stock_options",paused_index=True,max_tasks=600,today=date(2019,1,5))
+    assert first["tasks"]==600 and first["batch_count"]==24
+    final=d.run_segment(s,p,"stock_options",paused_index=True,fast_capture=True,max_tasks=1800)
+    assert final["tasks"]==625 and final["batch_count"]==25 and p.calls==625
+    assert final["status"]=="complete_with_gaps"
+    assert all(s.data[k]==v for k,v in pinned.items())
+    assert all(s.read_json(d.batch_path("stock_options", i))["task_count"]==25 for i in range(25))
+
+
+def test_fast_candidate_route_and_bad_verify_offset(monkeypatch,capsys):
+    from raking import backtest_batch_store
+    s,p=MemoryBatch(),FakeProvider()
+    _paused_fixture(s,monkeypatch)
+    for key,val in {"GITHUB_ACTIONS":"true","GITHUB_EVENT_NAME":"workflow_dispatch",
+                    "GITHUB_REF":"refs/heads/main","GITHUB_REPOSITORY":"Raktechx/Raking-Trading-Dashboard",
+                    "UPSTOX_ANALYTICS_TOKEN":"fixture"}.items():
+        monkeypatch.setenv(key,val)
+    monkeypatch.setattr(backtest_batch_store,"BatchStore",lambda token:s)
+    opts=[]
+    def provider(token, **kwargs):
+        opts.append(kwargs)
+        return p
+    monkeypatch.setattr(v1,"Provider",provider)
+    assert v1.main([d.FAST_PAUSED_INDEX_MODE,"--verify-only"])==1
+    assert v1.main([d.FAST_PAUSED_INDEX_MODE,"--offset","1"])==1
+    assert not opts
+    capsys.readouterr()
+    assert v1.main([d.FAST_PAUSED_INDEX_MODE])==0
+    result=json.loads(capsys.readouterr().out)
+    assert opts==[{"fast_capture":True}]
+    assert result["segment"]=="stock_options" and result["capture_profile"]=="fast_candidate"
+
+
+def test_fast_candidate_deadline_still_limits_task_count(monkeypatch):
+    clock=[0.0]
+    class Many(FakeProvider):
+        def list_tasks(self,segment,start,end,*,universe=None):
+            for i in range(1,1802):
+                yield dict(segment=segment,start="2019-01-01",end="2019-01-01",
+                           interval="day",status="ready",symbol=universe[0]["symbol"],strike=i)
+        def fetch(self,task):
+            clock[0]+=1.05
+            return super().fetch(task)
+    s,p=MemoryBatch(),Many()
+    _paused_fixture(s,monkeypatch)
+    monkeypatch.setattr(d.time,"monotonic",lambda:clock[0])
+    x=d.run_segment(s,p,"stock_options",paused_index=True,fast_capture=True,
+                    max_tasks=1800,seconds=1500,today=date(2019,1,5))
+    assert x["tasks"]==p.calls==1429
+    assert x["status"]=="in_progress"
+    assert x["batch_count"]==58
+    with pytest.raises(v1.DownloadError):
+        d.run_segment(s,p,"stock_options",paused_index=True,fast_capture=True,
+                      max_tasks=1801)

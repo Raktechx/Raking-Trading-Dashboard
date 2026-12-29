@@ -24,6 +24,7 @@ from .backtest_batch_store import json_bytes, shard_bytes
 HIGH_VOLUME = v1.SEGMENTS[2:]
 BATCH_TASKS = 25
 MAX_TASKS = 600
+FAST_MAX_TASKS = 1800  # secondary ceiling; 25-minute budget takes precedence
 MAX_SECONDS = 1500
 SHARD_ROWS = 5000
 FIELDS = ("task_id", *v1.FIELDS)
@@ -54,6 +55,7 @@ def validate_state(state, segment):
 
 
 PAUSED_INDEX_MODE = "stock_options_while_index_paused"
+FAST_PAUSED_INDEX_MODE = "stock_options_fast_while_index_paused"
 PAUSED_INDEX_BLOB = "3d18d7d4eec9b9f3aeee5ba5e34286e8e1d7d41d"
 PAUSED_INDEX_OVERLAY = "b3ebc29c21c47e00540f0fb79efbe21ed8c602c1"
 
@@ -240,8 +242,11 @@ def discover_plan(store,provider,segment,state,universe,deadline):
     return True
 
 
-def run_segment(store, provider, segment, *, max_tasks=MAX_TASKS, seconds=MAX_SECONDS, today=None, paused_index=False):
-    if segment not in HIGH_VOLUME or not 1 <= max_tasks <= MAX_TASKS or not 1 <= seconds <= MAX_SECONDS:
+def run_segment(store, provider, segment, *, max_tasks=MAX_TASKS, seconds=MAX_SECONDS, today=None, paused_index=False, fast_capture=False):
+    if fast_capture and (not paused_index or segment != "stock_options"):
+        raise v1.DownloadError("invalid fast capture segment")
+    ceiling = FAST_MAX_TASKS if fast_capture else MAX_TASKS
+    if segment not in HIGH_VOLUME or not 1 <= max_tasks <= ceiling or not 1 <= seconds <= MAX_SECONDS:
         raise v1.DownloadError("invalid high-volume segment")
     store.require_marker(same_run=True)
     prior_complete(store, segment, paused_index=paused_index)

@@ -341,3 +341,79 @@ def test_full_daily_range_falls_back_only_on_explicit_range_rejection(provider, 
     assert calls[0].endswith("/2020-12-31/2019-01-01")
     assert calls[1].endswith("/2019-12-31/2019-01-01")
     assert calls[2].endswith("/2020-12-31/2020-01-01")
+
+
+def test_fast_candidate_counts_retries_and_obeys_pacing():
+    clock = [0.0]
+    sleeps = []
+    def sleep(delay):
+        sleeps.append(delay)
+        clock[0] += delay
+    payload = json.dumps({"status":"success","data":[]}).encode()
+    sess = Session([Response(200, payload), Response(500), Response(200, payload)])
+    p = Provider("fixture", session=sess, today=NOW, sleep=sleep,
+                 monotonic=lambda: clock[0], fast_capture=True)
+    p._api_data("/v2/expired-instruments/expiries")
+    p._api_data("/v2/expired-instruments/expiries")
+    assert len(sess.calls) == p._request_attempts == 3
+    assert sleeps == pytest.approx([1.05, 2.0])
+    assert p._request_spacing == 1.05
+
+
+@pytest.mark.parametrize("retry_after", ["0", "300", "bad"])
+def test_fast_429_stops_and_reverts_no_blind_retry(retry_after):
+    sess = Session([Response(429, headers={"Retry-After": retry_after})])
+    p = Provider("fixture", session=sess, today=NOW, sleep=lambda _: None,
+                 monotonic=lambda: 0, fast_capture=True)
+    for _ in range(2):
+        with pytest.raises(ProviderError, match="upstox_rate_limited") as caught:
+            p._api_data("/v2/expired-instruments/expiries")
+        assert caught.value.retryable and caught.value.fatal
+    assert len(sess.calls) == 1
+    assert p._request_spacing == 1.2
+
+
+def test_fast_candidate_attempt_cap_and_default_unchanged():
+    sess = Session([])
+    p = Provider("fixture", session=sess, today=NOW, fast_capture=True)
+    p._request_attempts = 1700
+    with pytest.raises(ProviderError, match="upstox_rate_limited"):
+        p._api_data("/v2/expired-instruments/expiries")
+    assert not sess.calls
+    assert Provider("fixture", today=NOW)._request_spacing == 1.2
+
+
+def test_fast_candidate_consecutive_processes_rolling_rate_bound():
+    from collections import deque
+    clock=[0.0]
+    sent=[]
+    payload=json.dumps({"status":"success","data":[]}).encode()
+    class TimedSession:
+        def get(self,url,**kwargs):
+            sent.append(clock[0])
+            return Response(200,payload)
+    def sleep(delay):
+        clock[0]+=delay
+    for _ in range(2):  # conservative zero-idle boundary, independent counters
+        p=Provider("fixture",session=TimedSession(),today=NOW,sleep=sleep,
+                   monotonic=lambda:clock[0],fast_capture=True)
+        for _ in range(1700):
+            p._api_data("/v2/expired-instruments/expiries")
+    rolling=deque()
+    peak=0
+    for t in sent:
+        while rolling and t-rolling[0]>=1800:
+            rolling.popleft()
+        rolling.append(t)
+        peak=max(peak,len(rolling))
+    assert len(sent)==3400 and peak<=1716  # even a zero-time process restart
+    assert peak<2000
+
+
+@pytest.mark.parametrize("status",[401,403])
+def test_fast_auth_denial_does_not_retry(status):
+    sess=Session([Response(status,b"private-token-not-logged")])
+    p=Provider("fixture",session=sess,today=NOW,fast_capture=True)
+    with pytest.raises(ProviderError,match="upstox_authentication_or_scope_failed"):
+        p._api_data("/v2/expired-instruments/expiries")
+    assert len(sess.calls)==1

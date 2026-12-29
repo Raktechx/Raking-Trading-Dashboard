@@ -516,7 +516,7 @@ def public_summary(state):
 
 def main(argv=None):
     parser = argparse.ArgumentParser()
-    parser.add_argument("mode", choices=("check", "repair_index_options", "stock_options_while_index_paused", *SEGMENTS))
+    parser.add_argument("mode", choices=("check", "repair_index_options", "stock_options_while_index_paused", "stock_options_fast_while_index_paused", *SEGMENTS))
     parser.add_argument("--verify-only", action="store_true")
     parser.add_argument("--offset", type=int, default=0)
     args = parser.parse_args(argv)
@@ -536,7 +536,8 @@ def main(argv=None):
         from .backtest_batch_store import BatchStore
         from . import backtest_index_recovery as recovery
         repair = args.mode == recovery.MODE
-        paused_index = args.mode == batched.PAUSED_INDEX_MODE
+        fast_capture = args.mode == batched.FAST_PAUSED_INDEX_MODE
+        paused_index = args.mode in (batched.PAUSED_INDEX_MODE, batched.FAST_PAUSED_INDEX_MODE)
         if paused_index and (args.verify_only or args.offset != 0):
             raise DownloadError("invalid paused index capture segment")
         high_volume = args.mode in batched.HIGH_VOLUME or paused_index
@@ -566,13 +567,18 @@ def main(argv=None):
             print(json.dumps(recovery.run(store, Provider(token)), sort_keys=True))
             return 0
         overlay = recovery.require_recovery(store) if args.mode == "index_options" else None
-        provider = Provider(token)
+        provider = Provider(token, fast_capture=True) if fast_capture else Provider(token)
         capture = batched.run_segment if high_volume else buffered_v1.run_segment
-        if paused_index:
+        if fast_capture:
+            status = capture(store, provider, "stock_options", paused_index=True,
+                             fast_capture=True, max_tasks=batched.FAST_MAX_TASKS)
+        elif paused_index:
             status = capture(store, provider, "stock_options", paused_index=True)
         else:
             status = capture(store, provider, args.mode)
         result = public_summary(status)
+        if fast_capture:
+            result["capture_profile"] = "fast_candidate"
         if paused_index:
             result["index_options_status"] = "paused_in_progress"
         if overlay is not None:
