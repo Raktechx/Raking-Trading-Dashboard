@@ -38,11 +38,16 @@ jobs:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: python pullback_alerts.py
+      - name: Refresh the dashboard page with the new swing state
+        if: always()
+        run: |
+          python -c "from raking import site, store; site.build(None, store.active(store.load()), '⚪ Market closed')" || echo "page refresh skipped"
+          git checkout -q -- LIVE.md 2>/dev/null || true
       - name: Save signals and logs to the repo (also after a failed run, so the failure is logged)
         if: always()
         run: |
           git config user.name "raking-bot"
           git config user.email "actions@users.noreply.github.com"
-          for f in data/pullback_signals.json data/swing_runs.csv data/swing_events.csv; do if [ -f "$f" ]; then git add -f "$f"; fi; done
+          for f in data/pullback_signals.json data/swing_runs.csv data/swing_events.csv docs/index.html docs/trades.csv; do if [ -f "$f" ]; then git add -f "$f"; fi; done
           git commit -q -m "swing signals" || exit 0
-          for i in 1 2 3; do git pull -q --rebase && git push -q && break; sleep 5; done
+          for i in 1 2 3; do git pull -q --rebase -X theirs && git push -q && break; sleep 5; done
