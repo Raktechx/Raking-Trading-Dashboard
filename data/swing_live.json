@@ -1,47 +1,47 @@
 {
- "updated": "2026-12-29 13:25",
+ "updated": "2026-12-29 13:30",
  "prices": {
   "63MOONS": {
-   "ltp": 839.2,
+   "ltp": 838.55,
    "open": 828.0,
    "high": 863.9,
    "low": 828.0,
-   "chg_pct": 1.35
+   "chg_pct": 1.27
   },
   "ABDL": {
-   "ltp": 854.0,
+   "ltp": 854.3,
    "open": 836.9,
    "high": 859.0,
    "low": 836.9,
-   "chg_pct": 2.04
+   "chg_pct": 2.08
   },
   "DELTACORP": {
-   "ltp": 76.0,
+   "ltp": 75.99,
    "open": 76.15,
    "high": 76.78,
    "low": 75.0,
-   "chg_pct": -0.2
+   "chg_pct": -0.21
   },
   "DHAMPURSUG": {
-   "ltp": 167.36,
+   "ltp": 167.12,
    "open": 168.32,
    "high": 168.85,
    "low": 166.8,
-   "chg_pct": -0.58
+   "chg_pct": -0.72
   },
   "MANINDS": {
-   "ltp": 637.35,
+   "ltp": 637.3,
    "open": 637.0,
    "high": 642.7,
    "low": 627.0,
    "chg_pct": 0.62
   },
   "NAUKRI": {
-   "ltp": 1138.7,
+   "ltp": 1138.0,
    "open": 1143.7,
    "high": 1158.5,
    "low": 1133.0,
-   "chg_pct": -0.96
+   "chg_pct": -1.02
   },
   "RATNAVEER": {
    "ltp": 240.2,
