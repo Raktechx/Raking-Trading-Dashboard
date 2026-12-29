@@ -37,6 +37,13 @@ MAX_UNCOMPRESSED = 32 * 1024 * 1024
 SHA_RE = re.compile(r"[0-9a-f]{40}")
 HASH_RE = re.compile(r"[0-9a-f]{64}")
 PATH_PART = re.compile(r"[A-Za-z0-9_.-]{1,120}")
+# Scope the recovery to newly created immutable index-option discovery pages.
+# Their generation is tied to the current run/attempt and a monotonic nonce.
+INDEX_PLAN_PAGE = re.compile(
+    r"backtest-data/v1/index_options/plans/[0-9]{5}-"
+    r"(?P<run>[0-9]{1,24})-(?P<attempt>[0-9]{1,12})-[0-9]{1,24}/[0-9]{5}\.json"
+)
+PLAN_READBACK_DELAY_SECONDS = 1.0
 DATE_FIELDS = ("ts", "timestamp", "date", "day")
 
 
@@ -315,7 +322,7 @@ class PrivateStore:
             raise StoreError("invalid private file response") from None
 
     def _put(self, path: str, data: bytes, prior_sha: str | None,
-             *, marker: bool = False) -> None:
+             *, marker: bool = False, immutable: bool = False) -> None:
         path = _path(path, marker=marker)
         if not isinstance(data, bytes) or len(data) > MAX_CONTENT:
             raise StoreError("private content exceeds limit")
@@ -330,7 +337,7 @@ class PrivateStore:
             body["sha"] = prior_sha
         self.check_private()  # Immediately before EACH write, including updates.
         try:
-            self._request("PUT", "/contents/" + quote(path, safe="/"), payload=body)
+            written = self._request("PUT", "/contents/" + quote(path, safe="/"), payload=body)
         except _AmbiguousWrite:
             # Never mask denied write / invalid marker checks: only an actual
             # changed blob can reconcile an otherwise ambiguous PUT result.
@@ -341,6 +348,19 @@ class PrivateStore:
                 return
             raise
         observed = self._read(path, marker=marker)
+        plan = INDEX_PLAN_PAGE.fullmatch(path)
+        if (observed is None and not marker and immutable and prior_sha is None
+                and plan and plan["run"] == os.environ.get("GITHUB_RUN_ID")
+                and plan["attempt"] == os.environ.get("GITHUB_RUN_ATTEMPT")):
+            # A successful Contents PUT may precede visibility on the branch.
+            # Only accept its exact acknowledgement as permission to read
+            # once more; never repeat the PUT or retry mismatched bytes.
+            content = written.get("content")
+            if (isinstance(content, dict) and content.get("path") == path
+                    and content.get("sha") == _git_blob_sha(data)):
+                self.require_api_budget(2)  # repository metadata + contents
+                time.sleep(PLAN_READBACK_DELAY_SECONDS)
+                observed = self._read(path, marker=marker)
         if observed is None or observed[0] != data:
             raise StoreError("private write readback failed", code="marker_readback" if marker else "")
 
@@ -408,7 +428,7 @@ class PrivateStore:
                 return
             if immutable:
                 raise StoreError("immutable private manifest differs")
-        self._put(path, data, prior[1] if prior else None)
+        self._put(path, data, prior[1] if prior else None, immutable=immutable)
 
     def write_shard(self, path: str, rows: Iterable[dict],
                     fieldnames: Iterable[str]) -> dict:
