@@ -2,7 +2,8 @@
 
 Author: Muse, 29 Dec 2026. Status: pre-registered BEFORE any backtest
 result on the captured index-options archive, and before the SENSEX plan
-completes. Paper/alerts only, no real orders, no live change. ChatGPT
+completes. Amended 29 Dec 2026 after ChatGPT review 8173287589
+(arithmetic independently re-verified exact); still before any result. Paper/alerts only, no real orders, no live change. ChatGPT
 verifies, Claude final review, Rakesh final approval.
 
 ## Why this exists
@@ -11,7 +12,12 @@ Effective index-options capture so far (NIFTY + BANKNIFTY, audited
 overlay): 29,229 priced + 9,015 unavailable = 38,244 tasks, i.e.
 76.43% priced — below the >=80% coverage gate already agreed on #172.
 BANKNIFTY alone: 8,134 priced + 3,253 unavailable = 11,387 tasks
-(71.43% priced). SENSEX: no tasks committed yet, capture paused.
+(71.43% priced). SENSEX: no tasks committed at first writing;
+owner-authorised bounded recovery (run 52442773114, started
+29 Dec 09:11 IST) failed again with the same private checkpoint
+write-readback error (#176 comment 8173840753); neither draft
+generation activated, no SENSEX prices recorded, so no SENSEX
+manifest or coverage figure exists yet.
 
 Rule already agreed: no backtest claim on the partial priced subset.
 Either (a) restrict to strata that are >=80% priced, or (b) report
@@ -37,6 +43,18 @@ frozen signal rules from spot/underlying data. Therefore:
 If spot/underlying data itself has gaps that suppress opportunities,
 those sessions are counted and reported separately; they are not
 silently dropped from the denominator narrative.
+
+Qualification inputs are part of the denominator problem: live
+qualification may use option OI, premium, or other fields that are
+themselves unobserved for unavailable contracts. An underlying
+candidate whose qualification inputs are missing is labelled
+UNKNOWN — never silently qualified and never silently excluded.
+Report three counts separately: spot-session gaps,
+qualification-unknown candidates, and qualified-but-unpriced
+opportunities. A segment-wide claim must bound the
+qualification-unknown group conservatively (all-qualify-and-lose
+at the net floor vs none-qualify) in addition to the priced/unpriced
+bounds below; if that bound flips the sign, no segment-wide claim.
 
 ## Frozen reporting set (all reported, none selected post hoc)
 
@@ -65,16 +83,26 @@ For the primary frozen rule set of the eventual study, report:
    unpriced trades would need (vs priced) to bring overall
    expectancy to zero; and mu_miss* = -(1-m_trade)/m_trade *
    mu_priced, the absolute mean unpriced trades would need.
-   Interpretation is pre-committed: for long option buying, a
-   trade's floor is -1R only if R is defined as premium at risk;
-   if R is stop-distance based, the floor must be stated from the
-   frozen exit rules before results. If mu_miss* is below that
-   floor, missingness alone cannot flip the sign; if it is well
-   above the floor, the sign is not robust to missingness.
-6. **Worst-case (Manski) bounds**: with outcome support [L, U]
-   stated before results, overall mean lies in
+   Interpretation is pre-committed: the floor used is the NET
+   after-cost outcome floor under the frozen execution rules, not
+   a gross -1R. For long option buying with R = premium at risk,
+   the gross floor is -1R but the net floor is below -1R once
+   charges are included; with stop-distance R, gaps through the
+   stop can worsen the realised floor further. The net floor (and
+   any finite net upper support) must be stated from the frozen
+   exit/cost rules before results. If mu_miss* is below that net
+   floor, missingness alone cannot flip the sign of the point
+   estimate; if it is well above the floor, the sign is not
+   robust to missingness. A point-estimate bound is not a
+   confidence bound: sign-robustness of the point estimate never
+   substitutes for the bootstrap CI requirement.
+6. **Worst-case (Manski) bounds**: with NET outcome support
+   [L, U] stated before results, overall mean lies in
    [(1-m)*mu_priced + m*L, (1-m)*mu_priced + m*U], width m*(U-L).
    Reported for honesty; expected to be wide and not decisive.
+   If no finite defensible net L or U exists under the actual
+   execution rules (e.g. gap-through-stop with no bound), that
+   Manski endpoint is reported UNAVAILABLE — never invented.
 
 ## Worked scale (arithmetic only, no result)
 
@@ -83,12 +111,39 @@ trade-level m may differ): (1-m)/m = 3.24 and 1/m = 4.24. So a
 priced-only expectancy of +0.10R is flipped if unpriced trades
 averaged -0.32R (delta* = -0.42R); +0.20R needs unpriced -0.65R
 (delta* = -0.85R); +0.30R needs unpriced -0.97R (delta* = -1.27R),
-near the -1R premium-at-risk floor. Conclusion frozen in advance:
+near the -1R gross premium-at-risk floor (net floor is lower,
+after charges). Precisely: with a true -1R floor, a strictly
+positive worst-case point mean needs mu_priced > m/(1-m) =
+0.3084R at this m; +0.30R still has worst-case lower bound
+-0.0064R. Conclusion frozen in advance:
 at ~24% missingness, only a large priced-only expectancy
-(roughly >= +0.30R) could be sign-robust to missingness, and even
+(> +0.3084R on this illustration, more against the net floor)
+could be sign-robust to missingness, and even
 then the full evidence bar (bootstrap CI lower > 0, PF > 1.2,
 ex-best positive, OOS + prospective) still applies unchanged.
 A small positive priced-only mean at this coverage proves nothing.
+
+## Edge cases, uncertainty, and execution resolution
+
+- m_trade = 0: no sensitivity analysis needed; priced estimate is
+  the full-cohort estimate (evidence bar still applies in full).
+- m_trade = 1: priced mean and tipping point are undefined; only
+  support-based bounds are possible, and no expectancy claim of
+  any sign is permitted.
+- Uncertainty for bounds/sensitivity is computed by day-block
+  bootstrap over the FULL opportunity set (joint priced/missing
+  session blocks resampled together), not by attaching a
+  priced-only CI to a bounds point estimate.
+- Execution resolution: a priced opportunity requires entry/exit
+  observations at the resolution the frozen rules actually trade
+  (e.g. intraday bars for a 5-minute opening-range entry, exact
+  exit/bar ordering, premium and spread at decision time,
+  timestamped OI if qualification uses it). The current archive
+  is DAILY contract bars: it supports coverage/missingness
+  analysis only and cannot establish intraday entry/exit fills.
+  No profitable intraday claim may be drawn from daily rows;
+  daily-resolution rules need their own pre-registration stating
+  the daily fill convention and its bias.
 
 ## Decision rules (frozen)
 
