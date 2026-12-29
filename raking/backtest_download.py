@@ -516,7 +516,7 @@ def public_summary(state):
 
 def main(argv=None):
     parser = argparse.ArgumentParser()
-    parser.add_argument("mode", choices=("check", "repair_index_options", *SEGMENTS))
+    parser.add_argument("mode", choices=("check", "repair_index_options", "stock_options_while_index_paused", *SEGMENTS))
     parser.add_argument("--verify-only", action="store_true")
     parser.add_argument("--offset", type=int, default=0)
     args = parser.parse_args(argv)
@@ -536,7 +536,10 @@ def main(argv=None):
         from .backtest_batch_store import BatchStore
         from . import backtest_index_recovery as recovery
         repair = args.mode == recovery.MODE
-        high_volume = args.mode in batched.HIGH_VOLUME
+        paused_index = args.mode == batched.PAUSED_INDEX_MODE
+        if paused_index and (args.verify_only or args.offset != 0):
+            raise DownloadError("invalid paused index capture segment")
+        high_volume = args.mode in batched.HIGH_VOLUME or paused_index
         buffered = args.mode in SEGMENTS[:2] and not args.verify_only
         store_class = BatchStore if high_volume or buffered or repair else PrivateStore
         store = store_class(os.environ.get("DATA_REPO_TOKEN"))
@@ -565,8 +568,13 @@ def main(argv=None):
         overlay = recovery.require_recovery(store) if args.mode == "index_options" else None
         provider = Provider(token)
         capture = batched.run_segment if high_volume else buffered_v1.run_segment
-        status = capture(store, provider, args.mode)
+        if paused_index:
+            status = capture(store, provider, "stock_options", paused_index=True)
+        else:
+            status = capture(store, provider, args.mode)
         result = public_summary(status)
+        if paused_index:
+            result["index_options_status"] = "paused_in_progress"
         if overlay is not None:
             result["recovery_overlay"] = overlay
             result["effective_tasks"] = status["tasks"]
@@ -633,6 +641,8 @@ def main(argv=None):
             "private task manifest readback failed": "task manifest readback failed",
             "segment manifest readback failed": "segment manifest readback failed",
             "previous segment not complete": "previous segment incomplete",
+            "paused index checkpoint mismatch": "paused index checkpoint mismatch",
+            "invalid paused index capture segment": "invalid paused index capture segment",
             "batched checkpoint readback failed": "batched checkpoint readback failed",
             "private bundle checksum mismatch": "private bundle integrity failed",
             "index options timestamp recovery integrity failed": "index options recovery not verified or integrity failed",

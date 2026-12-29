@@ -12,6 +12,7 @@ from datetime import datetime, date, timedelta
 import gzip
 import hashlib
 import io
+import json
 import os
 import re
 import time
@@ -52,8 +53,46 @@ def validate_state(state, segment):
     return state
 
 
-def prior_complete(store, segment):
+PAUSED_INDEX_MODE = "stock_options_while_index_paused"
+PAUSED_INDEX_BLOB = "3d18d7d4eec9b9f3aeee5ba5e34286e8e1d7d41d"
+PAUSED_INDEX_OVERLAY = "b3ebc29c21c47e00540f0fb79efbe21ed8c602c1"
+
+
+def _pinned_checkpoint(store, path, expected):
+    raw = store.read_bytes(path)
+    if not isinstance(raw, bytes):
+        raise v1.DownloadError("paused index checkpoint mismatch")
+    digest = hashlib.sha1(b"blob " + str(len(raw)).encode() + b"\0" + raw,
+                          usedforsecurity=False).hexdigest()
+    if digest != expected:
+        raise v1.DownloadError("paused index checkpoint mismatch")
+    try:
+        return json.loads(raw)
+    except (ValueError, UnicodeError):
+        raise v1.DownloadError("paused index checkpoint mismatch") from None
+
+
+def require_frozen_index(store):
+    """One exact, explicitly paused SENSEX prefix; never declare it complete."""
+    index = validate_state(_pinned_checkpoint(
+        store, state_path("index_options"), PAUSED_INDEX_BLOB), "index_options")
+    if (index["status"] != "in_progress" or index["symbol_index"] != 2
+            or index["tasks"] != 42769 or index["batch_count"] != 1719):
+        raise v1.DownloadError("paused index checkpoint mismatch")
+    overlay = _pinned_checkpoint(
+        store, f"{v1.ROOT}/index_options/recovery-expired-day-v1/manifest.json",
+        PAUSED_INDEX_OVERLAY)
+    if not isinstance(overlay, dict):
+        raise v1.DownloadError("paused index checkpoint mismatch")
+
+
+def prior_complete(store, segment, *, paused_index=False):
+    if paused_index and segment != "stock_options":
+        raise v1.DownloadError("invalid paused index capture segment")
     for prior in v1.SEGMENTS[:v1.SEGMENTS.index(segment)]:
+        if paused_index and prior == "index_options":
+            require_frozen_index(store)
+            continue
         state = store.read_json(state_path(prior))
         if state is None:
             raise v1.DownloadError("previous segment not complete")
@@ -201,11 +240,11 @@ def discover_plan(store,provider,segment,state,universe,deadline):
     return True
 
 
-def run_segment(store, provider, segment, *, max_tasks=MAX_TASKS, seconds=MAX_SECONDS, today=None):
+def run_segment(store, provider, segment, *, max_tasks=MAX_TASKS, seconds=MAX_SECONDS, today=None, paused_index=False):
     if segment not in HIGH_VOLUME or not 1 <= max_tasks <= MAX_TASKS or not 1 <= seconds <= MAX_SECONDS:
         raise v1.DownloadError("invalid high-volume segment")
     store.require_marker(same_run=True)
-    prior_complete(store, segment)
+    prior_complete(store, segment, paused_index=paused_index)
     path = state_path(segment)
     state = store.read_json(path)
     if state is None:
@@ -235,6 +274,8 @@ def run_segment(store, provider, segment, *, max_tasks=MAX_TASKS, seconds=MAX_SE
     while state["symbol_index"] < len(universe) and processed < max_tasks:
         if time.monotonic() >= deadline:
             break
+        if paused_index:
+            require_frozen_index(store)
         if not state.get("generation") and not discover_plan(store,provider,segment,state,universe,deadline):
             break
         prefix = v1.plan_prefix(segment,state)
@@ -269,6 +310,8 @@ def run_segment(store, provider, segment, *, max_tasks=MAX_TASKS, seconds=MAX_SE
             selected.append(task);entries.append(result);rows.extend(data)
         if not selected:
             break
+        if paused_index:
+            require_frozen_index(store)
         publish_batch(store,state,selected,entries,rows,page_length=len(planned))
         processed+=len(selected)
     if state["symbol_index"]==len(universe):
@@ -278,6 +321,8 @@ def run_segment(store, provider, segment, *, max_tasks=MAX_TASKS, seconds=MAX_SE
         persist_cursor(store,state,before)
     if store.read_json(path)!=state:
         raise v1.DownloadError("batched checkpoint readback failed")
+    if paused_index:
+        require_frozen_index(store)
     return state
 
 
