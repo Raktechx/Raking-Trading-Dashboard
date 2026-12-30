@@ -1,68 +1,68 @@
 {
- "updated": "2026-12-30 11:00",
+ "updated": "2026-12-30 11:05",
  "prices": {
   "63MOONS": {
-   "ltp": 827.4,
+   "ltp": 827.2,
    "open": 837.0,
    "high": 855.35,
    "low": 826.0,
-   "chg_pct": -0.96
+   "chg_pct": -0.99
   },
   "ABDL": {
-   "ltp": 852.15,
+   "ltp": 854.3,
    "open": 855.0,
    "high": 864.0,
    "low": 847.9,
-   "chg_pct": -0.26
+   "chg_pct": -0.01
   },
   "DALMIASUG": {
-   "ltp": 478.9,
+   "ltp": 478.95,
    "open": 471.6,
    "high": 484.65,
    "low": 471.6,
-   "chg_pct": 1.19
+   "chg_pct": 1.2
   },
   "DELTACORP": {
-   "ltp": 74.81,
+   "ltp": 74.76,
    "open": 76.0,
    "high": 76.4,
    "low": 74.53,
-   "chg_pct": -1.08
+   "chg_pct": -1.15
   },
   "DHAMPURSUG": {
-   "ltp": 168.89,
+   "ltp": 168.7,
    "open": 167.74,
    "high": 170.8,
    "low": 167.39,
-   "chg_pct": 1.0
+   "chg_pct": 0.89
   },
   "NAUKRI": {
-   "ltp": 1137.0,
+   "ltp": 1135.8,
    "open": 1136.0,
    "high": 1154.8,
    "low": 1132.7,
-   "chg_pct": 0.32
+   "chg_pct": 0.21
   },
   "ROLEXRINGS": {
-   "ltp": 189.81,
+   "ltp": 189.68,
    "open": 194.5,
    "high": 195.89,
    "low": 189.32,
-   "chg_pct": -2.08
+   "chg_pct": -2.15
   },
   "SHYAMMETL": {
-   "ltp": 1275.8,
+   "ltp": 1272.9,
    "open": 1235.3,
    "high": 1287.9,
    "low": 1235.3,
-   "chg_pct": 2.76
+   "chg_pct": 2.53
   },
   "TI": {
-   "ltp": 516.6,
+   "ltp": 516.3,
    "open": 510.9,
    "high": 527.75,
    "low": 510.9,
-   "chg_pct": 1.22
+   "chg_pct": 1.17
   }
  },
  "keys": {
