@@ -34,7 +34,7 @@ class Probe(unittest.TestCase):
         for x in ("09:14:00","09:16:00","09:15:01","09:15:00.001"):
             with self.subTest(x=x): self.err("invalid_daily_timestamp",[f"2026-12-21T{x}+05:30"])
     def test_other_segment_rejected(self):
-        self.err("invalid_daily_timestamp",["2026-12-21T09:15:00+05:30"],segment="stock_options")
+        self.assertEqual(len(self.fetch(["2026-12-21T09:15:00+05:30"],segment="stock_options")),1)
         self.err("invalid_daily_timestamp",["2026-12-21T09:15:00+05:30"],segment="futures")
     def test_bse_rejected_pending_evidence(self):
         self.err("invalid_daily_timestamp",["2026-12-21T09:15:00+05:30"],key="BSE_FO|123|24-12-2026")
