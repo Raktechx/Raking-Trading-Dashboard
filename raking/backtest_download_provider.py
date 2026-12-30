@@ -714,7 +714,7 @@ class Provider:
         admit_session_open = (
             interval == "day"
             and source == "upstox_expired_v2"
-            and task.get("segment") == "index_options"
+            and task.get("segment") in ("index_options", "stock_options")
             and key.startswith("NSE_FO|")
         )
         return self._normalize(data["candles"], start, end, interval,
