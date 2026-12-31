@@ -1,96 +1,96 @@
 {
- "updated": "2026-12-31 13:30",
+ "updated": "2026-12-31 13:35",
  "prices": {
   "63MOONS": {
-   "ltp": 828.95,
+   "ltp": 829.0,
    "open": 826.0,
    "high": 838.5,
    "low": 816.0,
-   "chg_pct": 0.17
+   "chg_pct": 0.18
   },
   "ATHERENERG": {
-   "ltp": 2078.2,
+   "ltp": 2073.3,
    "open": 2120.0,
    "high": 2127.9,
    "low": 2015.0,
-   "chg_pct": -1.04
+   "chg_pct": -1.27
   },
   "AZAD": {
-   "ltp": 2569.5,
+   "ltp": 2569.6,
    "open": 2535.0,
    "high": 2590.4,
    "low": 2506.6,
-   "chg_pct": 1.22
+   "chg_pct": 1.23
   },
   "DALMIASUG": {
-   "ltp": 457.75,
+   "ltp": 456.8,
    "open": 469.0,
    "high": 472.7,
    "low": 454.5,
-   "chg_pct": -2.86
+   "chg_pct": -3.07
   },
   "DELTACORP": {
-   "ltp": 72.85,
+   "ltp": 72.76,
    "open": 72.95,
    "high": 73.75,
    "low": 72.26,
-   "chg_pct": -0.14
+   "chg_pct": -0.26
   },
   "DHAMPURSUG": {
-   "ltp": 165.02,
+   "ltp": 165.08,
    "open": 166.0,
    "high": 166.46,
    "low": 161.75,
-   "chg_pct": -0.48
+   "chg_pct": -0.44
   },
   "HAL": {
-   "ltp": 5372.0,
+   "ltp": 5358.0,
    "open": 5325.0,
    "high": 5395.0,
    "low": 5290.5,
-   "chg_pct": 2.37
+   "chg_pct": 2.11
   },
   "MARINE": {
-   "ltp": 409.55,
+   "ltp": 408.6,
    "open": 397.5,
    "high": 410.9,
    "low": 392.1,
-   "chg_pct": 3.45
+   "chg_pct": 3.21
   },
   "NAUKRI": {
-   "ltp": 1136.9,
+   "ltp": 1136.5,
    "open": 1133.0,
    "high": 1138.5,
    "low": 1118.2,
-   "chg_pct": 0.03
+   "chg_pct": -0.01
   },
   "PPLPHARMA": {
-   "ltp": 267.97,
+   "ltp": 267.85,
    "open": 260.0,
    "high": 268.84,
    "low": 257.1,
-   "chg_pct": 2.91
+   "chg_pct": 2.86
   },
   "ROLEXRINGS": {
-   "ltp": 187.12,
+   "ltp": 187.74,
    "open": 184.0,
    "high": 188.28,
    "low": 179.89,
-   "chg_pct": 1.92
+   "chg_pct": 2.26
   },
   "SMSPHARMA": {
-   "ltp": 455.8,
+   "ltp": 455.0,
    "open": 465.95,
    "high": 468.6,
    "low": 450.0,
-   "chg_pct": -1.34
+   "chg_pct": -1.52
   },
   "YATHARTH": {
-   "ltp": 1054.4,
+   "ltp": 1053.0,
    "open": 1032.0,
    "high": 1056.0,
    "low": 1027.0,
-   "chg_pct": 2.23
+   "chg_pct": 2.09
   }
  },
  "keys": {
