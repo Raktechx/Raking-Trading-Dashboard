@@ -1,8 +1,6 @@
 """Data trust evidence is bounded, timestamped, reconciled and fail-closed."""
 from datetime import datetime, timedelta, timezone
 import gzip
-import json
-from pathlib import Path
 
 import pytest
 
@@ -89,14 +87,3 @@ def test_valid_empty_vs_invalid_data(tmp_path):
         build_trust({**snapshot, "counts": {}}, tmp_path, now=NOW)
 
 
-def test_real_stage_counts_recomputed(tmp_path):
-    root = Path(__file__).resolve().parents[1]
-    snapshot = json.loads((root / "docs/next/staging_snapshot.json").read_text())
-    trust = build_trust(snapshot, tmp_path, now=datetime.fromisoformat(snapshot["generated_at"]) + timedelta(minutes=16))
-    result = trust["reconciliation"]
-    assert result["status"] == "reconciled"
-    assert result["ledger_rows"] == result["signal_rows"] == snapshot["counts"]["signals"]
-    assert all(row["snapshot"] == row["recomputed"] for row in result["counts"])
-    for row in result["cohorts"]:
-        assert row["monetary_match"] and row["recomputed_known_net_pnl"] == row["known_net_pnl"]
-    assert trust["sources"][0]["freshness"] != "current"

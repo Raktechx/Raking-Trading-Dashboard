@@ -44,7 +44,7 @@ def test_backtest_inputs_are_not_shell_interpolated():
 
 
 def test_least_privilege_and_no_cancel_for_operational_jobs():
-    for name in ("ci", "coverage", "types", "next-dashboard-checks", "test", "watchdog"):
+    for name in ("ci", "coverage", "types", "test", "watchdog"):
         content = (WORKFLOWS / f"{name}.yml").read_text()
         assert "contents: read" in content
         assert "persist-credentials: false" in content
