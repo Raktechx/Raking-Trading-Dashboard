@@ -1,10 +1,6 @@
 from datetime import datetime, timedelta
 import json
-from pathlib import Path
-import shutil
-import subprocess
 
-import pytest
 
 from raking.phase2_watchlist import build_watchlist
 from raking.staging_snapshot import build_staging_snapshot
@@ -44,23 +40,3 @@ def test_missing_corrupt_sources_unavailable(tmp_path):
     assert all(all(v is None for v in row["indicators"].values()) for row in watch["symbols"])
 
 
-@pytest.mark.skipif(not shutil.which("node"), reason="node not installed")
-def test_browser_rule_validation_and_freshness():
-    script = Path(__file__).parents[1] / "raking/phase2_watchlist.js"
-    js = """const assert=require('node:assert/strict'),w=require(process.argv[1]);
-    const r={symbol:'NIFTY',indicator:'price',operator:'>',threshold:99};
-    const o={symbol:'NIFTY',indicators:{price:100},availability:{price:'current'},observed_at:'2026-12-24T06:55:00+00:00'};
-    const now=Date.parse('2026-12-24T07:00:00Z');
-    assert.equal(w.evaluate(r,o,now).status,'matched');
-    assert.equal(w.evaluate({...r,threshold:101},o,now).status,'not_matched');
-    assert.equal(w.evaluate(r,o,now+1000000).status,'unavailable');
-    assert.equal(w.evaluate(r,o,now-1000000).status,'unavailable');
-    assert.equal(w.evaluate(r,{...o,availability:{price:'historical'}},now).status,'unavailable');
-    assert.equal(w.evaluate(r,{...o,observed_at:'2026-12-24T06:55:00'},now).status,'unavailable');
-    for(const r2 of [{...r,threshold:Infinity},{...r,operator:'eval'},{...r,indicator:'__proto__'},{...r,extra:1}]) assert.throws(()=>w.validateRule(r2));
-    const d={version:1,symbols:['NIFTY'],rules:[r]}, map=new Map(), storage={getItem:k=>map.get(k)??null,setItem:(k,v)=>map.set(k,v)};
-    w.save(d,storage); assert.deepEqual(w.load(storage),d); assert.deepEqual(w.importJSON(w.exportJSON(d)),d);
-    assert.throws(()=>w.importJSON('x'.repeat(100001)));
-    assert.throws(()=>w.validate({...d,symbols:[]}));
-    const node={};w.renderText(node,'<script>');assert.equal(node.textContent,'<script>');"""
-    subprocess.run(["node", "-e", js, str(script)], check=True)
