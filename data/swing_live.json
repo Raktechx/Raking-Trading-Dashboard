@@ -1,12 +1,12 @@
 {
- "updated": "2026-12-31 11:55",
+ "updated": "2026-12-31 12:00",
  "prices": {
   "63MOONS": {
-   "ltp": 831.7,
+   "ltp": 826.25,
    "open": 826.0,
    "high": 838.5,
    "low": 816.0,
-   "chg_pct": 0.5
+   "chg_pct": -0.16
   },
   "ATHERENERG": {
    "ltp": 2059.0,
@@ -16,46 +16,46 @@
    "chg_pct": -1.95
   },
   "AZAD": {
-   "ltp": 2549.5,
+   "ltp": 2549.8,
    "open": 2535.0,
    "high": 2590.4,
    "low": 2506.6,
-   "chg_pct": 0.43
+   "chg_pct": 0.45
   },
   "DALMIASUG": {
-   "ltp": 458.4,
+   "ltp": 457.95,
    "open": 469.0,
    "high": 472.7,
    "low": 454.5,
-   "chg_pct": -2.73
+   "chg_pct": -2.82
   },
   "DELTACORP": {
-   "ltp": 72.5,
+   "ltp": 72.47,
    "open": 72.95,
    "high": 73.75,
    "low": 72.26,
-   "chg_pct": -0.62
+   "chg_pct": -0.66
   },
   "DHAMPURSUG": {
-   "ltp": 163.92,
+   "ltp": 164.04,
    "open": 166.0,
    "high": 166.0,
    "low": 161.75,
-   "chg_pct": -1.14
+   "chg_pct": -1.07
   },
   "HAL": {
-   "ltp": 5333.0,
+   "ltp": 5335.0,
    "open": 5325.0,
    "high": 5380.5,
    "low": 5290.5,
-   "chg_pct": 1.63
+   "chg_pct": 1.67
   },
   "MARINE": {
-   "ltp": 408.35,
+   "ltp": 407.35,
    "open": 397.5,
    "high": 410.0,
    "low": 392.1,
-   "chg_pct": 3.14
+   "chg_pct": 2.89
   },
   "NAUKRI": {
    "ltp": 1123.0,
@@ -65,32 +65,32 @@
    "chg_pct": -1.2
   },
   "PPLPHARMA": {
-   "ltp": 266.51,
+   "ltp": 266.7,
    "open": 260.0,
    "high": 266.99,
    "low": 257.1,
-   "chg_pct": 2.35
+   "chg_pct": 2.42
   },
   "ROLEXRINGS": {
-   "ltp": 184.76,
+   "ltp": 184.73,
    "open": 184.0,
    "high": 188.28,
    "low": 179.89,
-   "chg_pct": 0.64
+   "chg_pct": 0.62
   },
   "SMSPHARMA": {
-   "ltp": 457.4,
+   "ltp": 456.95,
    "open": 465.95,
    "high": 468.6,
    "low": 450.0,
-   "chg_pct": -1.0
+   "chg_pct": -1.09
   },
   "YATHARTH": {
-   "ltp": 1044.7,
+   "ltp": 1043.9,
    "open": 1032.0,
    "high": 1050.0,
    "low": 1027.0,
-   "chg_pct": 1.29
+   "chg_pct": 1.21
   }
  },
  "keys": {
