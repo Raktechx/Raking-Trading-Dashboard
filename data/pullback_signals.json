@@ -1,132 +1,18 @@
 {
  "version": 1,
- "last_bar": "2026-12-30",
+ "last_bar": "2026-12-31",
  "pending": [
   {
-   "sym": "HAL",
-   "signal": "2026-12-30",
-   "valid": "2026-12-31",
-   "close": 5247.5,
-   "limit": 5142.55,
-   "sl": 4152.12,
-   "tp": 5472.69,
-   "atr_pct": 3.15,
-   "rsi2": 1.3,
-   "r6m": 19.8,
-   "wide": false,
-   "strategy_id": "swing-rsi2-pullback",
-   "strategy": "Equity swing RSI2 pullback",
-   "conditions": {
-    "Existing candidate mask": true,
-    "No pending or open symbol": true,
-    "ATR present and positive": true,
-    "Order sanity": true,
-    "Strong RSI2 alert classification": true
-   },
-   "opt": {
-    "symbol": "HAL 5150 CE 25 JAN 27",
-    "strike": 5150.0,
-    "lot": 150,
-    "expiry": "2027-01-25",
-    "exit_by": "2027-01-07",
-    "key": "NSE_FO|106957",
-    "ltp": 555.0,
-    "iv": 93.9,
-    "entry": 481.11,
-    "sl": 107.48,
-    "tp": 678.04
-   }
-  },
-  {
-   "sym": "DALMIASUG",
-   "signal": "2026-12-30",
-   "valid": "2026-12-31",
-   "close": 471.25,
-   "limit": 461.82,
-   "sl": 319.58,
-   "tp": 509.23,
-   "atr_pct": 5.03,
-   "rsi2": 1.4,
-   "r6m": 44.7,
-   "wide": true,
-   "strategy_id": "swing-rsi2-pullback",
-   "strategy": "Equity swing RSI2 pullback",
-   "conditions": {
-    "Existing candidate mask": true,
-    "No pending or open symbol": true,
-    "ATR present and positive": true,
-    "Order sanity": true,
-    "Strong RSI2 alert classification": true
-   }
-  },
-  {
-   "sym": "ATHERENERG",
-   "signal": "2026-12-30",
-   "valid": "2026-12-31",
-   "close": 2100.0,
-   "limit": 2058.0,
-   "sl": 1617.43,
-   "tp": 2204.86,
-   "atr_pct": 3.5,
-   "rsi2": 1.4,
-   "r6m": 84.1,
-   "wide": false,
-   "strategy_id": "swing-rsi2-pullback",
-   "strategy": "Equity swing RSI2 pullback",
-   "conditions": {
-    "Existing candidate mask": true,
-    "No pending or open symbol": true,
-    "ATR present and positive": true,
-    "Order sanity": true,
-    "Strong RSI2 alert classification": true
-   },
-   "opt": {
-    "symbol": "ATHERENERG 2060 CE 25 JAN 27",
-    "strike": 2060.0,
-    "lot": 375,
-    "expiry": "2027-01-25",
-    "exit_by": "2027-01-07",
-    "key": "NSE_FO|85634",
-    "ltp": 163.35,
-    "iv": 66.2,
-    "entry": 135.82,
-    "sl": 9.95,
-    "tp": 225.71
-   }
-  },
-  {
-   "sym": "YATHARTH",
-   "signal": "2026-12-30",
-   "valid": "2026-12-31",
-   "close": 1031.4,
-   "limit": 1010.77,
-   "sl": 804.97,
-   "tp": 1079.37,
-   "atr_pct": 3.33,
+   "sym": "SETL",
+   "signal": "2026-12-31",
+   "valid": "2027-01-01",
+   "close": 502.95,
+   "limit": 492.89,
+   "sl": 301.19,
+   "tp": 556.79,
+   "atr_pct": 6.35,
    "rsi2": 1.5,
-   "r6m": 20.1,
-   "wide": true,
-   "strategy_id": "swing-rsi2-pullback",
-   "strategy": "Equity swing RSI2 pullback",
-   "conditions": {
-    "Existing candidate mask": true,
-    "No pending or open symbol": true,
-    "ATR present and positive": true,
-    "Order sanity": true,
-    "Strong RSI2 alert classification": true
-   }
-  },
-  {
-   "sym": "MARINE",
-   "signal": "2026-12-30",
-   "valid": "2026-12-31",
-   "close": 395.9,
-   "limit": 387.98,
-   "sl": 257.18,
-   "tp": 431.58,
-   "atr_pct": 5.51,
-   "rsi2": 1.5,
-   "r6m": 39.6,
+   "r6m": 78.1,
    "wide": false,
    "strategy_id": "swing-rsi2-pullback",
    "strategy": "Equity swing RSI2 pullback",
@@ -136,72 +22,6 @@
     "ATR present and positive": true,
     "Order sanity": true,
     "Strong RSI2 alert classification": true
-   }
-  },
-  {
-   "sym": "SMSPHARMA",
-   "signal": "2026-12-30",
-   "valid": "2026-12-31",
-   "close": 462.0,
-   "limit": 452.76,
-   "sl": 343.02,
-   "tp": 489.34,
-   "atr_pct": 3.96,
-   "rsi2": 1.6,
-   "r6m": 12.0,
-   "wide": true,
-   "strategy_id": "swing-rsi2-pullback",
-   "strategy": "Equity swing RSI2 pullback",
-   "conditions": {
-    "Existing candidate mask": true,
-    "No pending or open symbol": true,
-    "ATR present and positive": true,
-    "Order sanity": true,
-    "Strong RSI2 alert classification": true
-   }
-  },
-  {
-   "sym": "AZAD",
-   "signal": "2026-12-30",
-   "valid": "2026-12-31",
-   "close": 2538.5,
-   "limit": 2487.73,
-   "sl": 1935.26,
-   "tp": 2671.89,
-   "atr_pct": 3.63,
-   "rsi2": 2.0,
-   "r6m": 23.5,
-   "wide": false,
-   "strategy_id": "swing-rsi2-pullback",
-   "strategy": "Equity swing RSI2 pullback",
-   "conditions": {
-    "Existing candidate mask": true,
-    "No pending or open symbol": true,
-    "ATR present and positive": true,
-    "Order sanity": true,
-    "Strong RSI2 alert classification": false
-   }
-  },
-  {
-   "sym": "PPLPHARMA",
-   "signal": "2026-12-30",
-   "valid": "2026-12-31",
-   "close": 260.4,
-   "limit": 255.19,
-   "sl": 207.88,
-   "tp": 270.96,
-   "atr_pct": 3.03,
-   "rsi2": 2.0,
-   "r6m": 54.9,
-   "wide": false,
-   "strategy_id": "swing-rsi2-pullback",
-   "strategy": "Equity swing RSI2 pullback",
-   "conditions": {
-    "Existing candidate mask": true,
-    "No pending or open symbol": true,
-    "ATR present and positive": true,
-    "Order sanity": true,
-    "Strong RSI2 alert classification": false
    }
   }
  ],
@@ -219,8 +39,8 @@
    "r6m": 27.0,
    "entry": 175.66,
    "entry_date": "2026-12-21",
-   "days": 6,
-   "last": 165.81,
+   "days": 7,
+   "last": 168.65,
    "qty": 10,
    "exit_by": "2027-01-05"
   },
@@ -238,8 +58,8 @@
    "wide": false,
    "entry": 72.72,
    "entry_date": "2026-12-22",
-   "days": 5,
-   "last": 72.95,
+   "days": 6,
+   "last": 72.7,
    "qty": 10,
    "exit_by": "2027-01-06"
   },
@@ -279,8 +99,8 @@
    },
    "entry": 1164.44,
    "entry_date": "2026-12-28",
-   "days": 2,
-   "last": 1136.6,
+   "days": 3,
+   "last": 1150.0,
    "qty": 10,
    "exit_by": "2027-01-11"
   },
@@ -307,8 +127,8 @@
    },
    "entry": 830.11,
    "entry_date": "2026-12-28",
-   "days": 2,
-   "last": 827.55,
+   "days": 3,
+   "last": 820.35,
    "qty": 10,
    "exit_by": "2027-01-11"
   },
@@ -335,10 +155,107 @@
    },
    "entry": 185.47,
    "entry_date": "2026-12-28",
-   "days": 2,
-   "last": 183.59,
+   "days": 3,
+   "last": 189.97,
    "qty": 10,
    "exit_by": "2027-01-11"
+  },
+  {
+   "sym": "DALMIASUG",
+   "signal": "2026-12-30",
+   "valid": "2026-12-31",
+   "close": 471.25,
+   "limit": 461.82,
+   "sl": 319.58,
+   "tp": 509.23,
+   "atr_pct": 5.03,
+   "rsi2": 1.4,
+   "r6m": 44.7,
+   "wide": true,
+   "strategy_id": "swing-rsi2-pullback",
+   "strategy": "Equity swing RSI2 pullback",
+   "conditions": {
+    "Existing candidate mask": true,
+    "No pending or open symbol": true,
+    "ATR present and positive": true,
+    "Order sanity": true,
+    "Strong RSI2 alert classification": true
+   },
+   "entry": 461.82,
+   "entry_date": "2026-12-31",
+   "days": 0,
+   "last": 468.3,
+   "qty": 10,
+   "exit_by": "2027-01-14"
+  },
+  {
+   "sym": "ATHERENERG",
+   "signal": "2026-12-30",
+   "valid": "2026-12-31",
+   "close": 2100.0,
+   "limit": 2058.0,
+   "sl": 1617.43,
+   "tp": 2204.86,
+   "atr_pct": 3.5,
+   "rsi2": 1.4,
+   "r6m": 84.1,
+   "wide": false,
+   "strategy_id": "swing-rsi2-pullback",
+   "strategy": "Equity swing RSI2 pullback",
+   "conditions": {
+    "Existing candidate mask": true,
+    "No pending or open symbol": true,
+    "ATR present and positive": true,
+    "Order sanity": true,
+    "Strong RSI2 alert classification": true
+   },
+   "opt": {
+    "symbol": "ATHERENERG 2060 CE 25 JAN 27",
+    "strike": 2060.0,
+    "lot": 375,
+    "expiry": "2027-01-25",
+    "exit_by": "2027-01-07",
+    "key": "NSE_FO|85634",
+    "ltp": 163.35,
+    "iv": 66.2,
+    "entry": 135.82,
+    "sl": 9.95,
+    "tp": 225.71
+   },
+   "entry": 2058.0,
+   "entry_date": "2026-12-31",
+   "days": 0,
+   "last": 2097.7,
+   "qty": 10,
+   "exit_by": "2027-01-14"
+  },
+  {
+   "sym": "SMSPHARMA",
+   "signal": "2026-12-30",
+   "valid": "2026-12-31",
+   "close": 462.0,
+   "limit": 452.76,
+   "sl": 343.02,
+   "tp": 489.34,
+   "atr_pct": 3.96,
+   "rsi2": 1.6,
+   "r6m": 12.0,
+   "wide": true,
+   "strategy_id": "swing-rsi2-pullback",
+   "strategy": "Equity swing RSI2 pullback",
+   "conditions": {
+    "Existing candidate mask": true,
+    "No pending or open symbol": true,
+    "ATR present and positive": true,
+    "Order sanity": true,
+    "Strong RSI2 alert classification": true
+   },
+   "entry": 452.76,
+   "entry_date": "2026-12-31",
+   "days": 0,
+   "last": 460.75,
+   "qty": 10,
+   "exit_by": "2027-01-14"
   }
  ],
  "closed": [
@@ -569,7 +486,7 @@
    "ret": 0.0788
   }
  ],
- "updated": "2026-12-30 16:30",
+ "updated": "2026-12-31 16:30",
  "rules": {
   "rsi2_below": 2,
   "sl_atr": 6.0,
@@ -1194,6 +1111,69 @@
    "event": "SIGNAL",
    "price": 255.19,
    "note": "SL 207.88 \u00b7 TP 270.96 \u00b7 buy on 2026-12-31"
+  },
+  {
+   "date": "2026-12-31",
+   "sym": "HAL",
+   "event": "NOT FILLED",
+   "price": 5142.55,
+   "note": "low 5290.50"
+  },
+  {
+   "date": "2026-12-31",
+   "sym": "DALMIASUG",
+   "event": "BOUGHT",
+   "price": 461.82,
+   "note": ""
+  },
+  {
+   "date": "2026-12-31",
+   "sym": "ATHERENERG",
+   "event": "BOUGHT",
+   "price": 2058.0,
+   "note": ""
+  },
+  {
+   "date": "2026-12-31",
+   "sym": "YATHARTH",
+   "event": "NOT FILLED",
+   "price": 1010.77,
+   "note": "low 1027.00"
+  },
+  {
+   "date": "2026-12-31",
+   "sym": "MARINE",
+   "event": "NOT FILLED",
+   "price": 387.98,
+   "note": "low 392.10"
+  },
+  {
+   "date": "2026-12-31",
+   "sym": "SMSPHARMA",
+   "event": "BOUGHT",
+   "price": 452.76,
+   "note": ""
+  },
+  {
+   "date": "2026-12-31",
+   "sym": "AZAD",
+   "event": "NOT FILLED",
+   "price": 2487.73,
+   "note": "low 2506.60"
+  },
+  {
+   "date": "2026-12-31",
+   "sym": "PPLPHARMA",
+   "event": "NOT FILLED",
+   "price": 255.19,
+   "note": "low 257.10"
+  },
+  {
+   "date": "2026-12-31",
+   "sym": "SETL",
+   "event": "SIGNAL",
+   "price": 492.89,
+   "note": "SL 301.19 \u00b7 TP 556.79 \u00b7 buy on 2027-01-01"
   }
  ],
  "runs": [
@@ -1545,7 +1525,18 @@
    "exits": 1,
    "open": 5,
    "pending": 8
+  },
+  {
+   "run_at": "2026-12-31 16:30",
+   "status": "OK",
+   "session": "2026-12-31",
+   "stocks": 999,
+   "signals": 1,
+   "filled": 3,
+   "exits": 0,
+   "open": 8,
+   "pending": 1
   }
  ],
- "next_due": "2026-12-31 17:30"
+ "next_due": "2027-01-01 17:30"
 }
