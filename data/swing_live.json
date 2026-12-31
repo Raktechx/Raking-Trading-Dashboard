@@ -1,40 +1,40 @@
 {
- "updated": "2026-12-31 10:10",
+ "updated": "2026-12-31 10:15",
  "prices": {
   "63MOONS": {
-   "ltp": 820.8,
+   "ltp": 827.0,
    "open": 826.0,
    "high": 835.8,
    "low": 816.0,
-   "chg_pct": -0.82
+   "chg_pct": -0.07
   },
   "ATHERENERG": {
-   "ltp": 2072.0,
+   "ltp": 2077.3,
    "open": 2120.0,
    "high": 2127.9,
    "low": 2015.0,
-   "chg_pct": -1.33
+   "chg_pct": -1.08
   },
   "AZAD": {
-   "ltp": 2579.6,
+   "ltp": 2583.1,
    "open": 2535.0,
    "high": 2590.4,
    "low": 2506.6,
-   "chg_pct": 1.62
+   "chg_pct": 1.76
   },
   "DALMIASUG": {
-   "ltp": 458.75,
+   "ltp": 458.0,
    "open": 469.0,
    "high": 472.7,
-   "low": 458.35,
-   "chg_pct": -2.65
+   "low": 457.8,
+   "chg_pct": -2.81
   },
   "DELTACORP": {
-   "ltp": 73.1,
+   "ltp": 73.17,
    "open": 72.95,
    "high": 73.75,
    "low": 72.57,
-   "chg_pct": 0.21
+   "chg_pct": 0.3
   },
   "DHAMPURSUG": {
    "ltp": 162.22,
@@ -44,25 +44,25 @@
    "chg_pct": -2.17
   },
   "HAL": {
-   "ltp": 5345.0,
+   "ltp": 5371.0,
    "open": 5325.0,
    "high": 5380.5,
    "low": 5290.5,
-   "chg_pct": 1.86
+   "chg_pct": 2.35
   },
   "MARINE": {
-   "ltp": 407.6,
+   "ltp": 408.5,
    "open": 397.5,
-   "high": 409.75,
+   "high": 410.0,
    "low": 392.1,
-   "chg_pct": 2.96
+   "chg_pct": 3.18
   },
   "NAUKRI": {
-   "ltp": 1119.8,
+   "ltp": 1120.7,
    "open": 1133.0,
    "high": 1136.4,
-   "low": 1119.3,
-   "chg_pct": -1.48
+   "low": 1118.2,
+   "chg_pct": -1.4
   },
   "PPLPHARMA": {
    "ltp": 265.94,
@@ -72,25 +72,25 @@
    "chg_pct": 2.13
   },
   "ROLEXRINGS": {
-   "ltp": 184.04,
+   "ltp": 184.15,
    "open": 184.0,
    "high": 185.09,
    "low": 179.89,
-   "chg_pct": 0.25
+   "chg_pct": 0.31
   },
   "SMSPHARMA": {
-   "ltp": 458.0,
+   "ltp": 459.0,
    "open": 465.95,
    "high": 468.6,
    "low": 450.0,
-   "chg_pct": -0.87
+   "chg_pct": -0.65
   },
   "YATHARTH": {
-   "ltp": 1040.2,
+   "ltp": 1042.4,
    "open": 1032.0,
    "high": 1045.7,
    "low": 1027.0,
-   "chg_pct": 0.85
+   "chg_pct": 1.07
   }
  },
  "keys": {
