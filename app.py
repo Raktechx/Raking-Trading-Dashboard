@@ -274,9 +274,9 @@ bad = {k: v for k, v in (state.get("status") or {}).items() if not str(v).starts
 for k, v in bad.items():
     st.warning(f"{config.label(k)}: {v}")
 
-(tab_today, tab_desk, tab_idx, tab_stk, tab_swing, tab_trd, tab_jrn, tab_rep, tab_flt, tab_pbk, tab_log,
+(tab_today, tab_desk, tab_idx, tab_stk, tab_swing, tab_trd, tab_jrn, tab_rep, tab_log,
  tab_rules) = st.tabs(["Today", "Live desk", "Index", "Stocks", "Swing", "Trades", "Journal",
-                       "Reports", "Filters", "Playbook", "Analytics", "Strategy"])
+                       "Reports", "Analytics", "Rules"])
 
 with tab_desk:
     t_pnl = float(td["pnl"].sum())
@@ -336,8 +336,8 @@ try:
     }
 except Exception as _e:   # never let one page break the app
     _pages = {k: (f"<div class='empty'>This page could not be built: {type(_e).__name__}</div>", 300)
-              for k in ("trd", "jrn", "rep", "flt", "pbk")}
-for _tab, _k in ((tab_trd, "trd"), (tab_jrn, "jrn"), (tab_rep, "rep"), (tab_flt, "flt"), (tab_pbk, "pbk")):
+              for k in ("trd", "jrn", "rep")}
+for _tab, _k in ((tab_trd, "trd"), (tab_jrn, "jrn"), (tab_rep, "rep")):
     with _tab:
         _site_page(*_pages[_k])
 with tab_swing:
