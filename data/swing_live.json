@@ -1,54 +1,54 @@
 {
- "updated": "2026-12-31 10:20",
+ "updated": "2026-12-31 10:25",
  "prices": {
   "63MOONS": {
-   "ltp": 826.0,
+   "ltp": 824.1,
    "open": 826.0,
    "high": 835.8,
    "low": 816.0,
-   "chg_pct": -0.19
+   "chg_pct": -0.42
   },
   "ATHERENERG": {
-   "ltp": 2072.0,
+   "ltp": 2067.2,
    "open": 2120.0,
    "high": 2127.9,
    "low": 2015.0,
-   "chg_pct": -1.33
+   "chg_pct": -1.56
   },
   "AZAD": {
-   "ltp": 2577.9,
+   "ltp": 2572.5,
    "open": 2535.0,
    "high": 2590.4,
    "low": 2506.6,
-   "chg_pct": 1.55
+   "chg_pct": 1.34
   },
   "DALMIASUG": {
    "ltp": 457.9,
    "open": 469.0,
    "high": 472.7,
-   "low": 456.55,
+   "low": 455.5,
    "chg_pct": -2.83
   },
   "DELTACORP": {
-   "ltp": 72.81,
+   "ltp": 72.63,
    "open": 72.95,
    "high": 73.75,
    "low": 72.57,
-   "chg_pct": -0.19
+   "chg_pct": -0.44
   },
   "DHAMPURSUG": {
-   "ltp": 161.88,
+   "ltp": 162.21,
    "open": 166.0,
    "high": 166.0,
    "low": 161.75,
-   "chg_pct": -2.37
+   "chg_pct": -2.17
   },
   "HAL": {
-   "ltp": 5368.5,
+   "ltp": 5375.0,
    "open": 5325.0,
    "high": 5380.5,
    "low": 5290.5,
-   "chg_pct": 2.31
+   "chg_pct": 2.43
   },
   "MARINE": {
    "ltp": 408.45,
@@ -58,39 +58,39 @@
    "chg_pct": 3.17
   },
   "NAUKRI": {
-   "ltp": 1125.4,
+   "ltp": 1126.4,
    "open": 1133.0,
    "high": 1136.4,
    "low": 1118.2,
-   "chg_pct": -0.99
+   "chg_pct": -0.9
   },
   "PPLPHARMA": {
-   "ltp": 266.01,
+   "ltp": 265.92,
    "open": 260.0,
    "high": 266.99,
    "low": 257.1,
-   "chg_pct": 2.15
+   "chg_pct": 2.12
   },
   "ROLEXRINGS": {
-   "ltp": 183.96,
+   "ltp": 183.66,
    "open": 184.0,
    "high": 185.09,
    "low": 179.89,
-   "chg_pct": 0.2
+   "chg_pct": 0.04
   },
   "SMSPHARMA": {
-   "ltp": 458.5,
+   "ltp": 457.85,
    "open": 465.95,
    "high": 468.6,
    "low": 450.0,
-   "chg_pct": -0.76
+   "chg_pct": -0.9
   },
   "YATHARTH": {
-   "ltp": 1043.7,
+   "ltp": 1043.0,
    "open": 1032.0,
    "high": 1045.7,
    "low": 1027.0,
-   "chg_pct": 1.19
+   "chg_pct": 1.12
   }
  },
  "keys": {
