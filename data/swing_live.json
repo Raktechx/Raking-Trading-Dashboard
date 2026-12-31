@@ -1,96 +1,96 @@
 {
- "updated": "2026-12-31 09:55",
+ "updated": "2026-12-31 10:00",
  "prices": {
   "63MOONS": {
-   "ltp": 819.15,
+   "ltp": 820.5,
    "open": 826.0,
    "high": 835.8,
    "low": 816.0,
-   "chg_pct": -1.02
+   "chg_pct": -0.85
   },
   "ATHERENERG": {
-   "ltp": 2046.4,
+   "ltp": 2046.0,
    "open": 2120.0,
    "high": 2127.9,
    "low": 2015.0,
-   "chg_pct": -2.55
+   "chg_pct": -2.57
   },
   "AZAD": {
-   "ltp": 2566.0,
+   "ltp": 2559.3,
    "open": 2535.0,
    "high": 2567.6,
    "low": 2506.6,
-   "chg_pct": 1.08
+   "chg_pct": 0.82
   },
   "DALMIASUG": {
-   "ltp": 464.65,
+   "ltp": 463.5,
    "open": 469.0,
    "high": 472.7,
-   "low": 462.8,
-   "chg_pct": -1.4
+   "low": 460.75,
+   "chg_pct": -1.64
   },
   "DELTACORP": {
-   "ltp": 73.41,
+   "ltp": 73.39,
    "open": 72.95,
    "high": 73.75,
    "low": 72.57,
-   "chg_pct": 0.63
+   "chg_pct": 0.6
   },
   "DHAMPURSUG": {
-   "ltp": 162.97,
+   "ltp": 162.71,
    "open": 166.0,
    "high": 166.0,
    "low": 162.5,
-   "chg_pct": -1.71
+   "chg_pct": -1.87
   },
   "HAL": {
-   "ltp": 5333.5,
+   "ltp": 5340.0,
    "open": 5325.0,
    "high": 5380.5,
    "low": 5290.5,
-   "chg_pct": 1.64
+   "chg_pct": 1.76
   },
   "MARINE": {
-   "ltp": 408.5,
+   "ltp": 406.0,
    "open": 397.5,
    "high": 409.75,
    "low": 392.1,
-   "chg_pct": 3.18
+   "chg_pct": 2.55
   },
   "NAUKRI": {
-   "ltp": 1122.7,
+   "ltp": 1123.0,
    "open": 1133.0,
    "high": 1136.4,
-   "low": 1120.1,
-   "chg_pct": -1.22
+   "low": 1119.5,
+   "chg_pct": -1.2
   },
   "PPLPHARMA": {
-   "ltp": 264.44,
+   "ltp": 265.83,
    "open": 260.0,
-   "high": 265.0,
+   "high": 266.99,
    "low": 257.1,
-   "chg_pct": 1.55
+   "chg_pct": 2.09
   },
   "ROLEXRINGS": {
-   "ltp": 183.88,
+   "ltp": 183.8,
    "open": 184.0,
    "high": 185.09,
    "low": 179.89,
-   "chg_pct": 0.16
+   "chg_pct": 0.11
   },
   "SMSPHARMA": {
-   "ltp": 459.2,
+   "ltp": 459.25,
    "open": 465.95,
    "high": 468.6,
    "low": 450.0,
-   "chg_pct": -0.61
+   "chg_pct": -0.6
   },
   "YATHARTH": {
-   "ltp": 1039.7,
+   "ltp": 1041.5,
    "open": 1032.0,
    "high": 1045.7,
    "low": 1027.0,
-   "chg_pct": 0.8
+   "chg_pct": 0.98
   }
  },
  "keys": {
