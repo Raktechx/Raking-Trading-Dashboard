@@ -178,9 +178,16 @@ def _why(saved: dict, today: str) -> str:
                    f"<td class='mute'>{html.escape(str(s.get('block_reason') or ''))[:90]}</td></tr>"
                    for s in sorted(bl, key=lambda x: x["signal_time"])[:14])
     more = f"<div class='mute' style='margin:6px 8px'>… and {len(bl) - 14} more</div>" if len(bl) > 14 else ""
+    allb = [x for x in saved.values() if x.get("blocked") and x.get("alt_r") is not None]
+    tot = ""
+    if allb:
+        rs = [float(x["alt_r"]) for x in allb]
+        tot = (f"<div class='mute' style='margin:6px 0'>All skipped so far: {len(rs)} with a result, would-have "
+               f"<b>{sum(rs):+.1f}R</b>, {100 * sum(r > 0 for r in rs) / len(rs):.0f}% won (paper what-if, not traded). "
+               f"If this stays clearly positive for a rule, that rule is too strict.</div>")
     note = "" if day == today else f" <span class='mute'>(latest session with breakouts: {day})</span>"
     return (f"<div class='card'><div class='mute'>{len(bl)} breakouts were skipped by the filters{note}</div>"
-            f"<div class='chips' style='margin-bottom:8px'>{chips}</div><div class='box'><table><tr><th>Time</th><th>Option</th>"
+            f"<div class='chips' style='margin-bottom:8px'>{chips}</div>{tot}<div class='box'><table><tr><th>Time</th><th>Option</th>"
             f"<th>Reason it was skipped</th></tr>{rows}</table>{more}</div></div>")
 
 
