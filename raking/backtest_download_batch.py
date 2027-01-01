@@ -325,6 +325,10 @@ def run_segment(store, provider, segment, *, max_tasks=MAX_TASKS, seconds=MAX_SE
     while state["symbol_index"] < len(universe) and processed < max_tasks:
         if time.monotonic() >= deadline:
             break
+        # In stock-first independent futures mode, stop before the first
+        # index identity; normal futures capture can later resume this cursor.
+        if independent and segment == "futures" and universe[state["symbol_index"]].get("kind") == "index":
+            break
         if paused_index:
             require_frozen_index(store)
         if not state.get("generation") and not discover_plan(store,provider,segment,state,universe,deadline):
