@@ -21,6 +21,9 @@ on:
           - futures
           - commodities
           - stocks_5minute
+          - futures_research_independent
+          - commodities_research_independent
+          - stocks_5minute_research_independent
           - diagnose_index_options
           - diagnose_bse_index_options
           - diagnose_index_clock_conflicts
@@ -66,7 +69,7 @@ jobs:
             python -c 'import os; from raking.backtest_private_store import PrivateStore; s=PrivateStore(os.environ.get("DATA_REPO_TOKEN")); s.require_marker(); s.safe_check(); s.require_marker(same_run=True)' >/dev/null 2>&1 && echo PASS || { echo FAIL; exit 1; }
           fi
   download:
-    if: inputs.segment != 'check' && inputs.segment != 'diagnose_index_options' && inputs.segment != 'diagnose_bse_index_options' && inputs.segment != 'diagnose_index_clock_conflicts' && inputs.segment != 'diagnose_bse_rejected_windows' && (inputs.segment != 'repair_index_options' || inputs.verify_offset == 0) && (inputs.segment != 'stock_options_while_index_paused' || inputs.verify_offset == 0) && !inputs.verify_only && needs.private-check.result == 'success' && github.ref == 'refs/heads/main' && github.repository == 'Raktechx/Raking-Trading-Dashboard'
+    if: inputs.segment != 'check' && inputs.segment != 'diagnose_index_options' && inputs.segment != 'diagnose_bse_index_options' && inputs.segment != 'diagnose_index_clock_conflicts' && inputs.segment != 'diagnose_bse_rejected_windows' && (inputs.segment != 'repair_index_options' || inputs.verify_offset == 0) && (inputs.segment != 'stock_options_while_index_paused' || inputs.verify_offset == 0) && ((inputs.segment != 'futures_research_independent' && inputs.segment != 'commodities_research_independent' && inputs.segment != 'stocks_5minute_research_independent') || inputs.verify_offset == 0) && !inputs.verify_only && needs.private-check.result == 'success' && github.ref == 'refs/heads/main' && github.repository == 'Raktechx/Raking-Trading-Dashboard'
     needs: private-check
     runs-on: ubuntu-latest
     timeout-minutes: 35
@@ -86,7 +89,7 @@ jobs:
           SEGMENT: ${{ inputs.segment }}
         run: python -m raking.backtest_download "$SEGMENT"
   verify:
-    if: inputs.segment != 'check' && inputs.segment != 'diagnose_index_options' && inputs.segment != 'diagnose_bse_index_options' && inputs.segment != 'diagnose_index_clock_conflicts' && inputs.segment != 'diagnose_bse_rejected_windows' && inputs.segment != 'stock_options_while_index_paused' && inputs.verify_only && needs.private-check.result == 'success' && github.ref == 'refs/heads/main' && github.repository == 'Raktechx/Raking-Trading-Dashboard'
+    if: inputs.segment != 'check' && inputs.segment != 'diagnose_index_options' && inputs.segment != 'diagnose_bse_index_options' && inputs.segment != 'diagnose_index_clock_conflicts' && inputs.segment != 'diagnose_bse_rejected_windows' && inputs.segment != 'stock_options_while_index_paused' && inputs.segment != 'futures_research_independent' && inputs.segment != 'commodities_research_independent' && inputs.segment != 'stocks_5minute_research_independent' && inputs.verify_only && needs.private-check.result == 'success' && github.ref == 'refs/heads/main' && github.repository == 'Raktechx/Raking-Trading-Dashboard'
     needs: private-check
     runs-on: ubuntu-latest
     timeout-minutes: 35

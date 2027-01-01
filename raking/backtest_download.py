@@ -20,6 +20,11 @@ from .backtest_private_store import PrivateStore, StoreError, check_diagnostic
 
 SEGMENTS = ("stocks_daily", "index_spot", "index_options", "stock_options",
             "futures", "commodities", "stocks_5minute")
+INDEPENDENT_RESEARCH_MODES = {
+    "futures_research_independent": "futures",
+    "commodities_research_independent": "commodities",
+    "stocks_5minute_research_independent": "stocks_5minute",
+}
 START = date(2019, 1, 1)
 FIELDS = ("timestamp", "open", "high", "low", "close", "volume", "oi")
 ROOT = "backtest-data/v1"
@@ -516,7 +521,7 @@ def public_summary(state):
 
 def main(argv=None):
     parser = argparse.ArgumentParser()
-    parser.add_argument("mode", choices=("check", "repair_index_options", "stock_options_while_index_paused", *SEGMENTS))
+    parser.add_argument("mode", choices=("check", "repair_index_options", "stock_options_while_index_paused", *SEGMENTS, *INDEPENDENT_RESEARCH_MODES))
     parser.add_argument("--verify-only", action="store_true")
     parser.add_argument("--offset", type=int, default=0)
     args = parser.parse_args(argv)
@@ -537,9 +542,12 @@ def main(argv=None):
         from . import backtest_index_recovery as recovery
         repair = args.mode == recovery.MODE
         paused_index = args.mode == batched.PAUSED_INDEX_MODE
+        independent = args.mode in INDEPENDENT_RESEARCH_MODES
+        if independent and (args.verify_only or args.offset != 0):
+            raise DownloadError("invalid independent capture segment")
         if paused_index and (args.verify_only or args.offset != 0):
             raise DownloadError("invalid paused index capture segment")
-        high_volume = args.mode in batched.HIGH_VOLUME or paused_index
+        high_volume = args.mode in batched.HIGH_VOLUME or paused_index or independent
         buffered = args.mode in SEGMENTS[:2] and not args.verify_only
         store_class = BatchStore if high_volume or buffered or repair else PrivateStore
         store = store_class(os.environ.get("DATA_REPO_TOKEN"))
@@ -570,9 +578,13 @@ def main(argv=None):
         capture = batched.run_segment if high_volume else buffered_v1.run_segment
         if paused_index:
             status = capture(store, provider, "stock_options", paused_index=True)
+        elif independent:
+            status = capture(store, provider, INDEPENDENT_RESEARCH_MODES[args.mode], independent=True)
         else:
             status = capture(store, provider, args.mode)
         result = public_summary(status)
+        if independent:
+            result["capture_mode"] = "independent_research"
         if paused_index:
             result["index_options_status"] = "paused_in_progress"
         if overlay is not None:
@@ -643,6 +655,10 @@ def main(argv=None):
             "previous segment not complete": "previous segment incomplete",
             "paused index checkpoint mismatch": "paused index checkpoint mismatch",
             "invalid paused index capture segment": "invalid paused index capture segment",
+            "invalid independent capture segment": "invalid independent capture segment",
+            "independent prior checkpoint missing": "independent prior checkpoint missing",
+            "independent checkpoint invalid": "independent checkpoint invalid",
+            "independent checkpoint changed": "independent checkpoint changed",
             "batched checkpoint readback failed": "batched checkpoint readback failed",
             "private bundle checksum mismatch": "private bundle integrity failed",
             "index options timestamp recovery integrity failed": "index options recovery not verified or integrity failed",

@@ -244,7 +244,7 @@ def _paused_fixture(store, monkeypatch):
     ip = d.state_path("index_options")
     op = f"{v1.ROOT}/index_options/recovery-expired-day-v1/manifest.json"
     store.write_json(ip, index)
-    store.write_json(op, {"fixture": "frozen overlay"})
+    store.write_json(op, {"fixture": "frozen overlay", "status": "verified"})
     def pin(path):
         raw = store.read_bytes(path)
         return hashlib.sha1(b"blob " + str(len(raw)).encode() + b"\0" + raw,
@@ -355,3 +355,88 @@ def test_paused_index_cli_routes_only_stock_options(monkeypatch,capsys):
     assert result["segment"]=="stock_options" and result["index_options_status"]=="paused_in_progress"
     assert result["rows"]==4
     assert all(s.data[k]==v for k,v in before.items())
+
+
+def _independent_fixture(monkeypatch):
+    s,p=MemoryBatch(),FakeProvider()
+    _paused_fixture(s,monkeypatch)
+    d.run_segment(s,p,"stock_options",paused_index=True,max_tasks=1,today=date(2019,1,5))
+    return s
+
+
+@pytest.mark.parametrize("segment", ("futures","commodities","stocks_5minute"))
+def test_independent_research_preserves_every_other_prefix_and_resumes(monkeypatch,segment):
+    s,p=_independent_fixture(monkeypatch),FakeProvider()
+    before=dict(s.data)
+    with pytest.raises(v1.DownloadError,match="previous"):
+        d.run_segment(s,p,segment)
+    assert p.calls==p.discovers==0
+    part=d.run_segment(s,p,segment,independent=True,max_tasks=2,today=date(2019,1,5))
+    assert part["tasks"]==2 and part["status"]=="in_progress"
+    final=d.run_segment(s,p,segment,independent=True)
+    assert final["status"]=="complete_with_gaps" and final["rows"]==4
+    assert p.discovers==1 and p.calls==5
+    assert all(s.data[k]==v for k,v in before.items())
+    assert all(k.startswith(f"{v1.ROOT}/{segment}/") for k in s.data.keys()-before.keys())
+    assert d.verify_segment(s,segment)["verified_rows"]==4
+
+
+@pytest.mark.parametrize("change", ("missing_stock","invalid_stock","missing_index",
+                                    "missing_daily","bad_overlay","marker","invalid_mode"))
+def test_independent_research_fails_closed_before_provider(monkeypatch,change):
+    s,p=_independent_fixture(monkeypatch),FakeProvider()
+    target="futures"
+    if change=="missing_stock":
+        del s.data[d.state_path("stock_options")]
+    elif change=="invalid_stock":
+        s.data[d.state_path("stock_options")]=b"{}"
+    elif change=="missing_index":
+        del s.data[d.state_path("index_options")]
+    elif change=="missing_daily":
+        del s.data[d.state_path("stocks_daily")]
+    elif change=="bad_overlay":
+        s.data[f"{v1.ROOT}/index_options/recovery-expired-day-v1/manifest.json"]+=b" "
+    elif change=="marker":
+        s.check=False
+    else:
+        target="index_options"
+    before=dict(s.data)
+    with pytest.raises((v1.DownloadError,v1.StoreError)):
+        d.run_segment(s,p,target,independent=True)
+    assert p.calls==p.discovers==0 and s.data==before
+
+
+def test_independent_research_detects_non_target_drift_before_batch(monkeypatch):
+    s,p=_independent_fixture(monkeypatch),FakeProvider()
+    previous=s.read_bytes(d.state_path("stock_options"))
+    old=p.fetch
+    def drift(task):
+        rows=old(task)
+        s.data[d.state_path("stock_options")]=previous+b" "
+        return rows
+    p.fetch=drift
+    with pytest.raises(v1.DownloadError,match="independent checkpoint changed"):
+        d.run_segment(s,p,"futures",independent=True,max_tasks=1,today=date(2019,1,5))
+    assert s.read_json(d.state_path("futures"))["tasks"]==0
+
+
+@pytest.mark.parametrize("mode,target", tuple(v1.INDEPENDENT_RESEARCH_MODES.items()))
+def test_independent_cli_routes_only_one_segment(monkeypatch,capsys,mode,target):
+    from raking import backtest_batch_store
+    s,p=_independent_fixture(monkeypatch),FakeProvider()
+    before=dict(s.data)
+    for key,val in {"GITHUB_ACTIONS":"true","GITHUB_EVENT_NAME":"workflow_dispatch",
+                    "GITHUB_REF":"refs/heads/main","GITHUB_REPOSITORY":"Raktechx/Raking-Trading-Dashboard",
+                    "UPSTOX_ANALYTICS_TOKEN":"fixture"}.items():
+        monkeypatch.setenv(key,val)
+    monkeypatch.setattr(backtest_batch_store,"BatchStore",lambda token:s)
+    monkeypatch.setattr(v1,"Provider",lambda token:p)
+    assert v1.main([mode,"--verify-only"])==1
+    assert v1.main([mode,"--offset","1"])==1
+    assert p.discovers==p.calls==0
+    capsys.readouterr()
+    assert v1.main([mode])==0
+    result=json.loads(capsys.readouterr().out)
+    assert result["segment"]==target and result["capture_mode"]=="independent_research"
+    assert all(s.data[k]==v for k,v in before.items())
+    assert all(k.startswith(f"{v1.ROOT}/{target}/") for k in s.data.keys()-before.keys())

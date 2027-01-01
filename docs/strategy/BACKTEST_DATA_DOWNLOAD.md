@@ -224,3 +224,22 @@ mode becomes unusable. After that segment reaches its normal completion
 status, resume stock options through the normal mode from its own
 unchanged checkpoint. Report both segments separately on #172 and #176.
 Do not claim completion or a profitable strategy from this exception.
+
+
+## Explicit independent research segments
+
+To avoid waiting for every stock/index option contract before collecting data
+needed for research, the owner may explicitly dispatch `futures_research_independent`,
+`commodities_research_independent`, or `stocks_5minute_research_independent`.
+These are one-target-per-run modes. They require completed (or completed with
+gaps) equity-daily and index-spot prerequisites, valid existing index and stock
+options checkpoints, and the unchanged verified index recovery overlay. Other
+later research manifests may be absent, in progress, or terminal. Every
+non-target manifest (including absence) is frozen for the run and checked
+before each atomic batch publish and at return; drift fails closed. Ordinary
+segment dispatch retains its normal ordering gate. Verification uses the
+ordinary segment's verify-only mode. No non-target checkpoint is written or
+declared complete, and no market provider, time/row cap, timestamp/price
+admission, credential, single-writer group, private-storage or same-run
+guard is changed. Commodities remain research only. These modes do not imply
+a complete data set or profitable strategy.
