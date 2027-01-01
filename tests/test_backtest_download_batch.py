@@ -440,3 +440,17 @@ def test_independent_cli_routes_only_one_segment(monkeypatch,capsys,mode,target)
     assert result["segment"]==target and result["capture_mode"]=="independent_research"
     assert all(s.data[k]==v for k,v in before.items())
     assert all(k.startswith(f"{v1.ROOT}/{target}/") for k in s.data.keys()-before.keys())
+
+
+def test_independent_futures_stops_before_index_and_keeps_cursor(monkeypatch):
+    class StockThenIndex(FakeProvider):
+        def universe(self,segment):
+            self.discovers+=1
+            return [{"symbol":"STOCK","kind":"equity"},{"symbol":"INDEX","kind":"index"}]
+    s,p=_independent_fixture(monkeypatch),StockThenIndex()
+    state=d.run_segment(s,p,"futures",independent=True,today=date(2019,1,5))
+    assert p.calls==5 and state["tasks"]==5 and state["symbol_index"]==1
+    assert state["status"]=="in_progress"
+    before=dict(s.data)
+    assert d.run_segment(s,p,"futures",independent=True)==state
+    assert p.calls==5 and s.data==before
