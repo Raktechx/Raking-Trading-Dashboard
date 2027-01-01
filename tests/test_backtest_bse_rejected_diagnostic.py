@@ -28,14 +28,14 @@ class FakeStore:
         self.files = {}
         self.state = dict(schema=2, segment="index_options", status="in_progress",
                           generation=diag.GENERATION, symbol_index=2, plan_tasks=47269,
-                          pages=473, page=45, task_index=25, tasks=diag.BASE_TASKS,
+                          pages=473, page=51, task_index=25, tasks=diag.BASE_TASKS,
                           batch_count=diag.BASE_BATCHES)
         self.files[f"{diag.ROOT}/manifest.json"] = self.state
         self.pins = []
         for n, _, offset, count, page, _, cohort, entries in diag.PINS:
             batch_path = f"{diag.ROOT}/batches/{n:07d}/manifest.json"
             plan_path = f"{diag.PLAN_PREFIX}/{page:05d}.json"
-            planned = {"tasks": [{} for _ in range(100)]}
+            planned = self.files.setdefault(plan_path, {"tasks": [{} for _ in range(100)]})
             batch = dict(schema=2, segment="index_options", batch=n, first_task_offset=offset,
                          task_count=count, entries=[{} for _ in range(count)])
             selections = []
@@ -51,7 +51,12 @@ class FakeStore:
                 selections.append((index, side, ident))
             self.files[batch_path] = batch
             self.files[plan_path] = planned
-            self.pins.append((n, blob(batch), offset, count, page, blob(planned), cohort, tuple(selections)))
+            self.pins.append((n, blob(batch), offset, count, page, None, cohort, tuple(selections)))
+        # Adjacent pinned batches can share an immutable plan page. Hash the
+        # fully populated synthetic page once all entries have been inserted.
+        self.pins = [(n, bsha, offset, count, page,
+                      blob(self.files[f"{diag.PLAN_PREFIX}/{page:05d}.json"]), cohort, picks)
+                     for n, bsha, offset, count, page, _, cohort, picks in self.pins]
 
     def patches(self):
         return patch.object(diag, "BASE_BLOB", blob(self.state)), patch.object(diag, "PINS", tuple(self.pins))
@@ -166,6 +171,12 @@ class TestBseRejectedDiagnostic(unittest.TestCase):
         self.store.state["tasks"] += 1
         with a, b, self.assertRaises(ValueError):
             diag.run_probes(self.store, OfflineProvider, "PRIVATE_TOKEN")
+        self.assertEqual(OfflineProvider.calls, [])
+
+    def test_previous_checkpoint_even_when_rehashed_fails_before_calls(self):
+        self.store.state.update(tasks=42769, batch_count=1719, page=45)
+        with self.assertRaises(ValueError):
+            self.run_diagnostic()
         self.assertEqual(OfflineProvider.calls, [])
 
     def test_plan_pin_mismatch_prevents_any_provider_calls(self):
