@@ -1,30 +1,7 @@
 {
  "version": 1,
- "last_bar": "2026-12-31",
- "pending": [
-  {
-   "sym": "SETL",
-   "signal": "2026-12-31",
-   "valid": "2027-01-01",
-   "close": 502.95,
-   "limit": 492.89,
-   "sl": 301.19,
-   "tp": 556.79,
-   "atr_pct": 6.35,
-   "rsi2": 1.5,
-   "r6m": 78.1,
-   "wide": false,
-   "strategy_id": "swing-rsi2-pullback",
-   "strategy": "Equity swing RSI2 pullback",
-   "conditions": {
-    "Existing candidate mask": true,
-    "No pending or open symbol": true,
-    "ATR present and positive": true,
-    "Order sanity": true,
-    "Strong RSI2 alert classification": true
-   }
-  }
- ],
+ "last_bar": "2027-01-01",
+ "pending": [],
  "open": [
   {
    "sym": "DHAMPURSUG",
@@ -39,8 +16,8 @@
    "r6m": 27.0,
    "entry": 175.66,
    "entry_date": "2026-12-21",
-   "days": 7,
-   "last": 168.65,
+   "days": 8,
+   "last": 166.5,
    "qty": 10,
    "exit_by": "2027-01-05"
   },
@@ -58,8 +35,8 @@
    "wide": false,
    "entry": 72.72,
    "entry_date": "2026-12-22",
-   "days": 6,
-   "last": 72.7,
+   "days": 7,
+   "last": 73.25,
    "qty": 10,
    "exit_by": "2027-01-06"
   },
@@ -99,7 +76,7 @@
    },
    "entry": 1164.44,
    "entry_date": "2026-12-28",
-   "days": 3,
+   "days": 4,
    "last": 1150.0,
    "qty": 10,
    "exit_by": "2027-01-11"
@@ -127,8 +104,8 @@
    },
    "entry": 830.11,
    "entry_date": "2026-12-28",
-   "days": 3,
-   "last": 820.35,
+   "days": 4,
+   "last": 841.35,
    "qty": 10,
    "exit_by": "2027-01-11"
   },
@@ -155,8 +132,8 @@
    },
    "entry": 185.47,
    "entry_date": "2026-12-28",
-   "days": 3,
-   "last": 189.97,
+   "days": 4,
+   "last": 190.3,
    "qty": 10,
    "exit_by": "2027-01-11"
   },
@@ -183,8 +160,8 @@
    },
    "entry": 461.82,
    "entry_date": "2026-12-31",
-   "days": 0,
-   "last": 468.3,
+   "days": 1,
+   "last": 462.05,
    "qty": 10,
    "exit_by": "2027-01-14"
   },
@@ -224,8 +201,8 @@
    },
    "entry": 2058.0,
    "entry_date": "2026-12-31",
-   "days": 0,
-   "last": 2097.7,
+   "days": 1,
+   "last": 2104.0,
    "qty": 10,
    "exit_by": "2027-01-14"
   },
@@ -252,10 +229,38 @@
    },
    "entry": 452.76,
    "entry_date": "2026-12-31",
-   "days": 0,
-   "last": 460.75,
+   "days": 1,
+   "last": 456.05,
    "qty": 10,
    "exit_by": "2027-01-14"
+  },
+  {
+   "sym": "SETL",
+   "signal": "2026-12-31",
+   "valid": "2027-01-01",
+   "close": 502.95,
+   "limit": 492.89,
+   "sl": 301.19,
+   "tp": 556.79,
+   "atr_pct": 6.35,
+   "rsi2": 1.5,
+   "r6m": 78.1,
+   "wide": false,
+   "strategy_id": "swing-rsi2-pullback",
+   "strategy": "Equity swing RSI2 pullback",
+   "conditions": {
+    "Existing candidate mask": true,
+    "No pending or open symbol": true,
+    "ATR present and positive": true,
+    "Order sanity": true,
+    "Strong RSI2 alert classification": true
+   },
+   "entry": 485.0,
+   "entry_date": "2027-01-01",
+   "days": 0,
+   "last": 527.25,
+   "qty": 10,
+   "exit_by": "2027-01-15"
   }
  ],
  "closed": [
@@ -486,7 +491,7 @@
    "ret": 0.0788
   }
  ],
- "updated": "2026-12-31 16:30",
+ "updated": "2027-01-01 16:30",
  "rules": {
   "rsi2_below": 2,
   "sl_atr": 6.0,
@@ -1174,6 +1179,13 @@
    "event": "SIGNAL",
    "price": 492.89,
    "note": "SL 301.19 \u00b7 TP 556.79 \u00b7 buy on 2027-01-01"
+  },
+  {
+   "date": "2027-01-01",
+   "sym": "SETL",
+   "event": "BOUGHT",
+   "price": 485.0,
+   "note": ""
   }
  ],
  "runs": [
@@ -1536,7 +1548,18 @@
    "exits": 0,
    "open": 8,
    "pending": 1
+  },
+  {
+   "run_at": "2027-01-01 16:30",
+   "status": "OK",
+   "session": "2027-01-01",
+   "stocks": 1000,
+   "signals": 0,
+   "filled": 1,
+   "exits": 0,
+   "open": 9,
+   "pending": 0
   }
  ],
- "next_due": "2027-01-01 17:30"
+ "next_due": "2027-01-04 17:30"
 }
