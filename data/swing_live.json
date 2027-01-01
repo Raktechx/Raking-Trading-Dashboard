@@ -1,96 +1,68 @@
 {
- "updated": "2026-12-31 15:40",
+ "updated": "2027-01-01 09:15",
  "prices": {
   "63MOONS": {
-   "ltp": 825.95,
-   "open": 826.0,
-   "high": 838.5,
-   "low": 811.1,
-   "chg_pct": -0.19
+   "ltp": 821.75,
+   "open": 822.0,
+   "high": 825.0,
+   "low": 820.0,
+   "chg_pct": 0.17
   },
   "ATHERENERG": {
-   "ltp": 2097.7,
-   "open": 2120.0,
-   "high": 2127.9,
-   "low": 2015.0,
-   "chg_pct": -0.11
-  },
-  "AZAD": {
-   "ltp": 2557.0,
-   "open": 2535.0,
-   "high": 2590.4,
-   "low": 2506.6,
-   "chg_pct": 0.73
+   "ltp": 2090.0,
+   "open": 2090.0,
+   "high": 2095.0,
+   "low": 2080.0,
+   "chg_pct": -0.37
   },
   "DALMIASUG": {
-   "ltp": 468.3,
-   "open": 469.0,
-   "high": 480.0,
-   "low": 454.5,
-   "chg_pct": -0.63
+   "ltp": 460.95,
+   "open": 462.7,
+   "high": 463.8,
+   "low": 460.95,
+   "chg_pct": -0.57
   },
   "DELTACORP": {
-   "ltp": 72.89,
-   "open": 72.95,
-   "high": 73.75,
-   "low": 72.26,
-   "chg_pct": -0.08
+   "ltp": 72.55,
+   "open": 72.5,
+   "high": 72.61,
+   "low": 72.31,
+   "chg_pct": -0.21
   },
   "DHAMPURSUG": {
-   "ltp": 169.0,
-   "open": 166.0,
-   "high": 169.7,
-   "low": 161.75,
-   "chg_pct": 1.92
-  },
-  "HAL": {
-   "ltp": 5433.0,
-   "open": 5325.0,
-   "high": 5442.5,
-   "low": 5290.5,
-   "chg_pct": 3.54
-  },
-  "MARINE": {
-   "ltp": 412.5,
-   "open": 397.5,
-   "high": 420.0,
-   "low": 392.1,
-   "chg_pct": 4.19
+   "ltp": 167.31,
+   "open": 168.3,
+   "high": 168.96,
+   "low": 167.0,
+   "chg_pct": -0.79
   },
   "NAUKRI": {
-   "ltp": 1150.0,
-   "open": 1133.0,
-   "high": 1150.0,
-   "low": 1118.2,
-   "chg_pct": 1.18
-  },
-  "PPLPHARMA": {
-   "ltp": 271.0,
-   "open": 260.0,
-   "high": 271.33,
-   "low": 257.1,
-   "chg_pct": 4.07
+   "ltp": 1141.2,
+   "open": 1147.3,
+   "high": 1147.3,
+   "low": 1139.5,
+   "chg_pct": -0.77
   },
   "ROLEXRINGS": {
-   "ltp": 189.98,
-   "open": 184.0,
-   "high": 191.63,
-   "low": 179.89,
-   "chg_pct": 3.48
+   "ltp": 188.52,
+   "open": 188.96,
+   "high": 189.26,
+   "low": 187.05,
+   "chg_pct": -0.76
+  },
+  "SETL": {
+   "ltp": 480.0,
+   "open": 485.0,
+   "high": 492.75,
+   "low": 480.05,
+   "chg_pct": -4.56
   },
   "SMSPHARMA": {
-   "ltp": 460.75,
-   "open": 465.95,
-   "high": 468.6,
-   "low": 450.0,
-   "chg_pct": -0.27
-  },
-  "YATHARTH": {
-   "ltp": 1062.3,
-   "open": 1032.0,
-   "high": 1068.0,
-   "low": 1027.0,
-   "chg_pct": 3.0
+   "ltp": 457.95,
+   "open": 457.95,
+   "high": 465.95,
+   "low": 457.95,
+   "chg_pct": -0.39
   }
  },
  "keys": {
@@ -101,11 +73,7 @@
   "ROLEXRINGS": "NSE_EQ|INE645S01024",
   "DALMIASUG": "NSE_EQ|INE495A01022",
   "ATHERENERG": "NSE_EQ|INE0LEZ01016",
-  "AZAD": "NSE_EQ|INE02IJ01035",
-  "HAL": "NSE_EQ|INE066F01020",
-  "MARINE": "NSE_EQ|INE01JE01028",
-  "PPLPHARMA": "NSE_EQ|INE0DK501011",
   "SMSPHARMA": "NSE_EQ|INE812G01025",
-  "YATHARTH": "NSE_EQ|INE0JO301016"
+  "SETL": "NSE_EQ|INE0M4D01010"
  }
 }
