@@ -24,7 +24,7 @@ TZ = "Asia/Kolkata"
 
 # Bump this whenever a live rule changes (target, grade cut-off, time window...). Every logged
 # signal records it, so live results can be compared only between signals made under the same rules.
-RULES_VERSION = "2026-12-21a"
+RULES_VERSION = "2026-12-31a"
 
 
 def env(name: str, default: str = "") -> str:
@@ -99,7 +99,7 @@ STOCKS = {
     "max_day_move_pct": 99,
     "min_score": 80,                # 2 Dec 2026: stock alerts back on (grade A only)
     "sides": ["CE", "PE"],          # 5 Dec 2026: calls back on - with the relative-strength filter both sides made money
-    "strategy": {"reward_risk": 3.0, "htf_trend": False, "last_entry": "10:00", "skip_entry_window": None},
+    "strategy": {"reward_risk": 3.0, "max_risk_atr": 2.0, "htf_trend": False, "last_entry": "10:00", "skip_entry_window": None},
     # top 50 F&O stocks by median daily turnover 2024-25 (stock_research.txt); others lost money in 2026
     "whitelist": ["HDFCBANK", "RELIANCE", "ICICIBANK", "INFY", "SBIN", "ETERNAL", "TMPV", "BHARTIARTL", "TCS",
                   "AXISBANK", "BSE", "KOTAKBANK", "M&M", "BAJFINANCE", "LT", "HAL", "BEL", "MAZDOCK", "ITC",
@@ -158,7 +158,7 @@ STRATEGY = {
     "breakout_window": 3,          # the range must have broken within the last 3 candles (no late chasing)
     # 4/5. Stop loss = previous candle low/high, target = R:R x risk
     "reward_risk": 4.0,            # 2 Dec 2026 research: 4R target (every index positive in 2024, 2025 and 2026)
-    "max_risk_atr": 2.0,           # skip if previous candle SL is too far (> 2 ATR)
+    "max_risk_atr": 3.0,           # 31 Dec 2026: was 2.0. Offline test 2022-26: more signals, net -16.6k -> +10.7k (2022-24), +54k -> +71k (2025-26), PF same/better. Index only; stocks keep 2.0
     # Minimum SL size, so normal noise does not stop the trade out (fixes tiny SL / target)
     "min_risk_atr": 0.6,           # SL at least 0.6 ATR away from entry
     "min_risk_pct": 0.15,          # ... and at least 0.15% of the price away
