@@ -92,6 +92,7 @@ sold after a volatility drop (IV x 1.00) and 1.5x the bid-ask spread. Charges in
 | Date | Strategy | Change | Why |
 |---|---|---|---|
 | 2 Dec 2026 | Index + stock options | target 4R, entries to 10:00, 15-min trend off, grade A only, top-50 stock whitelist | 2024-26 backtest |
+| 1 Jan 2027 | Equity swing | stop capped at 15% below entry (was 6 ATR only) | offline 2022-26: worst loss -32% -> -16%, avg +2.87% -> +2.57%/trade, PF 2.49 -> 2.17; tighter caps cost more (10%: +2.05%). The 6 ATR stop fired only 2 times in 452 trades |
 | 3 Dec 2026 | Stock options | puts only, Nifty trend check off | calls -75R, puts +313R (2024-26) |
 | 4 Dec 2026 | Swing | qty fixed at 10 shares | user request |
 | 4 Dec 2026 | Swing | RSI(2)<5 -> <3, limit 1% -> 2%, target 3 ATR -> 2 ATR | 576-setup test: +1.75% -> +3.0%/trade, test half +0.6% -> +1.9% |

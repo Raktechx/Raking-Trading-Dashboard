@@ -41,6 +41,7 @@ RSI_MAX, SL_ATR, TP_ATR, HOLD, LIMIT, COST, VERSION = 2, 6.0, 2.0, 10, 0.98, 0.0
 STRONG_RSI = 2.0   # RSI(2) below this = a strong signal (run_swingmore_research.py: avg +3.3% vs +2.2% overall)
 MIN_TURNOVER_CR = 10   # was 25 until 19 Dec 2026: ~45% more signals, similar quality (data/swinguniv_research.txt)
 NIFTY_FILTER = False   # True = only when Nifty 50 is above its 50-day average (the rule until 12 Dec 2026)
+SL_CAP = 0.15   # 1 Jan 2027: the stop is never more than 15% below the entry (offline 2022-26: worst loss -32% -> -16%, avg +2.87% -> +2.57%/trade, PF 2.49 -> 2.17)
 OLD_SL_TP = ((3.0, 2.0), (3.0, 3.0))   # earlier rules: orders made under them still pass the check
 RUNS_CSV, EVENTS_CSV = config.DATA_DIR / "swing_runs.csv", config.DATA_DIR / "swing_events.csv"
 RUN_FIELDS = ["run_at", "session", "status", "stocks", "signals", "filled", "exits", "open", "pending", "note"]
@@ -193,7 +194,8 @@ def sane(x: dict) -> str | None:
     if not sl < lim < tp:
         return "SL/TP on the wrong side of the entry"
     ratio = (lim - sl) / (tp - lim)   # SL distance / TP distance, e.g. 6 ATR / 2 ATR = 3
-    if not any(abs(ratio - a / b) <= 0.03 * a / b + 0.02 for a, b in ((SL_ATR, TP_ATR), *OLD_SL_TP)):
+    capped = abs(sl - lim * (1 - SL_CAP)) <= 0.02   # wide-ATR stock: stop held at the 15% cap
+    if not capped and not any(abs(ratio - a / b) <= 0.03 * a / b + 0.02 for a, b in ((SL_ATR, TP_ATR), *OLD_SL_TP)):
         return "SL and TP not at the rule distances from the entry"
     if atr > MAX_ATR_PCT:
         return f"daily range {atr:.1f}% is above {MAX_ATR_PCT:g}% (bad price data or a freak move)"
@@ -291,7 +293,7 @@ def new_signals(st: dict, p, sig: pd.DataFrame, r126: pd.DataFrame, d: str, nxt:
             continue
         lim = round(c * LIMIT, 2)
         x = {"sym": sym, "signal": d, "valid": nxt, "close": round(c, 2), "limit": lim,
-                    "sl": round(lim - SL_ATR * atr, 2), "tp": round(lim + TP_ATR * atr, 2),
+                    "sl": round(max(lim - SL_ATR * atr, lim * (1 - SL_CAP)), 2), "tp": round(lim + TP_ATR * atr, 2),
                     "atr_pct": round(atr / c * 100, 2), "rsi2": round(float(p.rsi.at[d, sym]), 1),
                     "r6m": round(float(r126.at[d, sym]) * 100, 1),
                     "wide": not bool(p.core.at[d, sym])}
