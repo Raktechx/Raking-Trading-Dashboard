@@ -371,7 +371,9 @@ class Provider:
                                        if segment == "stocks_5minute" else None)
             ]
             if segment == "futures":
-                result = indexes + result
+                # New futures universes follow the owner’s stock-first priority.
+                # Existing persisted universes are reused unchanged by capture.
+                result = result + indexes
         self._universes[segment] = result
         return [dict(r) for r in result]
 
