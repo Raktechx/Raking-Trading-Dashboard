@@ -231,7 +231,10 @@ Do not claim completion or a profitable strategy from this exception.
 To avoid waiting for every stock/index option contract before collecting data
 needed for research, the owner may explicitly dispatch `futures_research_independent`,
 `commodities_research_independent`, or `stocks_5minute_research_independent`.
-These are one-target-per-run modes. They require completed (or completed with
+These are one-target-per-run modes. During stock-first acquisition, the
+independent futures mode stops before the first index identity in the
+frozen stock-first universe, leaving its manifest in progress; normal
+ordered futures capture can later resume at that cursor. They require completed (or completed with
 gaps) equity-daily and index-spot prerequisites, valid existing index and stock
 options checkpoints, and the unchanged verified index recovery overlay. Other
 later research manifests may be absent, in progress, or terminal. Every
