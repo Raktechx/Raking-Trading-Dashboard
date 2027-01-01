@@ -238,9 +238,9 @@ def _paused_fixture(store, monkeypatch):
                  completed_plans=[
                      dict(prefix=f"{v1.ROOT}/index_options/plans/{i:05d}-fixture",
                           pages=1, tasks=1) for i in range(2)
-                 ], page=45, task_index=25, tasks=42769, priced=28857,
-                 existing=0, missing=13912, rows=796735, gap_windows=13912,
-                 status="in_progress", batch_count=1719, batch_tip="c"*64)
+                 ], page=51, task_index=25, tasks=43369, priced=28857,
+                 existing=0, missing=14512, rows=796735, gap_windows=43369,
+                 status="in_progress", batch_count=1743, batch_tip="c"*64)
     ip = d.state_path("index_options")
     op = f"{v1.ROOT}/index_options/recovery-expired-day-v1/manifest.json"
     store.write_json(ip, index)
@@ -252,6 +252,24 @@ def _paused_fixture(store, monkeypatch):
     monkeypatch.setattr(d, "PAUSED_INDEX_BLOB", pin(ip))
     monkeypatch.setattr(d, "PAUSED_INDEX_OVERLAY", pin(op))
     return ip, op
+
+
+def test_paused_index_rejects_old_prefix_even_with_matching_blob(monkeypatch):
+    import hashlib
+    s,p=MemoryBatch(),FakeProvider()
+    ip,_=_paused_fixture(s,monkeypatch)
+    previous=s.read_json(ip)
+    previous.update(tasks=42769, missing=13912, gap_windows=42769,
+                    batch_count=1719, page=45)
+    s.write_json(ip,previous)
+    raw=s.read_bytes(ip)
+    monkeypatch.setattr(d,"PAUSED_INDEX_BLOB",
+                        hashlib.sha1(b"blob "+str(len(raw)).encode()+b"\0"+raw,
+                                     usedforsecurity=False).hexdigest())
+    before=dict(s.data)
+    with pytest.raises(v1.DownloadError,match="paused index checkpoint mismatch"):
+        d.run_segment(s,p,"stock_options",paused_index=True)
+    assert p.discovers==p.calls==0 and s.data==before
 
 
 def test_paused_index_explicit_stock_mode_preserves_prefix_and_resume(monkeypatch):

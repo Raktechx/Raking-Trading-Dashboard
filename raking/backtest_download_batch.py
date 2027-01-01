@@ -54,7 +54,7 @@ def validate_state(state, segment):
 
 
 PAUSED_INDEX_MODE = "stock_options_while_index_paused"
-PAUSED_INDEX_BLOB = "3d18d7d4eec9b9f3aeee5ba5e34286e8e1d7d41d"
+PAUSED_INDEX_BLOB = "4238bb3b9653de023d5018e3504bf28b77340736"
 PAUSED_INDEX_OVERLAY = "b3ebc29c21c47e00540f0fb79efbe21ed8c602c1"
 
 
@@ -77,7 +77,7 @@ def require_frozen_index(store):
     index = validate_state(_pinned_checkpoint(
         store, state_path("index_options"), PAUSED_INDEX_BLOB), "index_options")
     if (index["status"] != "in_progress" or index["symbol_index"] != 2
-            or index["tasks"] != 42769 or index["batch_count"] != 1719):
+            or index["tasks"] != 43369 or index["batch_count"] != 1743):
         raise v1.DownloadError("paused index checkpoint mismatch")
     overlay = _pinned_checkpoint(
         store, f"{v1.ROOT}/index_options/recovery-expired-day-v1/manifest.json",

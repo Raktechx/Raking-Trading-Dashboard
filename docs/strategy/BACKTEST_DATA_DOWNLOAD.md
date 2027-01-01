@@ -196,7 +196,12 @@ check, change account permissions, or switch tokens to evade the limit.
 The ordinary order remains unchanged. The independent SENSEX diagnostic #200
 returned 69 exact session-open timestamps in 15 of 16 probes, with one empty
 response and no saved candles. The overall gate failed, and SENSEX stays
-`in_progress`.
+`in_progress`. On 2027-01-01, ordinary capture run 53151461807 advanced the
+base checkpoint by 600 rejected/unavailable tasks (459 invalid daily
+timestamps and 141 empty responses), adding no valid rows. The audited
+base is now 43,369 tasks, 1,743 batches and 796,735 rows; the verified
+5,472-row recovery overlay remains unchanged. The frozen gate is explicitly
+repinned to this exact audited checkpoint, not weakened.
 
 Only after review and explicit authorization, the manual
 `stock_options_while_index_paused` mode may capture the **stock_options**
