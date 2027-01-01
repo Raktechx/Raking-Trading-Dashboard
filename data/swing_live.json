@@ -1,54 +1,54 @@
 {
- "updated": "2027-01-01 14:20",
+ "updated": "2027-01-01 14:25",
  "prices": {
   "63MOONS": {
-   "ltp": 836.5,
+   "ltp": 838.9,
    "open": 822.0,
-   "high": 837.7,
+   "high": 842.65,
    "low": 815.8,
-   "chg_pct": 1.97
+   "chg_pct": 2.26
   },
   "ATHERENERG": {
-   "ltp": 2116.0,
+   "ltp": 2118.4,
    "open": 2090.0,
    "high": 2122.9,
    "low": 2061.1,
-   "chg_pct": 0.87
+   "chg_pct": 0.99
   },
   "DALMIASUG": {
-   "ltp": 462.7,
+   "ltp": 463.0,
    "open": 462.7,
    "high": 471.9,
    "low": 460.8,
-   "chg_pct": -0.19
+   "chg_pct": -0.13
   },
   "DELTACORP": {
-   "ltp": 73.6,
+   "ltp": 73.61,
    "open": 72.5,
    "high": 74.15,
    "low": 72.31,
-   "chg_pct": 1.24
+   "chg_pct": 1.25
   },
   "DHAMPURSUG": {
-   "ltp": 166.97,
+   "ltp": 167.17,
    "open": 168.3,
    "high": 169.89,
    "low": 165.83,
-   "chg_pct": -1.0
+   "chg_pct": -0.88
   },
   "NAUKRI": {
-   "ltp": 1144.8,
+   "ltp": 1145.4,
    "open": 1147.3,
    "high": 1147.3,
    "low": 1131.3,
-   "chg_pct": -0.45
+   "chg_pct": -0.4
   },
   "ROLEXRINGS": {
-   "ltp": 191.3,
+   "ltp": 191.17,
    "open": 188.96,
    "high": 192.93,
    "low": 187.01,
-   "chg_pct": 0.7
+   "chg_pct": 0.63
   },
   "SETL": {
    "ltp": 528.05,
@@ -58,11 +58,11 @@
    "chg_pct": 4.99
   },
   "SMSPHARMA": {
-   "ltp": 455.1,
+   "ltp": 455.7,
    "open": 457.95,
    "high": 465.95,
    "low": 451.1,
-   "chg_pct": -1.01
+   "chg_pct": -0.88
   }
  },
  "keys": {
