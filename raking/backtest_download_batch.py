@@ -101,6 +101,51 @@ def prior_complete(store, segment, *, paused_index=False):
             raise v1.DownloadError("previous segment not complete")
 
 
+def independent_snapshot(store, segment):
+    """Validate and freeze every non-target manifest for one independent run."""
+    if segment not in v1.INDEPENDENT_RESEARCH_MODES.values():
+        raise v1.DownloadError("invalid independent capture segment")
+    frozen = {}
+    for other in v1.SEGMENTS:
+        if other == segment:
+            continue
+        path = state_path(other)
+        raw = store.read_bytes(path)
+        frozen[path] = raw
+        if raw is None:
+            if other not in v1.INDEPENDENT_RESEARCH_MODES.values():
+                raise v1.DownloadError("independent prior checkpoint missing")
+            continue
+        if not isinstance(raw, bytes):
+            raise v1.DownloadError("independent checkpoint invalid")
+        try:
+            state = json.loads(raw)
+        except (ValueError, UnicodeError):
+            raise v1.DownloadError("independent checkpoint invalid") from None
+        check = v1.validate_state if other not in HIGH_VOLUME else validate_state
+        state = check(state, other)
+        if other in v1.SEGMENTS[:2] and state["status"] not in ("complete", "complete_with_gaps"):
+            raise v1.DownloadError("previous segment not complete")
+    overlay_path = f"{v1.ROOT}/index_options/recovery-expired-day-v1/manifest.json"
+    overlay = _pinned_checkpoint(store, overlay_path, PAUSED_INDEX_OVERLAY)
+    if not isinstance(overlay, dict) or overlay.get("status") != "verified":
+        raise v1.DownloadError("independent checkpoint invalid")
+    frozen[overlay_path] = store.read_bytes(overlay_path)
+    # Ensure the exact overlay checked above did not change between reads.
+    raw = frozen[overlay_path]
+    if not isinstance(raw, bytes) or hashlib.sha1(
+            b"blob " + str(len(raw)).encode() + b"\0" + raw,
+            usedforsecurity=False).hexdigest() != PAUSED_INDEX_OVERLAY:
+        raise v1.DownloadError("independent checkpoint changed")
+    return frozen
+
+
+def require_independent_unchanged(store, frozen):
+    for path, expected in frozen.items():
+        if store.read_bytes(path) != expected:
+            raise v1.DownloadError("independent checkpoint changed")
+
+
 def _ranges(dates):
     """Compact exact candidate weekday list into inclusive consecutive ranges."""
     result = []
@@ -240,11 +285,15 @@ def discover_plan(store,provider,segment,state,universe,deadline):
     return True
 
 
-def run_segment(store, provider, segment, *, max_tasks=MAX_TASKS, seconds=MAX_SECONDS, today=None, paused_index=False):
+def run_segment(store, provider, segment, *, max_tasks=MAX_TASKS, seconds=MAX_SECONDS, today=None, paused_index=False, independent=False):
     if segment not in HIGH_VOLUME or not 1 <= max_tasks <= MAX_TASKS or not 1 <= seconds <= MAX_SECONDS:
         raise v1.DownloadError("invalid high-volume segment")
     store.require_marker(same_run=True)
-    prior_complete(store, segment, paused_index=paused_index)
+    if independent and paused_index:
+        raise v1.DownloadError("invalid independent capture segment")
+    frozen = independent_snapshot(store, segment) if independent else None
+    if not independent:
+        prior_complete(store, segment, paused_index=paused_index)
     path = state_path(segment)
     state = store.read_json(path)
     if state is None:
@@ -264,6 +313,8 @@ def run_segment(store, provider, segment, *, max_tasks=MAX_TASKS, seconds=MAX_SE
         persist_cursor(store,state,None)
     validate_state(state,segment)
     if state["status"] != "in_progress":
+        if frozen is not None:
+            require_independent_unchanged(store, frozen)
         return state
     u = store.read_json(state["universe_path"])
     universe = u.get("universe") if isinstance(u,dict) else None
@@ -312,6 +363,8 @@ def run_segment(store, provider, segment, *, max_tasks=MAX_TASKS, seconds=MAX_SE
             break
         if paused_index:
             require_frozen_index(store)
+        if frozen is not None:
+            require_independent_unchanged(store, frozen)
         publish_batch(store,state,selected,entries,rows,page_length=len(planned))
         processed+=len(selected)
     if state["symbol_index"]==len(universe):
@@ -323,6 +376,8 @@ def run_segment(store, provider, segment, *, max_tasks=MAX_TASKS, seconds=MAX_SE
         raise v1.DownloadError("batched checkpoint readback failed")
     if paused_index:
         require_frozen_index(store)
+    if frozen is not None:
+        require_independent_unchanged(store, frozen)
     return state
 
 
