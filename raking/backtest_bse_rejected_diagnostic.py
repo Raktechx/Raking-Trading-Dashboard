@@ -16,51 +16,51 @@ from .backtest_download_provider import ProviderError
 from .backtest_index_clock_conflict_diagnostic import conflict_summary, pinned_json
 from .backtest_timestamp_diagnostic import ROOT
 
-BASE_BLOB = "3d18d7d4eec9b9f3aeee5ba5e34286e8e1d7d41d"
+BASE_BLOB = "4238bb3b9653de023d5018e3504bf28b77340736"
 GENERATION = "52459503634-1-68197392111"
 PLAN_PREFIX = f"{ROOT}/plans/00002-{GENERATION}"
 PLAN_START = 38244
-BASE_TASKS = 42769
-BASE_BATCHES = 1719
+BASE_TASKS = 43369
+BASE_BATCHES = 1743
 MAX_PROBES = 16
 MAX_DAYS = 28
 KEY = re.compile(r"BSE_FO\|[A-Za-z0-9_-]{1,80}\|\d{2}-\d{2}-\d{4}\Z")
 
-# Two spaced batches per available expiry-month cohort, one CE and one PE
-# per batch (lower strike within first batch; higher within second).
+# Two spaced batches per cohort (early/late January and February 2025
+# expiry labels), one CE and one PE per batch; lower/higher strikes alternated.
 # Only opaque content/task hashes and offsets are pinned; no contract metadata.
 PINS = (
-    (1531, "074b1737a858184e0d8462a1b04a89755a0330e7", 38244, 25, 0, "541f0f9748d85e5ffc65ef67b3fb8b0c568f21fc", 0, (
-        (11, "CE", "8bcf62bb69b93d2b8f308d4e2ba2fd8d26a5e00710b80ccd5a3f8d4808448f63"),
-        (7, "PE", "9edcb53b7dd8f771d2fd57c32fff8d45ee531d86eb10f3900429d45537376937"),
+    (1719, "5323b69efc59a7b7b0cabde4444bf33b3cdf4187", 42769, 25, 45, "af1ddf1aeb7595b6f6af906840a7fd2e04d59bad", 0, (
+        (3, "CE", "04fe8d6a5809e2da431e3b8aaeffc7f70ea8975dbe5bfd7f1596901192ea9974"),
+        (10, "PE", "78d6228fe80a835b2ff4fa0aa2dabd46e0af470b16915b61ef9747bc23cc6e41"),
     )),
-    (1565, "0ebd3aad72353781f013588133928d6861ce4c57", 39044, 25, 8, "ca4f51adeba7822bae2f4900fe16a4e075433175", 0, (
-        (22, "CE", "db67f5b0a9f80a2119cc8019576ccb5a8c861b32995410a41ae6ea75162eb53c"),
-        (24, "PE", "122508a7bd83981b366d4ab5ab7c9a07396ec15f6ffb85b48dbf3a9caf6791f0"),
+    (1722, "6d9006b4d9cb67d138069ca98d1fb416eca2fa38", 42844, 25, 46, "b7e844f72bd54441f25af2ab8b8e4b2f7d79f18f", 0, (
+        (16, "CE", "3339c9d396facb525a9449e229442c2adc1181bed4d53eb0276cb41997f3c97e"),
+        (22, "PE", "522e495ebf2583eed66ba34e48468de518afde91148edc350d66a7ad7fdd0096"),
     )),
-    (1576, "09c26fe68889d46964372fc4d79fd958b2ba7631", 39319, 25, 10, "f62b044413317b6dc0aebd42b2289849b874b0a2", 1, (
-        (7, "CE", "6847b5b8ab640387d39f66a3dbc1cd74ddad409e23b03c603ab0e51ef36e555c"),
-        (20, "PE", "308d31220356f6d3c026c59ce258ca4f61453a7ab205c70d842ea797c308746c"),
+    (1726, "0fa9cbafe23e333321d8206e735da700d755b259", 42944, 25, 47, "f83a7108fc0c8ef93175178a91f0faf60174b1df", 1, (
+        (16, "CE", "f4da29d377e2767c599c9eed0511d9cfcf16ceb8a0a6389260d197b94913d8b4"),
+        (15, "PE", "1b9abae85c5d7cef0717f566871d39180a150ce5fc421e635e43a0f5ce01eab2"),
     )),
-    (1620, "86502dba3424ae64a68862ea874060a4ef2d4750", 40369, 25, 21, "d24235932d2ee11523512bf9757c9913a31503b5", 1, (
-        (22, "CE", "c54bca7234673d4e9886f4d5dfc80f88d9cd7027e00d9127886d63a15a3290c3"),
-        (17, "PE", "f97b289b7554a2057db9d7913bc546ea3ae74c13f49450288464a89f6603149e"),
+    (1729, "6f74725a8526ac78634a6295e31f44493f232a43", 43019, 25, 47, "f83a7108fc0c8ef93175178a91f0faf60174b1df", 1, (
+        (16, "CE", "1b5c4458bf14306be77601cd9519b296044937a4bd051a19706209660236839b"),
+        (3, "PE", "abca8de4387afb9bea06bc508d20b521949308907c09e2186d307479b4cbac2f"),
     )),
-    (1631, "8f8947bfe99c32772671f56247d1107d345327af", 40644, 25, 24, "b6ae883b42c71107eb484171e1d18f4f56dd8a3d", 2, (
-        (24, "CE", "bcf6bc9ab873e6555860c011d33b2185c2b0b6d7899d0e9f3cf16475ef39713d"),
-        (8, "PE", "46707ba5a175e9121852c90beeaf8a5eca791baebd0939754cd98327a8bd3839"),
+    (1731, "45d433dc16348fbb56de105f3ec9170ed4329c8b", 43069, 25, 48, "56300f13d49bb956ede8d1837c4c598ef9c52952", 2, (
+        (3, "CE", "e798b850b71fa4192583d5a568a77668dbd09ac0f2a3192b8482dcd0aa3c7264"),
+        (20, "PE", "afa2fcce55a2f2144d4a47152022aa8ae185630d31322f8a0f80211a7d981882"),
     )),
-    (1653, "56ee57a2a8bd6a3375de479d0a7d4cf276f38a95", 41169, 25, 29, "9eec5c28674382950d51ca100b748bab59f9cd36", 2, (
-        (16, "CE", "677fedfc473d476932063fadb0d6c848a8ac079009cad220c862ad5492b770a7"),
-        (10, "PE", "4739e04750220e5b4e30060f485ea22deb2f027c5755327d1e5401e36ece59f0"),
+    (1734, "0fea7373e05e7d7fd95aaf1443a79182a1bf67c4", 43144, 25, 49, "1b04a19ff8f18cc1f2be640f92258580417edf58", 2, (
+        (18, "CE", "e997fda4dcb60fcfde64b38592559152688a56b077ec41ddef692a6c867c6684"),
+        (15, "PE", "99c83f1dfec5ee8bd5599cf4e989a1cccd3e3e3fa69b06d177a0e9765e5dbe30"),
     )),
-    (1675, "e3a4cc13fda1e5070c4ee5c0ade51858a8298129", 41694, 25, 34, "e956d3ecfb00b000db94e011d3321f4e6cfa3e8a", 3, (
-        (6, "CE", "00c725572207214907534c2175b9310d082f46523c9ff708531e15fb07da4393"),
-        (4, "PE", "ff844a8c624c67afb620a6a3e648f3ea7190945c08c0a89158abe5063c77436e"),
+    (1738, "b7a4697d329f14878f8c70f7569e3a7b2026e859", 43244, 25, 50, "52723c16ee58f736cc7cdd7e66d1cf240daf5686", 3, (
+        (7, "CE", "726bc73d121659683514492c99c789ec67b5424da3894265600ceec9d4cef9a1"),
+        (22, "PE", "2935c783dea4aeaef25e77ebf59c380d68a2e512ad7a227c2f229d73cb597072"),
     )),
-    (1718, "3b600705ee08d8ecc6ea4c01bb53b08359bb76c2", 42744, 25, 45, "af1ddf1aeb7595b6f6af906840a7fd2e04d59bad", 3, (
-        (10, "CE", "100c6a5a5facecdd829992e4ed87a19ef77ebc68befbbd27cf8a592d68aee1d4"),
-        (18, "PE", "96d1af2403940b11d6633096d98cbbece61f712e1ddd12b2fdab320eb73a6cf4"),
+    (1742, "0b27d06c963f157949786223f4f6b435d1deb6e8", 43344, 25, 51, "9ec88948a8fe5bb8d8b00bbdd82af4e9612d12fe", 3, (
+        (13, "CE", "cbaf71b0294fd665650ec0f65fcb438300ddb79717a5c0625f4ed0728a42204f"),
+        (21, "PE", "e7db87033e92c0aff744a0a4ce0298702719423cb1f512f5666a901323eb9f12"),
     )),
 )
 
@@ -69,7 +69,7 @@ def select_probes(store):
     state = pinned_json(store, f"{ROOT}/manifest.json", BASE_BLOB)
     expected = {"schema": 2, "segment": "index_options", "status": "in_progress",
                 "generation": GENERATION, "symbol_index": 2, "plan_tasks": 47269,
-                "pages": 473, "page": 45, "task_index": 25,
+                "pages": 473, "page": 51, "task_index": 25,
                 "tasks": BASE_TASKS, "batch_count": BASE_BATCHES}
     if any(state.get(k) != v for k, v in expected.items()):
         raise ValueError("diagnostic checkpoint shape")
