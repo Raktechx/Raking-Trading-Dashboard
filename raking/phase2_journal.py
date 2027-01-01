@@ -16,7 +16,7 @@ INDEXES = ("NIFTY", "BANKNIFTY", "SENSEX")
 CODES = ("late_exit", "wrong_grade", "ignored_stop")
 MAX_FILE = 8_000_000
 # Exact policy for a recorded version, not today's rule applied retroactively.
-POLICY = {"2026-12-21a": {"exit_time": "15:15", "grade": "A"}}
+POLICY = {"2026-12-21a": {"exit_time": "15:15", "grade": "A"}, "2026-12-31a": {"exit_time": "15:15", "grade": "A"}}
 
 
 def _read_chart(root: Path) -> dict:
