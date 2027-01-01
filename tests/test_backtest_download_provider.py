@@ -341,3 +341,12 @@ def test_full_daily_range_falls_back_only_on_explicit_range_rejection(provider, 
     assert calls[0].endswith("/2020-12-31/2019-01-01")
     assert calls[1].endswith("/2019-12-31/2019-01-01")
     assert calls[2].endswith("/2020-12-31/2020-01-01")
+
+
+def test_new_futures_universe_prioritizes_stocks_but_retains_indexes(provider):
+    futures = provider.universe("futures")
+    equities = provider.universe("stock_options")
+    indexes = provider.universe("index_options")
+    assert futures == equities + indexes
+    assert futures == provider.universe("futures")
+    assert len({r["symbol"] for r in futures}) == len(futures)
