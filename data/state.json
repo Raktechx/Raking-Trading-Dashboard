@@ -1,6 +1,6 @@
 {
   "day": "2027-01-01",
   "start_sent": true,
-  "eod_sent": false,
+  "eod_sent": true,
   "errors_sent": []
 }
