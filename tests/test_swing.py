@@ -34,3 +34,12 @@ def test_swing_signal_records_existing_condition_evidence_without_new_filters():
     assert signal["conditions"]["Existing candidate mask"] is True
     assert signal["conditions"]["Strong RSI2 alert classification"] is True
     assert signal["limit"] == round(500 * P.LIMIT, 2)
+
+
+def test_stop_never_more_than_15_percent_below_entry():
+    assert P.SL_CAP == 0.15
+    lim, atr = 100.0, 6.0   # 6 ATR would be 36% away
+    sl = round(max(lim - P.SL_ATR * atr, lim * (1 - P.SL_CAP)), 2)
+    assert sl == 85.0
+    x = {"limit": lim, "sl": sl, "tp": lim + P.TP_ATR * atr, "atr_pct": 6.0}
+    assert P.sane(x) is None
