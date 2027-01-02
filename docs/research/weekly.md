@@ -5,9 +5,9 @@ Offline, descriptive and shadow-only. No strategy promotions, real orders or ver
 ## Input provenance
 
 - `data/signals.json` SHA-256: `b95391ec569338c0dfc88aa01580529fabe907ff9986443e0bfa360e55c829da`
-- `data/pullback_signals.json` SHA-256: `844382e1aab73759668b9aa9cce13ea8582b324d6ce548d2878878c8f34e9a7f`
-- `data/swing_events.csv` SHA-256: `ff2b67cb08796442cfee2e912155c25afd9516bb1f0937c3a60797586baa53b4`
-- `data/swing_runs.csv` SHA-256: `7fed946115c3c540396bd7d49b780c1d0cb6990426a40ebe165803ec0c30bf5e`
+- `data/pullback_signals.json` SHA-256: `61c7d418148f5c145450335d2e12fe3fa8ee49e236bf947304adf4b385164978`
+- `data/swing_events.csv` SHA-256: `5a6655a937d0890ac42571b18b7ff18d71dac5102e96edee90f773102b8656c0`
+- `data/swing_runs.csv` SHA-256: `c7418a0fe969bdaab13c627ca6bc833e37361f9d5f8566efad4aa2117e6484d0`
 - `data/swingbars_research.csv.gz` SHA-256: `502d64c5048c7cb41c7068fa234f9424e93020a1350376928323838d28962850`
 
 ## Options study
@@ -150,9 +150,9 @@ Full slippage sensitivities and coverage: [weekly-swing.csv](weekly-swing.csv).
 
 ## Separate stored-record audit
 
-- Stored state: 3 pending, 5 open, 7 closed records as of 2026-12-24.
+- Stored state: 0 pending, 9 open, 10 closed records as of 2027-01-01.
 - These observed records are a separate paper-record audit, not added to the simulated archive cohort.
-- Event archive 2026-12-03–2026-12-24: 32 SIGNAL, 12 BOUGHT, 16 NOT FILLED. Logs are not exhaustive before their start date.
+- Event archive 2026-12-03–2027-01-01: 44 SIGNAL, 19 BOUGHT, 24 NOT FILLED. Logs are not exhaustive before their start date.
 - Record/event logs do not store daily pre-entry turnover, SMA50/200 or complete price paths. They cannot independently establish trend/hold counterfactuals. The 19 Dec universe widening is later than the daily archive endpoint; this is a retrospective fixed-rule shadow, not a reconstruction of then-live settings.
 
 ## Decision
